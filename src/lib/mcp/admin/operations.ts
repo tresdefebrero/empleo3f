@@ -1,24 +1,23 @@
-import { auditMutation } from "@/lib/admin/admin-audit";
-import { adminDashboard } from "@/lib/admin/admin-dashboard";
-import { listAdminSubscribers } from "@/lib/admin/admin-subscribers";
-import { historyDetail, historyList } from "@/lib/admin/audit-history";
-import { db } from "@/lib/data/db";
+import { auditMutation } from "@/services/audit/admin-audit";
+import { adminDashboard } from "@/services/admin/dashboard";
+import { listAdminSubscribers } from "@/services/subscriptions/admin-subscribers";
+import { historyDetail, historyList } from "@/services/audit/audit-history";
+import { db } from "@/services/database/connection";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import {
   readNewsletterFrequency,
   setNewsletterFrequency,
-  setupMail,
 } from "@/services/subscriptions/subscriptions";
 import { dashboardRange } from "@/schemas/mcp/dashboard/range";
+import { auditEntry } from "@/schemas/mcp/history/entry";
 import { auditHistoryQuery } from "@/schemas/mcp/history/query";
 import { confirmRecord } from "@/schemas/mcp/shared/confirm-record";
 import { noInput } from "@/schemas/mcp/shared/no-input";
-import { idInput } from "@/schemas/mcp/shared/record";
 import { newsletterFrequencyChange } from "@/schemas/mcp/subscriptions/frequency";
 import { subscriptionList } from "@/schemas/mcp/subscriptions/list";
 import { requireRecord } from "../admin-results";
 import { adminTool } from "../admin-tool";
-import { listMcpTokens, revokeMcpToken } from "../mcp-tokens";
+import { listMcpTokens, revokeMcpToken } from "@/services/mcp/credentials";
 
 export const operationTools = [
   adminTool(
@@ -38,11 +37,7 @@ export const operationTools = [
     "admin_get_newsletter_frequency",
     "Consultar si el boletín se envía a diario o por semana.",
     noInput,
-    () => {
-      const database = db();
-      setupMail(database);
-      return { frequency: readNewsletterFrequency(database) };
-    },
+    () => ({ frequency: readNewsletterFrequency(db()) }),
   ),
   adminTool(
     "admin_set_newsletter_frequency",
@@ -50,7 +45,6 @@ export const operationTools = [
     newsletterFrequencyChange,
     async ({ frequency }, admin) => {
       const database = db();
-      setupMail(database);
       const changed = auditMutation(
         database,
         admin.username,
@@ -72,7 +66,7 @@ export const operationTools = [
   adminTool(
     "admin_get_audit_entry",
     "Consultar el detalle de una operación del historial y sus registros afectados.",
-    idInput.extend({ page }),
+    auditEntry,
     ({ id, page }) => requireRecord(historyDetail(db(), id, page)),
   ),
   adminTool(

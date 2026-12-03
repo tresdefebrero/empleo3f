@@ -3,18 +3,20 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db } from "../src/lib/data/db";
+import { db } from "@/services/database/connection";
+import { prepareTestDatabase } from "./fixtures/database";
 import { tokenLifetimeDays } from "@/constants/mcp";
 import {
   authenticateMcpToken,
   issueMcpToken,
   listMcpTokens,
   revokeMcpToken,
-} from "../src/lib/mcp/mcp-tokens";
+} from "../src/services/mcp/credentials";
 
 test("Las credenciales son personales, vencen, se revocan y el historial no guarda secretos", () => {
   const dir = mkdtempSync(join(tmpdir(), "empleo-mcp-"));
   process.env.EMPLEO_DATA_DIR = dir;
+  prepareTestDatabase();
   const owner = (process.env.ADMIN_USERNAME = "qa-personal");
   process.env.ADMIN_PASSWORD = "prueba-aislada-de-credenciales";
   try {

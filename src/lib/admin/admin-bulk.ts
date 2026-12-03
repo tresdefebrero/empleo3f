@@ -1,12 +1,9 @@
 import { changes } from "@/constants/admin/bulk";
 
-import type { Database } from "@/lib/data/database";
+import type { Database } from "@/services/database/connection";
 import { adminBatchRequest } from "@/schemas/admin/batch-request";
-import {
-  applyJobStateChange,
-  transaction,
-  type JobStateChange,
-} from "@/lib/data/db";
+import { applyJobStateChange, type JobStateChange } from "@/services/offers/writes";
+import { transaction } from "@/services/database/transaction";
 import { reviewProposal } from "@/services/proposals/proposals";
 
 type BatchCounts = { changed: number; skipped: number };

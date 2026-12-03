@@ -5,18 +5,17 @@ import { proposalSortColumns } from "@/constants/admin/sort";
 
 export { statusLabels, typeLabels } from "@/constants/proposals";
 import { and, count, eq, gt, isNotNull, lte, sql } from "drizzle-orm";
-import {
-  proposalConfirmationMail,
-  proposalSubmissionQueue,
-  proposals,
-} from "@/lib/data/schema";
+import { proposalConfirmationMail } from "@/services/proposals/schema/confirmation-mail";
+import { proposalSubmissionQueue } from "@/services/proposals/schema/submission";
+import { proposals } from "@/services/proposals/schema/proposal";
 import { sqlOrder, tableSort, type SortQuery } from "@/lib/admin/admin-sort";
 
 import type { Proposal } from "@/schemas/proposals/submission";
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import type { Database } from "@/lib/data/database";
-import { db, setupProposalConfirmations, transaction } from "@/lib/data/db";
+import type { Database } from "@/services/database/connection";
+import { db } from "@/services/database/connection";
+import { transaction } from "@/services/database/transaction";
 
 export type ProposalStatus = keyof typeof statusLabels;
 const digest = (value: string) =>
@@ -155,7 +154,6 @@ export async function drainProposalMail(
   now = Date.now(),
   limit = 50,
 ) {
-  setupProposalConfirmations(database);
   database
     .update(proposalConfirmationMail)
     .set({ secret: null, lease: null })

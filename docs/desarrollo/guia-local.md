@@ -18,19 +18,21 @@ Esta guía deja el portal disponible en `http://localhost:3413`, con un panel ad
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Clave opcional y modelo de la plantilla | La clave habilita consultas al proveedor de IA. El catálogo y las guías públicas pueden usarse con la clave vacía. |
 | `ADMIN_SESSION_PROXY_SECRET` | Vacío en localhost | Se usa cuando un proxy de confianza identifica el origen de la sesión. La instalación con proxy se describe en la [guía operativa](../despliegue.md). |
 
-## Iniciar la web y abrir el panel
+## Preparar la base y abrir el panel
 
 ```sh
+npm run db:migrate
+npm run db:seed
 npm run dev -- --hostname localhost --port 3413
 ```
 
-Abrí [Ofertas](http://localhost:3413/#ofertas). Al atender la primera lectura, la aplicación crea `.data/empleo.sqlite`, prepara sus tablas e importa el catálogo inicial. Volvé a usar el mismo directorio de datos para conservar las ediciones y las postulaciones al reiniciar. Cada worktree puede tener su propia `.data`. [Inicialización de SQLite](../../src/lib/data/db.ts)
+Si tu `.data/empleo.sqlite` viene del arranque anterior a Drizzle, configurá `EMPLEO_DATA_DIR=.data/drizzle` en `.env.local` antes del primer comando. La base anterior queda disponible en su ruta original. `db:migrate` aplica los cambios pendientes y `db:seed` importa el catálogo una vez. Abrí [Ofertas](http://localhost:3413/#ofertas) cuando inicie la web. [Migraciones](../../drizzle/) · [Catálogo inicial](../../src/content/jobs.json)
 
 Entrá a [Administración](http://localhost:3413/admin) con las credenciales de ese entorno. Para ubicar el código de una pantalla, consultá el [mapa de arquitectura](arquitectura.md).
 
 ## Agregar ofertas, postulaciones y propuestas ficticias
 
-Con la base ya creada por la web, abrí otra terminal en el mismo worktree y ejecutá lo siguiente.
+Después de preparar la base, ejecutá este comando en el mismo worktree.
 
 ```sh
 npm run seed:local
@@ -38,7 +40,7 @@ npm run seed:local
 
 La carga agrega 100 ofertas, 100 postulaciones vinculadas y 100 propuestas con distintos estados y fechas. Sus identificadores son estables: si repetís el comando, el recuento indica cuántas filas faltaban. Las postulaciones de ejemplo incluyen un PDF sintético. La carga conserva los registros existentes y no encola correos. [Implementación de la carga](../../scripts/seed-local.ts)
 
-El script comprueba que el origen sea HTTP de loopback, que el transporte sea local y que la base corresponda al archivo real `.data/empleo.sqlite` del worktree. Si aparece un error de archivo inexistente, abrí primero la portada. Si el entorno apunta a otra base, podés seguir trabajando con esa instalación y preparar los ejemplos en un worktree separado.
+El script comprueba que el origen sea HTTP de loopback, que el transporte sea local y que el archivo SQLite esté dentro de la carpeta real `.data/` del worktree. Si falta el archivo, ejecutá primero `npm run db:migrate`.
 
 ## Seguir una confirmación por correo
 

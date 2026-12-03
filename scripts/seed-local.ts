@@ -1,8 +1,11 @@
 import { eq } from "drizzle-orm";
-import { applications, jobs, proposals } from "../src/lib/data/schema";
-import { realpathSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { db, transaction } from "../src/lib/data/db";
+import { applications } from "@/services/applications/schema/application";
+import { jobs } from "@/services/offers/schema/offer";
+import { proposals } from "@/services/proposals/schema/proposal";
+import { existsSync, realpathSync } from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { databasePath, db } from "@/services/database/connection";
+import { transaction } from "@/services/database/transaction";
 import { jobSchema } from "../src/schemas/offers/input";
 import { proposalSchema } from "../src/schemas/proposals/submission";
 import {
@@ -109,22 +112,21 @@ const fields = [
 ];
 
 function localDatabase() {
-  const expected = resolve(".data", "empleo.sqlite");
-  const configured = resolve(
-    process.env.EMPLEO_DATA_DIR || ".data",
-    "empleo.sqlite",
-  );
+  const path = databasePath();
+  const localPath = relative(resolve(".data"), path);
   const url = new URL(process.env.APP_BASE_URL || "http://localhost:3413");
   if (
     process.env.NODE_ENV === "production" ||
     url.protocol !== "http:" ||
     !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
     (process.env.MAIL_TRANSPORT && process.env.MAIL_TRANSPORT !== "local") ||
-    expected !== configured ||
-    realpathSync(expected) !== join(realpathSync("."), ".data", "empleo.sqlite")
+    isAbsolute(localPath) ||
+    localPath.split(sep).includes("..") ||
+    !existsSync(path) ||
+    realpathSync(path) !== join(realpathSync("."), ".data", localPath)
   ) {
     throw new Error(
-      "Esta carga requiere la base .data del portal local de desarrollo.",
+      "Esta carga requiere una base local bajo .data. Preparala con npm run db:migrate.",
     );
   }
   return db();

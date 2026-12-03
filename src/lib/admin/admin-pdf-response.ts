@@ -1,8 +1,8 @@
 import { idParams } from "@/schemas/shared/record-params";
 import type { NextRequest } from "next/server";
 import { downloadAccess } from "./admin-download";
-import { db } from "@/lib/data/db";
-import type { Database } from "@/lib/data/database";
+import { db } from "@/services/database/connection";
+import type { Database } from "@/services/database/connection";
 
 export async function adminPdfResponse(
   request: NextRequest,

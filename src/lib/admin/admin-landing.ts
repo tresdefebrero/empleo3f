@@ -1,6 +1,4 @@
-import { and, eq } from "drizzle-orm";
-import { db } from "@/lib/data/db";
-import { applications, jobs } from "@/lib/data/schema";
+import { applicationOfferPublication } from "@/services/applications/queries";
 
 // Only authenticated callers resolve a shared application. The destination is always a local admin route.
 export function adminLanding(job: unknown, application: unknown) {
@@ -13,15 +11,10 @@ export function adminLanding(job: unknown, application: unknown) {
     application.length > 200
   )
     return "/admin";
-  const row = db()
-    .select({ publication: jobs.publication })
-    .from(jobs)
-    .innerJoin(applications, eq(applications.job_key, jobs.id))
-    .where(and(eq(jobs.id, job), eq(applications.id, application)))
-    .get();
-  if (!row) return "/admin";
+  const publication = applicationOfferPublication(job, application);
+  if (!publication) return "/admin";
   const base =
-    row.publication === "archived"
+    publication === "archived"
       ? "/admin/ofertas/archivo"
       : "/admin/ofertas";
   return (

@@ -21,7 +21,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useToast } from "@/hooks/feedback/useToast";
 
-import type { McpCredential, McpScope } from "@/lib/mcp/mcp-tokens";
+import type { McpCredential, McpScope } from "@/services/mcp/credentials";
 import { createCredential, revokeCredential } from "./actions";
 
 function CreateButton() {

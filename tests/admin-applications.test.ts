@@ -1,29 +1,26 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sessionSeconds } from "@/constants/admin/session";
 import { MAX_MULTIPART } from "@/constants/application";
+import { db } from "@/services/database/connection";
+import { prepareTestDatabase } from "./fixtures/database";
 import {
-  login,
-  isSessionValid,
-  revokeSession,
-} from "../src/lib/auth/admin-auth";
-import {
-  db,
   listJobs,
   listAdminJobs,
   getAdminJobDetails,
   getJob,
   getSourceUrl,
+  jobDetails,
+} from "../src/services/offers/queries";
+import {
   setJobPublication,
   saveJob,
   saveJobWithResult,
-  jobDetails,
   deleteJob,
-  saveApplication,
-} from "../src/lib/data/db";
+} from "../src/services/offers/writes";
+import { saveApplication } from "../src/services/applications/writes";
 import {
   parseApplicant,
   readApplicantForm,
@@ -31,7 +28,6 @@ import {
 import type { JobInput } from "../src/schemas/offers/input";
 
 const temp = mkdtempSync(join(tmpdir(), "empleo-app-test-"));
-const previous = process.cwd();
 const sample: JobInput = {
   title: "Mecánica",
   description: "Trabajo de prueba",
@@ -48,19 +44,11 @@ const sample: JobInput = {
   ],
 };
 before(() => {
-  process.chdir(temp);
-  mkdirSync("src/content", { recursive: true });
-  writeFileSync(
-    "src/content/jobs.json",
-    JSON.stringify([{ ...sample, status: "unverified", id: "seed" }]),
-  );
   process.env.EMPLEO_DATA_DIR = join(temp, "private");
-  process.env.ADMIN_USERNAME = "equipo";
-  process.env.ADMIN_PASSWORD = "clave-de-prueba-aleatoria-para-suite";
+  prepareTestDatabase([{ ...sample, status: "unverified", id: "seed" }]);
 });
 after(() => {
   db().$client.close();
-  process.chdir(previous);
   rmSync(temp, { recursive: true, force: true });
 });
 
@@ -115,27 +103,6 @@ test("guardar una oferta idéntica conserva la revisión y no duplica publicacio
   );
   assert.equal(setJobPublication(first.id, "published", 1), "unchanged");
   assert.throws(() => saveJobWithResult(first.id, sample, 22), /cambió/);
-});
-
-test("credenciales, vencimiento, cierre y rotación de sesión", () => {
-  const time = Date.now();
-  assert.equal(login("equipo", "clave incorrecta", time), null);
-  assert.equal(isSessionValid("garbage"), false);
-  const token = login("equipo", process.env.ADMIN_PASSWORD!, time)!;
-  assert.ok(token);
-  assert.ok(isSessionValid(token, time));
-  assert.equal(isSessionValid(token, time + sessionSeconds * 1000), false);
-  assert.equal(
-    db()
-      .$client.prepare("SELECT 1 FROM admin_sessions WHERE token_hash=?")
-      .get(token),
-    undefined,
-  );
-  process.env.ADMIN_PASSWORD += "x";
-  assert.equal(isSessionValid(token, time), false);
-  const next = login("equipo", process.env.ADMIN_PASSWORD!, time)!;
-  revokeSession(next);
-  assert.equal(isSessionValid(next, time), false);
 });
 
 test("se validan campos de selección y PDF; los reintentos conservan una sola postulación y el CV queda fuera de la ficha", async () => {

@@ -1,6 +1,6 @@
-import { auditMutation } from "@/lib/admin/admin-audit";
+import { auditMutation } from "@/services/audit/admin-audit";
 import { applyAdminBatch } from "@/lib/admin/admin-bulk";
-import { db } from "@/lib/data/db";
+import { db } from "@/services/database/connection";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import {
   getProposal,

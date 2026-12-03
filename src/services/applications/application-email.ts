@@ -1,18 +1,11 @@
 import { applicationEmail } from "@/services/mail/templates/application";
 import { and, eq, isNull, lte, sql } from "drizzle-orm";
-import { applicationEmailQueue, applications } from "@/lib/data/schema";
+import { applicationEmailQueue } from "@/services/applications/schema/email-queue";
+import { applications } from "@/services/applications/schema/application";
 import { randomUUID } from "node:crypto";
-import type { Database } from "@/lib/data/database";
+import type { Database } from "@/services/database/connection";
 import type { EmailRequest } from "@/schemas/applications/email-request";
 import type { Message } from "@/services/mail/message";
-
-export function setupApplicationEmail(db: Database) {
-  db.$client.exec(`CREATE TABLE IF NOT EXISTS application_email_queue (
-    id TEXT PRIMARY KEY, application_id TEXT NOT NULL REFERENCES applications(id), recipient TEXT NOT NULL,
-    available INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, lease TEXT, sent_at TEXT
-  );
-  CREATE INDEX IF NOT EXISTS application_email_pending ON application_email_queue(available) WHERE sent_at IS NULL;`);
-}
 
 export function queueApplicationEmail(
   db: Database,
@@ -27,7 +20,6 @@ export function queueApplicationEmailResult(
   id: string,
   input: EmailRequest,
 ) {
-  setupApplicationEmail(db);
   if (
     !db
       .select({ exists: sql<number>`1` })
@@ -65,7 +57,6 @@ export async function drainApplicationEmails(
   now = Date.now(),
   limit = 10,
 ) {
-  setupApplicationEmail(db);
   let sent = 0,
     failed = 0;
   for (let i = 0; i < limit; i++) {

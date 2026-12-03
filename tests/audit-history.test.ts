@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { setupAudit } from "../src/lib/admin/admin-audit";
-import { historyDetail, historyList } from "../src/lib/admin/audit-history";
+import { migrateDatabase } from "@/services/database/migrate";
+import { historyDetail, historyList } from "../src/services/audit/audit-history";
 
 test("El historial agrupa cambios y omite lecturas heredadas del listado, búsqueda, filtros y detalle", () => {
   const db = drizzle(":memory:");
   try {
-    setupAudit(db);
+    migrateDatabase(db);
     const insert = db.$client.prepare(
       "INSERT INTO admin_audit(group_id,actor,action,entity_type,entity_id,before_json,after_json) VALUES('group','prueba','batch.offers.publish','job',?,?,?)",
     );

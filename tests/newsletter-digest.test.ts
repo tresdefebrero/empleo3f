@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Message } from "../src/services/mail/message";
 import { drizzle } from "drizzle-orm/node-sqlite";
+import { migrateDatabase } from "@/services/database/migrate";
 import {
   subscribe,
   unsubscribe,
@@ -15,9 +16,7 @@ const day = 86400000;
 const monday = Date.parse("2026-12-07T09:00:00-03:00");
 function fixture() {
   const db = drizzle(":memory:");
-  db.$client.exec(`PRAGMA foreign_keys=ON;
- CREATE TABLE jobs(id TEXT PRIMARY KEY,title TEXT,location TEXT,status TEXT,publication TEXT);
- CREATE TABLE job_publications(id INTEGER PRIMARY KEY,job_id TEXT,title TEXT,created_at TEXT);`);
+  migrateDatabase(db);
   const messages: Message[] = [];
   const send = async (m: Message) => {
     messages.push(m);
@@ -31,7 +30,11 @@ function fixture() {
     publication = "published",
   ) => {
     db.$client
-      .prepare("INSERT OR REPLACE INTO jobs VALUES(?,?,'Caseros',?,?)")
+      .prepare(
+        `INSERT INTO jobs(id,title,description,location,source,status,publication,fields)
+        VALUES(?,?,'','Caseros','Oficina',?,?,'[]')
+        ON CONFLICT(id) DO UPDATE SET title=excluded.title,status=excluded.status,publication=excluded.publication`,
+      )
       .run(id, title, status, publication);
     db.$client
       .prepare(
@@ -205,16 +208,14 @@ test("Los reintentos conservan idempotencia y revalidan publicaciones y bajas", 
   await run(monday + 2 * day + 31000);
   assert.equal(digests(email).length, 2);
 });
-test("La migración conserva suscriptores históricos y agrupa el pendiente heredado con las novedades sin reenviar lo ya entregado", async (t) => {
+test("Un pendiente heredado se agrupa con las novedades sin reenviar lo ya entregado", async (t) => {
   const { db, publish, run, digests } = fixture();
   t.after(() => db.$client.close());
   const email = "legacy@example.test";
   db.$client
-    .exec(`CREATE TABLE subscribers(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT UNIQUE,verified INTEGER,confirmation TEXT,requested_at INTEGER,unsubscribe TEXT,after_publication INTEGER DEFAULT 0);
- INSERT INTO subscribers VALUES(1,'legacy@example.test',1,NULL,0,'token',0);
- CREATE TABLE mail_outbox(id INTEGER PRIMARY KEY AUTOINCREMENT,subscriber INTEGER,kind TEXT,event INTEGER,secret TEXT,available INTEGER DEFAULT 0,attempts INTEGER DEFAULT 0,lease TEXT,sent INTEGER DEFAULT 0,UNIQUE(subscriber,kind,event));
- INSERT INTO mail_outbox(subscriber,kind,event,sent) VALUES(1,'job',1,1),(1,'job',2,0);
-    UPDATE subscribers SET after_publication=2 WHERE id=1;`);
+    .exec(`INSERT INTO subscribers(id,email,verified,requested_at,unsubscribe,after_publication)
+      VALUES(1,'legacy@example.test',1,0,'token',2);
+      INSERT INTO mail_outbox(subscriber,kind,event,sent) VALUES(1,'job',1,1),(1,'job',2,0);`);
   publish("old", "Anterior", monday - 20000);
   publish("pending", "Pendiente", monday - 15000);
   publish("unqueued", "Sin encolar", monday - 14000);

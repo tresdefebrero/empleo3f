@@ -5,7 +5,7 @@ import { publicPages } from "@/constants/seo";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { getJob } from "@/lib/data/db";
+import { getJob } from "@/services/offers/queries";
 import { sectorName } from "@/lib/offers/job-sectors";
 
 type CardData = {

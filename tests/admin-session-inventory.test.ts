@@ -3,29 +3,29 @@ import { test } from "node:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sessionSeconds } from "@/constants/admin/session";
+import { eq } from "drizzle-orm";
+import { authSchema } from "@/services/auth/auth-tables";
+import { getAuth } from "@/services/auth/config";
+import { adminAccess } from "../src/lib/auth/session";
+import { sessionContext } from "../src/lib/auth/session-context";
 import {
-  adminSessionKey,
-  browserSessionInventory,
-  isSessionValid,
-  login,
-  revokeSession,
-} from "../src/lib/auth/admin-auth";
-import {
-  sessionContext,
-  deviceLabel,
-} from "../src/lib/auth/admin-session-inventory";
-import { db } from "../src/lib/data/db";
+  browserSessions,
+  recordBrowserSession,
+} from "../src/services/auth/sessions";
+import { configureTestAuth } from "./fixtures/auth";
+import { prepareTestDatabase } from "./fixtures/database";
 
-test("el perfil aísla cuentas y credenciales, adopta sesiones verificadas y conserva el último ingreso", () => {
+test("el perfil muestra las sesiones vigentes de Better Auth y sólo acepta el contexto de un proxy verificado", async () => {
   const dir = mkdtempSync(join(tmpdir(), "sesiones-3f-"));
   process.env.EMPLEO_DATA_DIR = dir;
-  const password = (process.env.ADMIN_PASSWORD =
-    "secret-for-session-inventory-tests");
-  process.env.ADMIN_USERNAME = "operadora";
+  const auth = configureTestAuth(
+    "operadora",
+    "secret-for-session-inventory-tests",
+  );
   const secret = (process.env.ADMIN_SESSION_PROXY_SECRET =
     "confidencial-para-el-proxy-de-prueba");
   const headers = new Headers({
+    origin: auth.origin,
     "user-agent": "Mozilla/5.0 (iPhone) CriOS/123",
     "x-forwarded-for": "203.0.113.5",
     "x-empleo-client-ip": "192.0.2.6",
@@ -37,63 +37,43 @@ test("el perfil aísla cuentas y credenciales, adopta sesiones verificadas y con
     location: null,
   });
   headers.set("x-empleo-proxy-key", secret);
-  const context = sessionContext(headers);
-  assert.equal(context.ip, "192.0.2.6");
-  headers.set("x-empleo-client-ip", "192.0.2.2, 192.0.2.3");
-  assert.equal(sessionContext(headers).ip, null);
-  assert.equal(deviceLabel(context.agent), "Chrome · iOS");
-  const now = Date.now();
-  const database = db();
+  assert.equal(sessionContext(headers).ip, "192.0.2.6");
+  const malformed = new Headers(headers);
+  malformed.set("x-empleo-client-ip", "192.0.2.2, 192.0.2.3");
+  assert.equal(sessionContext(malformed).ip, null);
+
+  const database = prepareTestDatabase();
   try {
-    const first = login("operadora", password, now, context)!;
-    const legacy = "a".repeat(64);
-    database.$client
-      .prepare("INSERT INTO admin_sessions(token_hash,expires) VALUES(?,?)")
-      .run(adminSessionKey(legacy)!, now - 1000 + sessionSeconds * 1000);
-    assert.equal(browserSessionInventory(first, now)!.sessions.length, 1);
-    assert.ok(isSessionValid(legacy, now));
-    const second = login("operadora", password, now + 1)!;
-    const inventory = browserSessionInventory(first, now + 60001)!;
-    assert.equal(inventory.sessions.length, 3);
-    assert.equal(inventory.sessions[0].location, "Buenos Aires");
-    assert.equal(inventory.sessions[0].lastSeen, now + 60001);
+    const firstCookie = await auth.signIn();
+    headers.set("cookie", firstCookie);
+    const first = await adminAccess(headers);
+    assert.equal(first.status, 200);
+    const current = await getAuth()!.api.getSession({ headers });
+    assert.ok(current);
+    recordBrowserSession(current.session.token, headers);
+
+    const secondCookie = await auth.signIn();
+    const second = await adminAccess(
+      new Headers({ cookie: secondCookie, origin: auth.origin }),
+    );
+    assert.equal(second.status, 200);
+    const inventory = browserSessions(first.admin);
+    assert.equal(inventory.sessions.length, 2);
+    assert.ok(inventory.lastLogin);
     assert.equal(inventory.sessions.filter((row) => row.current).length, 1);
-    assert.equal(
-      inventory.sessions.find((row) => row.loginAt === now - 1000)?.ip,
-      null,
-    );
-    revokeSession(second);
-    assert.equal(browserSessionInventory(second, now + 60002), null);
-    assert.equal(
-      browserSessionInventory(first, now + 60002)?.lastLogin,
-      now + 1,
-    );
-    assert.equal(
-      browserSessionInventory(first, now + 60002)?.sessions.length,
-      2,
-    );
-    assert.equal(
-      browserSessionInventory(first, now + sessionSeconds * 1000),
-      null,
-    );
-    process.env.ADMIN_USERNAME = "otra";
-    const other = login("otra", password, now + 60002)!;
-    assert.equal(
-      browserSessionInventory(other, now + 60002)?.sessions.length,
-      1,
-    );
-    process.env.ADMIN_USERNAME = "operadora";
-    process.env.ADMIN_PASSWORD = password + "-rotada";
-    const rotated = login(
-      "operadora",
-      process.env.ADMIN_PASSWORD,
-      now + 60003,
-    )!;
-    assert.equal(browserSessionInventory(first, now + 60003), null);
-    assert.equal(
-      browserSessionInventory(rotated, now + 60003)?.sessions.length,
-      1,
-    );
+    assert.equal(inventory.sessions[0].device, "Chrome · iOS");
+    assert.equal(inventory.sessions[0].ip, "192.0.2.6");
+    assert.equal(inventory.sessions[0].location, "Buenos Aires");
+
+    await auth.signOut(secondCookie);
+    assert.equal(browserSessions(first.admin).sessions.length, 1);
+    database
+      .update(authSchema.session)
+      .set({ expiresAt: new Date(0) })
+      .where(eq(authSchema.session.id, first.admin.sessionId))
+      .run();
+    assert.equal(browserSessions(first.admin).sessions.length, 0);
+    assert.equal((await adminAccess(headers)).status, 401);
   } finally {
     database.$client.close();
     rmSync(dir, { recursive: true, force: true });

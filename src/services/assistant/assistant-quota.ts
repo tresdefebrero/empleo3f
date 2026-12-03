@@ -1,14 +1,11 @@
 import { windowMs, limit } from "@/constants/assistant/quota";
 
 import { and, count, eq, gt, lte, min, sql } from "drizzle-orm";
-import { assistantQueryTimes, assistantVisitors } from "@/lib/data/schema";
-import type { Database } from "@/lib/data/database";
+import { assistantQueryTimes } from "@/services/assistant/schema/query-time";
+import { assistantVisitors } from "@/services/assistant/schema/visitor";
+import type { Database } from "@/services/database/connection";
 
-export function setupAssistantQuota(database: Database, now: number) {
-  database.$client
-    .exec(`CREATE TABLE IF NOT EXISTS assistant_query_times(visitor_id TEXT NOT NULL,asked_at INTEGER NOT NULL);
-    CREATE INDEX IF NOT EXISTS assistant_query_window ON assistant_query_times(visitor_id,asked_at);
-    CREATE INDEX IF NOT EXISTS assistant_query_expiry ON assistant_query_times(asked_at);`);
+export function pruneAssistantQuota(database: Database, now: number) {
   database
     .delete(assistantQueryTimes)
     .where(lte(assistantQueryTimes.asked_at, now - windowMs))

@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { db } from "../src/lib/data/db";
+import { db } from "@/services/database/connection";
 import { deliverQueuedMail } from "../src/services/mail/mail-worker";
 
 async function run() {

@@ -1,14 +1,13 @@
 import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
-import { auditMutation } from "@/lib/admin/admin-audit";
+import { auditMutation } from "@/services/audit/admin-audit";
 import { applyAdminBatch } from "@/lib/admin/admin-bulk";
+import { db } from "@/services/database/connection";
 import {
-  db,
   deleteJob,
-  getAdminJobDetails,
-  listAdminJobs,
   saveJobWithResult,
   setJobPublication,
-} from "@/lib/data/db";
+} from "@/services/offers/writes";
+import { getAdminJobDetails, listAdminJobs } from "@/services/offers/queries";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { offerBatch } from "@/schemas/mcp/offers/batch";
 import { offerCreate } from "@/schemas/mcp/offers/create";

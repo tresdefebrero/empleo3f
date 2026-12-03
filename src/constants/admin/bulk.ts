@@ -1,4 +1,4 @@
-import { type JobStateChange } from "@/lib/data/db";
+import { type JobStateChange } from "@/services/offers/writes";
 
 export const changes = {
   publish: { publication: "published", from: "draft" },

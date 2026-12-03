@@ -1,10 +1,11 @@
 import { apiData, apiError } from "@/lib/api/response";
 import { crossSite } from "@/lib/api/request";
-import { retryAfter } from "@/lib/api/rate-limit";
+import { retryAfter } from "@/services/rate-limits/requests";
 import { applicationReceipt } from "@/schemas/applications/receipt";
 import { idParams } from "@/schemas/shared/record-params";
 import { apiTranslator } from "@/i18n/messages";
-import { jobDetails, saveApplication } from "@/lib/data/db";
+import { jobDetails } from "@/services/offers/queries";
+import { saveApplication } from "@/services/applications/writes";
 import {
   FormError,
   parseApplicant,

@@ -1,5 +1,5 @@
 "use server";
-import { auditMutation } from "@/lib/admin/admin-audit";
+import { auditMutation } from "@/services/audit/admin-audit";
 
 import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
 import { getTranslations } from "next-intl/server";
@@ -7,7 +7,7 @@ import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { applyAdminBatch, type BatchResult } from "@/lib/admin/admin-bulk";
 import type { BatchEntry } from "@/schemas/admin/batch-entry";
-import { db } from "@/lib/data/db";
+import { db } from "@/services/database/connection";
 
 export async function bulkAdminAction(
   kind: "offers" | "proposals",

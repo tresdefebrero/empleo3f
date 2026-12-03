@@ -24,9 +24,9 @@ import {
   TableEmptyRow,
 } from "@/components/ui/DataTable";
 
-import { listAdminSubscribers } from "@/lib/admin/admin-subscribers";
+import { listAdminSubscribers } from "@/services/subscriptions/admin-subscribers";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { db } from "@/lib/data/db";
+import { db } from "@/services/database/connection";
 import { readNewsletterFrequency } from "@/services/subscriptions/subscriptions";
 import { FrequencySettings } from "./frequency-form";
 

@@ -6,7 +6,7 @@ import {
   issueAdminMcpToken,
   issueMcpToken,
   revokeMcpToken,
-} from "@/lib/mcp/mcp-tokens";
+} from "@/services/mcp/credentials";
 import { credentialForm } from "@/schemas/mcp/credential-form";
 import { credentialId } from "@/schemas/mcp/credential-id";
 

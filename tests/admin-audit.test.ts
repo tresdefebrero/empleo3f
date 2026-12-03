@@ -1,35 +1,27 @@
-import { login } from "../src/lib/auth/admin-auth";
+import { adminAccess } from "../src/lib/auth/session";
+import { configureTestAuth } from "./fixtures/auth";
 import {
   readApplicationCv,
   setApplicationReview,
-} from "../src/lib/applications/application-inspection";
+} from "../src/services/applications/inspection";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { auditMutation } from "../src/lib/admin/admin-audit";
-import {
-  db,
-  saveJob,
-  deleteJob,
-  setApplicationDismissed,
-} from "../src/lib/data/db";
+import { auditMutation } from "../src/services/audit/admin-audit";
+import { prepareTestDatabase } from "./fixtures/database";
+import { saveJob, deleteJob } from "../src/services/offers/writes";
+import { setApplicationDismissed } from "../src/services/applications/writes";
 import { applyAdminBatch } from "../src/lib/admin/admin-bulk";
-import {
-  setupApplicationEmail,
-  queueApplicationEmail,
-} from "../src/services/applications/application-email";
-import {
-  setupMail,
-  setNewsletterFrequency,
-} from "../src/services/subscriptions/subscriptions";
+import { queueApplicationEmail } from "../src/services/applications/application-email";
+import { setNewsletterFrequency } from "../src/services/subscriptions/subscriptions";
 import { reviewProposal } from "../src/services/proposals/proposals";
 
-test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin duplicados ni datos de postulantes", (t) => {
+test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin duplicados ni datos de postulantes", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "empleo-audit-"));
   process.env.EMPLEO_DATA_DIR = root;
-  const d = db();
+  const d = prepareTestDatabase();
   t.after(() => {
     d.$client.close();
     rmSync(root, { recursive: true, force: true });
@@ -94,17 +86,19 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
       "INSERT INTO applications(id,job_id,job_key,job_title,name,email,phone,answers,cv) VALUES('app',?,?,'Puesto','Nombre personal','persona@example.test','telefono privado','respuestas privadas',X'1234')",
     )
     .run(id, id);
-  process.env.ADMIN_USERNAME = "operadora";
-  process.env.ADMIN_PASSWORD = "clave-de-prueba-local";
-  const session = login("operadora", process.env.ADMIN_PASSWORD)!;
-  readApplicationCv("app", session);
-  setApplicationReview("app", session, true);
-  setApplicationReview("app", session, true);
+  const auth = configureTestAuth("operadora", "clave-de-prueba-local");
+  const cookie = await auth.signIn();
+  const access = await adminAccess(
+    new Headers({ cookie, origin: auth.origin }),
+  );
+  assert.equal(access.status, 200);
+  readApplicationCv("app", access.admin);
+  setApplicationReview("app", access.admin, true);
+  setApplicationReview("app", access.admin, true);
   assert.equal(events("application.review").length, 1);
   audit("application.dismiss", () => setApplicationDismissed(id, "app", true));
   audit("application.dismiss", () => setApplicationDismissed(id, "app", true));
   assert.equal(events("application.dismiss").length, 1);
-  setupApplicationEmail(d);
   const mail = {
     to: "destino@example.test",
     requestId: "17b79565-3ef6-47cd-82ea-685044512b62",
@@ -121,7 +115,6 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
     reviewProposal("p", "approved", "nota privada", d),
   );
   assert.equal(events("proposal.approve").length, 1);
-  setupMail(d);
   audit("newsletter.frequency", () => setNewsletterFrequency(d, "weekly"));
   audit("newsletter.frequency", () => setNewsletterFrequency(d, "weekly"));
   assert.equal(events("newsletter.frequency").length, 1);
@@ -138,7 +131,13 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
   d.$client.exec(
     "CREATE TEMP TRIGGER block_history BEFORE INSERT ON admin_audit WHEN NEW.action='rejected' BEGIN SELECT RAISE(ABORT,'fail'); END;",
   );
-  assert.throws(() => audit("rejected", () => deleteJob(id, 2)), (error: unknown) => error instanceof Error && error.cause instanceof Error && error.cause.message.includes("fail"));
+  assert.throws(
+    () => audit("rejected", () => deleteJob(id, 2)),
+    (error: unknown) =>
+      error instanceof Error &&
+      error.cause instanceof Error &&
+      error.cause.message.includes("fail"),
+  );
   assert(d.$client.prepare("SELECT id FROM jobs WHERE id=?").get(id));
   audit("job.delete", () => deleteJob(id, 2));
   const deleted = events("job.delete");

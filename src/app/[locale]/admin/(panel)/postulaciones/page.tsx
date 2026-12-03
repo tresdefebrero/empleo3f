@@ -1,21 +1,14 @@
-import { adminApplicationPageSize } from "@/constants/pagination";
 import { applicationSortColumns } from "@/constants/admin/sort";
 
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
-import { and, count, isNull, isNotNull, sql } from "drizzle-orm";
 import { Button } from "@/components/ui/Controls";
 import {
   SortableTableHeader,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
-import {
-  tableSort,
-  tableUrl,
-  sqlOrder,
-  type SortQuery,
-} from "@/lib/admin/admin-sort";
+import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import {
@@ -29,8 +22,7 @@ import {
 } from "@/components/ui/DataTable";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { db } from "@/lib/data/db";
-import { applications } from "@/lib/data/schema";
+import { listAdminApplications } from "@/services/applications/queries";
 import { ApplicationReview } from "./application-review";
 
 export default async function Applications({
@@ -46,7 +38,6 @@ export default async function Applications({
   >;
 }) {
   await requireAdmin();
-  const database = db();
   const raw = await searchParams;
   const q = typeof raw.q === "string" ? raw.q : "",
     oferta = typeof raw.oferta === "string" ? raw.oferta : "",
@@ -57,44 +48,13 @@ export default async function Applications({
   const sort = tableSort(raw, applicationSortColumns, "fecha", "desc");
   const base = "/admin/postulaciones";
   const sortFilters = { q, oferta, estado };
-  const query = "%" + q.trim().replace(/[\\%_]/g, "\\$&") + "%";
-  const review =
-    estado === "nuevas"
-      ? and(isNull(applications.reviewed_at), isNull(applications.dismissed_at))
-      : estado === "descartadas"
-        ? isNotNull(applications.dismissed_at)
-        : undefined;
-  const filter = and(
-    review,
-    sql`
-    (${oferta}='' OR ${applications.job_key}=${oferta})
-      AND (${applications.name} LIKE ${query} ESCAPE '\\' OR ${applications.email} LIKE ${query} ESCAPE '\\')
-  `,
-  );
-  const total =
-    database.select({ n: count() }).from(applications).where(filter).get()?.n ??
-    0;
-  const pages = Math.max(1, Math.ceil(total / adminApplicationPageSize));
-  const page = Math.min(pages, Math.max(1, Math.floor(Number(pagina) || 1)));
-  const results = database
-    .select({
-      id: applications.id,
-      job_title: applications.job_title,
-      name: applications.name,
-      email: applications.email,
-      phone: applications.phone,
-      created_at: applications.created_at,
-      reviewed_at: applications.reviewed_at,
-      dismissed_at: applications.dismissed_at,
-    })
-    .from(applications)
-    .where(filter)
-    .orderBy(sql.raw(sqlOrder(applicationSortColumns, sort, "rowid DESC")))
-    .limit(adminApplicationPageSize)
-    .offset((page - 1) * adminApplicationPageSize)
-    .all();
-  const options = database.all(sql`SELECT id AS key,title FROM jobs UNION ALL
-    SELECT job_key AS key,MAX(job_title)||' (eliminada)' AS title FROM applications WHERE job_id IS NULL GROUP BY job_key ORDER BY title`);
+  const { total, page, pages, results, options } = listAdminApplications({
+    q,
+    estado,
+    oferta,
+    pagina,
+    sort,
+  });
   const pageHref = (n: number) => tableUrl(base, sortFilters, sort, n);
   return (
     <>

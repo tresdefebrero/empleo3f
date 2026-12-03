@@ -1,6 +1,6 @@
 # Base SQLite, copias y recuperación
 
-La base persistente en `/var/lib/empleo3f/empleo.sqlite` usa WAL. Una copia del archivo principal aislado puede omitir escrituras todavía presentes en el WAL. La API de respaldo produce una instantánea consistente mientras el servicio sigue recibiendo postulaciones.
+La base persistente usa WAL y está en `<EMPLEO_DATA_DIR>/empleo.sqlite`. El ejemplo toma la copia de la instalación anterior en `/var/lib/empleo3f/empleo.sqlite`. Ajustá el origen a `EMPLEO_DATA_DIR` de la revisión activa. Una copia del archivo principal aislado puede omitir escrituras todavía presentes en el WAL. La API de respaldo produce una instantánea consistente mientras el servicio sigue recibiendo postulaciones.
 
 ## Crear una copia
 

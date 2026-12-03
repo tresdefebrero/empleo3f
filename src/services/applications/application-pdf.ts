@@ -1,8 +1,9 @@
 import { navy, teal, ink, muted, margin } from "@/constants/pdf";
 
 import { desc, eq, sql } from "drizzle-orm";
-import { applications, jobs } from "@/lib/data/schema";
-import type { Database } from "@/lib/data/database";
+import { applications } from "@/services/applications/schema/application";
+import { jobs } from "@/services/offers/schema/offer";
+import type { Database } from "@/services/database/connection";
 import { join } from "node:path";
 import PDFKit from "pdfkit";
 import { PDFDocument, PDFName } from "pdf-lib";

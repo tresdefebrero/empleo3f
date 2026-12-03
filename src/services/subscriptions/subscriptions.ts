@@ -19,62 +19,38 @@ import {
   sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import {
-  jobPublications,
-  jobs,
-  localMail,
-  localMailReports,
-  mailOutbox,
-  newsletterSchedule,
-  subscriberPreferences,
-  subscribers,
-} from "@/lib/data/schema";
-import { transaction } from "@/lib/data/sqlite-transaction";
+import { jobPublications } from "@/services/offers/schema/publication";
+import { jobs } from "@/services/offers/schema/offer";
+import { localMail } from "@/services/mail/schema/local-message";
+import { localMailReports } from "@/services/mail/schema/local-report";
+import { mailOutbox } from "@/services/subscriptions/schema/outbox";
+import { newsletterSchedule } from "@/services/subscriptions/schema/newsletter-schedule";
+import { subscriberPreferences } from "@/services/subscriptions/schema/preferences";
+import { subscribers } from "@/services/subscriptions/schema/subscriber";
+import { transaction } from "@/services/database/transaction";
 import { newsletterMessage } from "@/services/mail/templates/newsletter-message";
 import { deliverWithSendmail } from "@/services/mail/sendmail";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { sectorName } from "@/lib/offers/job-sectors";
-import type { Database } from "@/lib/data/database";
+import type { Database } from "@/services/database/connection";
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const token = () => randomBytes(32).toString("hex");
 
-const registered = new WeakSet<Database>();
-export function setupMail(database: Database) {
-  if (registered.has(database)) return;
-  database.$client.exec(`CREATE TABLE IF NOT EXISTS subscribers (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT NOT NULL UNIQUE,verified INTEGER NOT NULL DEFAULT 0,
-    confirmation TEXT,requested_at INTEGER NOT NULL,unsubscribe TEXT NOT NULL,after_publication INTEGER NOT NULL DEFAULT 0);
-    CREATE TABLE IF NOT EXISTS subscriber_preferences (
-      subscriber INTEGER PRIMARY KEY REFERENCES subscribers(id) ON DELETE CASCADE,
-      active TEXT NOT NULL DEFAULT '[]', pending TEXT NOT NULL DEFAULT '[]');
-    CREATE TABLE IF NOT EXISTS mail_outbox (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,subscriber INTEGER REFERENCES subscribers(id) ON DELETE CASCADE,
-    kind TEXT NOT NULL,event INTEGER NOT NULL,secret TEXT,available INTEGER NOT NULL DEFAULT 0,attempts INTEGER NOT NULL DEFAULT 0,
-    lease TEXT,sent INTEGER NOT NULL DEFAULT 0,UNIQUE(subscriber,kind,event));
-    CREATE TABLE IF NOT EXISTS local_mail (id TEXT PRIMARY KEY,recipient TEXT,subject TEXT,body TEXT);`);
+const registeredConnections = new WeakSet<Database["$client"]>();
+function registerEmploymentSector(database: Database) {
+  if (registeredConnections.has(database.$client)) return;
   database.$client.function(
     "employment_sector",
     { deterministic: true },
     (title) => sectorName(String(title)),
   );
-  transaction(database, () => {
-    database.$client.exec(`CREATE TABLE IF NOT EXISTS newsletter_schedule(
-      id INTEGER PRIMARY KEY CHECK(id=1), frequency TEXT NOT NULL CHECK(frequency IN ('daily','weekly')), last_slot INTEGER NOT NULL);
-      CREATE INDEX IF NOT EXISTS digest_publication_cutoff ON job_publications(created_at,id);`);
-    database
-      .insert(newsletterSchedule)
-      .values({ id: 1, frequency: "daily", last_slot: 0 })
-      .onConflictDoNothing({ target: newsletterSchedule.id })
-      .run();
-  });
-  registered.add(database);
+  registeredConnections.add(database.$client);
 }
 
 export type NewsletterFrequency = "daily" | "weekly";
 export function readNewsletterFrequency(
   database: Database,
 ): NewsletterFrequency {
-  setupMail(database);
   return database
     .select({ frequency: newsletterSchedule.frequency })
     .from(newsletterSchedule)
@@ -87,7 +63,6 @@ export function setNewsletterFrequency(
 ) {
   if (frequency !== "daily" && frequency !== "weekly")
     throw Error("Frecuencia inválida.");
-  setupMail(database);
   return (
     database
       .update(newsletterSchedule)
@@ -271,7 +246,6 @@ export function subscribe(
   )
     throw Error("Seleccioná un sector válido.");
   const selection = JSON.stringify([...new Set(categories)].sort());
-  setupMail(database);
   transaction(database, () => {
     const existing = subscriberSelection(database)
       .where(eq(subscribers.email, email))
@@ -318,7 +292,6 @@ export function subscribe(
   });
 }
 export function confirm(database: Database, value: string, now = Date.now()) {
-  setupMail(database);
   return transaction(database, () => {
     const sub = database
       .select({ id: subscribers.id, verified: subscribers.verified })
@@ -353,7 +326,6 @@ export function confirm(database: Database, value: string, now = Date.now()) {
   });
 }
 export function unsubscribe(database: Database, value: string) {
-  setupMail(database);
   return (
     database
       .delete(subscribers)
@@ -378,9 +350,6 @@ export function mailDelivery(database: Database): Delivery {
       if (process.env.NODE_ENV === "production")
         throw Error("El correo local requiere un entorno de desarrollo.");
       if (message.report) {
-        database.$client.exec(
-          "CREATE TABLE IF NOT EXISTS local_mail_reports (id TEXT PRIMARY KEY, html TEXT NOT NULL, pdf BLOB NOT NULL)",
-        );
         database
           .insert(localMailReports)
           .values({ id, html: message.html ?? "", pdf: message.report })
@@ -437,6 +406,7 @@ function digestOffers(
   active: string,
   batch: { start: number; end: number; carried?: number[] },
 ) {
+  registerEmploymentSector(database);
   const latest = alias(jobPublications, "latest");
   const latestPublication = database
     .select({ id: sql<number>`max(${latest.id})` })
@@ -481,7 +451,6 @@ export async function drain(
   now = Date.now(),
   limit = 50,
 ) {
-  setupMail(database);
   const base = appBase();
   const send = deliver ?? mailDelivery(database);
   enqueue(database, now);

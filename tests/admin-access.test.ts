@@ -4,13 +4,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
-import { adminCookie } from "@/constants/admin/session";
-import {
-  authenticatedAdmin,
-  login,
-} from "../src/lib/auth/admin-auth";
 import { configureTestAuth } from "./fixtures/auth";
-import { db, listAdminJobs } from "../src/lib/data/db";
+import { prepareTestDatabase } from "./fixtures/database";
+import { listAdminJobs } from "../src/services/offers/queries";
 import { GET as cv } from "../src/app/api/admin/cv/[id]/route";
 import { GET as pdf } from "../src/app/api/admin/postulaciones/[id]/pdf/route";
 import { GET as allPdf } from "../src/app/api/admin/ofertas/[id]/pdf/route";
@@ -21,11 +17,8 @@ test("Los accesos y descargas conservan sus controles de sesión sin generar his
   const actor = "equipo-qa";
   const password = "una-clave-de-prueba-larga";
   const auth = configureTestAuth(actor, password);
-  const database = db();
+  const database = prepareTestDatabase();
   try {
-    assert.equal(login("privado@example.test", password), null);
-    const token = login(actor, password)!;
-    assert.equal(authenticatedAdmin(token), actor);
     const { origin } = auth;
     const cookie = await auth.signIn();
     const job = listAdminJobs()[0];
@@ -50,7 +43,15 @@ test("Los accesos y descargas conservan sus controles de sesión sin generar his
     assert.equal((await cv(req(), ctx("qa-id"))).status, 200);
     assert.equal((await pdf(req(), ctx("qa-id"))).status, 200);
     assert.equal((await allPdf(req(), ctx(job.id))).status, 200);
-    assert.equal((await cv(req({ cookie: adminCookie + "=" + token }), ctx("qa-id"))).status, 401);
+    assert.equal(
+      (
+        await cv(
+          req({ cookie: "empleo_admin_session=" + "a".repeat(64) }),
+          ctx("qa-id"),
+        )
+      ).status,
+      401,
+    );
     await auth.signOut(cookie);
     await auth.signOut(cookie);
     assert.equal((await cv(req(), ctx("qa-id"))).status, 401);

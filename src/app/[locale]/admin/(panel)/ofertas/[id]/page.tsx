@@ -3,7 +3,7 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { notFound } from "next/navigation";
-import { getAdminJobDetails } from "@/lib/data/db";
+import { getAdminJobDetails } from "@/services/offers/queries";
 import { requireAdmin } from "@/lib/auth/admin-session";
 
 import { Editor } from "../editor";

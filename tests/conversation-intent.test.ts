@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { drizzle } from "drizzle-orm/node-sqlite";
+import { migrateDatabase } from "@/services/database/migrate";
 import { ask } from "../src/services/assistant/assistant";
 import { visitor } from "../src/services/assistant/identity";
 import type { PriorTurn } from "../src/lib/assistant/assistant-context";
@@ -8,6 +9,7 @@ import type { Job } from "../src/lib/offers/job-model";
 
 test("Contacto, conversación y referencias usan sólo fichas públicas actuales", async (t) => {
   const db = drizzle(":memory:");
+  migrateDatabase(db);
   t.after(() => db.$client.close());
   const job: Job = {
     id: "45",

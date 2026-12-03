@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { drizzle } from "drizzle-orm/node-sqlite";
+import { migrateDatabase } from "@/services/database/migrate";
 import { ask } from "../src/services/assistant/assistant";
 import { suggestions } from "@/constants/assistant/questions";
 import { visitor } from "../src/services/assistant/identity";
@@ -9,9 +10,7 @@ import type { Job } from "../src/lib/offers/job-model";
 
 function fixture() {
   const database = drizzle(":memory:");
-  database.$client.exec(
-    "PRAGMA foreign_keys=ON; CREATE TABLE jobs(id TEXT PRIMARY KEY,title TEXT,status TEXT,publication TEXT DEFAULT 'published'); CREATE TABLE job_publications(id INTEGER PRIMARY KEY,job_id TEXT,title TEXT);",
-  );
+  migrateDatabase(database);
   return database;
 }
 test("Las sugerencias son ilimitadas y cada cookie anónima conserva su cuota en el servidor", async () => {

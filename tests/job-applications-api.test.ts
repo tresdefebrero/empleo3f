@@ -4,9 +4,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
-import { db, listAdminJobs } from "../src/lib/data/db";
-import { getAuth } from "../src/lib/auth/config";
-import { bootstrapAdmin } from "../src/lib/auth/bootstrap";
+import { prepareTestDatabase } from "./fixtures/database";
+import { listAdminJobs } from "../src/services/offers/queries";
+import { getAuth } from "@/services/auth/config";
+import { bootstrapAdmin } from "@/services/auth/bootstrap";
 import {
   GET,
   POST,
@@ -19,7 +20,7 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
   process.env.ADMIN_PASSWORD = "local-credencial-de-prueba";
   process.env.BETTER_AUTH_SECRET = "local-secret-for-private-api-tests-only";
   process.env.APP_BASE_URL = "https://empleo.example.test";
-  const database = db();
+  const database = prepareTestDatabase();
   try {
     const [one, two] = listAdminJobs();
     const insert = database.$client.prepare(

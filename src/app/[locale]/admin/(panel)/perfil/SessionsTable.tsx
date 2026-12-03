@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/DataTable";
 
-import { browserSessions } from "@/lib/auth/session";
+import { browserSessions } from "@/services/auth/sessions";
 import { requireAdminIdentity } from "@/lib/auth/admin-session";
 
 function Moment({ value }: { value: number }) {

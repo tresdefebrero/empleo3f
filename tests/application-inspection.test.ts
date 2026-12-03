@@ -4,8 +4,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
-import { db } from "../src/lib/data/db";
+import { count, eq, sql } from "drizzle-orm";
+import { authCvReceipts } from "@/services/applications/schema/auth-cv-receipt";
+import { adminAudit } from "@/services/audit/schema/event";
+import { applications } from "@/services/applications/schema/application";
 import { configureTestAuth } from "./fixtures/auth";
+import { prepareTestDatabase } from "./fixtures/database";
 import { GET, POST } from "../src/app/api/admin/postulaciones/[id]/route";
 import { GET as cv } from "../src/app/api/admin/cv/[id]/route";
 
@@ -13,7 +17,7 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
   const dir = mkdtempSync(join(tmpdir(), "empleo-inspection-"));
   process.env.EMPLEO_DATA_DIR = dir;
   const auth = configureTestAuth("operadora", "credencial-aislada");
-  const d = db();
+  const d = prepareTestDatabase();
   t.after(() => {
     d.$client.close();
     rmSync(dir, { recursive: true, force: true });
@@ -24,16 +28,18 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
     { label: "Disponibilidad", answer: ["mañana"] },
   ];
   for (const id of ["uno", "dos", "sinCV"])
-    d.$client
-      .prepare(
-        "INSERT INTO applications(id,job_key,job_title,name,email,phone,answers,cv) VALUES(?,'oferta','Puesto','Nombre',?,'abc',?,?)",
-      )
-      .run(
+    d.insert(applications)
+      .values({
         id,
-        id + "@example.test",
-        JSON.stringify(answers),
-        Buffer.from(id === "sinCV" ? "" : "%PDF-archivo"),
-      );
+        job_key: "oferta",
+        job_title: "Puesto",
+        name: "Nombre",
+        email: id + "@example.test",
+        phone: "abc",
+        answers: JSON.stringify(answers),
+        cv: Buffer.from(id === "sinCV" ? "" : "%PDF-archivo"),
+      })
+      .run();
   const session = await auth.signIn();
   const other = await auth.signIn();
   const { origin } = auth;
@@ -107,26 +113,24 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
     (await (await set("uno", session, false)).json()).reviewedAt,
     null,
   );
-  d.$client
-    .prepare(
-      "UPDATE applications SET dismissed_at=CURRENT_TIMESTAMP WHERE id='uno'",
-    )
+  d.update(applications)
+    .set({ dismissed_at: sql`CURRENT_TIMESTAMP` })
+    .where(eq(applications.id, "uno"))
     .run();
   assert.equal((await set("uno", session, true)).status, 409);
   assert.deepEqual(
-    d.$client
-      .prepare(
-        "SELECT action FROM admin_audit WHERE entity_id='uno' ORDER BY id",
-      )
+    d.select({ action: adminAudit.action })
+      .from(adminAudit)
+      .where(eq(adminAudit.entity_id, "uno"))
+      .orderBy(adminAudit.id)
       .all()
-      .map((r) => r.action),
+      .map((row) => row.action),
     ["application.review", "application.unreview"],
   );
   await auth.signOut(session);
   assert.equal((await set("uno", session, false)).status, 401);
   assert.equal(
-    d.$client.prepare("SELECT COUNT(*) n FROM auth_cv_receipts").get()!
-      .n,
+    d.select({ total: count() }).from(authCvReceipts).get()?.total,
     0,
   );
 });

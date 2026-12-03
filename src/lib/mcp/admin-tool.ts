@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { isActiveMcpAdmin, type McpAdminIdentity } from "./mcp-tokens";
+import { isActiveMcpAdmin, type McpAdminIdentity } from "@/services/mcp/credentials";
 import {
   McpOperationError,
   toolFailure,

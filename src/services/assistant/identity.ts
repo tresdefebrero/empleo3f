@@ -2,19 +2,15 @@ import { visitorSeconds } from "@/constants/assistant/quota";
 
 export { visitorSeconds } from "@/constants/assistant/quota";
 import { eq, lte, sql } from "drizzle-orm";
-import { assistantVisitors } from "@/lib/data/schema";
-import { quotaStatus, setupAssistantQuota } from "./assistant-quota";
+import { assistantVisitors } from "@/services/assistant/schema/visitor";
+import { quotaStatus, pruneAssistantQuota } from "./assistant-quota";
 import { createHash, randomBytes } from "node:crypto";
-import type { Database } from "@/lib/data/database";
+import type { Database } from "@/services/database/connection";
 
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 export function visitor(database: Database, cookie?: string, now = Date.now()) {
-  database.$client
-    .exec(`CREATE TABLE IF NOT EXISTS assistant_visitors(token_hash TEXT PRIMARY KEY,used INTEGER NOT NULL DEFAULT 0,expires INTEGER NOT NULL);
-    CREATE INDEX IF NOT EXISTS assistant_visitor_expiry ON assistant_visitors(expires);
-    CREATE TABLE IF NOT EXISTS assistant_answers(key TEXT PRIMARY KEY,answer TEXT NOT NULL);`);
-  setupAssistantQuota(database, now);
+  pruneAssistantQuota(database, now);
   database
     .delete(assistantVisitors)
     .where(lte(assistantVisitors.expires, now))

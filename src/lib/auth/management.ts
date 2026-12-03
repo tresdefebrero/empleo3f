@@ -1,4 +1,4 @@
-import { getAuth } from "./config";
+import { getAuth } from "@/services/auth/config";
 import { adminAccess } from "./session";
 import { accountSchema } from "@/schemas/auth/account";
 import { setRoleSchema } from "@/schemas/auth/role-change";

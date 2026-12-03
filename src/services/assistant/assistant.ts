@@ -7,11 +7,11 @@ import {
 import { suggestions } from "@/constants/assistant/questions";
 
 import { eq, sql } from "drizzle-orm";
-import { assistantAnswers } from "@/lib/data/schema";
+import { assistantAnswers } from "@/services/assistant/schema/answer";
 import { reserveQuestion, quotaStatus } from "./assistant-quota";
 import { createHash } from "node:crypto";
 import { canShareAssistantText } from "@/lib/assistant/assistant-context";
-import type { Database } from "@/lib/data/database";
+import type { Database } from "@/services/database/connection";
 import { directoryFacts } from "@/lib/offers/directory-facts";
 import { sectorName } from "@/lib/offers/job-sectors";
 import type { Job } from "@/lib/offers/job-model";

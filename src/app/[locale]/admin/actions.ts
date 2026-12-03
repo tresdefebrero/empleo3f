@@ -1,5 +1,5 @@
 "use server";
-import { auditMutation } from "@/lib/admin/admin-audit";
+import { auditMutation } from "@/services/audit/admin-audit";
 import { type actionNotices } from "@/constants/admin/notices";
 import { withNotice } from "@/lib/admin/admin-notices";
 import { adminLanding } from "@/lib/admin/admin-landing";
@@ -10,17 +10,17 @@ import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { OfferMutationError } from "@/lib/offers/offer-mutation-error";
 import type { ZodIssue } from "zod";
-import { signInWithPassword, signOutBrowser } from "@/lib/auth/login";
+import { signInWithPassword, signOutBrowser } from "@/services/auth/login";
 import { loginSchema } from "@/schemas/auth/login";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { validateOfferDetails } from "@/lib/offers/offer-details";
+import { db } from "@/services/database/connection";
 import {
-  db,
   deleteJob,
-  getAdminJobDetails,
   saveJobWithResult,
   setJobPublication,
-} from "@/lib/data/db";
+} from "@/services/offers/writes";
+import { getAdminJobDetails } from "@/services/offers/queries";
 import { jobSchema } from "@/schemas/offers/input";
 
 export async function signIn(_previous: string, form: FormData) {

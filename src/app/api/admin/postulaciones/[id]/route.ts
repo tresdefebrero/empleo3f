@@ -1,7 +1,7 @@
 import {
   applicationDetail,
   setApplicationReview,
-} from "@/lib/applications/application-inspection";
+} from "@/services/applications/inspection";
 import { authorizeAdmin } from "@/lib/api/admin";
 import { readJson } from "@/lib/api/request";
 import { apiData, apiError } from "@/lib/api/response";

@@ -1,5 +1,5 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { authenticateMcpToken } from "@/lib/mcp/mcp-tokens";
+import { authenticateMcpToken } from "@/services/mcp/credentials";
 import { mcpAdminIdentity } from "@/schemas/mcp/identity";
 import { createPortalMcp } from "./catalog";
 export const runtime = "nodejs";

@@ -4,7 +4,9 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db, listJobs } from "../src/lib/data/db";
+import { db } from "@/services/database/connection";
+import { prepareTestDatabase } from "./fixtures/database";
+import { listJobs } from "../src/services/offers/queries";
 import {
   getProposal,
   confirmProposal,
@@ -19,6 +21,7 @@ import { POST } from "../src/app/api/propuestas/route";
 
 const dir = mkdtempSync(join(tmpdir(), "empleo-propuestas-"));
 process.env.EMPLEO_DATA_DIR = dir;
+prepareTestDatabase();
 after(() => {
   db().$client.close();
   rmSync(dir, { recursive: true, force: true });

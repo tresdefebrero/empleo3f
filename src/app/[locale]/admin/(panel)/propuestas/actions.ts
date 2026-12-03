@@ -1,10 +1,10 @@
 "use server";
 import { getLocale } from "next-intl/server";
 import { proposalReview } from "@/schemas/proposals/review-request";
-import { auditMutation } from "@/lib/admin/admin-audit";
+import { auditMutation } from "@/services/audit/admin-audit";
 import { withNotice } from "@/lib/admin/admin-notices";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { db } from "@/lib/data/db";
+import { db } from "@/services/database/connection";
 import { reviewProposal } from "@/services/proposals/proposals";
 import { redirect } from "@/i18n/navigation";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";

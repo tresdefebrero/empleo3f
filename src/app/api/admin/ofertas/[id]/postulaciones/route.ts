@@ -1,12 +1,10 @@
-import { auditMutation } from "@/lib/admin/admin-audit";
+import { auditMutation } from "@/services/audit/admin-audit";
 import { authorizeAdmin } from "@/lib/api/admin";
 import { readJson } from "@/lib/api/request";
 import { apiData, apiError } from "@/lib/api/response";
-import {
-  db,
-  listJobApplications,
-  setApplicationDismissed,
-} from "@/lib/data/db";
+import { db } from "@/services/database/connection";
+import { listJobApplications } from "@/services/applications/queries";
+import { setApplicationDismissed } from "@/services/applications/writes";
 import { apiTranslator } from "@/i18n/messages";
 import { applicantsQuery } from "@/schemas/applications/list-request";
 import { applicantsResponse } from "@/schemas/applications/list-response";

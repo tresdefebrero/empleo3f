@@ -30,7 +30,7 @@ import {
 
 import { Toolbar } from "@/components/ui/FormLayout";
 
-import { listAdminJobs } from "@/lib/data/db";
+import { listAdminJobs } from "@/services/offers/queries";
 import { requireAdmin } from "@/lib/auth/admin-session";
 
 import { PublicationActions } from "./publication-actions";

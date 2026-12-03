@@ -1,7 +1,7 @@
 import { apiTranslator } from "@/i18n/messages";
-import { db } from "@/lib/data/db";
+import { db } from "@/services/database/connection";
 import { crossSite, readJson } from "@/lib/api/request";
-import { retryAfter } from "@/lib/api/rate-limit";
+import { retryAfter } from "@/services/rate-limits/requests";
 import { apiData, apiError } from "@/lib/api/response";
 import {
   subscriptionEnvelope,

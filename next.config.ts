@@ -8,7 +8,6 @@ const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pdfkit", "pdf-lib"],
   outputFileTracingIncludes: {
-    "/*": ["./src/content/jobs.json"],
     "/api/admin/**": [
       "./node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf",
       "./node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf",

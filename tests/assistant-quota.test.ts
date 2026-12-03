@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { drizzle } from "drizzle-orm/node-sqlite";
+import { migrateDatabase } from "@/services/database/migrate";
 import { visitor } from "../src/services/assistant/identity";
 import {
   quotaStatus,
@@ -10,6 +11,7 @@ import {
 test("each free-form spot expires exactly sixty seconds after it was used", () => {
   const db = drizzle(":memory:");
   try {
+    migrateDatabase(db);
     const start = 1_000_000;
     const a = visitor(db, undefined, start);
     // Old lifetime counters cannot establish usage in the new window.

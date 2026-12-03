@@ -14,7 +14,10 @@
     "mail:worker": "node --env-file-if-exists=.env.local --import tsx scripts/mail-worker.ts",
     "mail:newsletter-example": "node --env-file-if-exists=.env.local --import tsx scripts/newsletter-example.ts",
     "mail:preview": "node --env-file-if-exists=.env.local --import tsx scripts/preview-mail.ts",
-    "seed:local": "node --env-file-if-exists=.env.local --import tsx scripts/seed-local.ts"
+    "seed:local": "node --env-file-if-exists=.env.local --import tsx scripts/seed-local.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env.local --import tsx scripts/db-migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/db-seed.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.29",
@@ -38,6 +41,7 @@
     "@types/pdfkit": "^0.17.7",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "drizzle-kit": "1.0.0-rc.6",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.20.0",
     "typescript": "~5.9.0"

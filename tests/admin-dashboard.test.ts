@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { adminDashboard } from "../src/lib/admin/admin-dashboard";
+import { adminDashboard } from "../src/services/admin/dashboard";
 
 test("El tablero respeta los días de Argentina, muestra días vacíos y separa el período de las colas actuales", () => {
   const db = drizzle(":memory:");

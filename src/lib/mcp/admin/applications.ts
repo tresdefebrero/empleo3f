@@ -1,37 +1,22 @@
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  isNotNull,
-  isNull,
-  or,
-  sql,
-} from "drizzle-orm";
-import { adminApplicationPageSize } from "@/constants/pagination";
 import { apiTranslator } from "@/i18n/messages";
-import { auditMutation } from "@/lib/admin/admin-audit";
+import { auditMutation } from "@/services/audit/admin-audit";
 import {
   applicationDetail,
   readApplicationCv,
   setApplicationReview,
-} from "@/lib/applications/application-inspection";
+} from "@/services/applications/inspection";
+import { db } from "@/services/database/connection";
 import {
-  db,
   listJobApplications,
-  setApplicationDismissed,
-} from "@/lib/data/db";
-import { applications } from "@/lib/data/schema";
+  searchAdminApplications,
+} from "@/services/applications/queries";
+import { setApplicationDismissed } from "@/services/applications/writes";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import {
   createApplicationPdf,
   createOfferApplicationsPdf,
 } from "@/services/applications/application-pdf";
-import {
-  queueApplicationEmailResult,
-  setupApplicationEmail,
-} from "@/services/applications/application-email";
+import { queueApplicationEmailResult } from "@/services/applications/application-email";
 import { applicationDetailInput } from "@/schemas/mcp/applications/detail";
 import { dismissApplication } from "@/schemas/mcp/applications/dismissal";
 import { emailApplication } from "@/schemas/mcp/applications/email";
@@ -49,58 +34,7 @@ export const applicationTools = [
     "admin_search_applications",
     "Buscar postulaciones del panel por persona, contacto, oferta o estado.",
     applicationSearch,
-    ({ query, page: requestedPage, offerId, status }) => {
-      const database = db();
-      const filter = and(
-        offerId ? eq(applications.job_key, offerId) : undefined,
-        status === "new"
-          ? and(
-              isNull(applications.reviewed_at),
-              isNull(applications.dismissed_at),
-            )
-          : status === "reviewed"
-            ? and(
-                isNotNull(applications.reviewed_at),
-                isNull(applications.dismissed_at),
-              )
-            : status === "dismissed"
-              ? isNotNull(applications.dismissed_at)
-              : undefined,
-        query
-          ? or(
-              sql`instr(lower(${applications.name}), lower(${query})) > 0`,
-              sql`instr(lower(${applications.email}), lower(${query})) > 0`,
-            )
-          : undefined,
-      );
-      const total =
-        database
-          .select({ total: count() })
-          .from(applications)
-          .where(filter)
-          .get()?.total ?? 0;
-      const pages = Math.max(1, Math.ceil(total / adminApplicationPageSize));
-      const page = Math.min(requestedPage, pages);
-      const rows = database
-        .select({
-          id: applications.id,
-          offerId: applications.job_key,
-          title: applications.job_title,
-          name: applications.name,
-          email: applications.email,
-          phone: applications.phone,
-          createdAt: applications.created_at,
-          reviewedAt: applications.reviewed_at,
-          dismissedAt: applications.dismissed_at,
-        })
-        .from(applications)
-        .where(filter)
-        .orderBy(desc(applications.created_at), asc(applications.id))
-        .limit(adminApplicationPageSize)
-        .offset((page - 1) * adminApplicationPageSize)
-        .all();
-      return { total, page, pages, rows };
-    },
+    searchAdminApplications,
   ),
   adminTool(
     "admin_list_offer_applications",
@@ -223,7 +157,6 @@ export const applicationTools = [
     emailApplication,
     ({ id, to, requestId }, admin) => {
       const database = db();
-      setupApplicationEmail(database);
       const result = auditMutation(
         database,
         admin.username,

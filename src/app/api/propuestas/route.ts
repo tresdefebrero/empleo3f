@@ -1,7 +1,7 @@
 import { maxBytes } from "@/constants/proposals";
 import { apiTranslator } from "@/i18n/messages";
 import { crossSite, readJson } from "@/lib/api/request";
-import { retryAfter } from "@/lib/api/rate-limit";
+import { retryAfter } from "@/services/rate-limits/requests";
 import { apiData, apiError } from "@/lib/api/response";
 import { saveProposal } from "@/services/proposals/proposals";
 import { proposalSchema } from "@/schemas/proposals/submission";

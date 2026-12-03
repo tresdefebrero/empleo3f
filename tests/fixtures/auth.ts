@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { bootstrapAdmin } from "../../src/lib/auth/bootstrap";
-import { getAuth } from "../../src/lib/auth/config";
+import { bootstrapAdmin } from "@/services/auth/bootstrap";
+import { getAuth } from "@/services/auth/config";
 
 export function configureTestAuth(username: string, password: string) {
   process.env.ADMIN_USERNAME = username;

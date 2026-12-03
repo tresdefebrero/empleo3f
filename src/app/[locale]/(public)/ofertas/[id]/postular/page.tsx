@@ -9,7 +9,7 @@ import {
 } from "@/components/PublicBreadcrumbs";
 
 import { notFound } from "next/navigation";
-import { jobDetails } from "@/lib/data/db";
+import { jobDetails } from "@/services/offers/queries";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { ApplyForm } from "./apply-form";
 

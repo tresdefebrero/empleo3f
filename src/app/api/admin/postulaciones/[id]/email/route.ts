@@ -1,16 +1,13 @@
-import { auditMutation } from "@/lib/admin/admin-audit";
+import { auditMutation } from "@/services/audit/admin-audit";
 import { authorizeAdmin } from "@/lib/api/admin";
 import { readJson } from "@/lib/api/request";
 import { apiData, apiError } from "@/lib/api/response";
 import { apiTranslator } from "@/i18n/messages";
-import { db } from "@/lib/data/db";
+import { db } from "@/services/database/connection";
 import { emailRequest } from "@/schemas/applications/email-request";
 import { emailResponse } from "@/schemas/applications/email-response";
 import { idParams } from "@/schemas/shared/record-params";
-import {
-  queueApplicationEmailResult,
-  setupApplicationEmail,
-} from "@/services/applications/application-email";
+import { queueApplicationEmailResult } from "@/services/applications/application-email";
 
 const t = apiTranslator("adminApplicationFeedback");
 export async function POST(
@@ -26,7 +23,6 @@ export async function POST(
   });
   if (body.response) return body.response;
   const database = db();
-  setupApplicationEmail(database);
   const result = auditMutation(
     database,
     access.admin.username,

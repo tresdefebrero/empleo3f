@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 import { cache } from "react";
-import { jobDetails, listJobs, publishedJobRevision } from "@/lib/data/db";
+import { jobDetails, listJobs, publishedJobRevision } from "@/services/offers/queries";
 import {
   publicOfferCacheSeconds,
   publicOffersTag,

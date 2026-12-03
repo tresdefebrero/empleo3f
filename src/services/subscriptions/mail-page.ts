@@ -1,4 +1,4 @@
-import { db } from "@/lib/data/db";
+import { db } from "@/services/database/connection";
 import { confirm, unsubscribe } from "./subscriptions";
 
 export function mailPage(

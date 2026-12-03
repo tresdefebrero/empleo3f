@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { drizzle } from "drizzle-orm/node-sqlite";
+import { migrateDatabase } from "@/services/database/migrate";
 import {
   queueApplicationEmail,
   queueApplicationEmailResult,
@@ -13,8 +14,9 @@ import { formatMail } from "../src/services/mail/sendmail";
 test("El informe sólo se prepara para el destinatario elegido y los reintentos conservan un único envío", async () => {
   const db = drizzle(":memory:");
   try {
+    migrateDatabase(db);
     db.$client.exec(
-      "CREATE TABLE applications(id TEXT PRIMARY KEY,name TEXT,job_title TEXT,created_at TEXT); INSERT INTO applications VALUES('c','Persona <a>','Taller','2026-12-03');",
+      "INSERT INTO applications(id,job_key,job_title,name,email,phone,answers,cv,created_at) VALUES('c','test','Taller','Persona <a>','prueba@example.test','','[]',X'00','2026-12-03');",
     );
     const input = { requestId: randomUUID(), to: "rrhh@example.org" };
     assert.equal(

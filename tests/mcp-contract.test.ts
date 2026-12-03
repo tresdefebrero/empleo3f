@@ -6,15 +6,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { authSchema } from "@/lib/auth/schema";
-import { db, listJobs } from "../src/lib/data/db";
+import { authSchema } from "@/services/auth/auth-tables";
+import { prepareTestDatabase } from "./fixtures/database";
+import { listJobs } from "../src/services/offers/queries";
 import { revision } from "@/constants/mcp";
 import {
   issueAdminMcpToken,
   issueMcpToken,
   listMcpTokens,
   revokeMcpToken,
-} from "../src/lib/mcp/mcp-tokens";
+} from "../src/services/mcp/credentials";
 import { POST } from "../src/app/api/mcp/route";
 import { GET as docs } from "../src/app/api/mcp/docs/route";
 
@@ -23,7 +24,7 @@ test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a l
   process.env.EMPLEO_DATA_DIR = temp;
   process.env.ADMIN_USERNAME = "equipo-prueba";
   process.env.ADMIN_PASSWORD = "una-clave-sintetica-de-prueba";
-  const database = db();
+  const database = prepareTestDatabase();
   t.after(() => {
     database.$client.close();
     rmSync(temp, { recursive: true, force: true });

@@ -1,6 +1,6 @@
 import { idParams } from "@/schemas/shared/record-params";
 
-import { readApplicationCv } from "@/lib/applications/application-inspection";
+import { readApplicationCv } from "@/services/applications/inspection";
 import type { NextRequest } from "next/server";
 import { downloadAccess } from "@/lib/admin/admin-download";
 export const runtime = "nodejs";

@@ -7,12 +7,12 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { db } from "@/lib/data/db";
+import { db } from "@/services/database/connection";
 import {
   actionName,
   auditDate,
   historyDetail,
-} from "@/lib/admin/audit-history";
+} from "@/services/audit/audit-history";
 import {
   DataTable,
   TableCell,

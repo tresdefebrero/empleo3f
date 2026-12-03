@@ -1,5 +1,5 @@
 import { readJson, crossSite } from "@/lib/api/request";
-import { retryAfter } from "@/lib/api/rate-limit";
+import { retryAfter } from "@/services/rate-limits/requests";
 import { apiError, privateHeaders } from "@/lib/api/response";
 import { assistantQuestion } from "@/schemas/assistant/question";
 import { assistantReady } from "@/schemas/assistant/readiness";
@@ -14,7 +14,8 @@ import { visitorSeconds } from "@/constants/assistant/quota";
 import { whatsapp } from "@/constants/office";
 import { visitor } from "@/services/assistant/identity";
 
-import { db, listJobs } from "@/lib/data/db";
+import { db } from "@/services/database/connection";
+import { listJobs } from "@/services/offers/queries";
 export const runtime = "nodejs";
 function response(
   request: NextRequest,
