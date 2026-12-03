@@ -1,3 +1,4 @@
+import { newsletterMessage } from "./newsletter-message";
 import { deliverWithSendmail } from "./sendmail";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { sectorName, sectorNames } from "../lib/job-sectors";
@@ -7,6 +8,7 @@ const token = () => randomBytes(32).toString("hex");
 
 const registered = new WeakSet<DatabaseSync>();
 export function setupMail(database: DatabaseSync) {
+  if (registered.has(database)) return;
   database.exec(`CREATE TABLE IF NOT EXISTS subscribers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT NOT NULL UNIQUE,verified INTEGER NOT NULL DEFAULT 0,
     confirmation TEXT,requested_at INTEGER NOT NULL,unsubscribe TEXT NOT NULL,after_publication INTEGER NOT NULL DEFAULT 0);
@@ -18,25 +20,124 @@ export function setupMail(database: DatabaseSync) {
     kind TEXT NOT NULL,event INTEGER NOT NULL,secret TEXT,available INTEGER NOT NULL DEFAULT 0,attempts INTEGER NOT NULL DEFAULT 0,
     lease TEXT,sent INTEGER NOT NULL DEFAULT 0,UNIQUE(subscriber,kind,event));
     CREATE TABLE IF NOT EXISTS local_mail (id TEXT PRIMARY KEY,recipient TEXT,subject TEXT,body TEXT);`);
-  if (!registered.has(database)) {
-    database.function("employment_sector", { deterministic: true }, (title) =>
-      sectorName(String(title)),
-    );
-    registered.add(database);
-  }
+  database.function("employment_sector", { deterministic: true }, (title) =>
+    sectorName(String(title)),
+  );
+  transaction(database, () => {
+    database.exec(`CREATE TABLE IF NOT EXISTS newsletter_schedule(
+      id INTEGER PRIMARY KEY CHECK(id=1), frequency TEXT NOT NULL CHECK(frequency IN ('daily','weekly')), last_slot INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS digest_publication_cutoff ON job_publications(created_at,id);`);
+    database
+      .prepare("INSERT OR IGNORE INTO newsletter_schedule VALUES(1,'daily',0)")
+      .run();
+  });
+  registered.add(database);
 }
 
-function enqueue(database: DatabaseSync, subscriber: number | null = null) {
+export type NewsletterFrequency = "daily" | "weekly";
+export function readNewsletterFrequency(
+  database: DatabaseSync,
+): NewsletterFrequency {
+  setupMail(database);
+  return database
+    .prepare("SELECT frequency FROM newsletter_schedule WHERE id=1")
+    .get()!.frequency as NewsletterFrequency;
+}
+export function setNewsletterFrequency(
+  database: DatabaseSync,
+  frequency: NewsletterFrequency,
+) {
+  if (frequency !== "daily" && frequency !== "weekly")
+    throw Error("Frecuencia inválida.");
+  setupMail(database);
   database
-    .prepare(
-      `INSERT OR IGNORE INTO mail_outbox(subscriber,kind,event)
-    SELECT s.id,'job',p.id FROM subscribers s JOIN job_publications p ON p.id>s.after_publication
-    JOIN jobs j ON j.id=p.job_id AND j.status='open' AND j.publication='published' AND p.id=(SELECT MAX(latest.id) FROM job_publications latest WHERE latest.job_id=p.job_id)
-    LEFT JOIN subscriber_preferences pref ON pref.subscriber=s.id
-    WHERE s.verified=1 AND (? IS NULL OR s.id=?)
-    AND (COALESCE(pref.active,'[]')='[]' OR employment_sector(j.title) IN (SELECT value FROM json_each(pref.active)))`,
-    )
-    .run(subscriber, subscriber);
+    .prepare("UPDATE newsletter_schedule SET frequency=? WHERE id=1")
+    .run(frequency);
+}
+
+const day = 86400000;
+const localClock = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Argentina/Buenos_Aires",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+  timeZoneName: "longOffset",
+});
+function latestSlot(now: number, frequency: NewsletterFrequency) {
+  const parts = Object.fromEntries(
+    localClock.formatToParts(now).map((part) => [part.type, part.value]),
+  );
+  let date = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    9,
+  );
+  if (Number(parts.hour) < 9) date -= day;
+  if (frequency === "weekly")
+    date -= ((new Date(date).getUTCDay() + 6) % 7) * day;
+  const offset = localClock
+    .formatToParts(date)
+    .find((part) => part.type === "timeZoneName")!.value;
+  const [, sign, hours, minutes] = /^GMT([+-])(\d\d):(\d\d)$/.exec(offset)!;
+  return (
+    date -
+    (sign === "-" ? -1 : 1) * (Number(hours) * 60 + Number(minutes)) * 60000
+  );
+}
+function enqueue(database: DatabaseSync, now: number) {
+  // Most worker ticks do not start a write transaction.
+  const current = database
+    .prepare("SELECT frequency,last_slot FROM newsletter_schedule WHERE id=1")
+    .get()!;
+  if (
+    latestSlot(now, current.frequency as NewsletterFrequency) <=
+    Number(current.last_slot)
+  )
+    return;
+  transaction(database, () => {
+    const schedule = database
+      .prepare("SELECT frequency,last_slot FROM newsletter_schedule WHERE id=1")
+      .get()!;
+    const frequency = schedule.frequency as NewsletterFrequency;
+    const slot = latestSlot(now, frequency);
+    if (slot <= Number(schedule.last_slot)) return;
+    const cutoff = new Date(slot).toISOString().slice(0, 19).replace("T", " ");
+    const end = Number(
+      database
+        .prepare(
+          "SELECT COALESCE(MAX(id),0) n FROM job_publications WHERE created_at<=?",
+        )
+        .get(cutoff)!.n,
+    );
+    database
+      .prepare(
+        `INSERT INTO mail_outbox(subscriber,kind,event,secret)
+      SELECT s.id,'digest',?,json_object('start',s.after_publication,'end',?,'frequency',?,
+        'carried',json((SELECT json_group_array(o.event) FROM mail_outbox o
+          WHERE o.subscriber=s.id AND o.kind='job' AND o.sent=0 AND o.event<=?)))
+      FROM subscribers s WHERE s.verified=1 AND (s.after_publication<? OR EXISTS(
+        SELECT 1 FROM mail_outbox o WHERE o.subscriber=s.id AND o.kind='job' AND o.sent=0 AND o.event<=?))`,
+      )
+      .run(slot, end, frequency, end, end, end);
+    // Unsent alerts from before the migration now belong to this durable digest.
+    database
+      .prepare(
+        `DELETE FROM mail_outbox WHERE kind='job' AND sent=0 AND event<=?
+      AND subscriber IN (SELECT id FROM subscribers WHERE verified=1)`,
+      )
+      .run(end);
+    database
+      .prepare(
+        "UPDATE subscribers SET after_publication=? WHERE verified=1 AND after_publication<?",
+      )
+      .run(end, end);
+    database
+      .prepare("UPDATE newsletter_schedule SET last_slot=? WHERE id=1")
+      .run(slot);
+  });
 }
 function transaction<T>(database: DatabaseSync, work: () => T) {
   database.exec("BEGIN IMMEDIATE");
@@ -114,7 +215,7 @@ export function confirm(
       )
       .get(hash(value), now - 86400000);
     if (!sub) return false;
-    if (sub.verified) enqueue(database, Number(sub.id));
+
     database
       .prepare(
         "UPDATE subscriber_preferences SET active=pending WHERE subscriber=?",
@@ -122,7 +223,7 @@ export function confirm(
       .run(sub.id);
     database
       .prepare(
-        `UPDATE subscribers SET verified=1,confirmation=NULL,after_publication=(SELECT COALESCE(MAX(id),0) FROM job_publications) WHERE id=?`,
+        `UPDATE subscribers SET verified=1,confirmation=NULL,after_publication=CASE WHEN verified=0 THEN (SELECT COALESCE(MAX(id),0) FROM job_publications) ELSE after_publication END WHERE id=?`,
       )
       .run(sub.id);
     return true;
@@ -209,7 +310,7 @@ export async function drain(
   setupMail(database);
   const base = appBase();
   const send = deliver ?? mailDelivery(database);
-  enqueue(database);
+  enqueue(database, now);
   let sent = 0,
     failed = 0;
   for (let index = 0; index < limit; index++) {
@@ -217,7 +318,7 @@ export async function drain(
     const row = database
       .prepare(
         `UPDATE mail_outbox SET lease=?,available=?,attempts=attempts+1
-      WHERE id=(SELECT id FROM mail_outbox WHERE sent=0 AND available<=? ORDER BY id LIMIT 1)
+      WHERE id=(SELECT id FROM mail_outbox WHERE kind IN ('verify','digest') AND sent=0 AND available<=? ORDER BY (kind='verify') DESC,id LIMIT 1)
       RETURNING *`,
       )
       .get(claim, now + 120000, now);
@@ -227,26 +328,44 @@ export async function drain(
         "SELECT s.*,COALESCE(pref.active,'[]') active,COALESCE(pref.pending,'[]') pending FROM subscribers s LEFT JOIN subscriber_preferences pref ON pref.subscriber=s.id WHERE s.id=?",
       )
       .get(row.subscriber);
-    const job =
-      row.kind === "job" &&
-      database
-        .prepare(
-          "SELECT j.id,j.title FROM jobs j JOIN job_publications p ON j.id=p.job_id WHERE p.id=? AND j.status='open' AND j.publication='published' AND p.id=(SELECT MAX(latest.id) FROM job_publications latest WHERE latest.job_id=p.job_id)",
-        )
-        .get(row.event);
     const verification = row.kind === "verify";
-    const active: string[] = JSON.parse(String(sub?.active || "[]"));
     const pending: string[] = JSON.parse(String(sub?.pending || "[]"));
+    const batch =
+      row.kind === "digest" && row.secret
+        ? JSON.parse(String(row.secret))
+        : undefined;
+    const jobs =
+      batch && sub?.verified
+        ? database
+            .prepare(
+              `SELECT j.id,j.title,j.location FROM job_publications p
+      JOIN jobs j ON j.id=p.job_id WHERE (p.id>? OR p.id IN (SELECT value FROM json_each(?))) AND p.id<=?
+        AND NOT EXISTS(SELECT 1 FROM mail_outbox previous WHERE previous.subscriber=? AND previous.kind='job' AND previous.event=p.id AND previous.sent=1)
+        AND j.status='open' AND j.publication='published'
+        AND p.id=(SELECT MAX(latest.id) FROM job_publications latest WHERE latest.job_id=j.id)
+        AND (?='[]' OR employment_sector(j.title) IN (SELECT value FROM json_each(?))) ORDER BY p.id`,
+            )
+            .all(
+              batch.start,
+              JSON.stringify(batch.carried || []),
+              batch.end,
+              sub.id,
+              sub.active,
+              sub.active,
+            )
+            .map((r) => ({
+              id: String(r.id),
+              title: String(r.title),
+              location: String(r.location || ""),
+            }))
+        : [];
     const skip =
       !sub ||
       (verification
         ? !sub.confirmation ||
           sub.confirmation !== hash(String(row.secret)) ||
           Number(sub.requested_at) < now - 86400000
-        : !sub.verified ||
-          !job ||
-          (active.length > 0 &&
-            !active.includes(sectorName(String(job.title)))));
+        : !jobs.length);
     try {
       if (!skip) {
         const message: Message = verification
@@ -264,21 +383,13 @@ export async function drain(
                 row.secret +
                 "\n\nSi no pediste esta alerta, podés ignorar el mensaje.",
             }
-          : {
+          : newsletterMessage({
               to: String(sub.email),
-              subject: "Nueva búsqueda: " + (job && job.title),
-              text:
-                "Se publicó una nueva búsqueda: " +
-                (job && job.title) +
-                ".\n" +
-                base +
-                "/ofertas/" +
-                encodeURIComponent(String(job && job.id)) +
-                "\n\nCancelar suscripción: " +
-                base +
-                "/api/suscripciones/baja?token=" +
-                sub.unsubscribe,
-            };
+              frequency: batch.frequency,
+              jobs,
+              base,
+              unsubscribeToken: String(sub.unsubscribe),
+            });
         await send(message, "empleo3f-" + row.id);
         sent++;
       }

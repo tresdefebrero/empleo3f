@@ -10,6 +10,7 @@ import {
   FileText,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   UserRound,
   X,
@@ -21,6 +22,7 @@ const sections = [
   { href: "/admin/ofertas", label: "Ofertas", icon: BriefcaseBusiness },
   { href: "/admin/postulaciones", label: "Postulaciones", icon: ClipboardList },
   { href: "/admin/propuestas", label: "Propuestas", icon: FileText },
+  { href: "/admin/suscripciones", label: "Suscripciones", icon: Mail },
 ];
 
 export function AdminSidebar({ username }: { username: string }) {

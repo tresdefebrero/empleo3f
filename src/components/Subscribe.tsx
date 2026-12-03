@@ -127,7 +127,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
             {inline ? "Recibí alertas de empleo" : "Alertas de empleo"}
           </Title>
           <p className={inline ? "mt-2 max-w-[44ch] text-sm" : featureIntro}>
-            Recibí un correo cuando se publique una nueva búsqueda en los
+            Recibí un boletín con las nuevas búsquedas de los
             sectores que te interesan.
           </p>
         </header>

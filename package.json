@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "mail:worker": "node --env-file-if-exists=.env.local --import tsx scripts/mail-worker.ts",
+    "mail:newsletter-example": "node --env-file-if-exists=.env.local --import tsx scripts/newsletter-example.ts",
     "mail:preview": "node --env-file-if-exists=.env.local --import tsx scripts/preview-mail.ts",
     "seed:local": "node --env-file-if-exists=.env.local --import tsx scripts/seed-local.ts"
   },

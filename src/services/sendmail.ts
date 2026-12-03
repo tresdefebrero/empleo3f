@@ -35,14 +35,10 @@ export function formatMail(message: Message, id: string, sender: string) {
     "",
     base64(message.text),
   ];
-  if (!message.report) return [...headers, ...plain, ""].join("\r\n");
-  const mixed = "mixed-" + randomUUID(),
-    alt = "alt-" + randomUUID();
-  return [
-    ...headers,
-    'Content-Type: multipart/mixed; boundary="' + mixed + '"',
-    "",
-    "--" + mixed,
+  if (!message.html && !message.report)
+    return [...headers, ...plain, ""].join("\r\n");
+  const alt = "alt-" + randomUUID();
+  const alternatives = [
     'Content-Type: multipart/alternative; boundary="' + alt + '"',
     "",
     "--" + alt,
@@ -53,6 +49,15 @@ export function formatMail(message: Message, id: string, sender: string) {
     "",
     base64(message.html ?? ""),
     "--" + alt + "--",
+  ];
+  if (!message.report) return [...headers, ...alternatives, ""].join("\r\n");
+  const mixed = "mixed-" + randomUUID();
+  return [
+    ...headers,
+    'Content-Type: multipart/mixed; boundary="' + mixed + '"',
+    "",
+    "--" + mixed,
+    ...alternatives,
     "--" + mixed,
     'Content-Type: application/pdf; name="postulacion.pdf"',
     'Content-Disposition: attachment; filename="postulacion.pdf"',
