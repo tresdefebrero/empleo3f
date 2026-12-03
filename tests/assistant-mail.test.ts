@@ -76,12 +76,14 @@ test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando
           content: {
             parts: [
               {
-                text: JSON.stringify([
-                  { id: "r", quote: "Atención presencial" },
-                  { id: "r", quote: "Recepción" },
-                  { id: "r", quote: "Sueldo garantizado" },
-                  { id: "desconocida", quote: "Oferta inventada" },
-                ]),
+                text: JSON.stringify({
+                  supported: true,
+                  text: "La ficha de recepción indica atención presencial.",
+                  refs: [
+                    { id: "job:r", quote: "Atención presencial" },
+                    { id: "job:r", quote: "Recepción" },
+                  ],
+                }),
               },
             ],
           },
@@ -101,9 +103,10 @@ test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando
       mock.mock.callCount(),
     1,
   );
-  await ask(database, session.id, "¿Dónde queda recepción?", [
+  const updated = await ask(database, session.id, "¿Dónde queda recepción?", [
     { ...job, description: "Sólo atención telefónica" },
   ]);
+  assert.doesNotMatch(JSON.stringify(updated?.answer), /Atención presencial/i);
   assert.equal(mock.mock.callCount(), 2);
 });
 
@@ -213,4 +216,53 @@ test("Las consultas desconocidas derivan a una persona sin convertir una coincid
     "¿Dónde genero un prompt para mi currículum?",
   ])
     assert.ok((await askOnce(q)).links.some((x) => x.href === "/ayuda/cv"));
+});
+
+test("Gemini responde una consulta libre sobre el portal y comparte la caché de preguntas equivalentes", async (t) => {
+  const database = fixture();
+  const previousKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = "test-only";
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+    database.close();
+  });
+  const mock = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      candidates: [
+        {
+          content: {
+            parts: [
+              {
+                text: JSON.stringify({
+                  supported: true,
+                  text: "Podés ir a la Oficina de Empleo para recibir orientación.",
+                  refs: [{ id: "human", quote: "Para pedir atención humana" }],
+                }),
+              },
+            ],
+          },
+        },
+      ],
+    }),
+  );
+  const first = visitor(database);
+  const second = visitor(database);
+  const asked = await Promise.all([
+    ask(database, first.id, "¿Dónde queda la Oficina de Empleo?", []),
+    ask(
+      database,
+      second.id,
+      "¿Cuál es la dirección de la oficina de empleo?",
+      [],
+    ),
+  ]);
+  assert.equal(mock.mock.callCount(), 1);
+  assert.equal(
+    asked[0]?.answer.text,
+    "Podés ir a la Oficina de Empleo para recibir orientación.",
+  );
+  assert.deepEqual(asked[0]?.answer, asked[1]?.answer);
+  await ask(database, first.id, suggestions[0], []);
+  assert.equal(mock.mock.callCount(), 1);
 });

@@ -3,7 +3,7 @@ export type PriorTurn = { question: string; offerIds: string[] };
 const validId = /^[a-zA-Z0-9_-]{1,128}$/;
 const maxOffers = 4;
 
-function safeToRepeat(question: string) {
+export function canShareAssistantText(question: string) {
   // Do not repeat contact details, credentials, personal identifiers or private links.
   return !/@|https?:\/\/|www\.|(?:\d[\s().+-]*){7}|\b(?:mi (?:nombre|dirección|domicilio|clave|contraseña|dni|cuil|cuit)|me llamo|vivo en|my (?:name|address|password)|bearer\s+\S+)/iu.test(
     question,
@@ -15,7 +15,7 @@ export function priorFromChat(
 ): PriorTurn[] {
   return turns
     .slice(-3)
-    .filter((turn) => safeToRepeat(turn.question))
+    .filter((turn) => canShareAssistantText(turn.question))
     .map((turn) => {
       const ids = turn.answer.links.flatMap(({ href }) => {
         const match = /^\/ofertas\/([a-zA-Z0-9_-]{1,128})(?:\/postular)?$/.exec(
@@ -56,7 +56,7 @@ export function readPrior(
       )
     )
       return null;
-    if (safeToRepeat(item.question)) {
+    if (canShareAssistantText(item.question)) {
       const ids = (item.offerIds as string[]).map((id) =>
         publicIds.has(id) ? id : "",
       );
