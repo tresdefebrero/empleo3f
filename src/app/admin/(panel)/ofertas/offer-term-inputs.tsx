@@ -129,10 +129,17 @@ export function PresetTerms({
         checks
       )}
       {custom || customText ? (
-        <label className={label}>
+        <div className="grid gap-1">
+          <label className={label} htmlFor={"offer-custom-" + name}>
           {dropdown ? "Otro turno u horario" : "Otros detalles"} ·{" "}
           {title.toLocaleLowerCase("es-AR")}
+          </label>
+          {name === "requirements" && (
+            <p id="offer-requirements-hint" className="text-sm text-slate-600">Escribí un requisito por línea.</p>
+          )}
           <textarea
+            id={"offer-custom-" + name}
+            aria-describedby={name === "requirements" ? "offer-requirements-hint" : undefined}
             className={control}
             rows={2}
             maxLength={20000}
@@ -150,7 +157,7 @@ export function PresetTerms({
               )
             }
           />
-        </label>
+        </div>
       ) : (
         <button
           type="button"

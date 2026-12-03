@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.3.1 · 2026-12-03
+
+- El campo de requisitos excluyentes personalizados indica que se debe escribir un requisito por línea.
+
 ## 0.3.0 · 2026-12-03
 
 - La creación de ofertas separa la ficha del puesto y la configuración de la postulación. La Oficina puede elegir la localidad, detallar tareas y requisitos, agregar preguntas y revisar los campos que verá el postulante antes de publicar.
