@@ -1,9 +1,17 @@
 # Empleo 3F
 
 - Trabajá en el worktree activo y preservá los cambios ajenos. Empezá por la ruta o el símbolo solicitado y seguí sólo sus importaciones relevantes. Aplicá el mismo alcance a los subagentes. Excluí dependencias, compilados, cachés, datos privados y otros worktrees.
-- Para la web pública, empezá en `src/app/[locale]/`; para el panel, en `src/app/admin/`. La UI compartida está en `src/components/`, los modelos en `src/lib/` y los servicios en `src/services/`. Si cambia un recorrido administrativo, actualizá `src/lib/admin-guides.ts`.
 - Reutilizá los controles existentes y mantené los componentes pequeños. Escribí en español de Argentina. Conservá los permisos de acceso y las condiciones originales de las ofertas. Usá datos ficticios para ejemplos.
 - Sólo cuando el usuario pida explícitamente `release` para la entrega actual, ejecutá pruebas, typecheck, lint, build, revisiones de código o comprobaciones visuales; reservá también para ese pedido las etiquetas, publicaciones y despliegues. Un pedido explícito de integrar cambios en el repositorio permite el push sin activar una release. Terminar un cambio o contar con una aprobación anterior no activa una entrega. En trabajo ordinario, limitate a las lecturas y ediciones necesarias. Usá el [índice de documentación](docs/README.md) para encontrar la guía específica.
+
+## Estructura modular
+
+- Usá Next.js App Router, TypeScript, Tailwind y next-intl. Ubicá la web pública en `src/app/[locale]/`, el panel en `src/app/admin/` y las entradas HTTP en `src/app/api/`. Mantené cerca de cada ruta la UI que sólo usa ese recorrido. Si cambia un recorrido administrativo, actualizá `src/lib/admin-guides.ts`.
+- Conservá `es` como único idioma y predeterminado, con `localePrefix: "as-needed"` para que las URLs públicas canónicas no lleven `/es`. Para enlaces y navegación interna del portal público, usá las exportaciones de `src/i18n/navigation.ts`. Conservá las rutas existentes y sus fragmentos y parámetros.
+- Poné los controles genéricos en `src/components/ui/` y agrupá por funcionalidad las secciones compartidas. Reutilizá los componentes y sus variantes. Los controles compartidos forman el kit reutilizable pedido por el cliente y se conservan para futuros usos. Si incorporás Motion para una interacción, respetá la preferencia de movimiento reducido y reutilizá las transiciones compartidas.
+- Los tipos de TypeScript describen contratos de compilación. Validá las entradas externas en tiempo de ejecución con esquemas Zod e inferí el tipo del esquema cuando representen el mismo contrato. Conservá cerca de su dominio los tipos y esquemas de un solo recorrido. El esquema de Drizzle describe la persistencia.
+- Usá `src/lib/` para módulos reutilizables con una responsabilidad definida, como configuración, SEO o acceso a datos. Reservá `src/utils/` para helpers pequeños y sin estado. Agrupá en `src/services/` la lógica de negocio y las integraciones. Creá directorios cuando tengan módulos concretos.
+- Guardá en `src/content/` el contenido estático y los datos iniciales. Los registros operativos viven en SQLite y los mensajes de traducción en `src/messages/`. Cuando trabajes en un catálogo que tenga `services`, `relatedServiceSlugs`, `serviceDetails`, `serviceFaqs` y `serviceIncidents`, mantené sincronizadas sus referencias por slug. Conservá los cinco servicios destacados como selección editorial del catálogo enlazado más amplio y mantené las URLs existentes.
 
 <!-- BEGIN:nextjs-agent-rules -->
 Ante una duda concreta de Next.js, consultá sólo la guía correspondiente a la versión instalada.

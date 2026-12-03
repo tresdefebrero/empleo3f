@@ -1,0 +1,22 @@
+# Auditoría de arquitectura de Empleo 3F
+
+Relevamiento de la estructura y las dependencias del código en `1e6f4c3`, al 3 de diciembre de 2026. Abarca el portal público, el panel y los módulos de datos e integración. Las convenciones de estructura del repositorio figuran en [AGENTS.md](../../AGENTS.md).
+
+## Hallazgos
+
+| Criterio | Estado y evidencia |
+| --- | --- |
+| App Router, TypeScript, Tailwind y next-intl | El portal vive en `src/app/[locale]/`, el panel en `src/app/admin/` y las entradas HTTP en `src/app/api/`. `es` es el único locale y el predeterminado. El prefijo `as-needed` mantiene las rutas públicas canónicas sin `/es`. [Dependencias](../../package.json) · [Configuración i18n](../../src/i18n/routing.ts) |
+| Navegación pública por i18n | La portada, el encabezado global y los directorios usan la navegación de next-intl. La ficha de oferta, el formulario de postulación y las migas públicas aún usan `next/link`. Ayuda usa el redirect de Next.js para el salto a la guía de CV. La transición compartida obtiene la ruta con la API de Next.js y la usan tanto el portal como el panel. [Adaptador i18n](../../src/i18n/navigation.ts) · [Oferta](../../src/app/%5Blocale%5D/ofertas/%5Bid%5D/page.tsx) · [Postulación](../../src/app/%5Blocale%5D/ofertas/%5Bid%5D/postular/page.tsx) · [Migas](../../src/components/PublicBreadcrumbs.tsx) · [Ayuda](../../src/app/%5Blocale%5D/ayuda/page.tsx) |
+| Kit de UI y animación | Botones, campos, desplegables, calendario, tablas y contenedores tienen componentes compartidos. El directorio de ofertas y el asistente tienen varias piezas relacionadas dispersas en la raíz de `src/components/`. Las animaciones actuales usan Tailwind y CSS, con tratamiento de movimiento reducido. Motion queda pendiente si se adopta como parte del stack. [Kit de UI](componentes-ui.md) · [CSS global](../../src/app/globals.css) · [Transiciones](../../src/components/ui/PageTransition.tsx) |
+| Tipos y validación | Ofertas y propuestas infieren sus contratos de esquemas Zod. La API de propuestas valida el cuerpo en el servidor. La API del asistente valida la pregunta y el contexto con comprobaciones explícitas. Es un caso concreto para consolidar el contrato de entrada con un esquema Zod que preserve los mensajes de error. [Modelo de oferta](../../src/lib/job-model.ts) · [API de propuestas](../../src/app/api/propuestas/route.ts) · [API del asistente](../../src/app/api/asistente/route.ts) |
+| Módulos de datos, lógica e integraciones | Drizzle tiene conexión y esquema propios. `db.ts` aún combina inicialización, importación del catálogo y operaciones de ofertas y postulaciones. `proposals.ts` agrupa validación, persistencia, estados y confirmación por correo. `subscriptions.ts` concentra altas, preferencias, agenda y envío. Los helpers están en `lib/` y el repositorio todavía no tiene `utils/`. [Datos](../../src/lib/db.ts) · [Propuestas](../../src/lib/proposals.ts) · [Suscripciones](../../src/services/subscriptions.ts) |
+| Contenido y catálogos | `src/content/` contiene las ofertas de origen y sus fuentes. Los ejemplos editoriales de CV todavía viven en `lib/`. Empleo 3F tiene un catálogo de ofertas y páginas de ayuda. La regla de sincronización de `services`, `relatedServiceSlugs`, `serviceDetails`, `serviceFaqs`, `serviceIncidents` y los cinco destacados queda documentada para el catálogo al que corresponda. [Contenido](../../src/content/) · [Ejemplos de CV](../../src/lib/cv-examples.ts) · [Rutas públicas](../../src/app/%5Blocale%5D/) |
+
+## Orden de trabajo para cerrar las brechas
+
+1. Unificá la navegación pública de ofertas, postulaciones, migas y el redirect de ayuda con el adaptador i18n. Conservá los destinos, parámetros y fragmentos. El panel tiene rutas propias fuera del árbol de locales.
+2. Separá la inicialización y las migraciones de las operaciones de ofertas y postulaciones. Después, agrupá propuestas y suscripciones por responsabilidad, conservando las transacciones y las reglas de envío. Mantené los esquemas Zod del dominio al alcance de sus puntos de entrada.
+3. Agrupá las piezas compartidas del asistente y del directorio por funcionalidad. Al tocar contenido editorial como los ejemplos de CV, mové los datos estáticos a `src/content/` y conservá las rutas de los recursos. Creá `src/utils/` cuando haya helpers sin estado compartidos entre módulos.
+
+La auditoría cubre la organización del código fuente. La verificación de compilación, rutas y comportamiento en ejecución forma parte de la próxima `release`.
