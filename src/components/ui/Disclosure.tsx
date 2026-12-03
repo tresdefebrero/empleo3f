@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { DisclosureProps, DisclosureVariant } from "@/types/ui/disclosure";
 
 const variants = {
   question: {
@@ -17,7 +17,7 @@ const variants = {
     summary:
       "flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold hover:text-blue [&::-webkit-details-marker]:hidden",
   },
-};
+} satisfies Record<DisclosureVariant, { container: string; summary: string }>;
 
 export function Disclosure({
   summary,
@@ -25,10 +25,7 @@ export function Disclosure({
   className,
   children,
   ...props
-}: ComponentProps<"details"> & {
-  summary: ReactNode;
-  variant?: keyof typeof variants;
-}) {
+}: DisclosureProps) {
   const classes = ["group", variants[variant].container, className]
     .filter(Boolean)
     .join(" ");

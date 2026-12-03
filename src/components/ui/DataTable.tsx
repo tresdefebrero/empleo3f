@@ -1,4 +1,5 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { DataTableProps, TableCaptionProps, TableEmptyRowProps, TableHeadProps } from "@/types/ui/data-table";
+import type { ComponentProps } from "react";
 
 const tableFrameClass =
   "max-w-full overflow-x-auto rounded-[0.4rem] border border-[#bdcec7] bg-white keyboard-focus";
@@ -15,10 +16,7 @@ const tableCaptionClass =
 export function DataTable({
   label,
   children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+}: DataTableProps) {
   return (
     <div
       className={tableFrameClass}
@@ -35,7 +33,7 @@ export function TableHead({
   tone = "strong",
   className = "",
   ...props
-}: ComponentProps<"thead"> & { tone?: "strong" | "plain" }) {
+}: TableHeadProps) {
   return (
     <thead
       {...props}
@@ -62,10 +60,7 @@ export function TableHeader({
 export function TableEmptyRow({
   columns,
   children,
-}: {
-  columns: number;
-  children: ReactNode;
-}) {
+}: TableEmptyRowProps) {
   return (
     <TableRow>
       <TableCell colSpan={columns}>{children}</TableCell>
@@ -77,7 +72,7 @@ export function TableCaption({
   hiddenLabel,
   className = "",
   ...props
-}: ComponentProps<"caption"> & { hiddenLabel?: boolean }) {
+}: TableCaptionProps) {
   return (
     <caption
       {...props}

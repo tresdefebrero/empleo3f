@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { TabNavigationProps, TabNavigationVariant } from "@/types/ui/tab-navigation";
 import { Link } from "./Link";
 
 const navigation = {
@@ -13,7 +13,7 @@ const navigation = {
     inactive:
       "rounded-md px-3 py-1.5 text-sm font-semibold text-navy hover:bg-mint",
   },
-};
+} satisfies Record<TabNavigationVariant, { list: string; active: string; inactive: string }>;
 
 export function TabNavigation({
   label,
@@ -21,17 +21,7 @@ export function TabNavigation({
   current,
   className,
   variant = "text",
-}: {
-  label: string;
-  items: readonly {
-    value: string;
-    label: ReactNode;
-    href: string;
-  }[];
-  current: string;
-  className?: string;
-  variant?: keyof typeof navigation;
-}) {
+}: TabNavigationProps) {
   const styles = navigation[variant];
 
   return (

@@ -1,20 +1,12 @@
 "use client";
 
-import {
-  cloneElement,
-  useEffect,
-  useRef,
-  useState,
-  type ReactElement,
-} from "react";
+import type { ActionTooltipProps } from "@/types/ui/action-tooltip";
+import { cloneElement, useEffect, useRef, useState } from "react";
 
 export function ActionTooltip({
   label,
   children,
-}: {
-  label: string;
-  children: ReactElement<{ "aria-label"?: string }>;
-}) {
+}: ActionTooltipProps) {
   const trigger = useRef<HTMLSpanElement>(null);
   const hint = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);

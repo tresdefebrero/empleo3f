@@ -1,14 +1,15 @@
+import type { InspectionAnswer as Answer, ReviewAccess } from "@/types/applications/inspection";
+import type { AdminIdentity } from "@/types/auth/session";
+import type { Database } from "@/types/database/connection";
 import { and, eq, exists, sql } from "drizzle-orm";
 import { authCvReceipts } from "@/services/applications/schema/auth-cv-receipt";
 import { authSessions } from "@/services/auth/schema/session";
-import { db, type Database } from "@/services/database/connection";
+import { db } from "@/services/database/connection";
 import { applications } from "@/services/applications/schema/application";
 import { transaction } from "@/services/database/transaction";
-import type { AdminIdentity } from "@/lib/auth/session";
 import { mcpCvReceipts } from "@/services/mcp/schema/cv-receipt";
 import { auditMutation } from "@/services/audit/admin-audit";
 
-type Answer = { label: string; answer: string | string[] };
 function summary(answers: Answer[]) {
   const candidates = answers.filter(
     ({ label, answer }) =>
@@ -36,9 +37,6 @@ function summary(answers: Answer[]) {
           : answer.slice(0, 4).map(excerpt),
     }));
 }
-type ReviewAccess =
-  | AdminIdentity
-  | { channel: "mcp"; username: string; tokenId: string };
 
 function receiptFor(database: Database, access: ReviewAccess) {
   if ("channel" in access) {

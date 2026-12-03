@@ -1,4 +1,6 @@
-import type { Delivery, Message } from "@/services/mail/message";
+import type { Database } from "@/types/database/connection";
+import type { Delivery, Message } from "@/types/mail/message";
+import type { NewsletterFrequency } from "@/types/subscriptions/newsletter";
 import { subscriptionConfirmation } from "@/services/mail/templates/confirmation";
 import { argentinaTimeZone } from "@/constants/date-formats";
 import { dayMs } from "@/constants/time";
@@ -32,7 +34,6 @@ import { newsletterMessage } from "@/services/mail/templates/newsletter-message"
 import { deliverWithSendmail } from "@/services/mail/sendmail";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { sectorName } from "@/lib/offers/job-sectors";
-import type { Database } from "@/services/database/connection";
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const token = () => randomBytes(32).toString("hex");
 
@@ -47,7 +48,6 @@ function registerEmploymentSector(database: Database) {
   registeredConnections.add(database.$client);
 }
 
-export type NewsletterFrequency = "daily" | "weekly";
 export function readNewsletterFrequency(
   database: Database,
 ): NewsletterFrequency {

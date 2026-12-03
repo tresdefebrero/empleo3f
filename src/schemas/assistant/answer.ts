@@ -24,5 +24,3 @@ export const assistantAnswer = z.object({
     .array(z.object({ label: z.string(), value: z.string() }))
     .optional(),
 });
-
-export type AssistantAnswer = z.infer<typeof assistantAnswer>;

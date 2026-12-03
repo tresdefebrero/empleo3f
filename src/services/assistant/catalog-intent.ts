@@ -1,3 +1,5 @@
+import type { AssistantAnswer as Answer } from "@/types/assistant/contracts";
+import type { Job } from "@/types/offers/offer";
 import {
   human,
   fillers,
@@ -7,9 +9,7 @@ import {
   catalogContext,
 } from "@/constants/assistant/catalog";
 
-import type { Job } from "@/lib/offers/job-model";
 import { sectorName } from "@/lib/offers/job-sectors";
-import { type Answer } from "./questions";
 
 export const fold = (text: string) =>
   text

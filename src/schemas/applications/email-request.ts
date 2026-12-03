@@ -7,5 +7,3 @@ export const emailRequest = z
     requestId: z.uuid(),
   })
   .strict();
-
-export type EmailRequest = z.infer<typeof emailRequest>;

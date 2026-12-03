@@ -1,3 +1,5 @@
+import type { Database } from "@/types/database/connection";
+import type { TableSort } from "@/types/tables/sort";
 import { auditPageSize } from "@/constants/pagination";
 import { historyColumns, auditActions } from "@/constants/admin/history";
 
@@ -19,8 +21,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { adminChanges } from "@/services/audit/schema/changes";
-import type { Database } from "@/services/database/connection";
-import { sqlOrder, type TableSort } from "@/lib/admin/admin-sort";
+import { sqlOrder } from "@/lib/admin/admin-sort";
 
 function pageBounds(total: number, requested: number) {
   const pages = Math.max(1, Math.ceil(total / auditPageSize));

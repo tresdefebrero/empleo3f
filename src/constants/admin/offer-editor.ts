@@ -1,3 +1,4 @@
+import type { DraftField } from "@/types/offers/editor";
 import { proposalLocations } from "@/constants/proposals";
 
 export const narrativeFields = ["overview", "duties"] as const;
@@ -28,13 +29,6 @@ export const typeLabels: Record<string, string> = {
   multiselect: "Varias opciones",
   checkbox: "Casilla de aceptación",
   file: "CV en PDF",
-};
-
-export type DraftField = {
-  label: string;
-  type: string;
-  required: boolean;
-  choices: string;
 };
 
 export const presets: DraftField[] = [

@@ -1,4 +1,5 @@
 "use client";
+import type { Publication } from "@/types/offers/contracts";
 import { Label } from "@/components/ui/Label";
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
@@ -8,7 +9,6 @@ import { useActionState } from "react";
 import { Archive, ArchiveRestore, EyeOff } from "@/assets/icons";
 
 import { Form } from "@/components/ui/FormLayout";
-import type { Publication } from "@/lib/offers/job-model";
 import { changePublication, removeJob } from "../../actions";
 
 export function PublicationActions({

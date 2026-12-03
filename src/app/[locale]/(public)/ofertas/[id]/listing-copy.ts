@@ -1,10 +1,5 @@
+import type { ListingSection } from "@/types/offers/listing";
 import { heading, bullet } from "@/constants/offers";
-
-export type ListingSection = {
-  title: string;
-  id: string;
-  lines: { text: string; bullet: boolean }[];
-};
 
 // Sólo reconocemos rótulos que aparecen en las convocatorias. El resto del texto conserva su orden.
 

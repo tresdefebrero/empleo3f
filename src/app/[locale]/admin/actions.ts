@@ -1,4 +1,5 @@
 "use server";
+import type { Errors } from "@/types/admin/actions";
 import { auditMutation } from "@/services/audit/admin-audit";
 import { type actionNotices } from "@/constants/admin/notices";
 import { withNotice } from "@/lib/admin/admin-notices";
@@ -56,8 +57,6 @@ async function refreshOffers(id: string) {
     "/admin/postulaciones",
   ]);
 }
-
-type Errors = Awaited<ReturnType<typeof getTranslations<"adminErrors">>>;
 
 function offerError(t: Errors, error: unknown) {
   return t(

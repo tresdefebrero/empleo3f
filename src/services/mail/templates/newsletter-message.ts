@@ -1,20 +1,12 @@
+import type { Message } from "@/types/mail/message";
+import type { Newsletter } from "@/types/subscriptions/newsletter";
 import { offersHref } from "@/constants/home-sections";
 import { apiTranslator } from "@/i18n/messages";
 import { escapeHtml as escaped } from "./html";
 import { officeAddress } from "@/constants/office";
 import { socials } from "@/constants/subscriptions";
 
-import type { Message } from "@/services/mail/message";
 import { sectorName } from "@/lib/offers/job-sectors";
-
-type Newsletter = {
-  to: string;
-  frequency: "daily" | "weekly";
-  jobs: { id: string; title: string; location?: string }[];
-  base: string;
-  unsubscribeToken?: string;
-  example?: boolean;
-};
 
 const t = apiTranslator("mail");
 

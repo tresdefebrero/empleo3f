@@ -1,11 +1,10 @@
 "use client";
+import type { OfferIndexSection as Section } from "@/types/offers/listing";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 
 import { useEffect, useState, type MouseEvent } from "react";
-
-type Section = { id: string; title: string };
 
 export function SectionIndex({ sections }: { sections: Section[] }) {
   const t = useTranslations("offer");

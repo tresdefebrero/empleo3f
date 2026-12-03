@@ -1,24 +1,9 @@
+import type { OfferStatus } from "@/types/offers/contracts";
+import type { Job } from "@/types/offers/offer";
 import { optionTypes } from "@/constants/application";
 
 export { fieldTypes, MAX_CV } from "@/constants/application";
 import { applicationFieldError } from "@/lib/applications/application-validation";
-import type { OfferStatus } from "@/schemas/offers/status";
-export type { Publication } from "@/schemas/offers/publication";
-
-export type Job = {
-  id: string;
-  title: string;
-  description: string;
-  location: string;
-  source: string;
-  status: OfferStatus;
-  fields: {
-    label: string;
-    type: string;
-    required: boolean;
-    options?: string[];
-  }[];
-};
 
 export function officialUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;

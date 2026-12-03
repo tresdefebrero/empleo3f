@@ -1,9 +1,9 @@
+import type { Database } from "@/types/database/connection";
 import { definitions } from "@/constants/admin/audit";
 
 import { eq } from "drizzle-orm";
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { createHash, randomUUID } from "node:crypto";
-import type { Database } from "@/services/database/connection";
 import { transaction } from "@/services/database/transaction";
 
 const auditContext = sqliteTable("audit_context", {

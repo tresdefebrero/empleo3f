@@ -1,4 +1,6 @@
 "use client";
+import type { CompactOfferHeaderProps as Props } from "@/types/offers/listing";
+import type { Job } from "@/types/offers/offer";
 import { offersHref } from "@/constants/home-sections";
 import { StatusLabel } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
@@ -7,10 +9,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { ArrowLeft } from "@/assets/icons";
-import type { Job } from "@/lib/offers/job-model";
 import { PageContainer } from "@/components/ui/PageContainer";
-
-type Props = { id: string; title: string; status: Job["status"] };
 
 export function CompactOfferHeader({ id, title, status }: Props) {
   const t = useTranslations("offer");

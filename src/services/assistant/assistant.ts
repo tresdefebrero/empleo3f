@@ -1,3 +1,6 @@
+import type { AssistantAnswer as Answer, PriorTurn } from "@/types/assistant/contracts";
+import type { Database } from "@/types/database/connection";
+import type { Job } from "@/types/offers/offer";
 import { alertsHref } from "@/constants/home-sections";
 import {
   official,
@@ -11,18 +14,14 @@ import { assistantAnswers } from "@/services/assistant/schema/answer";
 import { reserveQuestion, quotaStatus } from "./assistant-quota";
 import { createHash } from "node:crypto";
 import { canShareAssistantText } from "@/lib/assistant/assistant-context";
-import type { Database } from "@/services/database/connection";
 import { directoryFacts } from "@/lib/offers/directory-facts";
 import { sectorName } from "@/lib/offers/job-sectors";
-import type { Job } from "@/lib/offers/job-model";
 import { catalogIntent, fold, uncertain } from "./catalog-intent";
 import { normalizeSearch, portalIntent } from "./portal-intent";
-import type { PriorTurn } from "@/lib/assistant/assistant-context";
 import { followUp, socialAnswer } from "./conversation-intent";
 import { geminiModel, generateAnswer } from "./gemini-answer";
 import { cacheQuestion } from "./question-cache";
 import { officeAnswer } from "./office-answers";
-import { type Answer } from "./questions";
 
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");

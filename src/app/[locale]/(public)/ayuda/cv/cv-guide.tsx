@@ -1,14 +1,10 @@
 "use client";
+import type { CvFieldHintVariant } from "@/types/cv/field-hint";
+import type { CvGoal } from "@/types/cv/guide";
 import { Form } from "@/components/ui/FormLayout";
 import { Label, Legend } from "@/components/ui/Label";
-import {
-  cvAssistantProviders,
-  cvGoals,
-  cvGuideSteps,
-  cvProfileFields,
-  type CvGoal,
-} from "@/constants/cv/guide";
-import { CvFieldHint, type CvFieldHintVariant } from "./CvFieldHint";
+import { cvAssistantProviders, cvGoals, cvGuideSteps, cvProfileFields } from "@/constants/cv/guide";
+import { CvFieldHint } from "./CvFieldHint";
 
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";

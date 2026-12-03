@@ -1,10 +1,10 @@
+import type { Database } from "@/types/database/connection";
 import { buenosAiresOffset, dayMs } from "@/constants/time";
 
 import { and, count, desc, eq, gte, isNull, lt, ne, sql } from "drizzle-orm";
 import { applications } from "@/services/applications/schema/application";
 import { jobs } from "@/services/offers/schema/offer";
 import { proposals } from "@/services/proposals/schema/proposal";
-import type { Database } from "@/services/database/connection";
 
 const sqlTimestamp = (ms: number) =>
   new Date(ms).toISOString().slice(0, 19).replace("T", " ");

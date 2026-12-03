@@ -1,5 +1,5 @@
+import type { Message } from "@/types/mail/message";
 import { apiTranslator } from "@/i18n/messages";
-import type { Message } from "../message";
 import { escapeHtml } from "./html";
 
 const t = apiTranslator("mail");

@@ -1,3 +1,5 @@
+import type { ProposalStatus } from "@/types/proposals/proposals";
+import type { SortQuery } from "@/types/tables/sort";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { TabNavigation } from "@/components/ui/TabNavigation";
@@ -5,7 +7,7 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
 import { proposalSortColumns } from "@/constants/admin/sort";
 import { statusLabels, typeLabels } from "@/constants/proposals";
-import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
+import { tableSort, tableUrl } from "@/lib/admin/admin-sort";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
 import { AdminBulkSelection } from "../AdminBulkSelection";
 import {
@@ -18,11 +20,7 @@ import {
 } from "@/components/ui/DataTable";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
-import {
-  listProposals,
-  proposalSelection,
-  type ProposalStatus,
-} from "@/services/proposals/proposals";
+import { listProposals, proposalSelection } from "@/services/proposals/proposals";
 
 export default async function ProposalList({
   searchParams,

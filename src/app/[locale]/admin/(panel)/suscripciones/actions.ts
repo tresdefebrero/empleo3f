@@ -1,7 +1,7 @@
 "use server";
 import { auditMutation } from "@/services/audit/admin-audit";
 
-import type { ToastNotice } from "@/hooks/feedback/useToast";
+import type { ToastNotice } from "@/types/ui/toast";
 import { getTranslations } from "next-intl/server";
 import { newsletterFrequency } from "@/schemas/subscriptions/frequency";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";

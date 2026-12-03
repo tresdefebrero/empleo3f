@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.16.0 · 2026-12-03
+
+- Los tipos de dominio, contratos de API y propiedades de la interfaz se organizan por módulo. Los contratos de entrada y salida siguen validándose con Zod.
+- Las notificaciones, la selección masiva, el diálogo de postulantes y el asistente usan Zustand con proveedores de alcance acotado. El asistente conserva sesiones de interfaz independientes entre la página y la burbuja.
+- Las solicitudes del diálogo de postulantes y del chat se cancelan cuando se desmonta su interfaz.
+
 ## 0.15.0 · 2026-12-03
 
 - Ofertas y Alertas viven en la portada. Las URLs anteriores redirigen a su sección y se conservan las fichas de las ofertas.

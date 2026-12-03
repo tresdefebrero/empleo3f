@@ -14,7 +14,7 @@
 
 - Poné los controles genéricos en `src/components/ui/` y agrupá las secciones compartidas en `src/components/<funcionalidad>/`. Definí las variantes y los estilos propios dentro del componente que los usa. Extraé componentes cuando haya un patrón reutilizable. Evitá archivos `*.styles.ts` y reservá `className` en los consumidores para necesidades puntuales del layout.
 - Reutilizá `Heading`, `Paragraph`, `Link`, `Button`, `Form`, `Label`, `Card`, el kit de tablas, `BulkSelection`, `Tabs`, `TabNavigation` y los avisos de `ToastProvider` con `useToast`. Conservá el nivel semántico de los encabezados y elegí la variante que corresponda. Reservá `custom` para controles con una presentación especializada. Conservá el kit pedido por el cliente para futuros usos.
-- Importá los íconos SVG desde `src/assets/icons/`, las ilustraciones desde `src/assets/illustrations/` y las animaciones compartidas desde `src/assets/animations/`. Respetá la preferencia de movimiento reducido. Agrupá los hooks propios en `src/hooks/` por módulo.
+- Importá los íconos SVG desde `src/assets/icons/`, las ilustraciones desde `src/assets/illustrations/` y las animaciones compartidas desde `src/assets/animations/`. Respetá la preferencia de movimiento reducido. Agrupá los hooks propios en `src/hooks/<módulo>/`. Usá `src/stores/<módulo>/` para estado cliente compartido con Zustand y `src/providers/<módulo>/` para crear y distribuir el store cuando el alcance dependa de una página, un layout o una instancia. Suscribite con selectores. Conservá en la URL los filtros navegables y en el componente el estado efímero de un control.
 
 ## Idioma, constantes y datos
 
@@ -25,6 +25,7 @@
 ## Contratos, persistencia y acceso
 
 - Poné los esquemas Zod en `src/schemas/<módulo>/`, con un archivo por contrato reutilizable y un nombre que indique qué valida. Importalos directamente en rutas, acciones, servicios y clientes. Validá entradas y respuestas en los límites de ejecución e inferí los tipos de TypeScript del esquema cuando describan el mismo contrato.
+- Guardá los tipos de dominio, contratos de API, propiedades de componentes y estados en `src/types/<módulo>/`. Usá `import type` e inferí los tipos de los contratos Zod sin duplicar sus campos.
 - Agrupá por funcionalidad los módulos de `src/lib/` y la lógica de negocio e integraciones de `src/services/`. Reservá `src/utils/` para helpers pequeños y sin estado. Usá `src/lib/api/` para las funciones HTTP compartidas. Creá directorios cuando tengan módulos concretos.
 - Ubicá cada tabla o vista de Drizzle en su propio archivo bajo `src/services/<módulo>/schema/`, junto a los servicios de la entidad. Compartí la conexión y el migrador de `src/services/database/`. Generá cambios con `npm run db:generate` y guardá las migraciones y los snapshots en `drizzle/`. Aplicá el esquema con `npm run db:migrate` y cargá el catálogo con `npm run db:seed`. Mantené el acceso a datos en los servicios del módulo.
 - Conservá los permisos de acceso y las condiciones originales de las ofertas. Usá los constructores de Drizzle para la persistencia y SQL parametrizado a través de Drizzle cuando haga falta sintaxis específica de SQLite. Reservá las primitivas nativas de SQLite para abrir y configurar la conexión, registrar funciones e instalar disparadores temporales de esa conexión.

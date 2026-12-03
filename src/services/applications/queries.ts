@@ -1,3 +1,4 @@
+import type { SortQuery, TableSort } from "@/types/tables/sort";
 import {
   and,
   asc,
@@ -17,12 +18,7 @@ import {
   adminApplicationPageSize,
   applicationPageSize,
 } from "@/constants/pagination";
-import {
-  sqlOrder,
-  tableSort,
-  type SortQuery,
-  type TableSort,
-} from "@/lib/admin/admin-sort";
+import { sqlOrder, tableSort } from "@/lib/admin/admin-sort";
 import { db } from "@/services/database/connection";
 import { applications } from "@/services/applications/schema/application";
 import { jobs } from "@/services/offers/schema/offer";

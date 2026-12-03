@@ -1,12 +1,13 @@
 "use server";
+import type { BatchResult } from "@/types/admin/admin-bulk";
+import type { BatchEntry } from "@/types/admin/contracts";
 import { auditMutation } from "@/services/audit/admin-audit";
 
 import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
 import { getTranslations } from "next-intl/server";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { applyAdminBatch, type BatchResult } from "@/lib/admin/admin-bulk";
-import type { BatchEntry } from "@/schemas/admin/batch-entry";
+import { applyAdminBatch } from "@/lib/admin/admin-bulk";
 import { db } from "@/services/database/connection";
 
 export async function bulkAdminAction(

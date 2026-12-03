@@ -1,17 +1,14 @@
 "use client";
+import type { ClearSearchProps, SearchInputProps } from "@/types/ui/search";
 import { Button, Input } from "@/components/ui/Controls";
 
-import { type ComponentProps, type RefObject, useRef } from "react";
-import type { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
+import { useRef } from "react";
 import { X } from "@/assets/icons";
 
 export function ClearSearch({
   label,
   onClear,
-}: {
-  label: string;
-  onClear: () => void;
-}) {
+}: ClearSearchProps) {
   return (
     <Button
       variant="custom"
@@ -32,11 +29,7 @@ export function SearchInput({
   clearLabel,
   inputRef,
   ...props
-}: Omit<ComponentProps<typeof Input>, "type" | "value" | "onChange" | "ref"> & {
-  search: ReturnType<typeof useDebouncedSearch>;
-  clearLabel: string;
-  inputRef?: RefObject<HTMLInputElement | null>;
-}) {
+}: SearchInputProps) {
   const localRef = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? localRef;
   return (

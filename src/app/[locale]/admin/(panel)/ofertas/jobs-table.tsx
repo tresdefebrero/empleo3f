@@ -1,3 +1,5 @@
+import type { JobsQuery } from "@/types/offers/admin";
+import type { SortQuery } from "@/types/tables/sort";
 import { statuses, publicationLabels } from "@/constants/admin/publication";
 import { jobSortColumns } from "@/constants/admin/sort";
 
@@ -8,12 +10,7 @@ import {
   SortableTableHeader,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
-import {
-  compareTableValues,
-  tableSort,
-  tableUrl,
-  type SortQuery,
-} from "@/lib/admin/admin-sort";
+import { compareTableValues, tableSort, tableUrl } from "@/lib/admin/admin-sort";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
 import { AdminBulkSelection } from "../AdminBulkSelection";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
@@ -44,13 +41,6 @@ const normalize = (value: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("es");
-export type JobsQuery = SortQuery & {
-  q?: string;
-  estado?: string;
-  publicacion?: string;
-  postulaciones?: string;
-  app?: string;
-};
 export async function JobsTable({
   searchParams,
   archived = false,

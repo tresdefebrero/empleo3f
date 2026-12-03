@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  useRef,
-  type ComponentProps,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import type { TabPanelProps, TabsProps, TabsVariant } from "@/types/ui/tabs";
+import { useRef, type KeyboardEvent } from "react";
 import { Button } from "./Controls";
 import { PageContainer } from "./PageContainer";
 
@@ -16,7 +12,7 @@ const lists = {
   standard: "flex flex-wrap gap-x-5 border-b border-line",
   roomy: "mb-6 flex border-b border-line",
   directory: "flex gap-[clamp(1.2rem,3.5vw,3.25rem)]",
-};
+} satisfies Record<TabsVariant, string>;
 
 const triggers = {
   standard:
@@ -34,12 +30,6 @@ const triggers = {
     " px-[0.05rem] pt-[0.98rem] pb-[0.74rem] text-[clamp(0.91rem,1.4vw,1.02rem)] leading-[1.35] font-[550] text-[#496172] aria-selected:font-bold max-[500px]:pt-[0.8rem]",
 };
 
-type TabTarget = { triggerId: string; panelId: string };
-type TabItem<Value extends string> = TabTarget & {
-  value: Value;
-  label: ReactNode;
-};
-
 export function Tabs<Value extends string>({
   label,
   items,
@@ -47,14 +37,7 @@ export function Tabs<Value extends string>({
   onChange,
   variant = "standard",
   constrained = false,
-}: {
-  label: string;
-  items: readonly TabItem<Value>[];
-  value: Value;
-  onChange: (value: Value) => void;
-  variant?: keyof typeof lists;
-  constrained?: boolean;
-}) {
+}: TabsProps<Value>) {
   const buttons = useRef(new Map<Value, HTMLButtonElement>());
 
   function move(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -119,10 +102,7 @@ export function TabPanel({
   constrained = false,
   tabIndex = 0,
   ...props
-}: Omit<ComponentProps<"div">, "id" | "role" | "aria-labelledby"> & {
-  tab: TabTarget;
-  constrained?: boolean;
-}) {
+}: TabPanelProps) {
   return (
     <PageContainer
       {...props}

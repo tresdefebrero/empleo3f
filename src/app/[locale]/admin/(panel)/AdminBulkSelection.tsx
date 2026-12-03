@@ -1,4 +1,5 @@
 "use client";
+import type { BatchEntry } from "@/types/admin/contracts";
 import { Archive, ArchiveRestore, Check, Eye, EyeOff, X } from "@/assets/icons";
 import { BulkSelection } from "@/components/ui/BulkSelection";
 import { useToast } from "@/hooks/feedback/useToast";
@@ -6,7 +7,6 @@ import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { bulkAdminAction } from "../bulk-actions";
-import type { BatchEntry } from "@/schemas/admin/batch-entry";
 
 const changedMessages = {
   publish: "changedPublish",

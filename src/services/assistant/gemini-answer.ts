@@ -1,26 +1,18 @@
+import type { AssistantAnswer as Answer, PriorTurn } from "@/types/assistant/contracts";
+import type { GeminiSource as Source } from "@/types/assistant/gemini-answer";
+import type { Job } from "@/types/offers/offer";
 import { offersHref, alertsHref } from "@/constants/home-sections";
 import { instruction, schema } from "@/constants/assistant/gemini";
 import { suggestions } from "@/constants/assistant/questions";
 import { whatsapp } from "@/constants/office";
 
-import type { Job } from "@/lib/offers/job-model";
-import {
-  priorFromChat,
-  type PriorTurn,
-} from "@/lib/assistant/assistant-context";
+import { priorFromChat } from "@/lib/assistant/assistant-context";
 import { catalogIntent, fold } from "./catalog-intent";
 import { officeAnswer } from "./office-answers";
-import { type Answer } from "./questions";
 
 export const geminiModel = () =>
   process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
-type Source = {
-  id: string;
-  fact: string;
-  links: Answer["links"];
-  copies?: Answer["copies"];
-};
 const guide = (
   id: string,
   fact: string,

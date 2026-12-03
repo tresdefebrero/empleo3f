@@ -1,10 +1,9 @@
 "use client";
+import type { Publication } from "@/types/offers/contracts";
+import type { DraftField } from "@/types/offers/editor";
+import type { Job } from "@/types/offers/offer";
 import { Label, Legend } from "@/components/ui/Label";
-import {
-  typeLabels,
-  type DraftField,
-  presets,
-} from "@/constants/admin/offer-editor";
+import { typeLabels, presets } from "@/constants/admin/offer-editor";
 import { fieldTypes } from "@/constants/application";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -16,7 +15,6 @@ import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { Form } from "@/components/ui/FormLayout";
 import { useState, useActionState, useRef } from "react";
 import { writeJob } from "../../actions";
-import { type Job, type Publication } from "@/lib/offers/job-model";
 import { OfferDetails } from "./offer-details";
 import { ApplicationPreview } from "./application-preview";
 

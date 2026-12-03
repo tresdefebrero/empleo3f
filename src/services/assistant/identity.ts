@@ -1,3 +1,4 @@
+import type { Database } from "@/types/database/connection";
 import { visitorSeconds } from "@/constants/assistant/quota";
 
 export { visitorSeconds } from "@/constants/assistant/quota";
@@ -5,7 +6,6 @@ import { eq, lte, sql } from "drizzle-orm";
 import { assistantVisitors } from "@/services/assistant/schema/visitor";
 import { quotaStatus, pruneAssistantQuota } from "./assistant-quota";
 import { createHash, randomBytes } from "node:crypto";
-import type { Database } from "@/services/database/connection";
 
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");

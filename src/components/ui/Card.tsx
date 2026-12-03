@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { CardPadding, CardProps, CardVariant } from "@/types/ui/card";
 
 const surface = "rounded-lg border border-line bg-white";
 
@@ -14,14 +14,14 @@ export const cardVariants = {
   confirmation:
     "mx-auto my-12 max-w-xl border-b-4 border-aqua bg-white p-6 shadow-sm sm:p-10",
   panel: "rounded-xl border border-slate-200 bg-white p-5 sm:p-6",
-};
+} satisfies Record<CardVariant, string>;
 
 const cardPadding = {
   none: "",
   compact: "p-4",
   standard: "p-5",
   spacious: "p-6",
-};
+} satisfies Record<CardPadding, string>;
 
 export function Card({
   as: Tag = "section",
@@ -29,11 +29,7 @@ export function Card({
   padding = "none",
   className,
   ...props
-}: ComponentPropsWithoutRef<"section"> & {
-  as?: "article" | "aside" | "div" | "main" | "section";
-  variant?: keyof typeof cardVariants;
-  padding?: keyof typeof cardPadding;
-}) {
+}: CardProps) {
   const classes = [cardVariants[variant], cardPadding[padding], className]
     .filter(Boolean)
     .join(" ");

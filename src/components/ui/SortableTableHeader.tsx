@@ -1,4 +1,4 @@
-import type { SortDirection, TableSort } from "@/lib/tables/sort";
+import type { SortableTableHeaderProps, TableSortInputsProps } from "@/types/ui/sortable-table-header";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "@/assets/icons";
 
 import { useTranslations } from "next-intl";
@@ -8,16 +8,6 @@ import { Link } from "./Link";
 
 const sortControlClass =
   "inline-flex items-center gap-1 py-1 text-left font-semibold underline-offset-4 hover:underline focus-visible:outline-2";
-
-type SortableTableHeaderProps = {
-  column: string;
-  label: string;
-  sort: TableSort;
-  firstDirection?: SortDirection;
-} & (
-  | { hrefForSort: (next: TableSort) => string; onSort?: never }
-  | { onSort: (next: TableSort) => void; hrefForSort?: never }
-);
 
 export function SortableTableHeader({
   column,
@@ -82,7 +72,7 @@ export function SortableTableHeader({
   );
 }
 
-export function TableSortInputs({ sort }: { sort: TableSort }) {
+export function TableSortInputs({ sort }: TableSortInputsProps) {
   return (
     <>
       <input type="hidden" name="orden" value={sort.orden} />

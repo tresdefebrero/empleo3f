@@ -1,15 +1,16 @@
 "use client";
-import { createContext, useContext } from "react";
 
-export type ToastTone = "success" | "info" | "error";
-export type ToastNotice = { tone: ToastTone; message: string };
+import { ToastStoreContext } from "@/providers/feedback/toast-context";
+import type { ToastState } from "@/types/ui/toast";
+import { useContext } from "react";
+import { useStore } from "zustand";
 
-export const ToastContext = createContext<
-  ((notice: ToastNotice) => void) | null
->(null);
+export function useToastStore<T>(select: (state: ToastState) => T) {
+  const store = useContext(ToastStoreContext);
+  if (!store) throw new Error("useToastStore requires a ToastProvider");
+  return useStore(store, select);
+}
 
 export function useToast() {
-  const notify = useContext(ToastContext);
-  if (!notify) throw new Error("useToast requires a ToastProvider");
-  return notify;
+  return useToastStore((state) => state.notify);
 }

@@ -12,5 +12,3 @@ export const accountSchema = z
     role: roleSchema.default("user"),
   })
   .strict();
-
-export type AccountInput = z.input<typeof accountSchema>;

@@ -1,4 +1,4 @@
-import type { ToastTone } from "@/hooks/feedback/useToast";
+import type { ToastTone } from "@/types/ui/toast";
 
 export const actionNotices = {
   createdDraft: "success",

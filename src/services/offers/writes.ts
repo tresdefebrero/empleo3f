@@ -1,14 +1,16 @@
+import type { Database } from "@/types/database/connection";
+import type { JobInput, Publication } from "@/types/offers/contracts";
+import type { Job, JobStateChange } from "@/types/offers/offer";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { and, eq, sql } from "drizzle-orm";
-import type { Database } from "@/services/database/connection";
 import { db } from "@/services/database/connection";
 import { jobPublications } from "@/services/offers/schema/publication";
 import { jobs } from "@/services/offers/schema/offer";
 import { transaction } from "@/services/database/transaction";
-import { officialUrl, type Job, type Publication } from "@/lib/offers/job-model";
+import { officialUrl } from "@/lib/offers/job-model";
 import { OfferMutationError } from "@/lib/offers/offer-mutation-error";
-import { jobSchema, type JobInput } from "@/schemas/offers/input";
+import { jobSchema } from "@/schemas/offers/input";
 import { jobFromRow } from "./record";
 
 export function insertJob(database: Database, id: string, data: JobInput) {
@@ -120,10 +122,6 @@ function recordPublication(
     database.insert(jobPublications).values({ job_id: id, title: title }).run();
   }
 }
-
-export type JobStateChange =
-  | { publication: Publication; from?: Publication }
-  | { status: Job["status"] };
 
 // Caller holds a write transaction so the state change and publication event commit together.
 export function applyJobStateChange(

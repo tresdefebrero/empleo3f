@@ -1,9 +1,10 @@
+import type { Job } from "@/types/offers/offer";
 import { MAX_MULTIPART, MAX_CV } from "@/constants/application";
 
 export { MAX_MULTIPART } from "@/constants/application";
 import { applicationFieldError } from "./application-validation";
 import { applicantContact } from "@/schemas/applications/contact";
-import { parseAnswers, type Job } from "@/lib/offers/job-model";
+import { parseAnswers } from "@/lib/offers/job-model";
 
 export class FormError extends Error {
   constructor(

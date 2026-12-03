@@ -1,3 +1,4 @@
+import type { Database } from "@/types/database/connection";
 import { chmodSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -35,5 +36,3 @@ export function db(): Database {
 export function connectDatabase(client: DatabaseSync) {
   return drizzle({ client });
 }
-
-export type Database = ReturnType<typeof connectDatabase>;

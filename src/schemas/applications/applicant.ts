@@ -10,5 +10,3 @@ export const applicantSchema = z.object({
   reviewedAt: z.string().nullable(),
   dismissed: z.boolean(),
 });
-
-export type Applicant = z.infer<typeof applicantSchema>;

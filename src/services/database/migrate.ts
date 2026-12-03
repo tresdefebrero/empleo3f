@@ -1,7 +1,7 @@
+import type { Database } from "@/types/database/connection";
 import { resolve } from "node:path";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
-import type { Database } from "./connection";
 
 const migrationsTable = "__drizzle_migrations";
 

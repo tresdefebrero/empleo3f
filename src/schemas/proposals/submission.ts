@@ -20,4 +20,3 @@ export const proposalSchema = z
     }
     return proposal;
   });
-export type Proposal = z.infer<typeof proposalSchema>;

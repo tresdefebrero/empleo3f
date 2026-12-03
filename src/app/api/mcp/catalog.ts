@@ -1,3 +1,4 @@
+import type { McpAdminIdentity } from "@/types/mcp/contracts";
 import { revision, base, uriFields, usage } from "@/constants/mcp";
 
 export { revision } from "@/constants/mcp";
@@ -9,7 +10,6 @@ import { noInput } from "@/schemas/mcp/shared/no-input";
 import { getJob, listJobs } from "@/services/offers/queries";
 import { adminGuides } from "@/lib/admin/admin-guides";
 import { adminTools } from "@/lib/mcp/admin/catalog";
-import type { McpAdminIdentity } from "@/services/mcp/credentials";
 import { absolute } from "@/lib/seo/seo";
 import messages from "@/messages/es.json";
 import pkg from "../../../../package.json";

@@ -1,11 +1,10 @@
+import type { AssistantAnswer as Answer, PriorTurn } from "@/types/assistant/contracts";
+import type { Job } from "@/types/offers/offer";
 import { contact, browse } from "@/constants/assistant/answers";
 import { whatsapp } from "@/constants/office";
 
-import type { Job } from "@/lib/offers/job-model";
 import { catalogIntent, fold } from "./catalog-intent";
-import { type Answer } from "./questions";
 
-import type { PriorTurn } from "@/lib/assistant/assistant-context";
 import { normalizeSearch } from "./portal-intent";
 
 export function socialAnswer(q: string): Answer | undefined {

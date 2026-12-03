@@ -1,4 +1,5 @@
 "use client";
+import type { Applicant } from "@/types/applications/contracts";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { mediumArgentinaDateTime } from "@/constants/date-formats";
@@ -15,7 +16,6 @@ import { dismissalRequest } from "@/schemas/applications/dismissal-request";
 import { dismissalResponse } from "@/schemas/applications/dismissal-response";
 import { emailRequest } from "@/schemas/applications/email-request";
 import { emailResponse } from "@/schemas/applications/email-response";
-import { type Applicant } from "@/schemas/applications/applicant";
 import { useToast } from "@/hooks/feedback/useToast";
 import { useId, useRef, useState, type Ref, type FormEvent } from "react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";

@@ -7,5 +7,3 @@ export const applicantsResponse = z.object({
   page: z.number().int().positive(),
   pages: z.number().int().positive(),
 });
-
-export type ApplicantPage = z.infer<typeof applicantsResponse>;

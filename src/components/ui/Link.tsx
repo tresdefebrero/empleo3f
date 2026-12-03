@@ -1,3 +1,4 @@
+import type { LinkProps, LinkVariant } from "@/types/ui/link";
 import type { ComponentProps } from "react";
 import NextLink from "next/link";
 import { Link as LocalizedLink } from "@/i18n/navigation";
@@ -24,15 +25,7 @@ const links = {
   action: dashboard + " border border-line bg-white text-navy hover:bg-mint",
   actionPrimary: dashboard + " bg-navy text-white hover:bg-blue",
   pill: "inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2 text-sm font-bold text-white hover:bg-blue",
-};
-
-type LinkProps = (
-  | ({ navigation?: "localized" } & ComponentProps<typeof LocalizedLink>)
-  | ({ navigation: "next" } & ComponentProps<typeof NextLink>)
-  | ({ navigation: "native" } & ComponentProps<"a">)
-) & {
-  variant?: keyof typeof links;
-};
+} satisfies Record<LinkVariant, string>;
 
 export function Link({ variant = "plain", className, ...props }: LinkProps) {
   const classes = [links[variant], className].filter(Boolean).join(" ");

@@ -1,11 +1,4 @@
 "use client";
-import { useTranslations } from "next-intl";
-import { apiMessage, decodeJson } from "@/lib/api/client";
-import {
-  applicantsResponse,
-  type ApplicantPage,
-} from "@/schemas/applications/list-response";
-import { applicantSortColumns } from "@/constants/admin/sort";
 
 import {
   Dialog,
@@ -19,16 +12,15 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
-import { tableSort, type TableSort } from "@/lib/admin/admin-sort";
-
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef } from "react";
+import { useApplicantsDialog, useCloseApplicantsDialog } from "@/hooks/applications/useApplicantsDialog";
+import { useApplicantPage } from "@/hooks/applications/useApplicantPage";
+import { ApplicantsStoreProvider } from "@/providers/applications/ApplicantsStoreProvider";
+import type {
+  ApplicantsDialogProps,
+  ApplicantsProviderProps,
+  OpenApplicantsButtonProps,
+} from "@/types/applications/applicants-dialog";
 import { Download, UsersRound } from "@/assets/icons";
 import { ApplicantRow } from "./applicant-row";
 import {
@@ -40,18 +32,8 @@ import {
 
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
-type JobSummary = { id: string; title: string; archived: boolean };
-type Target = { job: JobSummary; applicationId?: string };
-const OpenDialog = createContext<((job: JobSummary) => void) | null>(null);
-
-export function ApplicantCount({
-  job,
-  count,
-}: {
-  job: JobSummary;
-  count: number;
-}) {
-  const open = useContext(OpenDialog);
+export function ApplicantCount({ job, count }: OpenApplicantsButtonProps) {
+  const open = useApplicantsDialog((state) => state.open);
   return (
     <Button
       variant="compact"
@@ -64,129 +46,47 @@ export function ApplicantCount({
         " para " +
         job.title
       }
-      onClick={() => open?.(job)}
+      onClick={() => open(job)}
     >
       <UsersRound size={16} aria-hidden />
       {count}
     </Button>
   );
 }
-export function ApplicantsProvider({
-  initial,
-  children,
-}: {
-  initial: Target | null;
-  children: ReactNode;
-}) {
-  const [target, setTarget] = useState(initial);
-  function close() {
-    setTarget(null);
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("postulaciones")) {
-      url.searchParams.delete("postulaciones");
-      url.searchParams.delete("app");
-      url.searchParams.delete("ordenPostulantes");
-      url.searchParams.delete("dirPostulantes");
-      window.history.replaceState(window.history.state, "", url);
-    }
-  }
+export function ApplicantsProvider({ initial, children }: ApplicantsProviderProps) {
   return (
-    <OpenDialog.Provider value={(job) => setTarget({ job })}>
+    <ApplicantsStoreProvider initial={initial}>
       {children}
-      {target && (
-        <ApplicantsDialog key={target.job.id} target={target} onClose={close} />
-      )}
-    </OpenDialog.Provider>
+      <CurrentApplicantsDialog />
+    </ApplicantsStoreProvider>
   );
 }
-function ApplicantsDialog({
-  target,
-  onClose,
-}: {
-  target: Target;
-  onClose: () => void;
-}) {
-  const { job, applicationId } = target;
+
+function CurrentApplicantsDialog() {
+  const target = useApplicantsDialog((state) => state.target);
+  const close = useCloseApplicantsDialog();
+  return target && (
+    <ApplicantsDialog key={target.job.id} target={target} onClose={close} />
+  );
+}
+
+function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
+  const { job } = target;
   const ref = useRef<HTMLDialogElement>(null);
   const selected = useRef<HTMLTableRowElement>(null);
-  const endpoint =
-    "/api/admin/ofertas/" + encodeURIComponent(job.id) + "/postulaciones";
-  const [request, setRequest] = useState({
-    page: 1,
-    app: applicationId,
-    attempt: 0,
-  });
-  const [sort, setSort] = useState<TableSort>(() => {
-    const query =
-      typeof window === "undefined"
-        ? new URLSearchParams()
-        : new URLSearchParams(window.location.search);
-    return tableSort(
-      {
-        orden: query.get("ordenPostulantes"),
-        dir: query.get("dirPostulantes"),
-      },
-      applicantSortColumns,
-      "fecha",
-      "desc",
-    );
-  });
-  function changeSort(next: TableSort) {
-    setSort(next);
-    setRequest({ page: 1, app: undefined, attempt: 0 });
-    const url = new URL(window.location.href);
-    url.searchParams.set("postulaciones", job.id);
-    url.searchParams.delete("app");
-    url.searchParams.set("ordenPostulantes", next.orden);
-    url.searchParams.set("dirPostulantes", next.dir);
-    window.history.replaceState(window.history.state, "", url);
-  }
-  const [data, setData] = useState<ApplicantPage | null>(null);
-  const t = useTranslations("adminApplicationFeedback");
-  const [error, setError] = useState("");
+  const {
+    endpoint, data, error, sort, focusedApplication, changeSort, move,
+    retry, updateReviewedAt, refresh,
+  } = useApplicantPage(target);
   useEffect(() => {
     const el = ref.current;
     if (!el?.open) el?.showModal();
   }, []);
   useEffect(() => {
-    const controller = new AbortController();
-    setData(null);
-    setError("");
-    async function load() {
-      try {
-        const query = new URLSearchParams(
-          request.app ? { app: request.app } : { page: String(request.page) },
-        );
-        query.set("orden", sort.orden);
-        query.set("dir", sort.dir);
-        const response = await fetch(endpoint + "?" + query, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        const key =
-          response.status === 404
-            ? "jobOrApplicationMissing"
-            : response.status === 401 || response.status === 403
-              ? "sessionExpired"
-              : "applicationsLoadFailed";
-        const result = await decodeJson(response, applicantsResponse, t(key));
-        if (!controller.signal.aborted) {
-          setData(result);
-        }
-      } catch (err) {
-        if (!controller.signal.aborted)
-          setError(apiMessage(err, t("connectionFailed")));
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [endpoint, job.id, request, sort, t]);
-  useEffect(() => {
-    if (data && request.app)
+    if (data && focusedApplication)
       selected.current?.scrollIntoView({ block: "nearest" });
-  }, [data, request.app]);
-  const move = (page: number) =>
-    setRequest({ page, app: undefined, attempt: 0 });
+  }, [data, focusedApplication]);
+
   return (
     <Dialog
       variant="table"
@@ -230,16 +130,9 @@ function ApplicantsDialog({
               variant="compact"
               type="button"
               className="mt-3"
-              onClick={() =>
-                request.app
-                  ? move(1)
-                  : setRequest((prev) => ({
-                      ...prev,
-                      attempt: prev.attempt + 1,
-                    }))
-              }
+              onClick={retry}
             >
-              {request.app ? "Ver postulaciones de esta oferta" : "Reintentar"}
+              {focusedApplication ? "Ver postulaciones de esta oferta" : "Reintentar"}
             </Button>
           </div>
         ) : !data ? (
@@ -298,11 +191,11 @@ function ApplicantsDialog({
                     <ApplicantRow
                       key={application.id}
                       rowRef={
-                        request.app === application.id ? selected : undefined
+                        focusedApplication === application.id ? selected : undefined
                       }
                       application={application}
                       endpoint={endpoint}
-                      highlight={request.app === application.id}
+                      highlight={focusedApplication === application.id}
                       shareRoute={
                         "/admin/login?" +
                         new URLSearchParams({
@@ -310,25 +203,8 @@ function ApplicantsDialog({
                           postulacion: application.id,
                         })
                       }
-                      onReviewed={(reviewedAt) =>
-                        setData(
-                          (prev) =>
-                            prev && {
-                              ...prev,
-                              items: prev.items.map((item) =>
-                                item.id === application.id
-                                  ? { ...item, reviewedAt }
-                                  : item,
-                              ),
-                            },
-                        )
-                      }
-                      onChanged={() =>
-                        setRequest((prev) => ({
-                          ...prev,
-                          attempt: prev.attempt + 1,
-                        }))
-                      }
+                      onReviewed={(reviewedAt) => updateReviewedAt(application.id, reviewedAt)}
+                      onChanged={refresh}
                     />
                   ))}
                 </tbody>

@@ -10,5 +10,3 @@ export const directorySearchSchema = z.object({
   location: filter,
   sector: filter,
 });
-
-export type DirectorySearch = z.infer<typeof directorySearchSchema>;

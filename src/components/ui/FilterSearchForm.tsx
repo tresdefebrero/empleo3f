@@ -1,8 +1,9 @@
 "use client";
+import type { FilterSearchFormProps } from "@/types/ui/filter-search-form";
 import { Form, FormField } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useRouter } from "@/i18n/navigation";
 
 import { useTranslations } from "next-intl";
@@ -15,13 +16,7 @@ export function FilterSearchForm({
   label,
   placeholder,
   children,
-}: {
-  action: string;
-  initialQuery: string;
-  label: string;
-  placeholder: string;
-  children: ReactNode;
-}) {
+}: FilterSearchFormProps) {
   const t = useTranslations("controls");
   const router = useRouter(),
     id = useId();

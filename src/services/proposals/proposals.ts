@@ -1,3 +1,7 @@
+import type { Database } from "@/types/database/connection";
+import type { Proposal } from "@/types/proposals/contracts";
+import type { ProposalStatus, ProposalDelivery as Send } from "@/types/proposals/proposals";
+import type { SortQuery } from "@/types/tables/sort";
 import { proposalConfirmation } from "@/services/mail/templates/confirmation";
 import { dayMs } from "@/constants/time";
 import { statusLabels } from "@/constants/proposals";
@@ -8,16 +12,12 @@ import { and, count, eq, gt, isNotNull, lte, sql } from "drizzle-orm";
 import { proposalConfirmationMail } from "@/services/proposals/schema/confirmation-mail";
 import { proposalSubmissionQueue } from "@/services/proposals/schema/submission";
 import { proposals } from "@/services/proposals/schema/proposal";
-import { sqlOrder, tableSort, type SortQuery } from "@/lib/admin/admin-sort";
-
-import type { Proposal } from "@/schemas/proposals/submission";
+import { sqlOrder, tableSort } from "@/lib/admin/admin-sort";
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import type { Database } from "@/services/database/connection";
 import { db } from "@/services/database/connection";
 import { transaction } from "@/services/database/transaction";
 
-export type ProposalStatus = keyof typeof statusLabels;
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 export function saveProposal(proposal: Proposal, now = Date.now()) {
@@ -143,10 +143,6 @@ export function confirmProposal(token: string, now = Date.now()) {
     return "confirmed";
   });
 }
-type Send = (
-  message: { to: string; subject: string; text: string },
-  id: string,
-) => Promise<void>;
 export async function drainProposalMail(
   database: Database,
   send: Send,

@@ -1,3 +1,4 @@
+import type { SortQuery } from "@/types/tables/sort";
 import { historyPath as base } from "@/constants/admin/routes";
 import { historyColumns } from "@/constants/admin/history";
 
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/Controls";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/services/database/connection";
 import { actionName, auditDate, historyList } from "@/services/audit/audit-history";
-import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
+import { tableSort, tableUrl } from "@/lib/admin/admin-sort";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import {

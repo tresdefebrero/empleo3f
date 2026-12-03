@@ -1,12 +1,9 @@
+import type { ApplicationField } from "@/types/applications/application-sections";
+import type { Job } from "@/types/offers/offer";
 import { contactNames, defaults } from "@/constants/application";
 
 export { applicationSteps } from "@/constants/application";
-import { fieldBindings, type Job } from "@/lib/offers/job-model";
-
-export type ApplicationField = Job["fields"][number] & {
-  name: string;
-  autocomplete: boolean;
-};
+import { fieldBindings } from "@/lib/offers/job-model";
 
 export function applicationSections(
   configured: Job["fields"],

@@ -1,9 +1,10 @@
+import type { ApplicationReportEntry as Application } from "@/types/applications/application-pdf";
+import type { Database } from "@/types/database/connection";
 import { navy, teal, ink, muted, margin } from "@/constants/pdf";
 
 import { desc, eq, sql } from "drizzle-orm";
 import { applications } from "@/services/applications/schema/application";
 import { jobs } from "@/services/offers/schema/offer";
-import type { Database } from "@/services/database/connection";
 import { join } from "node:path";
 import PDFKit from "pdfkit";
 import { PDFDocument, PDFName } from "pdf-lib";
@@ -12,20 +13,6 @@ const fontPath = (filename: string) =>
   join(process.cwd(), "node_modules", "dejavu-fonts-ttf", "ttf", filename);
 const regular = fontPath("DejaVuSans.ttf"),
   bold = fontPath("DejaVuSans-Bold.ttf");
-
-type Application = {
-  id: string;
-  job_key: string;
-  job_title: string;
-  name: string;
-  email: string;
-  phone: string;
-  created_at: string;
-  reviewed_at: string | null;
-  dismissed_at: string | null;
-  answers: string;
-  cv: Uint8Array;
-};
 
 function utc(raw: string) {
   return raw.replace(/T/, " ").replace(/(\.\d+)?Z$/, "") + " UTC";

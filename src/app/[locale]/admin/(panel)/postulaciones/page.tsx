@@ -1,3 +1,4 @@
+import type { SortQuery } from "@/types/tables/sort";
 import { applicationSortColumns } from "@/constants/admin/sort";
 
 import { TablePagination } from "@/components/ui/TablePagination";
@@ -8,7 +9,7 @@ import {
   SortableTableHeader,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
-import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
+import { tableSort, tableUrl } from "@/lib/admin/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import {

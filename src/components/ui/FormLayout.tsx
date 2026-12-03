@@ -1,3 +1,4 @@
+import type { FormFieldProps, FormProps, FormVariant } from "@/types/ui/form-layout";
 import type { ComponentProps } from "react";
 
 import { cardVariants } from "./Card";
@@ -14,13 +15,13 @@ const forms = {
   feature: cardVariants.feature,
   surface: cardVariants.surface,
   search: "rounded-xl bg-mint p-4 sm:p-6",
-};
+} satisfies Record<FormVariant, string>;
 
 export function Form({
   variant = "plain",
   className,
   ...props
-}: ComponentProps<"form"> & { variant?: keyof typeof forms }) {
+}: FormProps) {
   const classes = [forms[variant], className].filter(Boolean).join(" ");
   return <form {...props} className={classes || undefined} />;
 }
@@ -33,7 +34,7 @@ export function FormField({
   variant = "plain",
   className,
   ...props
-}: ComponentProps<"div"> & { variant?: "plain" | "filter" }) {
+}: FormFieldProps) {
   const classes = [variant === "filter" && filterFieldClass, className]
     .filter(Boolean)
     .join(" ");

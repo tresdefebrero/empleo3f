@@ -1,4 +1,5 @@
 "use client";
+import type { ApplicationAnswer as Answer, ApplicationDetail as Detail, Review } from "@/types/applications/contracts";
 import {
   Dialog,
   DialogHeader,
@@ -20,10 +21,9 @@ import {
   decodeJson,
   jsonBody,
 } from "@/lib/api/client";
-import { applicationResponse, type ApplicationDetail as Detail } from "@/schemas/applications/detail";
+import { applicationResponse } from "@/schemas/applications/detail";
 import { reviewRequest } from "@/schemas/applications/review-request";
-import { reviewResponse, type Review } from "@/schemas/applications/review-response";
-import { type ApplicationAnswer as Answer } from "@/schemas/applications/answer";
+import { reviewResponse } from "@/schemas/applications/review-response";
 import { Check, ChevronDown, Download, X } from "@/assets/icons";
 import { useToast } from "@/hooks/feedback/useToast";
 

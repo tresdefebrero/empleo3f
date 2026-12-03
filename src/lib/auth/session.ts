@@ -1,11 +1,6 @@
+import type { AdminIdentity } from "@/types/auth/session";
 import { touchBrowserSession } from "@/services/auth/sessions";
 import { getAuth } from "@/services/auth/config";
-
-export type AdminIdentity = {
-  username: string;
-  userId: string;
-  sessionId: string;
-};
 
 export async function adminAccess(requestHeaders: Headers) {
   const auth = getAuth();

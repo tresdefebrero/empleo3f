@@ -1,3 +1,4 @@
+import type { OfferPart } from "@/types/offers/details";
 import { proposalLocations } from "@/constants/proposals";
 
 export const heading =
@@ -17,8 +18,6 @@ export const offerHeadings = {
   inclusion: "Inclusión y accesibilidad",
   conditions: "Condiciones de contratación",
 } as const;
-
-export type OfferPart = keyof typeof offerHeadings;
 
 export const headingKinds: [OfferPart, RegExp][] = [
   ["overview", /^descripci[oó]n (?:del puesto|general)$/i],

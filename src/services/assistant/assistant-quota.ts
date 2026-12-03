@@ -1,9 +1,9 @@
+import type { Database } from "@/types/database/connection";
 import { windowMs, limit } from "@/constants/assistant/quota";
 
 import { and, count, eq, gt, lte, min, sql } from "drizzle-orm";
 import { assistantQueryTimes } from "@/services/assistant/schema/query-time";
 import { assistantVisitors } from "@/services/assistant/schema/visitor";
-import type { Database } from "@/services/database/connection";
 
 export function pruneAssistantQuota(database: Database, now: number) {
   database

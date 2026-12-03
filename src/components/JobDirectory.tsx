@@ -1,4 +1,4 @@
-import type { DirectorySearch } from "@/schemas/offers/directory-search";
+import type { DirectorySearch } from "@/types/offers/contracts";
 import { CommunityOpportunities } from "./CommunityOpportunities";
 import Subscribe from "./Subscribe";
 import Directory from "./Directory";

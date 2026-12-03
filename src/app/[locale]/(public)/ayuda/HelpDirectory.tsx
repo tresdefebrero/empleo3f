@@ -1,7 +1,9 @@
 "use client";
+import type { HelpDirectoryGuide as Guide, HelpDirectoryProps as Props, HelpDirectorySection as Section } from "@/types/help/directory";
+import type { HelpGuideKind } from "@/types/help/guides";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
-import { helpSections, type HelpGuideKind } from "@/constants/help/guides";
+import { helpSections } from "@/constants/help/guides";
 import { Disclosure } from "@/components/ui/Disclosure";
 
 import { disclosureChevron, openChevron } from "@/assets/animations/svg-motion";
@@ -20,17 +22,6 @@ import { SearchInput } from "@/components/ui/search";
 
 import { openAssistantInPlace } from "@/components/assistant-launch";
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
-
-type Section = (typeof helpSections)[number];
-type Guide = {
-  kind: HelpGuideKind;
-  title: string;
-  action: string;
-  steps: string[];
-  href: string;
-};
-type Entry = [string, string];
-type Props = { guides: Guide[]; questions: Entry[]; terms: Entry[] };
 
 const fold = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es-AR");

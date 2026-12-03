@@ -1,4 +1,5 @@
 "use client";
+import type { Tab } from "@/types/admin/knowledge";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { faqGuideSlugs, knowledgeTabs } from "@/constants/admin/knowledge";
@@ -23,7 +24,6 @@ import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
 import { SearchInput } from "@/components/ui/search";
 
-type Tab = (typeof knowledgeTabs)[number];
 export function AdminKnowledge() {
   const t = useTranslations("adminKnowledge");
   const searchId = useId();

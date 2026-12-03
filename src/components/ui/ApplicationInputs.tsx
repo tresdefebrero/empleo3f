@@ -1,4 +1,5 @@
 "use client";
+import type { CalendarInputProps, SelectInputProps } from "@/types/ui/application-inputs";
 import { Label } from "@/components/ui/Label";
 import { fullDate, months } from "@/constants/date-formats";
 import { FormField } from "./FormLayout";
@@ -29,32 +30,11 @@ const popup =
 const iconButton =
   "inline-flex size-10 shrink-0 items-center justify-center rounded-md text-navy hover:bg-mint";
 
-type InputProps = {
-  id: string;
-  name?: string;
-  label: string;
-  required?: boolean;
-  disabled?: boolean;
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  "aria-describedby"?: string;
-};
-
 const folding = (value: string) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es-AR");
 
-export type SelectOption = { value: string; label: string };
-
 export function SelectInput(
-  props: Omit<InputProps, "id"> & {
-    id?: string;
-    className?: string;
-    options: readonly (string | SelectOption)[];
-    autocomplete?: boolean;
-    variant?: "field" | "filter" | "search" | "toolbar";
-    placeholder?: string;
-  },
+  props: SelectInputProps,
 ) {
   const t = useTranslations("controls");
   const generatedId = useId();
@@ -358,7 +338,7 @@ function iso(date: Date) {
   ].join("-");
 }
 export function CalendarInput(
-  props: InputProps & { min?: string; max?: string },
+  props: CalendarInputProps,
 ) {
   const t = useTranslations("controls");
   const { id, name, label, required, disabled, min, max } = props;

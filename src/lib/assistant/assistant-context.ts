@@ -1,7 +1,6 @@
-import { assistantPrior, type PriorTurn } from "@/schemas/assistant/prior";
+import type { PriorTurn } from "@/types/assistant/contracts";
+import { assistantPrior } from "@/schemas/assistant/prior";
 import { maxOffers } from "@/constants/assistant/context";
-
-export type { PriorTurn } from "@/schemas/assistant/prior";
 
 export function canShareAssistantText(question: string) {
   // Do not repeat contact details, credentials, personal identifiers or private links.

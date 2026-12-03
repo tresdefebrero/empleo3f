@@ -1,9 +1,7 @@
+import type { Candidate } from "@/types/offers/directory";
+import type { Job } from "@/types/offers/offer";
 import { directoryFacts } from "./directory-facts";
 import { sectorName } from "./job-sectors";
-import type { Job } from "./job-model";
-
-type Candidate = Pick<Job, "id" | "title" | "location" | "status"> &
-  Partial<Pick<Job, "description">>;
 
 function location(job: Candidate) {
   const place =

@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { HeadingProps, HeadingVariant, ParagraphProps, ParagraphVariant } from "@/types/ui/typography";
 
 const subsection = "text-2xl font-semibold tracking-tight";
 const display = "text-3xl leading-tight tracking-tight sm:text-5xl";
@@ -26,7 +26,7 @@ const headings = {
   smallStrong: "text-lg font-bold",
   label: "text-base font-semibold",
   eyebrow: "text-xs font-bold tracking-wide uppercase",
-};
+} satisfies Record<HeadingVariant, string>;
 
 const paragraphs = {
   inherit: "",
@@ -41,12 +41,7 @@ const paragraphs = {
   detailRelaxed: supporting + " text-slate-700",
   emphasis: "font-semibold text-navy",
   error: "text-sm text-red-800",
-};
-
-type HeadingProps = ComponentProps<"h1"> & {
-  as: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-  variant?: keyof typeof headings;
-};
+} satisfies Record<ParagraphVariant, string>;
 
 export function Heading({
   as: Tag,
@@ -62,7 +57,7 @@ export function Paragraph({
   variant = "inherit",
   className,
   ...props
-}: ComponentProps<"p"> & { variant?: keyof typeof paragraphs }) {
+}: ParagraphProps) {
   const classes = [paragraphs[variant], className].filter(Boolean).join(" ");
   return <p {...props} className={classes || undefined} />;
 }

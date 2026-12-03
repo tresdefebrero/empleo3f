@@ -1,3 +1,4 @@
+import type { JobInput } from "@/types/offers/contracts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -29,7 +30,6 @@ import {
   parseApplicant,
   readApplicantForm,
 } from "../src/lib/applications/application";
-import type { JobInput } from "../src/schemas/offers/input";
 
 const temp = mkdtempSync(join(tmpdir(), "empleo-app-test-"));
 const sample: JobInput = {

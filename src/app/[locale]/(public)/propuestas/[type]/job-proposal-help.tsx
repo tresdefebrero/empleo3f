@@ -1,11 +1,10 @@
+import type { HelpTopic } from "@/types/proposals/forms";
 import { Card } from "@/components/ui/Card";
 import { employmentGuideTopics } from "@/constants/proposals/presentation";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Lightbulb } from "@/assets/icons";
-
-export type HelpTopic = (typeof employmentGuideTopics)[number];
 
 export function topicFromTarget(target: EventTarget | null) {
   if (!(target instanceof Element)) return;

@@ -1,13 +1,11 @@
+import type { ApplicationField } from "@/types/applications/application-sections";
+import type { Job } from "@/types/offers/offer";
 import { Card } from "@/components/ui/Card";
 import { fieldTypes } from "@/constants/admin/applications";
 import { applicationSteps } from "@/constants/application";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import {
-  applicationSections,
-  type ApplicationField,
-} from "@/lib/applications/application-sections";
-import type { Job } from "@/lib/offers/job-model";
+import { applicationSections } from "@/lib/applications/application-sections";
 
 function controlName(field: ApplicationField) {
   if (field.autocomplete) return "Lista con autocompletado";

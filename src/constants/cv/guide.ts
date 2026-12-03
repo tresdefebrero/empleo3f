@@ -1,5 +1,4 @@
 export const cvGoals = ["crear", "adaptar", "revisar"] as const;
-export type CvGoal = (typeof cvGoals)[number];
 
 export const cvGuideSteps = ["goal", "background", "result"] as const;
 

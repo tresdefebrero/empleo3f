@@ -1,4 +1,4 @@
-type DirectorySource = { location: string; description: string; title: string };
+import type { DirectorySource } from "@/types/offers/directory";
 
 function clean(value: string) {
   return value

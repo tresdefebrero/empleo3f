@@ -1,6 +1,6 @@
+import type { Message } from "@/types/mail/message";
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Message } from "../src/services/mail/message";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrateDatabase } from "@/services/database/migrate";
 import {

@@ -1,16 +1,16 @@
 "use client";
+import type { NewsletterFrequencyFormProps as Props } from "@/types/subscriptions/newsletter";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { Dialog, DialogClose } from "@/components/ui/Dialog";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
 
-import { useToast, type ToastNotice } from "@/hooks/feedback/useToast";
+import { useToast } from "@/hooks/feedback/useToast";
+import type { ToastNotice } from "@/types/ui/toast";
 import { useActionState, useRef, useState } from "react";
 import { Settings } from "@/assets/icons";
 import { saveFrequency } from "./actions";
-
-type Props = { current: "daily" | "weekly" };
 
 export function FrequencySettings({ current }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);

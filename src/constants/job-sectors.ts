@@ -1,3 +1,4 @@
+import type { JobSector } from "@/types/offers/sector";
 export const patterns = [
   {
     name: "Industria",
@@ -28,7 +29,6 @@ export const patterns = [
   },
 ] as const;
 
-export type JobSector = (typeof patterns)[number]["name"] | "Otras áreas";
 export const sectorNames: JobSector[] = [
   ...patterns.map(({ name }) => name),
   "Otras áreas",

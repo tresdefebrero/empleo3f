@@ -1,3 +1,4 @@
+import type { CardData } from "@/types/seo/social-card";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { publicPages } from "@/constants/seo";
@@ -8,14 +9,6 @@ import { ImageResponse } from "next/og";
 import { getJob } from "@/services/offers/queries";
 import { sectorName } from "@/lib/offers/job-sectors";
 
-type CardData = {
-  section: string;
-  title: string;
-  description: string;
-  photo?: boolean;
-  reference?: string;
-  status?: string;
-};
 export async function socialCardData(
   parts: string[],
 ): Promise<CardData | undefined> {

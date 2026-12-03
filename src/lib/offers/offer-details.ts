@@ -1,22 +1,9 @@
-import {
-  offerHeadings,
-  type OfferPart,
-  headingKinds,
-  otherLocality,
-  offerLocations,
-} from "@/constants/offers";
+import type { Chunk, OfferPart, OfferParts } from "@/types/offers/details";
+import type { Job } from "@/types/offers/offer";
+import { offerHeadings, headingKinds, otherLocality, offerLocations } from "@/constants/offers";
 
-export {
-  offerHeadings,
-  type OfferPart,
-  otherLocality,
-  offerLocations,
-  inclusionStatements,
-} from "@/constants/offers";
+export { offerHeadings, otherLocality, offerLocations, inclusionStatements } from "@/constants/offers";
 
-import type { Job } from "./job-model";
-
-export type OfferParts = Record<OfferPart, string>;
 const keys = Object.keys(offerHeadings) as OfferPart[];
 const empty = (): OfferParts => ({
   overview: "",
@@ -30,8 +17,6 @@ const empty = (): OfferParts => ({
   inclusion: "",
   conditions: "",
 });
-
-type Chunk = { key: OfferPart | null; raw: string; value: string };
 
 function descriptionChunks(source: string): Chunk[] {
   const chunks: Chunk[] = [];

@@ -1,3 +1,4 @@
+import type { ResourceRouteContext as Context } from "@/types/api/route";
 import {
   applicationDetail,
   setApplicationReview,
@@ -13,7 +14,6 @@ import { reviewQuery } from "@/schemas/applications/review-query";
 import { reviewRequest } from "@/schemas/applications/review-request";
 import { reviewResponse } from "@/schemas/applications/review-response";
 
-type Context = { params: Promise<{ id: string }> };
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const t = apiTranslator("adminApplicationFeedback");

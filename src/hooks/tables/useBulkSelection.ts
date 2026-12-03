@@ -1,63 +1,60 @@
 "use client";
-import { createContext, useContext, useMemo, useState } from "react";
 
-export type SelectionEntry = { id: string };
-type Selection = {
-  total: number;
-  size: number;
-  busy: boolean;
-  isSelected: (id: string) => boolean;
-  toggle: (id: string) => void;
-  toggleAll: () => void;
-};
+import { BulkSelectionStoreContext } from "@/providers/tables/BulkSelectionProvider";
+import type {
+  BulkSelectionProps,
+  BulkSelectionState,
+  SelectionEntry,
+} from "@/types/ui/bulk-selection";
+import { useContext } from "react";
+import { useStore } from "zustand";
+import type { StoreApi } from "zustand/vanilla";
 
-export const BulkSelectionContext = createContext<Selection | null>(null);
+function useBulkSelectionContext() {
+  const context = useContext(BulkSelectionStoreContext);
+  if (!context) throw new Error("Bulk checkboxes require BulkSelectionProvider");
+  return context;
+}
 
-export function useBulkSelectionContext() {
-  const selection = useContext(BulkSelectionContext);
-  if (!selection) throw new Error("Bulk checkboxes require BulkSelection");
-  return selection;
+export function useBulkHeader() {
+  const { store, entries, toggleAll } = useBulkSelectionContext();
+  const size = useStore(store, ({ checked }) => entries.filter(({ id }) => checked.has(id)).length);
+  const busy = useStore(store, (state) => state.busy);
+  return { total: entries.length, size, toggleAll, busy };
+}
+
+export function useBulkCell(id: string) {
+  const { store, hasEntry, toggle } = useBulkSelectionContext();
+  const selected = useStore(store, ({ checked }) => checked.has(id)) && hasEntry(id);
+  const busy = useStore(store, (state) => state.busy);
+  return { selected, busy, toggle: () => toggle(id) };
 }
 
 export function useBulkSelection<Entry extends SelectionEntry>(
+  store: StoreApi<BulkSelectionState<Entry>>,
   entries: readonly Entry[],
+  onApply: BulkSelectionProps<Entry>["onApply"],
 ) {
-  const available = useMemo(
-    () => new Map(entries.map((entry) => [entry.id, entry])),
-    [entries],
-  );
-  const [checked, setChecked] = useState<ReadonlyMap<string, Entry>>(
-    () => new Map(),
-  );
-  const selected = entries.flatMap(({ id }) => {
-    const entry = checked.get(id);
-    return entry ? [entry] : [];
-  });
+  const intent = useStore(store, (state) => state.intent);
+  const busy = useStore(store, (state) => state.busy);
+  const size = useStore(store, ({ checked }) => entries.filter(({ id }) => checked.has(id)).length);
+  const { setIntent, clear } = store.getState();
 
-  function toggle(id: string) {
-    const entry = available.get(id);
-    if (!entry) return;
-    setChecked((previous) => {
-      const next = new Map(previous);
-      if (next.has(id)) next.delete(id);
-      else next.set(id, entry);
-      return next;
+  async function apply() {
+    const state = store.getState();
+    const selected = entries.flatMap(({ id }) => {
+      const entry = state.checked.get(id);
+      return entry ? [entry] : [];
     });
+    if (!state.intent || !selected.length || !state.start()) return;
+
+    let applied = false;
+    try {
+      applied = await onApply(state.intent.value, selected);
+    } finally {
+      state.finish(applied);
+    }
   }
-  function toggleAll() {
-    setChecked((previous) =>
-      entries.every(({ id }) => previous.has(id))
-        ? new Map()
-        : new Map(
-            entries.map((entry) => [entry.id, previous.get(entry.id) ?? entry]),
-          ),
-    );
-  }
-  return {
-    selected,
-    isSelected: (id: string) => available.has(id) && checked.has(id),
-    toggle,
-    toggleAll,
-    clear: () => setChecked(new Map()),
-  };
+
+  return { size, busy, intent, setIntent, clear, apply };
 }

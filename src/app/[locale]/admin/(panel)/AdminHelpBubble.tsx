@@ -1,4 +1,5 @@
 "use client";
+import type { AdminGuide } from "@/types/admin/admin-guide-search";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { Dialog, DialogClose } from "@/components/ui/Dialog";
@@ -10,11 +11,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
 import { BookOpen, MessageCircleQuestion } from "@/assets/icons";
-import {
-  localizeAdminGuides,
-  searchAdminGuides,
-  type AdminGuide,
-} from "@/lib/admin/admin-guide-search";
+import { localizeAdminGuides, searchAdminGuides } from "@/lib/admin/admin-guide-search";
 
 export function AdminHelpBubble() {
   const t = useTranslations("adminKnowledge.quickHelp");

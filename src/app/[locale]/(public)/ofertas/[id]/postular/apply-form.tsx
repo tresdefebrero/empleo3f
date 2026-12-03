@@ -1,4 +1,7 @@
 "use client";
+import type { ApplicationField } from "@/types/applications/application-sections";
+import type { Row } from "@/types/applications/form";
+import type { Job } from "@/types/offers/offer";
 import { offersHref } from "@/constants/home-sections";
 import { apiMessage, fetchJson } from "@/lib/api/client";
 import { applicationReceipt } from "@/schemas/applications/receipt";
@@ -19,13 +22,9 @@ import {
   applicationFieldError,
   birthDateMax,
 } from "@/lib/applications/application-validation";
-import { parseAnswers, type Job } from "@/lib/offers/job-model";
+import { parseAnswers } from "@/lib/offers/job-model";
 
-import {
-  applicationSections,
-  type ApplicationField,
-} from "@/lib/applications/application-sections";
-type Row = { label: string; value: string };
+import { applicationSections } from "@/lib/applications/application-sections";
 
 function Question({
   field,

@@ -1,20 +1,15 @@
 "use client";
 import { CircleCheck, CircleAlert, Info, X } from "@/assets/icons";
-import { ToastContext, type ToastNotice } from "@/hooks/feedback/useToast";
+import { useToastStore } from "@/hooks/feedback/useToast";
+import { useToastTarget } from "@/hooks/feedback/useToastTarget";
+import type { ToastItem } from "@/types/ui/toast";
 import { useTranslations } from "next-intl";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Card } from "./Card";
 import { Button } from "./Controls";
 import { Paragraph } from "./Typography";
 
-type Item = ToastNotice & { id: number };
 const icons = { success: CircleCheck, error: CircleAlert, info: Info };
 const colors = {
   success: "text-emerald-700",
@@ -22,50 +17,19 @@ const colors = {
   info: "text-blue",
 };
 
-function portalTarget() {
-  return (
-    Array.from(document.querySelectorAll("dialog:modal")).at(-1) ??
-    document.body
-  );
-}
+export function ToastViewport() {
+  const notices = useToastStore((state) => state.notices);
+  const dismiss = useToastStore((state) => state.dismiss);
+  const target = useToastTarget();
+  if (!notices.length || !target) return null;
 
-export function ToastProvider({ children }: { children: ReactNode }) {
-  const [notices, setNotices] = useState<Item[]>([]);
-  const [target, setTarget] = useState<Element | null>(null);
-  const nextId = useRef(0);
-  const dismiss = useCallback((id: number) => {
-    setNotices((items) => items.filter((item) => item.id !== id));
-  }, []);
-  const notify = useCallback((notice: ToastNotice) => {
-    setTarget(portalTarget());
-    const id = ++nextId.current;
-    setNotices((items) => [...items, { ...notice, id }]);
-  }, []);
-
-  useEffect(() => {
-    const move = () => setTarget(portalTarget());
-    document.addEventListener("close", move, true);
-    document.addEventListener("toggle", move, true);
-    return () => {
-      document.removeEventListener("close", move, true);
-      document.removeEventListener("toggle", move, true);
-    };
-  }, []);
-
-  return (
-    <ToastContext.Provider value={notify}>
-      {children}
-      {!!notices.length &&
-        target &&
-        createPortal(
-          <div className="pointer-events-none fixed inset-x-3 bottom-4 z-[100] mx-auto grid max-w-md gap-2 sm:inset-x-auto sm:right-5 sm:mx-0 print:hidden">
-            {notices.map((notice) => (
-              <Toast key={notice.id} notice={notice} dismiss={dismiss} />
-            ))}
-          </div>,
-          target,
-        )}
-    </ToastContext.Provider>
+  return createPortal(
+    <div className="pointer-events-none fixed inset-x-3 bottom-4 z-[100] mx-auto grid max-w-md gap-2 sm:inset-x-auto sm:right-5 sm:mx-0 print:hidden">
+      {notices.map((notice) => (
+        <Toast key={notice.id} notice={notice} dismiss={dismiss} />
+      ))}
+    </div>,
+    target,
   );
 }
 
@@ -73,7 +37,7 @@ function Toast({
   notice,
   dismiss,
 }: {
-  notice: Item;
+  notice: ToastItem;
   dismiss: (id: number) => void;
 }) {
   const t = useTranslations("controls");

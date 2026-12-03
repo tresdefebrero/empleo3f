@@ -1,7 +1,4 @@
-type ComposerKey = Pick<
-  KeyboardEvent,
-  "key" | "shiftKey" | "repeat" | "isComposing" | "keyCode"
->;
+import type { ComposerKey } from "@/types/assistant/composer-key";
 
 export function composerKeyAction(
   event: ComposerKey,

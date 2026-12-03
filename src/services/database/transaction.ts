@@ -1,5 +1,5 @@
+import type { Database } from "@/types/database/connection";
 import { sql } from "drizzle-orm";
-import type { Database } from "./connection";
 
 export function transaction<T>(
   database: Database,

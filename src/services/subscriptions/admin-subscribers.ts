@@ -1,3 +1,5 @@
+import type { Database } from "@/types/database/connection";
+import type { SortQuery } from "@/types/tables/sort";
 import { subscriberPageSize } from "@/constants/pagination";
 import { subscriberSortColumns } from "@/constants/admin/sort";
 
@@ -5,8 +7,7 @@ import { and, count, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { subscriberPreferences } from "@/services/subscriptions/schema/preferences";
 import { subscribers } from "@/services/subscriptions/schema/subscriber";
-import { sqlOrder, tableSort, type SortQuery } from "@/lib/admin/admin-sort";
-import type { Database } from "@/services/database/connection";
+import { sqlOrder, tableSort } from "@/lib/admin/admin-sort";
 
 function sectors(value: unknown): string[] {
   const result: unknown = JSON.parse(String(value ?? "[]"));

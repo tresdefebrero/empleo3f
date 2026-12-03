@@ -1,8 +1,9 @@
+import type { Publication } from "@/types/offers/contracts";
+import type { Job } from "@/types/offers/offer";
 import { and, count, desc, eq, getColumns, sql } from "drizzle-orm";
 import { db } from "@/services/database/connection";
 import { applications } from "@/services/applications/schema/application";
 import { jobs } from "@/services/offers/schema/offer";
-import type { Job, Publication } from "@/lib/offers/job-model";
 import { jobFromRow } from "./record";
 
 export function listJobs(status?: Job["status"]): Job[] {

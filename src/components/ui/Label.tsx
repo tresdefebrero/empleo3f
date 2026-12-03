@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { LabelProps, LabelVariant, LegendProps, StatusLabelProps, StatusLabelVariant } from "@/types/ui/label";
 
 const labels = {
   plain: "",
@@ -17,7 +17,7 @@ const labels = {
   option:
     "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm has-checked:border-navy has-checked:bg-mint focus-within:outline-2 focus-within:outline-navy",
   pill: "flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-navy has-checked:border-navy has-checked:bg-mint",
-};
+} satisfies Record<LabelVariant, string>;
 
 const statusLabels = {
   outline:
@@ -26,7 +26,7 @@ const statusLabels = {
     "shrink-0 rounded-full bg-paper px-2.5 py-1.5 text-xs font-semibold text-navy sm:text-sm",
   highlight:
     "inline-flex rounded-full bg-mint px-2 py-1 text-xs font-semibold text-navy",
-};
+} satisfies Record<StatusLabelVariant, string>;
 
 export function Label({
   variant = "plain",
@@ -34,10 +34,7 @@ export function Label({
   className,
   children,
   ...props
-}: ComponentProps<"label"> & {
-  variant?: keyof typeof labels;
-  required?: boolean;
-}) {
+}: LabelProps) {
   const classes = [labels[variant], className].filter(Boolean).join(" ");
   return (
     <label {...props} className={classes || undefined}>
@@ -51,7 +48,7 @@ export function Legend({
   variant = "plain",
   className,
   ...props
-}: ComponentProps<"legend"> & { variant?: keyof typeof labels }) {
+}: LegendProps) {
   const classes = [labels[variant], className].filter(Boolean).join(" ");
   return <legend {...props} className={classes || undefined} />;
 }
@@ -60,7 +57,7 @@ export function StatusLabel({
   variant = "neutral",
   className = "",
   ...props
-}: ComponentProps<"span"> & { variant?: keyof typeof statusLabels }) {
+}: StatusLabelProps) {
   return (
     <span {...props} className={statusLabels[variant] + " " + className} />
   );

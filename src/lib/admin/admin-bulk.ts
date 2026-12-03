@@ -1,13 +1,12 @@
+import type { BatchResult } from "@/types/admin/admin-bulk";
+import type { Database } from "@/types/database/connection";
+import type { JobStateChange } from "@/types/offers/offer";
 import { changes } from "@/constants/admin/bulk";
 
-import type { Database } from "@/services/database/connection";
 import { adminBatchRequest } from "@/schemas/admin/batch-request";
-import { applyJobStateChange, type JobStateChange } from "@/services/offers/writes";
+import { applyJobStateChange } from "@/services/offers/writes";
 import { transaction } from "@/services/database/transaction";
 import { reviewProposal } from "@/services/proposals/proposals";
-
-type BatchCounts = { changed: number; skipped: number };
-export type BatchResult = BatchCounts & { error?: "invalidSelection" };
 
 export function applyAdminBatch(
   database: Database,

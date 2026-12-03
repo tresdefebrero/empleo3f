@@ -1,5 +1,6 @@
+import type { Job } from "@/types/offers/offer";
 import { jobs } from "@/services/offers/schema/offer";
-import { officialUrl, type Job } from "@/lib/offers/job-model";
+import { officialUrl } from "@/lib/offers/job-model";
 
 export function jobFromRow(row: typeof jobs.$inferSelect): Job {
   return {

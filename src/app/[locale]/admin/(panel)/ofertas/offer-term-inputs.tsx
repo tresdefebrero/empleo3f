@@ -1,4 +1,5 @@
 "use client";
+import type { TermProps } from "@/types/offers/editor";
 import { Label } from "@/components/ui/Label";
 
 import { Paragraph } from "@/components/ui/Typography";
@@ -12,14 +13,6 @@ import {
   sameOfferTerm,
   toggleOfferTerm,
 } from "@/lib/offers/offer-details";
-
-type TermProps = {
-  name: string;
-  title: string;
-  options: readonly string[];
-  value: string;
-  onChange: (next: string) => void;
-};
 
 export function SingleTerm({
   name,

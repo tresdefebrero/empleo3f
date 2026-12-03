@@ -1,4 +1,6 @@
 "use client";
+import type { McpScope } from "@/types/mcp/contracts";
+import type { McpCredential } from "@/types/mcp/credentials";
 import { Form } from "@/components/ui/FormLayout";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { Card } from "@/components/ui/Card";
@@ -21,7 +23,6 @@ import {
 import { useTranslations } from "next-intl";
 import { useToast } from "@/hooks/feedback/useToast";
 
-import type { McpCredential, McpScope } from "@/services/mcp/credentials";
 import { createCredential, revokeCredential } from "./actions";
 
 function CreateButton() {

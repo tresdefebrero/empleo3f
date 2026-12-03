@@ -10,5 +10,3 @@ export const helpGuides = [
   { kind: "skill", href: "/propuestas/habilidad" },
   { kind: "assistant", href: "/asistente" },
 ] as const;
-
-export type HelpGuideKind = (typeof helpGuides)[number]["kind"] | "cv";

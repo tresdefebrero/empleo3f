@@ -5,7 +5,7 @@ import {
   searchAdminGuides as searchGuides,
 } from "./admin-guide-search";
 
-export { matchesGuideText, type AdminGuide } from "./admin-guide-search";
+export { matchesGuideText } from "./admin-guide-search";
 
 const messages = defaultMessages.adminKnowledge;
 export const adminGuides = localizeAdminGuides(messages.guides);

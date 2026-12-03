@@ -1,3 +1,4 @@
+import type { Topic } from "@/types/assistant/catalog";
 import { whatsapp } from "@/constants/office";
 
 export const human = {
@@ -10,8 +11,6 @@ export const fillers = new Set(
     /\s+/,
   ),
 );
-
-export type Topic = { question: RegExp; evidence: RegExp; label: string };
 
 export const topics: Topic[] = [
   {

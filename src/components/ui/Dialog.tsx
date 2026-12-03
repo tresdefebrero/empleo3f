@@ -1,3 +1,4 @@
+import type { DialogCloseProps, DialogProps } from "@/types/ui/dialog";
 import type { ComponentProps } from "react";
 import { X } from "@/assets/icons";
 
@@ -15,7 +16,7 @@ export function Dialog({
   variant = "plain",
   className = "",
   ...props
-}: ComponentProps<"dialog"> & { variant?: "plain" | "table" }) {
+}: DialogProps) {
   return (
     <dialog
       {...props}
@@ -44,10 +45,7 @@ export function DialogClose({
   label,
   size = 20,
   ...props
-}: Omit<ComponentProps<"button">, "type" | "children" | "aria-label"> & {
-  label: string;
-  size?: number;
-}) {
+}: DialogCloseProps) {
   return (
     <Button {...props} variant="icon" type="button" aria-label={label}>
       <X size={size} aria-hidden />

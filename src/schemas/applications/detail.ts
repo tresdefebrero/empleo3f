@@ -15,5 +15,3 @@ export const applicationResponse = applicantSchema.extend({
   answers: z.array(answerSchema),
   answerCount: z.number().int().nonnegative(),
 });
-
-export type ApplicationDetail = z.infer<typeof applicationResponse>;

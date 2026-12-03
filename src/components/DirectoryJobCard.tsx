@@ -1,7 +1,8 @@
+import type { DirectoryCardJob } from "@/types/offers/directory";
+import type { JobSector } from "@/types/offers/sector";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
-import { type JobSector } from "@/constants/job-sectors";
 import { sectorName } from "@/lib/offers/job-sectors";
 import {
   ArrowUpRight,
@@ -17,15 +18,6 @@ import {
   MapPin,
   type LucideIcon,
 } from "@/assets/icons";
-
-type DirectoryCardJob = {
-  id: string;
-  title: string;
-  status: string;
-  location: string;
-  schedule: string;
-  jobType: string;
-};
 
 const sectorStyles = {
   Industria: {

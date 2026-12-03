@@ -1,32 +1,17 @@
+import type { AdminIdentity } from "@/types/auth/session";
+import type { McpAdminIdentity, McpScope } from "@/types/mcp/contracts";
+import type { McpCredential, McpIdentity, TokenOwner } from "@/types/mcp/credentials";
 import { tokenLifetimeDays } from "@/constants/mcp";
-import type { McpScope } from "@/schemas/mcp/credential-form";
-import type { McpAdminIdentity } from "@/schemas/mcp/identity";
 import { and, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { mcpTokens } from "@/services/mcp/schema/token";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { authSchema } from "@/services/auth/auth-tables";
-import type { AdminIdentity } from "@/lib/auth/session";
 import { auditMutation } from "@/services/audit/admin-audit";
 import { db } from "@/services/database/connection";
 import { mcpAdminGrants } from "@/services/mcp/schema/admin-grant";
 import { mcpCvReceipts } from "@/services/mcp/schema/cv-receipt";
 
 export { tokenLifetimeDays } from "@/constants/mcp";
-
-export type { McpScope } from "@/schemas/mcp/credential-form";
-export type { McpAdminIdentity } from "@/schemas/mcp/identity";
-export type McpCredential = {
-  id: string;
-  label: string;
-  scope: McpScope;
-  created_at: number;
-  expires_at: number;
-  last_used_at: number | null;
-  revoked_at: number | null;
-};
-type TokenIdentity = { tokenId: string; username: string; expiresAt: number };
-export type McpIdentity =
-  (TokenIdentity & { scope: "read" }) | McpAdminIdentity;
 
 export function listMcpTokens(username: string): McpCredential[] {
   return db()
@@ -63,10 +48,6 @@ function legacyTokenDigest(token: string) {
 }
 
 const { user, session } = authSchema;
-type TokenOwner = Pick<
-  typeof user.$inferSelect,
-  "id" | "role" | "banned" | "username"
->;
 function managedAdmin(owner: TokenOwner | undefined, username: string) {
   return (
     !!owner &&

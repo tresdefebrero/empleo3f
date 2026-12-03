@@ -1,9 +1,4 @@
 "use client";
-import { decodeJson, fetchJson, jsonBody } from "@/lib/api/client";
-import { assistantQuestion } from "@/schemas/assistant/question";
-import { assistantQuota } from "@/schemas/assistant/quota";
-import { assistantReady } from "@/schemas/assistant/readiness";
-import { assistantReply } from "@/schemas/assistant/reply";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { officeEmail, whatsapp } from "@/constants/office";
@@ -25,22 +20,20 @@ import {
   Send,
 } from "@/assets/icons";
 
-import { priorFromChat } from "@/lib/assistant/assistant-context";
+import { useAssistantChat } from "@/hooks/assistant/useAssistantChat";
+import { AssistantProvider } from "@/providers/assistant/AssistantProvider";
+import type {
+  AssistantProps,
+  SuggestedQuestionsProps,
+} from "@/types/assistant/client";
 import { composerKeyAction } from "@/lib/assistant/composer-key";
 import { AssistantAnswer } from "./AssistantAnswer";
-import { type Answer } from "@/services/assistant/questions";
-
-type Turn = { question: string; answer: Answer };
 
 function SuggestedQuestions({
   items,
   busy,
   onAsk,
-}: {
-  items: readonly string[];
-  busy: boolean;
-  onAsk: (question: string) => void;
-}) {
+}: SuggestedQuestionsProps) {
   const t = useTranslations("assistant");
   return (
     <div role="group" aria-label={t("suggestions")} className="grid gap-1">
@@ -61,134 +54,44 @@ function SuggestedQuestions({
   );
 }
 
-export default function Assistant({
+export default function Assistant(props: AssistantProps) {
+  return (
+    <AssistantProvider>
+      <AssistantConversation {...props} />
+    </AssistantProvider>
+  );
+}
+
+function AssistantConversation({
   compact = false,
   focusRequest = 0,
-}: {
-  compact?: boolean;
-  focusRequest?: number;
-}) {
+}: AssistantProps) {
   const t = useTranslations("assistant");
   const section = useTranslations("seo.sections.assistant");
   const composer = useRef<HTMLTextAreaElement>(null);
   const suggestionsId = useId();
   const suggestionsButton = useRef<HTMLButtonElement>(null);
   const [more, setMore] = useState(false);
-  const [question, setQuestion] = useState("");
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [cooldownUntil, setCooldownUntil] = useState(0);
-  const handoff = cooldownUntil > 0;
-  const latestCooldown = useRef(0);
-  function applyQuota(data: { handoff?: boolean; retryAfterMs?: number }) {
-    const delay =
-      data.handoff && Number.isFinite(data.retryAfterMs)
-        ? Math.max(0, Math.min(60_000, data.retryAfterMs!))
-        : 0;
-    const until = delay ? Date.now() + delay : 0;
-    latestCooldown.current = until;
-    setCooldownUntil(until);
-  }
-  useEffect(() => {
-    if (!cooldownUntil) return;
-    const resume = () => {
-      if (
-        Date.now() >= cooldownUntil &&
-        latestCooldown.current === cooldownUntil
-      ) {
-        latestCooldown.current = 0;
-        setCooldownUntil(0);
-      }
-    };
-    const timer = window.setTimeout(
-      resume,
-      Math.max(0, cooldownUntil - Date.now()),
-    );
-    document.addEventListener("visibilitychange", resume);
-    window.addEventListener("pageshow", resume);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", resume);
-      window.removeEventListener("pageshow", resume);
-    };
-  }, [cooldownUntil]);
+  const { question, turns, setQuestion, ask, handoff, busy, failed, isSending } =
+    useAssistantChat(t("error"));
+  const transcript = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (focusRequest)
       (composer.current ?? suggestionsButton.current)?.focus({
         preventScroll: true,
       });
   }, [focusRequest, handoff]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const session = useRef<Promise<void> | null>(null);
-  const sending = useRef(false);
-  const transcript = useRef<HTMLDivElement>(null);
-  function initialize() {
-    if (!session.current)
-      session.current = fetchJson(
-        "/api/asistente",
-        { cache: "no-store" },
-        assistantReady,
-        t("error"),
-      )
-        .then(applyQuota)
-        .catch((err) => {
-          session.current = null;
-          throw err;
-        });
-    return session.current;
-  }
-  useEffect(() => {
-    void initialize().catch(() => {});
-  }, []);
   useEffect(() => {
     if (transcript.current)
       transcript.current.scrollTop = transcript.current.scrollHeight;
   }, [turns, busy, handoff]);
-  async function ask(raw: string) {
-    const text = raw.trim();
-    const suggested = suggestions.some((item) => item === text);
-    if (!text || (handoff && !suggested) || sending.current) return;
-    sending.current = true;
-    setMore(false);
-    setBusy(true);
-    setError("");
-    try {
-      await initialize();
-      if (latestCooldown.current > Date.now() && !suggested) return;
-      const response = await fetch("/api/asistente", {
-        method: "POST",
-        ...jsonBody(
-          assistantQuestion.parse({
-            question: text,
-            prior: priorFromChat(turns),
-          }),
-        ),
-      });
-      if (response.status === 429) {
-        applyQuota(assistantQuota.parse(await response.json()));
-        return;
-      }
-      const data = await decodeJson(response, assistantReply, t("error"));
-      setTurns((previous) => [
-        ...previous,
-        { question: text, answer: data.answer },
-      ]);
-      setQuestion((current) => (current.trim() === text ? "" : current));
-      applyQuota(data);
-    } catch {
-      setError(t("error"));
-    } finally {
-      sending.current = false;
-      setBusy(false);
-    }
-  }
   function askSuggested(text: string) {
     suggestionsButton.current?.focus();
-    void ask(text);
+    if (ask(text)) setMore(false);
   }
   function submit(event: FormEvent) {
     event.preventDefault();
-    void ask(question);
+    if (ask(question)) setMore(false);
   }
   return (
     <PageContainer
@@ -257,9 +160,9 @@ export default function Assistant({
             {busy && <Paragraph variant="muted">{t("loading")}</Paragraph>}
           </div>
         </div>
-        {error && (
+        {failed && (
           <Paragraph role="alert" variant="error" className="px-4 py-2">
-            {error}
+            {t("error")}
           </Paragraph>
         )}
         <div className="shrink-0 border-t border-line bg-white px-3 sm:px-4">
@@ -334,7 +237,7 @@ export default function Assistant({
                   const action = composerKeyAction(
                     event.nativeEvent,
                     question,
-                    sending.current,
+                    isSending(),
                   );
                   if (action === "native") return;
                   event.preventDefault();

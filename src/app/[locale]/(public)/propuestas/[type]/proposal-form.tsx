@@ -1,4 +1,5 @@
 "use client";
+import type { HelpTopic, ProposalType, TextFieldProps } from "@/types/proposals/forms";
 import { apiMessage, fetchJson, jsonBody } from "@/lib/api/client";
 import { proposalSchema } from "@/schemas/proposals/submission";
 import { proposalReceipt } from "@/schemas/proposals/receipt";
@@ -26,11 +27,7 @@ import { CheckCircle2 } from "@/assets/icons";
 
 import { SkillAvailability } from "./skill-availability";
 import { ScreeningQuestionEditor } from "./screening-question-editor";
-import {
-  JobProposalHelp,
-  topicFromTarget,
-  type HelpTopic,
-} from "./job-proposal-help";
+import { JobProposalHelp, topicFromTarget } from "./job-proposal-help";
 import { applicationFieldError } from "@/lib/applications/application-validation";
 
 import { SelectInput } from "@/components/ui/ApplicationInputs";
@@ -80,17 +77,6 @@ function JobLocationFields() {
   );
 }
 
-type ProposalType = "empleo" | "habilidad";
-type TextFieldProps = {
-  name: string;
-  label: string;
-  hint?: string;
-  optional?: boolean;
-  multiline?: boolean;
-  maxLength?: number;
-  type?: "text" | "email" | "tel";
-  autoComplete?: string;
-};
 function TextField({
   name,
   label,

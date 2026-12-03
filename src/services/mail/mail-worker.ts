@@ -1,4 +1,4 @@
-import type { Database } from "@/services/database/connection";
+import type { Database } from "@/types/database/connection";
 import { createApplicationPdf } from "@/services/applications/application-pdf";
 import { drainApplicationEmails } from "@/services/applications/application-email";
 import { drainProposalMail } from "@/services/proposals/proposals";

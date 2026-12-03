@@ -1,15 +1,5 @@
-import type { CvGoal } from "@/constants/cv/guide";
-
-type PromptKey =
-  | `task.${CvGoal}`
-  | "job"
-  | "experience"
-  | "studies"
-  | "interests"
-  | "missingJob"
-  | "accuracy"
-  | "relevance"
-  | "structure";
+import type { PromptKey } from "@/types/cv/cv-guidance";
+import type { CvGoal } from "@/types/cv/guide";
 
 export function titleFromQuery(value?: string | string[]) {
   return (Array.isArray(value) ? value[0] : value)?.trim().slice(0, 180) || "";

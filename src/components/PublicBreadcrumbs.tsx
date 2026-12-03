@@ -1,13 +1,12 @@
+import type { Job } from "@/types/offers/offer";
+import type { Breadcrumb as Crumb, StructuredData as Schema } from "@/types/seo/breadcrumbs";
 import { Link } from "@/components/ui/Link";
 
 import { getTranslations } from "next-intl/server";
 import { offersHref } from "@/constants/home-sections";
 import { ChevronRight } from "@/assets/icons";
 import { absolute } from "@/lib/seo/seo";
-import type { Job } from "@/lib/offers/job-model";
 
-type Crumb = { name: string; path: string };
-type Schema = Record<string, unknown>;
 export async function offersBreadcrumb(): Promise<Crumb> {
   const t = await getTranslations("nav");
   return { name: t("jobs"), path: offersHref };

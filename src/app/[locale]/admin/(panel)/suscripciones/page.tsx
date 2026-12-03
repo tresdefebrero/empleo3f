@@ -1,3 +1,4 @@
+import type { SortQuery } from "@/types/tables/sort";
 import { subscriptionsPath as base } from "@/constants/admin/routes";
 import { states } from "@/constants/admin/subscriptions";
 import { subscriberSortColumns } from "@/constants/admin/sort";
@@ -10,7 +11,7 @@ import {
   SortableTableHeader,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
-import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
+import { tableSort, tableUrl } from "@/lib/admin/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";

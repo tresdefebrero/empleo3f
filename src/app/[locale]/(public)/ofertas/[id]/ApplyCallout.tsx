@@ -1,4 +1,5 @@
 "use client";
+import type { ApplyCalloutProps as Props } from "@/types/offers/listing";
 import { offersHref } from "@/constants/home-sections";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -6,12 +7,6 @@ import { useTranslations } from "next-intl";
 
 import { ArrowRight } from "@/assets/icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-
-type Props = {
-  id: string;
-  title: string;
-  status: "open" | "closed" | "unverified";
-};
 
 export function ApplyCallout({ id, title, status }: Props) {
   const t = useTranslations("offer");

@@ -1,3 +1,4 @@
+import type { AssistantAnswer as Answer } from "@/types/assistant/contracts";
 import { offersHref } from "@/constants/home-sections";
 import {
   municipalityEmail,
@@ -8,8 +9,6 @@ import {
   officeDirectory as directoryUrl,
   whatsapp,
 } from "@/constants/office";
-
-import { type Answer } from "./questions";
 
 function wording(english: boolean) {
   const tr = (es: string, en: string) => (english ? en : es);

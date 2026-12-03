@@ -1,0 +1,7 @@
+import type { ComponentProps } from "react";
+
+export type FormVariant = "plain" | "grid" | "filters" | "feature" | "surface" | "search";
+
+export type FormProps = ComponentProps<"form"> & { variant?: FormVariant };
+
+export type FormFieldProps = ComponentProps<"div"> & { variant?: "plain" | "filter" };

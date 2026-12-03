@@ -1,3 +1,4 @@
+import type { CvFieldHintVariant } from "@/types/cv/field-hint";
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -8,9 +9,7 @@ const tones = {
   offer: "border-[#bc821e] bg-[#fff5d9]",
   apply: "border-[#806da7] bg-[#f1edf8]",
   skill: "border-[#ba725c] bg-[#fbede8]",
-};
-
-export type CvFieldHintVariant = keyof typeof tones;
+} satisfies Record<CvFieldHintVariant, string>;
 
 export function CvFieldHint({
   id,

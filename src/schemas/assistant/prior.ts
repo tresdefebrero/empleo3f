@@ -13,5 +13,3 @@ export const assistantPrior = z
   )
   .max(3)
   .default([]);
-
-export type PriorTurn = z.output<typeof assistantPrior>[number];

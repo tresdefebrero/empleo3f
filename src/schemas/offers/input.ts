@@ -26,4 +26,3 @@ export const jobSchema = z.object({
       params: { translationKey: "singleCv" },
     }),
 });
-export type JobInput = z.infer<typeof jobSchema>;

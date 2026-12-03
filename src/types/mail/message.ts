@@ -5,4 +5,5 @@ export type Message = {
   html?: string;
   report?: Uint8Array;
 };
+
 export type Delivery = (message: Message, id: string) => Promise<void>;

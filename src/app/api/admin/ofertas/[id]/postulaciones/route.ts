@@ -1,3 +1,4 @@
+import type { ResourceRouteContext as Context } from "@/types/api/route";
 import { auditMutation } from "@/services/audit/admin-audit";
 import { authorizeAdmin } from "@/lib/api/admin";
 import { readJson } from "@/lib/api/request";
@@ -14,7 +15,6 @@ import { idParams } from "@/schemas/shared/record-params";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-type Context = { params: Promise<{ id: string }> };
 const t = apiTranslator("adminApplicationFeedback");
 
 export async function GET(request: Request, { params }: Context) {

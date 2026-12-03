@@ -1,6 +1,7 @@
 "use client";
+import type { DirectorySearch } from "@/types/offers/contracts";
+import type { DirectoryCardJob } from "@/types/offers/directory";
 import { homeSections } from "@/constants/home-sections";
-import type { DirectorySearch } from "@/schemas/offers/directory-search";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { directoryPageSize } from "@/constants/pagination";
@@ -23,21 +24,13 @@ import { SelectInput } from "./ui/ApplicationInputs";
 const grid =
   "grid grid-cols-4 gap-[clamp(0.8rem,1.6vw,1.3rem)] max-[1000px]:grid-cols-3 max-[760px]:grid-cols-2 max-[500px]:grid-cols-1";
 
-type CardJob = {
-  id: string;
-  title: string;
-  location: string;
-  status: string;
-  schedule: string;
-  jobType: string;
-};
 const normalize = (text: string) =>
   text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-function searchLocations(job: CardJob) {
+function searchLocations(job: DirectoryCardJob) {
   const places = job.location ? [job.location] : [];
   if (/^remot[oa]$/i.test(job.jobType)) places.push("Remoto");
   return places;
@@ -46,7 +39,7 @@ export default function Directory({
   jobs,
   filters,
 }: {
-  jobs: CardJob[];
+  jobs: DirectoryCardJob[];
   filters: DirectorySearch;
 }) {
   const t = useTranslations("home");

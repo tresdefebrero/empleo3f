@@ -1,19 +1,15 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  BulkSelectionContext,
-  type SelectionEntry,
-  useBulkSelection,
-  useBulkSelectionContext,
-} from "@/hooks/tables/useBulkSelection";
+import { useEffect, useRef, useState } from "react";
+import { useBulkCell, useBulkHeader, useBulkSelection } from "@/hooks/tables/useBulkSelection";
+import { BulkSelectionProvider } from "@/providers/tables/BulkSelectionProvider";
+import { createBulkSelectionStore } from "@/stores/tables/bulk-selection";
+import type { BulkCellProps, BulkSelectionProps, SelectionEntry } from "@/types/ui/bulk-selection";
 import { ActionTooltip } from "./ActionTooltip";
 import { SelectInput } from "./ApplicationInputs";
 import { Button, ChoiceInput } from "./Controls";
 import { TableCell, TableHeader } from "./DataTable";
 import { Paragraph } from "./Typography";
-
-export type BulkAction = { value: string; label: string; icon: ReactNode };
 
 export function BulkSelection<Entry extends SelectionEntry>({
   entries,
@@ -23,58 +19,17 @@ export function BulkSelection<Entry extends SelectionEntry>({
   inactiveMessage,
   onApply,
   children,
-}: {
-  entries: readonly Entry[];
-  countLabel: (count: number) => string;
-  actions: readonly BulkAction[];
-  options?: {
-    label: string;
-    placeholder: string;
-    items: readonly { value: string; label: string; confirmation: string }[];
-  };
-  inactiveMessage?: string;
-  onApply: (value: string, selected: Entry[]) => Promise<boolean>;
-  children: ReactNode;
-}) {
+}: BulkSelectionProps<Entry>) {
   const t = useTranslations("bulkSelection");
-  const selection = useBulkSelection(entries);
-  const size = selection.selected.length;
-  const [intent, setIntent] = useState<{ value: string; label: string } | null>(
-    null,
+  const [store] = useState(createBulkSelectionStore<Entry>);
+  const { size, busy, intent, setIntent, clear, apply } = useBulkSelection(
+    store,
+    entries,
+    onApply,
   );
-  const [busy, setBusy] = useState(false);
-  const lock = useRef(false);
-
-  function update(change: () => void) {
-    if (lock.current) return;
-    setIntent(null);
-    change();
-  }
-
-  async function apply() {
-    if (!intent || !size || lock.current) return;
-    lock.current = true;
-    setBusy(true);
-    try {
-      if (await onApply(intent.value, selection.selected)) selection.clear();
-    } finally {
-      lock.current = false;
-      setBusy(false);
-      setIntent(null);
-    }
-  }
 
   return (
-    <BulkSelectionContext.Provider
-      value={{
-        total: entries.length,
-        size,
-        busy,
-        isSelected: selection.isSelected,
-        toggle: (id) => update(() => selection.toggle(id)),
-        toggleAll: () => update(selection.toggleAll),
-      }}
-    >
+    <BulkSelectionProvider store={store} entries={entries}>
       <Paragraph variant="muted" className="mb-2">
         {t("instructions")}
       </Paragraph>
@@ -128,7 +83,7 @@ export function BulkSelection<Entry extends SelectionEntry>({
               type="button"
               className="ml-auto text-sm font-semibold underline"
               disabled={busy}
-              onClick={() => update(selection.clear)}
+              onClick={clear}
             >
               {t("clear")}
             </Button>
@@ -155,13 +110,13 @@ export function BulkSelection<Entry extends SelectionEntry>({
         </section>
       )}
       {children}
-    </BulkSelectionContext.Provider>
+    </BulkSelectionProvider>
   );
 }
 
 export function BulkHeader() {
   const t = useTranslations("bulkSelection");
-  const { total, size, toggleAll, busy } = useBulkSelectionContext();
+  const { total, size, toggleAll, busy } = useBulkHeader();
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = size > 0 && size < total;
@@ -179,16 +134,16 @@ export function BulkHeader() {
   );
 }
 
-export function BulkCell({ id, label }: { id: string; label: string }) {
+export function BulkCell({ id, label }: BulkCellProps) {
   const t = useTranslations("bulkSelection");
-  const { isSelected, toggle, busy } = useBulkSelectionContext();
+  const { selected, toggle, busy } = useBulkCell(id);
   return (
     <TableCell>
       <ChoiceInput
         aria-label={t("select", { label })}
-        checked={isSelected(id)}
+        checked={selected}
         disabled={busy}
-        onChange={() => toggle(id)}
+        onChange={toggle}
       />
     </TableCell>
   );

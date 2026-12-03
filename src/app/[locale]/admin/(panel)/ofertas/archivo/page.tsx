@@ -1,4 +1,5 @@
-import { JobsTable, type JobsQuery } from "../jobs-table";
+import type { JobsQuery } from "@/types/offers/admin";
+import { JobsTable } from "../jobs-table";
 export default function ArchivedJobs({
   searchParams,
 }: {

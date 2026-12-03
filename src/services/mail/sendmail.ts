@@ -1,7 +1,7 @@
+import type { Message } from "@/types/mail/message";
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { mailbox } from "@/schemas/mail/mailbox";
-import type { Message } from "@/services/mail/message";
 
 function base64(data: string | Uint8Array) {
   return (

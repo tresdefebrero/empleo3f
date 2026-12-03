@@ -9,12 +9,11 @@ import { Button, Input } from "@/components/ui/Controls";
 import { ArrowUpRight, Copy } from "@/assets/icons";
 import { useId, useRef } from "react";
 
-import type { Answer } from "@/services/assistant/questions";
+import type {
+  AssistantAnswerProps,
+  CopyDetail,
+} from "@/types/assistant/client";
 
-type CopyDetail = {
-  label: string;
-  value: string;
-};
 function CopyField({ label, value }: CopyDetail) {
   const t = useTranslations("assistant");
   const notify = useToast();
@@ -63,7 +62,7 @@ function CopyField({ label, value }: CopyDetail) {
   );
 }
 
-export function AssistantAnswer({ answer }: { answer: Answer }) {
+export function AssistantAnswer({ answer }: AssistantAnswerProps) {
   const t = useTranslations("assistant");
   return (
     <div className="w-fit min-w-0 max-w-[95%] justify-self-start rounded-xl rounded-bl-sm bg-mint px-3.5 py-2.5 text-ink">

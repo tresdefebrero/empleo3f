@@ -1,13 +1,10 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { ToastProvider } from "@/components/ui/Toast";
+import type { WithChildren } from "@/types/ui/layout";
+import { ToastProvider } from "@/providers/feedback/ToastProvider";
 import { AssistantBubble } from "@/components/assistant/AssistantBubble";
 import { Header, Footer } from "@/components/Shell";
-export default async function PublicLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function PublicLayout({ children }: WithChildren) {
   const allMessages = await getMessages();
   const publicMessages = Object.fromEntries(
     Object.entries(allMessages).filter(

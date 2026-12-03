@@ -1,7 +1,7 @@
+import type { Job } from "@/types/offers/offer";
 import { DirectoryJobCard } from "@/components/DirectoryJobCard";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { publicOfferCatalog } from "@/lib/offers/public-offers";
-import type { Job } from "@/lib/offers/job-model";
 import { relatedOffers } from "@/lib/offers/related-offers";
 import { RelatedCarousel } from "./RelatedCarousel";
 

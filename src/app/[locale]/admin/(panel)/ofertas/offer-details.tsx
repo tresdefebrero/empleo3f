@@ -1,4 +1,6 @@
 "use client";
+import type { OfferPart } from "@/types/offers/details";
+import type { Job } from "@/types/offers/offer";
 import { useTranslations } from "next-intl";
 import { Label } from "@/components/ui/Label";
 import {
@@ -11,13 +13,7 @@ import {
   workSchedules,
   quickRequirements,
 } from "@/constants/proposals";
-import {
-  inclusionStatements,
-  offerHeadings,
-  offerLocations,
-  otherLocality,
-  type OfferPart,
-} from "@/constants/offers";
+import { inclusionStatements, offerHeadings, offerLocations, otherLocality } from "@/constants/offers";
 
 import { Paragraph } from "@/components/ui/Typography";
 import { Input, Switch, Textarea } from "@/components/ui/Controls";
@@ -27,7 +23,6 @@ import { useEffect, useRef, useState } from "react";
 import { SingleTerm, PresetTerms } from "./offer-term-inputs";
 
 import { SelectInput } from "@/components/ui/ApplicationInputs";
-import type { Job } from "@/lib/offers/job-model";
 import {
   detailsContentError,
   hasOfferTerm,

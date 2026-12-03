@@ -1,12 +1,6 @@
+import type { HeadersLike, SessionContext } from "@/types/auth/session-context";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
-
-type HeadersLike = Pick<Headers, "get">;
-export type SessionContext = {
-  agent: string | null;
-  ip: string | null;
-  location: string | null;
-};
 
 export function sessionContext(headers: HeadersLike): SessionContext {
   const secret = process.env.ADMIN_SESSION_PROXY_SECRET;

@@ -1,18 +1,6 @@
+import type { AdminGuide, GuideMessages } from "@/types/admin/admin-guide-search";
 import { guideRoutes } from "@/constants/admin/knowledge";
 import { stop, synonyms } from "@/constants/admin/guide-search";
-
-export type AdminGuide = {
-  slug: string;
-  title: string;
-  summary: string;
-  steps: string[];
-  href: string;
-  art: "search" | "apply" | "alerts" | "offer" | "skill" | "assistant" | "cv";
-  keywords: string;
-};
-
-type GuideCopy = Pick<AdminGuide, "title" | "summary" | "steps" | "keywords">;
-type GuideMessages = Record<(typeof guideRoutes)[number]["slug"], GuideCopy>;
 
 export function localizeAdminGuides(messages: GuideMessages): AdminGuide[] {
   return guideRoutes.map((route) => ({ ...route, ...messages[route.slug] }));

@@ -7,5 +7,3 @@ export const mcpAdminIdentity = z.object({
   userId: z.string().min(1),
   expiresAt: z.number(),
 });
-
-export type McpAdminIdentity = z.infer<typeof mcpAdminIdentity>;

@@ -1,3 +1,4 @@
+import type { ProposalRouteParams as Params } from "@/types/proposals/forms";
 import { Card } from "@/components/ui/Card";
 import { skillReviewChecks } from "@/constants/proposals/presentation";
 
@@ -10,7 +11,6 @@ import { Lightbulb } from "@/assets/icons";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { ProposalForm } from "./proposal-form";
 
-type Params = Promise<{ locale: string; type: string }>;
 function getType(type: string) {
   if (type === "empleo" || type === "habilidad") return type;
   notFound();

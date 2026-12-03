@@ -1,3 +1,4 @@
+import type { AssistantAnswer as Answer } from "@/types/assistant/contracts";
 import { offersHref, alertsHref } from "@/constants/home-sections";
 import {
   overviewEnglish,
@@ -5,8 +6,6 @@ import {
   browseEnglish,
   browseSpanish,
 } from "@/constants/assistant/intent";
-
-import type { Answer } from "./questions";
 
 // Correct the ambiguous Spanish word “trajo” only inside a job-seeking phrase.
 export function normalizeSearch(q: string) {

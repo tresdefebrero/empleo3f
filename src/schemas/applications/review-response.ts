@@ -6,5 +6,3 @@ export const reviewResponse = z.object({
   changed: z.boolean(),
   canReview: z.boolean(),
 });
-
-export type Review = z.infer<typeof reviewResponse>;
