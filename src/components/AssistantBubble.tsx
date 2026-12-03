@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { MessagesSquare, X } from "lucide-react";
+import { Maximize2, MessagesSquare, Minimize2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
@@ -16,6 +16,7 @@ export function AssistantBubble() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [activated, setActivated] = useState(false);
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [hint, setHint] = useState<"greeting" | "invitation" | null>(
     "greeting",
   );
@@ -50,7 +51,7 @@ export function AssistantBubble() {
         className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2 sm:right-7 sm:bottom-6 print:hidden"
       >
         {hint && (
-          <div className="flex items-center rounded-full border border-aqua bg-white pl-4 text-xs font-semibold text-navy shadow-md sm:text-sm">
+          <div className="flex items-center motion-safe:animate-portal-enter rounded-full border border-aqua bg-white pl-4 text-xs font-semibold text-navy shadow-md sm:text-sm">
             <button type="button" className="py-2.5" onClick={launch}>
               {t(hint)}
             </button>
@@ -85,7 +86,12 @@ export function AssistantBubble() {
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current?.close();
         }}
-        className="fixed inset-auto right-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] m-0 max-h-[min(78dvh,44rem)] w-[min(26rem,calc(100vw-1.5rem))] max-w-none flex-col overflow-hidden rounded-2xl border border-aqua bg-white text-navy shadow-2xl backdrop:bg-navy/15 open:flex sm:right-7 sm:bottom-6 print:hidden"
+        className={
+          "fixed inset-auto right-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] m-0 max-h-none max-w-none flex-col overflow-hidden rounded-2xl border border-aqua bg-white text-navy shadow-2xl backdrop:bg-navy/20 open:flex motion-safe:open:animate-portal-enter motion-safe:transition-[width,height] motion-safe:duration-200 sm:right-7 sm:bottom-6 print:hidden " +
+          (expanded
+            ? "h-[min(92dvh,54rem)] w-[min(51rem,calc(100vw-1rem))]"
+            : "h-[min(76dvh,40rem)] w-[min(31rem,calc(100vw-1rem))]")
+        }
       >
         <header className="flex shrink-0 items-center justify-between gap-3 bg-navy px-4 py-3 text-white">
           <h2
@@ -95,17 +101,32 @@ export function AssistantBubble() {
             <MessagesSquare size={22} />
             {t("title")}
           </h2>
-          <button
-            type="button"
-            onClick={() => dialog.current?.close()}
-            aria-label={t("close")}
-            className="grid size-10 place-items-center rounded-full hover:bg-white/15"
-          >
-            <X />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={expanded ? "Reducir asistente" : "Ampliar asistente"}
+              title={expanded ? "Reducir asistente" : "Ampliar asistente"}
+              onClick={() => setExpanded((current) => !current)}
+              className="grid size-10 place-items-center rounded-full hover:bg-white/15"
+            >
+              {expanded ? (
+                <Minimize2 size={19} aria-hidden />
+              ) : (
+                <Maximize2 size={19} aria-hidden />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => dialog.current?.close()}
+              aria-label={t("close")}
+              className="grid size-10 place-items-center rounded-full hover:bg-white/15"
+            >
+              <X />
+            </button>
+          </div>
         </header>
-        <div className="min-h-0 overflow-y-auto overscroll-contain">
-          {activated && <Assistant compact />}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {activated && <Assistant compact expanded={expanded} />}
         </div>
       </dialog>
     </>

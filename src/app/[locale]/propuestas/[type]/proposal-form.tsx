@@ -153,6 +153,10 @@ export function ProposalForm({ type }: { type: ProposalType }) {
     );
   return (
     <form onSubmit={submit} aria-busy={sending} className={frame}>
+      <p className="mb-4 text-sm text-slate-700">
+        Tu propuesta y tus datos de contacto quedan en el portal de Vaca
+        Inteligente para revisión por su equipo administrador.
+      </p>
       <fieldset disabled={sending} className="space-y-4">
         <legend className="text-xl font-semibold text-navy">
           {isJob ? "Datos de la búsqueda" : "Datos de la propuesta"}

@@ -1,5 +1,5 @@
+import { deliverWithSendmail } from "./sendmail";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { setupIdentity } from "./identity";
 import { sectorName, sectorNames } from "../lib/job-sectors";
 import type { DatabaseSync } from "node:sqlite";
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -151,7 +151,6 @@ export async function drain(
   limit = 50,
 ) {
   setupMail(database);
-  setupIdentity(database);
   const base = appBase();
   const send: Delivery =
     deliver ||
@@ -164,6 +163,8 @@ export async function drain(
           .run(id, message.to, message.subject, message.text);
         return;
       }
+      if (process.env.MAIL_TRANSPORT === "sendmail")
+        return deliverWithSendmail(message, id);
       if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM)
         throw Error("Configuración de correo incompleta.");
       const response = await fetch("https://api.resend.com/emails", {
@@ -186,38 +187,6 @@ export async function drain(
   enqueue(database);
   let sent = 0,
     failed = 0;
-  database
-    .prepare(
-      "DELETE FROM assistant_code_mail WHERE id NOT IN(SELECT id FROM assistant_challenges WHERE expires>?)",
-    )
-    .run(now);
-  for (let index = 0; index < limit; index++) {
-    const row = database
-      .prepare(
-        "UPDATE assistant_code_mail SET available=? WHERE id=(SELECT id FROM assistant_code_mail WHERE available<=? ORDER BY rowid LIMIT 1) RETURNING *",
-      )
-      .get(now + 60000, now);
-    if (!row) break;
-    try {
-      await send(
-        {
-          to: String(row.email),
-          subject: "Tu código para el asistente de empleo",
-          text:
-            "Tu código es " +
-            row.code +
-            ". Vence en 10 minutos. Si no lo solicitaste, ignorá este mensaje.",
-        },
-        "empleo3f-code-" + row.id,
-      );
-      database
-        .prepare("DELETE FROM assistant_code_mail WHERE id=?")
-        .run(row.id);
-      sent++;
-    } catch {
-      failed++;
-    }
-  }
   for (let index = 0; index < limit; index++) {
     const claim = randomUUID();
     const row = database

@@ -16,7 +16,12 @@ export default async function Layout({
   return (
     <NextIntlClientProvider>
       <Header />
-      <div id="contenido">{children}</div>
+      <div
+        id="contenido"
+        className="motion-safe:[&>main]:animate-portal-enter motion-safe:[&_:is(a,button)]:transition-colors motion-safe:[&_:is(a,button)]:duration-150"
+      >
+        {children}
+      </div>
       <Footer />
       <AssistantBubble />
     </NextIntlClientProvider>

@@ -1,6 +1,6 @@
 # Empleo 3F
 
-Portal demostrativo en español para consultar búsquedas, completar formularios propios y gestionar postulaciones. El catálogo inicial proviene del Linktree de la Oficina de Empleo de Tres de Febrero. Los envíos en esta instalación se guardan en su base local. Las fichas enlazan la convocatoria original.
+Portal de empleo en español para consultar búsquedas, completar formularios propios y gestionar postulaciones. El catálogo inicial proviene del Linktree de la Oficina de Empleo de Tres de Febrero. Los envíos en esta instalación se guardan en su base local. Las fichas abiertas permiten iniciar una postulación por pasos.
 
 ## Desarrollo local
 
@@ -20,7 +20,7 @@ La referencia es la [identidad del municipio](https://www.tresdefebrero.gov.ar/)
 
 ## Correo de prueba y asistente
 
-En desarrollo, `MAIL_TRANSPORT=local` guarda los mensajes para probar los enlaces y los códigos de verificación. Usá un correo ficticio y ejecutá `npm run mail:preview -- persona@example.org` en la máquina que aloja el portal. En un servicio con Resend, configurá `MAIL_FROM`, `RESEND_API_KEY` y `APP_BASE_URL` y mantené `npm run mail:worker` junto al servidor web. Para activar Gemini usá una clave de Google AI Studio propia del proyecto en `GEMINI_API_KEY`; el catálogo y las preguntas sugeridas también funcionan sin clave.
+En desarrollo, `MAIL_TRANSPORT=local` guarda los mensajes para probar los enlaces de confirmación y baja. Usá un correo ficticio y ejecutá `npm run mail:preview -- persona@example.org` en la máquina que aloja el portal. En un servicio con Resend, configurá `MAIL_FROM`, `RESEND_API_KEY` y `APP_BASE_URL` y mantené `npm run mail:worker` junto al servidor web. También se puede enviar por el MTA del servidor con `MAIL_TRANSPORT=sendmail` y `MAIL_FROM`. Para activar Gemini usá una clave de Google AI Studio propia del proyecto en `GEMINI_API_KEY`; el catálogo y las preguntas sugeridas también funcionan sin clave.
 
 ## Referencias de interfaz
 

@@ -230,7 +230,7 @@ export function Footer() {
             " flex flex-wrap items-center justify-between gap-3 pt-4 pb-20 text-xs sm:py-4 sm:pr-16"
           }
         >
-          <span>Municipalidad de Tres de Febrero</span>
+          <span>Portal de empleo alojado por Vaca Inteligente</span>
           <a className="underline underline-offset-4" href="/admin">
             Administración
           </a>

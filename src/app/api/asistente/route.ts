@@ -1,36 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ask } from "@/services/assistant";
-import { visitor } from "@/services/identity";
+import { visitor, visitorSeconds } from "@/services/identity";
 import { whatsapp } from "@/services/questions";
 import { db, listJobs } from "@/lib/db";
-
 export const runtime = "nodejs";
-export function GET(req: NextRequest) {
-  const session = visitor(db(), req.cookies.get("empleo_consultas")?.value);
-  return NextResponse.json(
-    { verified: !!session.id, remaining: session.remaining },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+function response(
+  request: NextRequest,
+  token: string | undefined,
+  payload: unknown,
+  status = 200,
+) {
+  const result = NextResponse.json(payload, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+  if (token)
+    result.cookies.set("empleo_consultas", token, {
+      path: "/",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production" || request.nextUrl.protocol === "https:",
+      sameSite: "lax",
+      maxAge: visitorSeconds,
+    });
+  return result;
 }
-export async function POST(req: NextRequest) {
-  const data = await req.json().catch(() => null);
+export function GET(request: NextRequest) {
+  const session = visitor(db(), request.cookies.get("empleo_consultas")?.value);
+  return response(request, session.token, {
+    ready: true,
+    handoff: session.handoff,
+  });
+}
+export async function POST(request: NextRequest) {
+  const body = await request.json().catch(() => null);
   if (
-    typeof data?.question !== "string" ||
-    !data.question.trim() ||
-    data.question.length > 450
+    typeof body?.question !== "string" ||
+    !body.question.trim() ||
+    body.question.length > 450
   )
-    return NextResponse.json(
+    return response(
+      request,
+      undefined,
       { error: "Escribí una pregunta de hasta 450 caracteres." },
-      { status: 400 },
+      400,
     );
-  const session = visitor(db(), req.cookies.get("empleo_consultas")?.value);
-  const result = await ask(db(), session.id, data.question, listJobs());
-  if (result === "verify")
-    return NextResponse.json(
-      { error: "Verificá tu correo para hacer preguntas personales." },
-      { status: 401 },
-    );
+  const session = visitor(db(), request.cookies.get("empleo_consultas")?.value);
+  const result = await ask(db(), session.id, body.question, listJobs());
   return result
-    ? NextResponse.json(result)
-    : NextResponse.json({ remaining: 0, whatsapp }, { status: 429 });
+    ? response(request, session.token, result)
+    : response(request, session.token, { whatsapp, handoff: true }, 429);
 }

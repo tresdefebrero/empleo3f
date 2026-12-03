@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { ask } from "../src/services/assistant";
-import { visitor, verifyCode, challenge } from "../src/services/identity";
+import { visitor } from "../src/services/identity";
 import {
   subscribe,
   confirm,
@@ -20,65 +20,42 @@ function fixture() {
   );
   return database;
 }
-test("Las sugerencias son ilimitadas y la cuota de preguntas propias persiste para el correo verificado", async () => {
+test("Las sugerencias son ilimitadas y cada cookie anónima conserva su cuota en el servidor", async () => {
   const database = fixture(),
-    now = Date.now(),
-    email = "persona@example.test";
-  const jobs: Job[] = [
-    {
-      id: "mec",
-      title: "Mecánica",
-      location: "Caseros",
-      description: "Mantenimiento de motores",
-      source: "Oficina",
-      status: "open",
-      fields: [],
-    },
-  ];
-  let last: Message | undefined;
-  const inbox = async (message: Message) => {
-    last = message;
-  };
-  visitor(database);
-  const sample = "¿Hay mecánica?";
-  assert.equal(await ask(database, null, sample, jobs), "verify");
-  for (let i = 0; i < 5; i++)
-    assert.ok(await ask(database, null, suggestions[0], jobs));
-  assert.equal(
-    database.prepare("SELECT COUNT(*) n FROM assistant_answers").get()?.n,
-    1,
-  );
-  const id = challenge(database, email, now);
-  assert.equal(challenge(database, email, now), id);
-  await drain(database, inbox, now);
-  const code = last?.text.match(/\b\d{6}\b/)?.[0];
-  assert.ok(code);
-  assert.equal(
-    verifyCode(database, id, code === "111111" ? "222222" : "111111", now),
-    undefined,
-  );
-  const session = verifyCode(database, id, code, now);
-  assert.ok(session);
-  assert.equal(verifyCode(database, id, code, now), undefined);
-  const account = visitor(database, session, now).id;
-  assert.ok(account);
-  // Una vía de consulta local en este test evita dependencias externas.
-  for (let i = 0; i < 3; i++)
-    assert.ok(await ask(database, account, sample, []));
-  assert.equal(await ask(database, account, sample, []), null);
-  const second = challenge(database, email, now + 1000);
-  await drain(database, inbox, now + 1000);
-  const secondCode = last?.text.match(/\b\d{6}\b/)?.[0];
-  assert.ok(secondCode);
-  const session2 = verifyCode(database, second, secondCode, now + 1000);
-  assert.ok(session2);
-  assert.equal(visitor(database, session2, now + 1000).remaining, 0);
-  assert.ok(await ask(database, account, suggestions[0], []));
-  assert.equal(
-    database.prepare("SELECT COUNT(*) n FROM assistant_answers").get()?.n,
-    3,
-  );
-  database.close();
+    session = visitor(database);
+  try {
+    assert.ok(session.token);
+    for (let i = 0; i < 5; i++)
+      assert.ok(await ask(database, session.id, suggestions[0], []));
+    assert.equal(
+      database.prepare("SELECT COUNT(*) n FROM assistant_answers").get()?.n,
+      1,
+    );
+    assert.equal(visitor(database, session.token).id, session.id);
+    const attempts = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        ask(database, session.id, "¿Hay ofertas de logística?", []),
+      ),
+    );
+    assert.equal(attempts.filter(Boolean).length, 3);
+    assert.equal(attempts.filter((a) => !a).length, 2);
+    assert.ok(await ask(database, session.id, suggestions[0], []));
+    const other = visitor(database);
+    assert.ok(await ask(database, other.id, "¿Hay ofertas de logística?", []));
+    assert.notEqual(other.id, session.id);
+    assert.equal(
+      database.prepare("SELECT COUNT(*) n FROM assistant_answers").get()?.n,
+      2,
+    );
+    assert.equal(
+      database
+        .prepare("SELECT COUNT(*) n FROM assistant_visitors WHERE token_hash=?")
+        .get(session.token)?.n,
+      0,
+    );
+  } finally {
+    database.close();
+  }
 });
 test("Confirmación, nuevas publicaciones, entrega reintentable y baja", async () => {
   const database = fixture(),
@@ -133,7 +110,7 @@ test("Confirmación, nuevas publicaciones, entrega reintentable y baja", async (
 
 test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando cambian", async (t) => {
   const database = fixture();
-  visitor(database);
+  const session = visitor(database);
   const oldKey = process.env.GEMINI_API_KEY;
   process.env.GEMINI_API_KEY = "test-only";
   t.after(() => {
@@ -141,9 +118,6 @@ test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando
     else process.env.GEMINI_API_KEY = oldKey;
     database.close();
   });
-  database
-    .prepare("INSERT INTO assistant_accounts(id) VALUES('verified')")
-    .run();
   const job: Job = {
     id: "r",
     title: "Recepción",
@@ -172,19 +146,19 @@ test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando
       ],
     }),
   );
-  const first = await ask(database, "verified", "¿Dónde queda recepción?", [
+  const first = await ask(database, session.id, "¿Dónde queda recepción?", [
     job,
   ]);
-  assert.ok(first && first !== "verify");
+  assert.ok(first);
   assert.equal(first.answer.links.length, 1);
   assert.match(first.answer.text, /Atención presencial/);
   assert.doesNotMatch(first.answer.text, /garantizado|inventada/);
   assert.deepEqual(
-    (await ask(database, "verified", "¿Dónde queda recepción?", [job])) &&
+    (await ask(database, session.id, "¿Dónde queda recepción?", [job])) &&
       mock.mock.callCount(),
     1,
   );
-  await ask(database, "verified", "¿Dónde queda recepción?", [
+  await ask(database, session.id, "¿Dónde queda recepción?", [
     { ...job, description: "Sólo atención telefónica" },
   ]);
   assert.equal(mock.mock.callCount(), 2);

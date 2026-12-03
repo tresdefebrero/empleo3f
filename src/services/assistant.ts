@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
+import { directoryFacts } from "../lib/directory-facts";
+import { sectorName } from "../lib/job-sectors";
 import type { Job } from "../lib/job-model";
 import { suggestions, type Answer } from "./questions";
 
@@ -18,7 +20,7 @@ const official = { href: "/#ofertas", label: "Ver todas las ofertas" };
 function suggested(index: number, jobs: Job[]): Answer {
   if (index === 1)
     return {
-      text: "Abrí la ficha de la oferta que te interesa. Ahí podés consultar los requisitos y las instrucciones de postulación.",
+      text: "Elegí una oferta abierta y tocá «Postularme». Completá tus datos de contacto, respondé las preguntas del puesto y adjuntá tu CV en PDF de hasta 4 MB. Revisá las respuestas antes de enviarlas.",
       links: [official],
     };
   if (index === 2)
@@ -27,11 +29,28 @@ function suggested(index: number, jobs: Job[]): Answer {
       links: [{ href: "/alertas", label: "Crear mi alerta" }],
     };
   const open = jobs.filter((j) => j.status === "open");
+  const counts = new Map<string, number>();
+  for (const job of open) {
+    const sector = sectorName(job.title);
+    counts.set(sector, (counts.get(sector) || 0) + 1);
+  }
+  const leading = [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name, n]) => name + " (" + n + ")")
+    .join(", ");
   return {
     text: open.length
-      ? "Estas son las búsquedas abiertas en el portal."
+      ? "El portal registra " +
+        open.length +
+        (open.length === 1 ? " búsqueda abierta." : " búsquedas abiertas.") +
+        " Por sector: " +
+        leading +
+        "."
       : "Por el momento el portal no registra búsquedas con vigencia confirmada.",
-    links: open.length ? open.map(jobLink) : [official],
+    links: open.length
+      ? [...open.slice(0, 4).map(jobLink), official]
+      : [official],
   };
 }
 
@@ -40,9 +59,38 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
     text: "Las fichas disponibles no me permiten confirmar ese dato. Podés consultar las ofertas o seguir la consulta con la Oficina de Empleo.",
     links: [official],
   };
+  const folded = (value: string) =>
+    normalize(value).normalize("NFD").replace(/\p{M}/gu, "");
+  const query = folded(question);
+  if (
+    /(?:ofrecer|ensenar|dictar|proponer).*(?:habilidad|oficio|curso|taller)/.test(
+      query,
+    )
+  )
+    return {
+      text: "Podés proponer un oficio, servicio o taller. Indicá a quién está dirigido, tu disponibilidad y cómo contactarte. El equipo revisa la propuesta.",
+      links: [{ href: "/propuestas/habilidad", label: "Ofrecer mi habilidad" }],
+    };
+  if (
+    /(?:publicar|proponer|ofrecer).*(?:puesto|vacante|empleo|oferta)/.test(
+      query,
+    )
+  )
+    return {
+      text: "Completá la propuesta con la organización, el puesto, las tareas, el lugar y la modalidad de trabajo. El equipo revisa los datos que envíes.",
+      links: [{ href: "/propuestas/empleo", label: "Proponer una oferta" }],
+    };
+  if (/(?:suscrib|alertas|avisos por correo)/.test(query))
+    return suggested(2, jobs);
+  if (
+    /como (?:me )?(?:postul|aplic)|como (?:envio|enviar|subir) (?:mi |el )?cv/.test(
+      query,
+    )
+  )
+    return suggested(1, jobs);
   const key = process.env.GEMINI_API_KEY;
   const tokens =
-    normalize(question)
+    query
       .match(/[\p{L}\p{N}]{3,}/gu)
       ?.filter(
         (t) =>
@@ -62,16 +110,37 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
             "oferta",
             "empleo",
             "trabajo",
+            "trabajos",
+            "ofertas",
+            "quiero",
+            "busco",
+            "horario",
+            "horarios",
+            "cual",
+            "cuales",
+            "donde",
+            "puestos",
+            "alguna",
+            "jornada",
+            "tiene",
+            "tengo",
+            "puedo",
+            "sobre",
           ].includes(t),
       ) || [];
   const ranked = jobs
     .map((job) => ({
       job,
-      score: tokens.filter((t) =>
-        normalize(
-          [job.title, job.description, job.location].join(" "),
-        ).includes(t),
-      ).length,
+      score: tokens.reduce((score, t) => {
+        if (t === job.id) return score + 20;
+        if (
+          folded(
+            [job.title, job.location, sectorName(job.title)].join(" "),
+          ).includes(t)
+        )
+          return score + 5;
+        return score + (folded(job.description).includes(t) ? 1 : 0);
+      }, 0),
     }))
     .sort((a, b) => b.score - a.score);
   const catalog = ranked.slice(0, 30).map(({ job }) => ({
@@ -162,7 +231,19 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
   const matches = ranked.filter((r) => r.score > 0).slice(0, 3);
   return matches.length
     ? {
-        text: "Estas fichas mencionan términos de tu consulta. Revisá el detalle de cada búsqueda.",
+        text: matches
+          .map(({ job }) => {
+            const facts = directoryFacts(job);
+            const evidence = [
+              facts.location,
+              facts.schedule,
+              facts.jobType,
+            ].filter(Boolean);
+            return (
+              job.title + (evidence.length ? " — " + evidence.join(" · ") : "")
+            );
+          })
+          .join("\n\n"),
         links: matches.map((r) => jobLink(r.job)),
       }
     : empty;
@@ -170,7 +251,7 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
 
 export async function ask(
   database: DatabaseSync,
-  id: string | null,
+  id: string,
   question: string,
   allJobs: Job[],
 ) {
@@ -179,14 +260,13 @@ export async function ask(
   const jobs = allJobs
     .filter((j) => j.status !== "closed")
     .sort((a, b) => a.id.localeCompare(b.id));
-  if (index < 0 && !id) return "verify";
   if (
     index < 0 &&
     !database
       .prepare(
-        "UPDATE assistant_accounts SET used=used+1 WHERE id=? AND used<3",
+        "UPDATE assistant_visitors SET used=used+1 WHERE token_hash=? AND used<3",
       )
-      .run(id!).changes
+      .run(id).changes
   )
     return null;
   const provider =
@@ -195,9 +275,7 @@ export async function ask(
       : process.env.GEMINI_API_KEY
         ? geminiModel()
         : "local";
-  const cacheKey = digest(
-    JSON.stringify([index === 2 ? 5 : 4, provider, normalized, jobs]),
-  );
+  const cacheKey = digest(JSON.stringify([7, provider, normalized, jobs]));
   const now = Date.now();
   database
     .prepare(
@@ -221,13 +299,11 @@ export async function ask(
       );
   return {
     answer,
-    remaining: id
-      ? 3 -
-        Number(
-          database
-            .prepare("SELECT used FROM assistant_accounts WHERE id=?")
-            .get(id)?.used,
-        )
-      : 3,
+    handoff:
+      Number(
+        database
+          .prepare("SELECT used FROM assistant_visitors WHERE token_hash=?")
+          .get(id)?.used,
+      ) >= 3,
   };
 }

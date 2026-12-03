@@ -351,6 +351,10 @@ export function ApplyForm({
         {steps[step]}
       </h2>
       <form onSubmit={submit} noValidate>
+        <p className="mb-4 text-sm text-slate-700">
+          Este portal de Vaca Inteligente guarda tus respuestas y tu CV para que
+          los revise el equipo que administra el portal.
+        </p>
         <input type="hidden" name="revision" value={revision} />
         {groups.map((group, i) => (
           <div
