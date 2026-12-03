@@ -1,12 +1,18 @@
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
-import { sectionMetadata } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/localized-metadata";
 import Image from "next/image";
 import { MapPin, Bell, ArrowUpRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { JobDirectory } from "@/components/JobDirectory";
-export const metadata = sectionMetadata("/");
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return sectionMetadata("/", (await params).locale);
+}
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const t = await getTranslations("home");
@@ -17,12 +23,10 @@ export default async function Home() {
         <PublicBreadcrumbs />
       </PageContainer>
       <div className="bg-white text-navy">
-        <PageContainer
-          className="grid items-stretch gap-5 py-7 sm:grid-cols-[1.06fr_1fr] sm:gap-6"
-        >
+        <PageContainer className="grid items-stretch gap-5 py-7 sm:grid-cols-[1.06fr_1fr] sm:gap-6">
           <div className="sm:py-2">
             <p className="mb-3 flex items-center gap-2 text-sm font-semibold sm:mb-5">
-              <MapPin size={16} /> Tres de Febrero, Buenos Aires
+              <MapPin size={16} /> {t("location")}
             </p>
             <h1 className="max-w-[10em] text-balance text-[clamp(2.6rem,4.5vw,4.5rem)] leading-[1.04] font-semibold tracking-tight">
               {t("headline")}
@@ -34,13 +38,12 @@ export default async function Home() {
               className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"
               href="#suscripcion"
             >
-              <Bell size={16} /> Recibir alertas de empleo{" "}
-              <ArrowUpRight size={15} />
+              <Bell size={16} /> {t("subscribe")} <ArrowUpRight size={15} />
             </Link>
           </div>
           <figure className="relative min-h-40 overflow-hidden rounded-sm bg-navy sm:min-h-56">
             <Image
-              alt="Dos personas trabajando en un taller metalúrgico"
+              alt={t("heroAlt")}
               src="/equipo.webp"
               className="object-cover object-[center_45%]"
               fill

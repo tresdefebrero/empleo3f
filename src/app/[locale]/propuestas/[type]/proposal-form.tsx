@@ -1,5 +1,12 @@
 "use client";
-import { Button, ChoiceInput, Input, Switch, Textarea } from "@/components/ui/Controls";
+import { useTranslations } from "next-intl";
+import {
+  Button,
+  ChoiceInput,
+  Input,
+  Switch,
+  Textarea,
+} from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
@@ -16,10 +23,8 @@ import { applicationFieldError } from "@/lib/application-validation";
 import { proposalLocations, remoteLocation } from "@/lib/proposal-locations";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 
-const remoteLabel = remoteLocation + " (remoto)";
-const locationOptions = [...proposalLocations, remoteLabel];
-
 function JobLocationFields() {
+  const t = useTranslations("proposalForm");
   const [location, setLocation] = useState("");
   const [address, setAddress] = useState("");
   return (
@@ -27,25 +32,27 @@ function JobLocationFields() {
       <SelectInput
         id="location"
         name="location"
-        label="Localidad del puesto"
-        placeholder="Buscá una localidad o elegí No aplica"
-        options={locationOptions}
+        label={t("workplace")}
+        placeholder={t("workplacePlaceholder")}
+        options={[
+          ...proposalLocations,
+          { value: remoteLocation, label: t("remoteLocation") },
+        ]}
         required
         autocomplete
         value={location}
         onChange={(next) => {
           setLocation(next);
-          if (next === remoteLabel) setAddress("");
+          if (next === remoteLocation) setAddress("");
         }}
       />
-      {location && location !== remoteLabel && (
+      {location && location !== remoteLocation && (
         <div>
           <label
             className="block text-sm font-semibold text-navy"
             htmlFor="address"
           >
-            Dirección del lugar de trabajo{" "}
-            <span className="font-normal">(opcional)</span>
+            {t("address")} <span className="font-normal">{t("optional")}</span>
           </label>
           <Input
             variant="rounded"
@@ -85,6 +92,7 @@ function TextField({
   type = "text",
   autoComplete,
 }: TextFieldProps) {
+  const t = useTranslations("proposalForm");
   const input = {
     id: name,
     name,
@@ -97,7 +105,7 @@ function TextField({
     <div data-help={name.startsWith("contact") ? "contact" : name}>
       <label htmlFor={name} className="block text-sm font-semibold text-navy">
         {label}
-        {optional && <span className="font-normal"> (opcional)</span>}
+        {optional && <span className="font-normal"> {t("optional")}</span>}
       </label>
       {hint && (
         <p id={name + "-hint"} className="mt-1 text-sm text-slate-600">
@@ -105,7 +113,12 @@ function TextField({
         </p>
       )}
       {multiline ? (
-        <Textarea variant="rounded" {...input} rows={4} className="mt-1.5 min-h-24" />
+        <Textarea
+          variant="rounded"
+          {...input}
+          rows={4}
+          className="mt-1.5 min-h-24"
+        />
       ) : (
         <Input variant="rounded" {...input} type={type} className="mt-1.5" />
       )}
@@ -122,10 +135,11 @@ function ChoiceGroup({
   legend: string;
   options: readonly string[];
 }) {
+  const t = useTranslations("proposalForm");
   return (
     <fieldset data-help={name}>
       <legend className="mb-2 text-sm font-semibold text-navy">
-        {legend} <span className="font-normal">(opcional)</span>
+        {legend} <span className="font-normal">{t("optional")}</span>
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
@@ -133,10 +147,7 @@ function ChoiceGroup({
             key={option}
             className="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm has-checked:border-navy has-checked:bg-mint"
           >
-            <ChoiceInput
-              name={name}
-              value={option}
-            />
+            <ChoiceInput name={name} value={option} />
             {option}
           </label>
         ))}
@@ -148,14 +159,13 @@ function Toggle({ name, label }: { name: string; label: string }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4 py-1 text-sm">
       {label}
-      <Switch
-        name={name}
-      />
+      <Switch name={name} />
     </label>
   );
 }
 
 export function ProposalForm({ type }: { type: ProposalType }) {
+  const t = useTranslations("proposalForm");
   const isJob = type === "empleo";
   const [topic, setTopic] = useState<HelpTopic>("title");
   function pickHelp(target: EventTarget | null) {
@@ -179,10 +189,8 @@ export function ProposalForm({ type }: { type: ProposalType }) {
     if (lock.current) return;
     const form = event.currentTarget;
     const fields = new FormData(form);
-    if (isJob && fields.get("location") === remoteLabel) {
-      fields.set("location", remoteLocation);
+    if (isJob && fields.get("location") === remoteLocation)
       fields.delete("address");
-    }
     if (!fields.get("workSchedule")) fields.delete("workSchedule");
     const data = {
       ...Object.fromEntries(
@@ -206,7 +214,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         item.required &&
         !item.value.trim()
       ) {
-        item.setCustomValidity("Completá este campo.");
+        item.setCustomValidity(t("required"));
         item.reportValidity();
         item.setCustomValidity("");
         return;
@@ -214,7 +222,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
     }
     const phone = form.elements.namedItem("contactPhone");
     if (phone instanceof HTMLInputElement) {
-      const message = applicationFieldError("tel", "Teléfono", phone.value);
+      const message = applicationFieldError("tel", t("phone"), phone.value);
       if (message) {
         phone.setCustomValidity(message);
         phone.reportValidity();
@@ -237,9 +245,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
       if (!response.ok) {
         const result = await response.json().catch(() => null);
         setError(
-          typeof result?.error === "string"
-            ? result.error
-            : "No pudimos recibir la propuesta. Tus datos siguen en el formulario para que puedas volver a enviarla.",
+          typeof result?.error === "string" ? result.error : t("failed"),
         );
         return;
       }
@@ -249,9 +255,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
       setConfirmationEmail(String(fields.get("contactEmail") ?? "").trim());
       setReceipt(String(result.id));
     } catch {
-      setError(
-        "No pudimos confirmar la recepción. Tus datos siguen en el formulario. Volvé a intentarlo.",
-      );
+      setError(t("uncertain"));
     } finally {
       lock.current = false;
       setSending(false);
@@ -268,31 +272,29 @@ export function ProposalForm({ type }: { type: ProposalType }) {
           ref={success}
           className="text-2xl font-semibold text-navy"
         >
-          {alreadyConfirmed
-            ? "Tu propuesta ya fue enviada a revisión"
-            : "Confirmá tu correo para continuar"}
+          {alreadyConfirmed ? t("alreadyConfirmed") : t("confirm")}
         </h2>
         {alreadyConfirmed ? (
-          <p className="mt-3">
-            Tu correo ya está confirmado. El equipo puede contactarte si
-            necesita más información.
-          </p>
+          <p className="mt-3">{t("confirmedHint")}</p>
         ) : (
           <p className="mt-3">
-            Buscá el mensaje de confirmación en{" "}
-            <strong className="break-all">{confirmationEmail}</strong> y abrí el
-            enlace dentro de las próximas 24 horas. Cuando confirmes tu correo,
-            la propuesta pasará a revisión.
+            {t.rich("confirmationHint", {
+              address: confirmationEmail,
+              email: (text) => <strong className="break-all">{text}</strong>,
+            })}
           </p>
         )}
         <p className="mt-3 text-sm break-all">
-          Referencia de tu propuesta: <strong>{receipt}</strong>
+          {t.rich("reference", {
+            id: receipt,
+            strong: (text) => <strong>{text}</strong>,
+          })}
         </p>
         <Link
           href="/"
           className="mt-5 inline-block font-semibold text-navy underline"
         >
-          Volver al inicio
+          {t("back")}
         </Link>
       </section>
     );
@@ -307,70 +309,57 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         }}
         className={frame}
       >
-        <p className="mb-4 text-sm text-slate-700">
-          Tu propuesta y tus datos de contacto quedan en el portal de Vaca
-          Inteligente. Para avanzar, la propuesta necesita la aprobación del
-          municipio. El equipo puede contactarte si necesita más información.
-        </p>
+        <p className="mb-4 text-sm text-slate-700">{t("privacy")}</p>
         <fieldset disabled={sending} className="space-y-4">
           <legend className="text-xl font-semibold text-navy">
-            {isJob ? "Datos de la búsqueda" : "Datos de la propuesta"}
+            {isJob ? t("jobDetails") : t("proposalDetails")}
           </legend>
           <TextField
             name="title"
-            label={
-              isJob
-                ? "Puesto que querés cubrir"
-                : "Nombre del oficio, servicio o taller"
-            }
+            label={isJob ? t("jobTitle") : t("skillTitle")}
           />
           {isJob && (
             <TextField
               name="organization"
-              label="Empresa u organización"
+              label={t("organization")}
               autoComplete="organization"
             />
           )}
           <TextField
             name="description"
-            label={isJob ? "Tareas del puesto" : "¿Qué ofrecés?"}
-            hint={
-              isJob
-                ? "Describí las tareas, los horarios y las condiciones que ya conocés."
-                : "Describí el servicio o qué podrán aprender quienes participen del taller."
-            }
+            label={isJob ? t("jobDescription") : t("skillDescription")}
+            hint={isJob ? t("jobDescriptionHint") : t("skillDescriptionHint")}
             multiline
             maxLength={5000}
           />
           {isJob ? (
             <JobLocationFields />
           ) : (
-            <TextField
-              name="audience"
-              label="¿A quién está dirigido?"
-              maxLength={1000}
-            />
+            <TextField name="audience" label={t("audience")} maxLength={1000} />
           )}
           <div data-help="modality">
             <SelectInput
               id="modality"
               name="modality"
-              label={isJob ? "Modalidad de trabajo" : "Modalidad (opcional)"}
+              label={isJob ? t("jobModality") : t("optionalModality")}
               required={isJob}
-              options={["Presencial", "Remota", "Híbrida"]}
+              options={["Presencial", "Remota", "Híbrida"].map((value) => ({
+                value,
+                label: t(`modality.${value}`),
+              }))}
             />
           </div>
           {isJob ? (
             <>
               <ChoiceGroup
                 name="quickRequirements"
-                legend="Requisitos rápidos"
+                legend={t("quickRequirements")}
                 options={quickRequirements}
               />
               <TextField
                 name="requirements"
-                label="Otros requisitos o detalles"
-                hint="Por ejemplo, los años de experiencia o la categoría de licencia."
+                label={t("requirements")}
+                hint={t("requirementsHint")}
                 multiline
                 optional
                 maxLength={5000}
@@ -381,15 +370,12 @@ export function ProposalForm({ type }: { type: ProposalType }) {
                 className="grid gap-2 rounded-lg bg-mint px-4 pb-4"
               >
                 <legend className="px-1 text-sm font-semibold text-navy">
-                  Inclusión y accesibilidad
+                  {t("inclusion")}
                 </legend>
-                <Toggle
-                  name="cudOutreach"
-                  label="Quiero difundir esta vacante entre personas con Certificado Único de Discapacidad (CUD)"
-                />
+                <Toggle name="cudOutreach" label={t("cudOutreach")} />
                 <Toggle
                   name="offersAdjustments"
-                  label="Podemos ofrecer ajustes en el proceso de selección"
+                  label={t("offersAdjustments")}
                 />
               </fieldset>
             </>
@@ -402,33 +388,32 @@ export function ProposalForm({ type }: { type: ProposalType }) {
           className="mt-7 space-y-4 border-t border-line pt-3"
         >
           <legend className="pr-3 text-xl font-semibold text-navy">
-            Datos de contacto
+            {t("contact")}
           </legend>
           <TextField
             name="contactName"
-            label="Nombre y apellido"
+            label={t("contactName")}
             autoComplete="name"
           />
           <TextField
             name="contactEmail"
-            label="Correo electrónico"
+            label={t("contactEmail")}
             type="email"
             autoComplete="email"
             maxLength={254}
           />
           <TextField
             name="contactPhone"
-            label="Teléfono de contacto"
+            label={t("contactPhone")}
             type="tel"
             autoComplete="tel"
-            hint="Ingresá de 8 a 15 dígitos, con código de área. También podés incluir el código de país."
+            hint={t("contactPhoneHint")}
             maxLength={80}
           />
         </fieldset>
 
         <p className="mt-5 rounded-lg bg-mint p-3 text-sm leading-relaxed text-navy">
-          Al enviar, recibirás un enlace por correo electrónico. Confirmá tu
-          correo para que el equipo pueda revisar la propuesta.
+          {t("beforeSubmit")}
         </p>
         {error && (
           <p
@@ -438,12 +423,8 @@ export function ProposalForm({ type }: { type: ProposalType }) {
             {error}
           </p>
         )}
-        <Button
-          type="submit"
-          disabled={sending}
-          className="mt-4"
-        >
-          {sending ? "Enviando…" : "Enviar propuesta"}
+        <Button type="submit" disabled={sending} className="mt-4">
+          {sending ? t("sending") : t("submit")}
         </Button>
       </form>
       {isJob && <JobProposalHelp topic={topic} />}

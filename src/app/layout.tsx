@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 import { headers } from "next/headers";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { allowsIndexing, publicOrigin } from "@/lib/seo";
@@ -12,33 +14,57 @@ const montserrat = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(publicOrigin),
-  title: {
-    default: "Empleo 3F | Ofertas de trabajo en Tres de Febrero",
-    template: "%s | Empleo 3F",
-  },
-  description:
-    "Buscá ofertas de empleo por puesto y localidad en Tres de Febrero.",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({
+    locale: routing.defaultLocale,
+    namespace: "seo",
+  });
+  return {
+    metadataBase: new URL(publicOrigin),
+    title: {
+      default: t("defaultTitle"),
+      template: t("titleTemplate", { title: "%s" }),
+    },
+    description: t("defaultDescription"),
+    robots: { index: false, follow: false },
+  };
+}
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const showDemoNotice = !allowsIndexing(publicOrigin, (await headers()).get("host"));
+  const showDemoNotice = !allowsIndexing(
+    publicOrigin,
+    (await headers()).get("host"),
+  );
+  const seo = await getTranslations({
+    locale: routing.defaultLocale,
+    namespace: "seo",
+  });
+  const t = await getTranslations({
+    locale: routing.defaultLocale,
+    namespace: "demo",
+  });
   return (
     <html
-      lang="es-AR"
+      lang={seo("languageTag")}
       className={montserrat.variable + " motion-safe:scroll-smooth"}
     >
       <body className="bg-paper font-sans leading-normal text-ink antialiased">
         {showDemoNotice && (
-          <aside aria-label="Aviso de demostración" className="border-b border-amber-300 bg-amber-50 py-2.5 text-sm leading-relaxed text-amber-950">
+          <aside
+            aria-label={t("label")}
+            className="border-b border-amber-300 bg-amber-50 py-2.5 text-sm leading-relaxed text-amber-950"
+          >
             <PageContainer as="p">
-              <strong>Portal de demostración.</strong> Toda la información de este sitio se muestra con fines de demostración. Usá datos ficticios y evitá cargar información sensible o un CV real.{" "}
-              <a href="https://github.com/tresdefebrero/empleo3f" className="font-semibold underline underline-offset-2 focus-visible:outline-2">Ver el código abierto en GitHub</a>
+              <strong>{t("title")}</strong> {t("description")}{" "}
+              <a
+                href="https://github.com/tresdefebrero/empleo3f"
+                className="font-semibold underline underline-offset-2 focus-visible:outline-2"
+              >
+                {t("source")}
+              </a>
             </PageContainer>
           </aside>
         )}

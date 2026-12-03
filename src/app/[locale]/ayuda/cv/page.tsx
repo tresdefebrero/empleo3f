@@ -1,22 +1,30 @@
+import { getTranslations } from "next-intl/server";
 import { ArrowDown, ArrowLeft } from "lucide-react";
 import { PageSchema, PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 import { focus, link } from "@/components/municipal-styles";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { Link } from "@/i18n/navigation";
 import { titleFromQuery } from "@/lib/cv-guidance";
-import { sectionMetadata } from "@/lib/seo";
+import { sectionCopy, sectionMetadata } from "@/lib/localized-metadata";
 import { CvArtPanel } from "../CvArtPanel";
 import { CvWorkbook } from "./CvWorkbook";
 import { CvGuide } from "./cv-guide";
 
-export const metadata = sectionMetadata("/ayuda/cv");
-const title = "Cómo armar tu CV";
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return sectionMetadata("/ayuda/cv", (await params).locale);
+}
 
 export default async function CvPage({
   searchParams,
 }: {
   searchParams: Promise<{ puesto?: string | string[] }>;
 }) {
+  const t = await getTranslations("cv");
+  const { title } = await sectionCopy("/ayuda/cv");
   const job = titleFromQuery((await searchParams).puesto);
   return (
     <main className="text-navy">
@@ -24,7 +32,7 @@ export default async function CvPage({
         <PageContainer className="py-4 sm:py-6">
           <PublicBreadcrumbs
             items={[
-              { name: "Centro de ayuda", path: "/ayuda" },
+              { name: t("help"), path: "/ayuda" },
               { name: title, path: "/ayuda/cv" },
             ]}
           />
@@ -35,8 +43,7 @@ export default async function CvPage({
                 {title}
               </h1>
               <p className="my-4 max-w-prose text-lg leading-relaxed">
-                El currículum vitae (CV) es un documento breve que resume qué
-                sabés hacer, dónde aprendiste y qué experiencia tenés.
+                {t("intro")}
               </p>
               <a
                 href="#generador-cv"
@@ -45,8 +52,12 @@ export default async function CvPage({
                   focus
                 }
               >
-                Armar mi CV con ayuda de IA{" "}
-                <ArrowDown size={16} aria-hidden className="motion-safe:transition-transform motion-safe:group-hover:translate-y-1" />
+                {t("generate")}{" "}
+                <ArrowDown
+                  size={16}
+                  aria-hidden
+                  className="motion-safe:transition-transform motion-safe:group-hover:translate-y-1"
+                />
               </a>
             </div>
             <CvArtPanel className="order-first h-24 bg-amber-100 sm:order-last sm:h-auto" />
@@ -61,7 +72,7 @@ export default async function CvPage({
           href="/ayuda"
         >
           <ArrowLeft size={16} aria-hidden />
-          Volver al centro de ayuda
+          {t("back")}
         </Link>
       </PageContainer>
     </main>

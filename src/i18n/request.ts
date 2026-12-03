@@ -1,3 +1,8 @@
 import { getRequestConfig } from "next-intl/server";
-import messages from "@/messages/es.json";
-export default getRequestConfig(async () => ({ locale: "es", messages }));
+import { defaultMessages } from "./messages";
+import { routing } from "./routing";
+
+export default getRequestConfig(async () => ({
+  locale: routing.defaultLocale,
+  messages: defaultMessages,
+}));

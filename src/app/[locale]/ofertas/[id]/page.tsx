@@ -1,11 +1,12 @@
+import { getTranslations } from "next-intl/server";
 import { directoryFacts } from "@/lib/directory-facts";
 import {
   PublicBreadcrumbs,
   JobSchema,
-  offersCrumb,
+  offersBreadcrumb,
 } from "@/components/PublicBreadcrumbs";
-import { pageMetadata } from "@/lib/seo";
-import Link from "next/link";
+import { pageMetadata } from "@/lib/localized-metadata";
+import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, CircleCheck, MapPin, Search } from "lucide-react";
 import { jobDetails } from "@/lib/db";
@@ -21,9 +22,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; locale: string }>;
 }) {
-  const { id } = await params;
+  const { id, locale } = await params;
   const data = jobDetails(id);
   if (!data) notFound();
   const { job } = data;
@@ -34,8 +35,7 @@ export async function generateMetadata({
     "/ofertas/" + encodeURIComponent(id),
     job.title,
     description || job.title,
-    job.status === "open",
-    data.revision,
+    { locale, indexable: job.status === "open", revision: data.revision },
   );
 }
 
@@ -46,21 +46,23 @@ export default async function JobPage({
 }) {
   const { id, locale } = await params;
   if (locale !== "es") notFound();
+  const offersCrumb = await offersBreadcrumb();
   const data = jobDetails(id);
   if (!data) notFound();
   const { job } = data;
+  const t = await getTranslations("offer");
   const { intro, sections } = listingCopy(job.description);
   const status =
     job.status === "open"
-      ? "Convocatoria abierta"
+      ? t("open")
       : job.status === "closed"
-        ? "Convocatoria cerrada"
-        : "Vigencia a confirmar";
+        ? t("closed")
+        : t("unverified");
   const place = directoryFacts(job).location;
   const publicText = [
     job.title,
     status,
-    "Referencia: " + job.id,
+    t("reference", { id: job.id }),
     place,
     job.description,
   ]
@@ -69,7 +71,10 @@ export default async function JobPage({
   return (
     <main className="min-h-[70vh] bg-white text-navy [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-cyan-700">
       <CompactOfferHeader id={job.id} title={job.title} status={job.status} />
-      <header id="cabecera-oferta" className="bg-[#b6e9df] pt-7 pb-9 lg:pt-10 lg:pb-12 print:bg-white print:py-0">
+      <header
+        id="cabecera-oferta"
+        className="bg-[#b6e9df] pt-7 pb-9 lg:pt-10 lg:pb-12 print:bg-white print:py-0"
+      >
         <PageContainer className="print:w-full">
           <PublicBreadcrumbs
             schema={job.status === "open"}
@@ -94,7 +99,7 @@ export default async function JobPage({
               )}
               <div className="mt-4 flex flex-wrap gap-2 [&_span]:inline-flex [&_span]:min-h-7 [&_span]:items-center [&_span]:gap-1 [&_span]:rounded-full [&_span]:border [&_span]:border-[#669b93] [&_span]:px-3 [&_span]:text-xs [&_span]:font-medium">
                 <span>{status}</span>
-                <span>Ref. {job.id}</span>
+                <span>{t("referenceShort", { id: job.id })}</span>
                 {place && (
                   <span>
                     <MapPin size={13} />
@@ -112,30 +117,28 @@ export default async function JobPage({
         </PageContainer>
       </header>
       <nav
-        aria-label="Navegación de ofertas"
+        aria-label={t("navigation")}
         className="border-b border-slate-200 bg-slate-50 print:hidden"
       >
-        <PageContainer
-          className="print:w-full flex min-h-12 items-center gap-3 text-xs sm:gap-5 sm:text-sm [&_a]:inline-flex [&_a]:items-center [&_a]:gap-2 [&_a:hover]:underline"
-        >
+        <PageContainer className="print:w-full flex min-h-12 items-center gap-3 text-xs sm:gap-5 sm:text-sm [&_a]:inline-flex [&_a]:items-center [&_a]:gap-2 [&_a:hover]:underline">
           <Link href="/#ofertas">
             <ArrowLeft size={17} />
-            Volver
+            {t("back")}
           </Link>
-          <span className="border-l border-slate-300 pl-3 sm:pl-5">Oferta</span>
+          <span className="border-l border-slate-300 pl-3 sm:pl-5">
+            {t("detail")}
+          </span>
           <Link className="ml-auto" href="/#jobdir-search">
             <Search size={16} />
-            Hacer otra búsqueda
+            {t("searchAgain")}
           </Link>
         </PageContainer>
       </nav>
-      <PageContainer
-        className="print:w-full grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(8rem,.75fr)_minmax(0,2.7fr)_minmax(12rem,1.05fr)] lg:gap-9 lg:py-14 print:block print:py-2"
-      >
+      <PageContainer className="print:w-full grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(8rem,.75fr)_minmax(0,2.7fr)_minmax(12rem,1.05fr)] lg:gap-9 lg:py-14 print:block print:py-2">
         <SectionIndex
           sections={[
             ...sections.map(({ id, title }) => ({ id, title })),
-            { id: "convocatoria", title: "Convocatoria" },
+            { id: "convocatoria", title: t("call") },
           ]}
         />
         <article
@@ -166,12 +169,10 @@ export default async function JobPage({
           <section id="convocatoria">
             <h2>
               <CircleCheck size={23} aria-hidden />
-              Convocatoria
+              {t("call")}
             </h2>
             <p>{status}.</p>
-            {job.status === "closed" && (
-              <p>El período de postulación finalizó.</p>
-            )}
+            {job.status === "closed" && <p>{t("ended")}</p>}
           </section>
         </article>
         <ApplyCallout id={id} title={job.title} status={job.status} />

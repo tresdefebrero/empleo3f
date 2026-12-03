@@ -1,18 +1,17 @@
+import { apiTranslator } from "@/i18n/messages";
 import { proposalSchema, saveProposal } from "@/lib/proposals";
 export const runtime = "nodejs";
 const maxBytes = 64 * 1024;
 
 export async function POST(request: Request) {
+  const t = apiTranslator("proposalForm");
   if (
     request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !==
     "application/json"
   )
-    return Response.json(
-      { error: "Enviá la propuesta como JSON." },
-      { status: 415 },
-    );
+    return Response.json({ error: t("jsonRequired") }, { status: 415 });
   if (!request.body)
-    return Response.json({ error: "Completá la propuesta." }, { status: 400 });
+    return Response.json({ error: t("emptyRequest") }, { status: 400 });
   const reader = request.body.getReader(),
     decoder = new TextDecoder();
   let raw = "",
@@ -24,10 +23,7 @@ export async function POST(request: Request) {
       size += value.byteLength;
       if (size > maxBytes) {
         await reader.cancel();
-        return Response.json(
-          { error: "La propuesta supera el tamaño máximo." },
-          { status: 413 },
-        );
+        return Response.json({ error: t("tooLarge") }, { status: 413 });
       }
       raw += decoder.decode(value, { stream: true });
     }
@@ -39,17 +35,13 @@ export async function POST(request: Request) {
   try {
     body = JSON.parse(raw);
   } catch {
-    return Response.json(
-      { error: "No pudimos leer la propuesta." },
-      { status: 400 },
-    );
+    return Response.json({ error: t("invalidJson") }, { status: 400 });
   }
   const parsed = proposalSchema.safeParse(body);
   if (!parsed.success)
     return Response.json(
       {
-        error:
-          "Revisá los campos obligatorios, el correo y la extensión de tus respuestas.",
+        error: t("invalidFields"),
         fields: parsed.error.issues.map((i) => i.path.join(".")),
       },
       { status: 400 },
@@ -58,16 +50,12 @@ export async function POST(request: Request) {
   if (result === "limited")
     return Response.json(
       {
-        error:
-          "Ya se solicitaron varios correos. Intentá nuevamente más tarde.",
+        error: t("rateLimited"),
       },
       { status: 429, headers: { "Retry-After": "3600" } },
     );
   if (result === "conflict")
-    return Response.json(
-      { error: "Ese identificador ya corresponde a otra propuesta." },
-      { status: 409 },
-    );
+    return Response.json({ error: t("conflictingRequest") }, { status: 409 });
   return Response.json(
     {
       id: parsed.data.requestId,

@@ -1,9 +1,12 @@
+import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { focus } from "@/components/municipal-styles";
 import { CvArtPanel } from "./CvArtPanel";
 
-export function HelpCvFeature() {
+export async function HelpCvFeature() {
+  const t = await getTranslations("cv");
+  const page = await getTranslations("seo.sections.cv");
   return (
     <section
       id="armar-cv"
@@ -15,12 +18,9 @@ export function HelpCvFeature() {
           id="cv-destacado"
           className="text-3xl font-semibold tracking-tight sm:text-4xl"
         >
-          Cómo armar tu CV
+          {page("title")}
         </h2>
-        <p className="my-4 max-w-lg leading-relaxed">
-          Elegí qué experiencias contar, mirá ejemplos y prepará una instrucción
-          para adaptar tu currículum al puesto que te interesa.
-        </p>
+        <p className="my-4 max-w-lg leading-relaxed">{t("featuredIntro")}</p>
         <Link
           className={
             "inline-flex min-h-11 items-center gap-3 rounded-full bg-white px-5 py-2 font-semibold text-navy hover:bg-mint " +
@@ -28,7 +28,7 @@ export function HelpCvFeature() {
           }
           href="/ayuda/cv"
         >
-          Ver la guía de CV <ArrowRight aria-hidden size={18} />
+          {t("featuredLink")} <ArrowRight aria-hidden size={18} />
         </Link>
       </div>
       <CvArtPanel className="order-first h-24 bg-mint sm:order-last sm:h-auto" />

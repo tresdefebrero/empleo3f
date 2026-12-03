@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
@@ -7,6 +8,7 @@ import {
 } from "@/lib/proposal-requirements";
 
 export function ScreeningQuestionEditor() {
+  const t = useTranslations("screeningQuestions");
   const [questions, setQuestions] = useState<number[]>([]);
   const nextId = useRef(0);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -34,12 +36,10 @@ export function ScreeningQuestionEditor() {
       className="rounded-lg border border-line p-4"
     >
       <legend className="px-1 text-sm font-semibold text-navy">
-        Preguntas para quienes se postulen{" "}
-        <span className="font-normal">(opcional)</span>
+        {t("legend")} <span className="font-normal">{t("optional")}</span>
       </legend>
       <p className="text-sm text-slate-600">
-        Escribí las preguntas que querés hacer sobre el puesto. Podés agregar
-        hasta {maxScreeningQuestions}.
+        {t("hint", { max: maxScreeningQuestions })}
       </p>
       <ol className="space-y-3">
         {questions.map((id, index) => (
@@ -48,7 +48,7 @@ export function ScreeningQuestionEditor() {
               className="mb-1 block text-sm font-semibold text-navy"
               htmlFor={"screening-" + id}
             >
-              Pregunta {index + 1}
+              {t("question", { number: index + 1 })}
             </label>
             <div className="flex items-start gap-2">
               <Input
@@ -64,29 +64,29 @@ export function ScreeningQuestionEditor() {
                 className="flex-1"
               />
               <Button
-                variant="custom"
+                variant="compact"
                 type="button"
-                aria-label={"Quitar pregunta " + (index + 1)}
+                aria-label={t("removeQuestion", { number: index + 1 })}
                 onClick={() => remove(id, index)}
-                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-line px-3 text-sm text-navy hover:bg-paper"
+                className="min-h-11 shrink-0"
               >
                 <Trash2 size={16} aria-hidden />
-                <span className="sr-only sm:not-sr-only">Quitar</span>
+                <span className="sr-only sm:not-sr-only">{t("remove")}</span>
               </Button>
             </div>
           </li>
         ))}
       </ol>
       <Button
-        variant="custom"
+        variant="compact"
         type="button"
         ref={addButton}
         disabled={questions.length >= maxScreeningQuestions}
         onClick={add}
-        className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-navy px-3 text-sm font-semibold text-navy hover:bg-mint disabled:opacity-50"
+        className="mt-3 min-h-11"
       >
         <Plus size={16} aria-hidden />
-        Agregar pregunta
+        {t("add")}
       </Button>
     </fieldset>
   );

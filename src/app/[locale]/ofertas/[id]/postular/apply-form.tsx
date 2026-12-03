@@ -1,8 +1,9 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ExternalLink } from "lucide-react";
 import { CalendarInput, SelectInput } from "@/components/ui/ApplicationInputs";
 import {
@@ -27,8 +28,9 @@ function Question({
   field: ApplicationField;
   jobTitle: string;
 }) {
+  const t = useTranslations("application");
   const { name, type, required, options } = field;
-  const text = field.label + (required ? " *" : " (opcional)");
+  const text = field.label + (required ? " *" : " " + t("optional"));
   const props = {
     id: "pregunta-" + name,
     name,
@@ -53,11 +55,7 @@ function Question({
   if (type === "checkbox" && !options?.length)
     return (
       <label className={check}>
-        <ChoiceInput
-          name={name}
-          value="Sí"
-          required={required}
-        />
+        <ChoiceInput name={name} value="Sí" required={required} />
         {text}
       </label>
     );
@@ -99,11 +97,11 @@ function Question({
           aria-describedby={"ayuda-archivo-" + name}
         />
         <p id={"ayuda-archivo-" + name} className="text-xs text-slate-600">
-          PDF de hasta 4 MB.
+          {t("pdfHint")}
         </p>
         {name === "cv" && (
           <p className="text-sm text-slate-700">
-            ¿Es tu primer CV o necesitás ayuda para armarlo?{" "}
+            {t("cvQuestion")}{" "}
             <a
               className="font-semibold text-navy underline underline-offset-2"
               href={"/ayuda/cv?puesto=" + encodeURIComponent(jobTitle)}
@@ -126,12 +124,7 @@ function Question({
     <label className={labelStyle}>
       {text}
       {type === "textarea" ? (
-        <Textarea
-          rows={4}
-          name={name}
-          required={required}
-          maxLength={4000}
-        />
+        <Textarea rows={4} name={name} required={required} maxLength={4000} />
       ) : (
         <Input
           name={name}
@@ -169,6 +162,7 @@ export function ApplyForm({
   job: Pick<Job, "id" | "title" | "fields">;
   revision: number;
 }) {
+  const t = useTranslations("application");
   const groups = applicationSections(job.fields);
   const [step, setStep] = useState(0),
     [error, setError] = useState(""),
@@ -309,20 +303,18 @@ export function ApplyForm({
         role="status"
       >
         <h2 ref={heading} tabIndex={-1} className="mb-3 text-2xl font-semibold">
-          Postulación recibida
+          {t("received")}
         </h2>
-        <p>
-          Recibimos tu postulación a {job.title} (Ref. {job.id}).
-        </p>
+        <p>{t("receivedFor", { title: job.title, id: job.id })}</p>
         <Link href="/#ofertas" className="mt-4 inline-block underline">
-          Volver a las ofertas
+          {t("backToOffers")}
         </Link>
       </section>
     );
   return (
     <section className="max-w-3xl rounded-lg border border-[#bad7ca] bg-white p-5 shadow-sm sm:p-9 print:hidden">
       <ol
-        aria-label="Pasos de la postulación"
+        aria-label={t("steps")}
         className="mb-6 grid grid-cols-3 gap-2 border-b border-line pb-4"
       >
         {steps.map((s, i) => (
@@ -352,14 +344,13 @@ export function ApplyForm({
         tabIndex={-1}
         className="mb-5 text-xl font-semibold sm:text-2xl"
       >
-        <span className="sr-only">Paso {step + 1} de 3. </span>
+        <span className="sr-only">
+          {t("step", { step: step + 1, total: steps.length })}{" "}
+        </span>
         {steps[step]}
       </h2>
       <form onSubmit={submit} noValidate>
-        <p className="mb-4 text-sm text-slate-700">
-          Este portal de Vaca Inteligente guarda tus respuestas y tu CV para que
-          los revise el equipo que administra el portal.
-        </p>
+        <p className="mb-4 text-sm text-slate-700">{t("privacy")}</p>
         <input type="hidden" name="revision" value={revision} />
         {groups.map((group, i) => (
           <div
@@ -398,17 +389,17 @@ export function ApplyForm({
               disabled={sending}
               onClick={() => move(step - 1)}
             >
-              Atrás
+              {t("back")}
             </Button>
           )}
           <Button type="submit" disabled={sending}>
             {sending
-              ? "Procesando…"
+              ? t("working")
               : step === 2
-                ? "Enviar postulación"
+                ? t("submit")
                 : step === 1
-                  ? "Revisar respuestas"
-                  : "Continuar"}
+                  ? t("review")
+                  : t("next")}
           </Button>
         </div>
       </form>

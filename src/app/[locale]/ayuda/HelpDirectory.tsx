@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -10,12 +11,8 @@ import { focus } from "@/components/municipal-styles";
 import { openAssistantInPlace } from "@/components/assistant-launch";
 import { HelpArt } from "./HelpArt";
 
-const sections = [
-  { id: "guias", label: "Guías" },
-  { id: "preguntas", label: "Preguntas frecuentes" },
-  { id: "glosario", label: "Glosario" },
-] as const;
-type Section = (typeof sections)[number]["id"];
+const sections = ["guias", "preguntas", "glosario"] as const;
+type Section = (typeof sections)[number];
 type Guide = { title: string; action: string; steps: string[]; href: string };
 type Entry = [string, string];
 type Props = { guides: Guide[]; questions: Entry[]; terms: Entry[] };
@@ -32,14 +29,12 @@ const guideStyles = [
 const fold = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es-AR");
 
-const cvGuide: Guide = {
-  title: "Cómo armar tu CV",
-  action: "Ir a la guía y al generador de CV",
-  href: "/ayuda/cv",
-  steps: [],
-};
 const cvStyle = { kind: "cv", stripe: "border-b-[#66afab]" } as const;
-function filterHelp(query: string, { guides, questions, terms }: Props) {
+function filterHelp(
+  query: string,
+  { guides, questions, terms }: Props,
+  cvGuide: Guide,
+) {
   const words = fold(query.trim()).split(/\s+/).filter(Boolean);
   function matches(text: string) {
     const searchable = fold(text);
@@ -127,7 +122,15 @@ function GuideCard({
 export function HelpDirectory(props: Props) {
   const [section, setSection] = useState<Section>("guias");
   const [query, setQuery] = useState("");
-  const results = filterHelp(query, props);
+  const t = useTranslations("help");
+  const cvTitle = useTranslations("seo.sections.cv");
+  const cvGuide: Guide = {
+    title: cvTitle("title"),
+    action: t("cvGuideAction"),
+    href: "/ayuda/cv",
+    steps: [],
+  };
+  const results = filterHelp(query, props, cvGuide);
   const input = useRef<HTMLInputElement>(null);
   const tabList = useRef<HTMLDivElement>(null);
   const searching = Boolean(query.trim());
@@ -143,17 +146,17 @@ export function HelpDirectory(props: Props) {
   const search = useDebouncedSearch("", (text) => {
     setQuery(text);
     if (!text.trim()) return;
-    const found = filterHelp(text, props);
+    const found = filterHelp(text, props, cvGuide);
     if (!found[section].length) {
-      const next = sections.find((s) => found[s.id].length);
-      if (next) select(next.id, "replaceState");
+      const next = sections.find((s) => found[s].length);
+      if (next) select(next, "replaceState");
     }
   });
   useEffect(() => {
     function restore() {
       const hash = window.location.hash.slice(1);
-      const tab = sections.find((s) => s.id === hash);
-      if (tab) setSection(tab.id);
+      const tab = sections.find((s) => s === hash);
+      if (tab) setSection(tab);
       else if (!hash) setSection("guias");
     }
     restore();
@@ -178,7 +181,7 @@ export function HelpDirectory(props: Props) {
               : undefined;
     if (next === undefined) return;
     event.preventDefault();
-    select(sections[next].id, "pushState");
+    select(sections[next], "pushState");
     tabList.current
       ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
       [next]?.focus();
@@ -188,17 +191,14 @@ export function HelpDirectory(props: Props) {
     input.current?.focus();
   }
   const count = results[section].length;
-  const total = sections.reduce(
-    (sum, item) => sum + results[item.id].length,
-    0,
-  );
+  const total = sections.reduce((sum, item) => sum + results[item].length, 0);
   return (
-    <section aria-label="Directorio de ayuda" className="text-navy">
+    <section aria-label={t("directoryLabel")} className="text-navy">
       <div className="bg-mint py-6 sm:py-8">
         <PageContainer>
           <form
             role="search"
-            aria-label="Buscar en la ayuda"
+            aria-label={t("searchLabel")}
             onSubmit={(event) => {
               event.preventDefault();
               search.flush();
@@ -209,7 +209,7 @@ export function HelpDirectory(props: Props) {
               htmlFor="buscar-ayuda"
               className="mb-3 block text-xl leading-tight font-medium tracking-tight sm:text-2xl"
             >
-              ¿Con qué necesitás ayuda?
+              {t("searchPrompt")}
             </label>
             <div className="flex items-stretch">
               <div className="relative min-w-0 grow">
@@ -218,7 +218,8 @@ export function HelpDirectory(props: Props) {
                   aria-hidden
                   className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-navy"
                 />
-                <SearchInput variant="custom"
+                <SearchInput
+                  variant="custom"
                   inputRef={input}
                   id="buscar-ayuda"
                   autoComplete="off"
@@ -226,20 +227,17 @@ export function HelpDirectory(props: Props) {
                     focus +
                     " h-12 w-full border border-navy/25 bg-white pr-11 pl-10 text-base text-ink placeholder:text-slate-600 [&::-webkit-search-cancel-button]:hidden"
                   }
-                  clearLabel="Limpiar búsqueda de ayuda"
+                  clearLabel={t("clearSearch")}
                   search={search}
-                  placeholder="Por ejemplo, CV, alertas o taller"
+                  placeholder={t("searchPlaceholder")}
                 />
               </div>
               <Button
-                variant="custom"
+                variant="filled"
                 type="submit"
-                className={
-                  focus +
-                  " bg-navy px-4 text-sm font-bold tracking-wide text-white uppercase hover:bg-blue sm:px-6"
-                }
+                className="rounded-l-none font-bold tracking-wide uppercase sm:px-6!"
               >
-                Buscar
+                {t("searchAction")}
               </Button>
             </div>
           </form>
@@ -249,10 +247,10 @@ export function HelpDirectory(props: Props) {
         <div
           ref={tabList}
           role="tablist"
-          aria-label="Secciones de ayuda"
+          aria-label={t("sectionsLabel")}
           className="mb-6 flex border-b border-line"
         >
-          {sections.map(({ id, label }, i) => (
+          {sections.map((id, i) => (
             <Button
               variant="custom"
               type="button"
@@ -272,7 +270,7 @@ export function HelpDirectory(props: Props) {
                   : "border-transparent text-slate-600 hover:text-navy")
               }
             >
-              {label}
+              {t(`tabs.${id}`)}
               {searching && (
                 <span className="ml-1 tabular-nums">
                   ({results[id].length})
@@ -286,15 +284,9 @@ export function HelpDirectory(props: Props) {
           aria-live="polite"
           className={searching ? "mb-4 text-sm text-slate-700" : "sr-only"}
         >
-          {searching &&
-            (total === 0
-              ? "No encontramos resultados para «" + query.trim() + "»."
-              : (total === 1 ? "1 resultado" : total + " resultados") +
-                " para «" +
-                query.trim() +
-                "».")}
+          {searching && t("results", { count: total, query: query.trim() })}
         </p>
-        {sections.map(({ id }) => (
+        {sections.map((id) => (
           <div
             key={id}
             id={"panel-" + id}
@@ -307,11 +299,7 @@ export function HelpDirectory(props: Props) {
             {id === section &&
               (!count ? (
                 <div className="border-l-4 border-aqua bg-paper p-5">
-                  <p>
-                    {total
-                      ? "Esta sección no tiene coincidencias. Elegí otra pestaña o probá con otra palabra."
-                      : "Probá con el nombre de un trámite o una palabra más corta."}
-                  </p>
+                  <p>{total ? t("emptySection") : t("emptyHint")}</p>
                   <Button
                     variant="custom"
                     type="button"
@@ -320,7 +308,7 @@ export function HelpDirectory(props: Props) {
                       focus + " mt-2 min-h-10 font-semibold text-blue underline"
                     }
                   >
-                    Limpiar búsqueda
+                    {t("reset")}
                   </Button>
                 </div>
               ) : id === "guias" ? (

@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/navigation";
 import { MessagesSquare } from "lucide-react";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { titleFromQuery } from "@/lib/cv-guidance";
-import { sectionMetadata } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/localized-metadata";
 import { whatsapp } from "@/services/questions";
 import { HelpArt } from "./HelpArt";
 import { HelpCvFeature } from "./HelpCvFeature";
@@ -18,14 +18,26 @@ const destinations = [
   "/propuestas/habilidad",
   "/asistente",
 ];
-export const metadata = sectionMetadata("/ayuda");
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return sectionMetadata("/ayuda", (await params).locale);
+}
 export default async function Help({
+  params,
   searchParams,
 }: {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{ puesto?: string | string[] }>;
 }) {
   const job = titleFromQuery((await searchParams).puesto);
-  if (job) redirect("/ayuda/cv?puesto=" + encodeURIComponent(job));
+  if (job)
+    redirect({
+      href: "/ayuda/cv?puesto=" + encodeURIComponent(job),
+      locale: (await params).locale,
+    });
   const t = await getTranslations("help");
   const existing = await getTranslations("community");
   const modules: { title: string; action: string; steps: string[] }[] =
@@ -50,15 +62,20 @@ export default async function Help({
       />
       <header className="bg-white">
         <PageContainer>
-          <PublicBreadcrumbs items={[{ name: "Ayuda", path: "/ayuda" }]} />
+          <PublicBreadcrumbs
+            items={[{ name: t("breadcrumb"), path: "/ayuda" }]}
+          />
           <div className="flex items-center justify-between gap-4 pb-5 pt-2 sm:pb-7">
             <div>
               <h1 className="text-[clamp(2rem,5.6vw,4.5rem)] font-light leading-none tracking-tight">
-                Centro de <strong className="font-extrabold">ayuda</strong>
+                {t.rich("heading", {
+                  strong: (text) => (
+                    <strong className="font-extrabold">{text}</strong>
+                  ),
+                })}
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-700 sm:text-base">
-                Guías y respuestas para buscar trabajo o presentar una
-                propuesta.
+                {t("headingIntro")}
               </p>
             </div>
             <HelpArt kind="hero" className="w-24 shrink-0 sm:w-44 lg:w-60" />
@@ -78,15 +95,13 @@ export default async function Help({
         <aside className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line py-6">
           <div className="flex items-center gap-3">
             <MessagesSquare aria-hidden className="size-6" />
-            <h2 className="text-lg font-semibold">
-              ¿Necesitás hablar con la Oficina de Empleo?
-            </h2>
+            <h2 className="text-lg font-semibold">{t("contactTitle")}</h2>
           </div>
           <a
             href={whatsapp}
             className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-blue"
           >
-            Escribir por WhatsApp
+            {t("contactWhatsapp")}
           </a>
         </aside>
       </PageContainer>

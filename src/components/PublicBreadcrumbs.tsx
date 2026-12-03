@@ -1,24 +1,27 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { getTranslations } from "next-intl/server";
+import { sectionCopy } from "@/lib/localized-metadata";
 import { ChevronRight } from "lucide-react";
 import { absolute } from "@/lib/seo";
 import type { Job } from "@/lib/job-model";
 
 type Crumb = { name: string; path: string };
 type Schema = Record<string, unknown>;
-const home: Crumb = { name: "Inicio", path: "/" };
-export const offersCrumb: Crumb = {
-  name: "Ofertas de empleo",
-  path: "/ofertas",
-};
+export async function offersBreadcrumb(): Promise<Crumb> {
+  const { title } = await sectionCopy("/ofertas");
+  return { name: title, path: "/ofertas" };
+}
 
-export function PublicBreadcrumbs({
+export async function PublicBreadcrumbs({
   items = [],
   schema = true,
 }: {
   items?: Crumb[];
   schema?: boolean;
 }) {
-  const crumbs = [home, ...items];
+  const nav = await getTranslations("nav");
+  const t = await getTranslations("breadcrumbs");
+  const crumbs = [{ name: nav("home"), path: "/" }, ...items];
   return (
     <>
       {schema && items.length > 0 && (
@@ -35,7 +38,7 @@ export function PublicBreadcrumbs({
         />
       )}
       <nav
-        aria-label="Ruta de navegación"
+        aria-label={t("label")}
         className="py-2 text-sm leading-6 text-navy print:hidden"
       >
         <ol className="flex flex-wrap items-baseline gap-x-2">
@@ -84,7 +87,7 @@ export function JsonLd({ data }: { data: Schema }) {
   );
 }
 
-export function PageSchema({
+export async function PageSchema({
   path,
   name,
   type = "WebPage",
@@ -95,6 +98,7 @@ export function PageSchema({
   type?: "WebPage" | "CollectionPage" | "FAQPage";
   questions?: [string, string][];
 }) {
+  const t = await getTranslations("seo");
   const website = { "@id": absolute("/") + "#website" };
   return (
     <JsonLd
@@ -106,8 +110,8 @@ export function PageSchema({
                   "@type": "WebSite",
                   ...website,
                   url: absolute("/"),
-                  name: "Empleo 3F",
-                  inLanguage: "es-AR",
+                  name: t("siteName"),
+                  inLanguage: t("languageTag"),
                 },
               ]
             : []),
@@ -116,7 +120,7 @@ export function PageSchema({
             "@id": absolute(path) + "#webpage",
             url: absolute(path),
             name,
-            inLanguage: "es-AR",
+            inLanguage: t("languageTag"),
             isPartOf: website,
             ...(questions
               ? {

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
 
 import {
@@ -30,7 +31,9 @@ const popup =
 const labelStyle = "mb-1.5 block text-sm font-semibold text-navy";
 const iconButton =
   "inline-flex size-10 shrink-0 items-center justify-center rounded-md text-navy hover:bg-mint";
-function useInput(props: Pick<InputProps, "value" | "defaultValue" | "onChange">) {
+function useInput(
+  props: Pick<InputProps, "value" | "defaultValue" | "onChange">,
+) {
   const [local, setLocal] = useState(props.defaultValue ?? "");
   return [
     props.value ?? local,
@@ -77,6 +80,7 @@ export function SelectInput(
     placeholder?: string;
   },
 ) {
+  const t = useTranslations("controls");
   const generatedId = useId();
   const id = props.id ?? generatedId;
   const {
@@ -87,7 +91,7 @@ export function SelectInput(
     disabled,
     autocomplete,
     variant = "field",
-    placeholder = "Seleccioná una opción",
+    placeholder = t("selectPlaceholder"),
   } = props;
   const options = rawOptions.map((option) =>
     typeof option === "string" ? { value: option, label: option } : option,
@@ -207,7 +211,12 @@ export function SelectInput(
   return (
     <div
       ref={container}
-      className={[props.className, variant === "toolbar" && "flex items-center gap-2"].filter(Boolean).join(" ")}
+      className={[
+        props.className,
+        variant === "toolbar" && "flex items-center gap-2",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       <label
         className={
@@ -293,7 +302,7 @@ export function SelectInput(
         !disabled &&
         (open ? search.value : value && value !== placeholder) ? (
           <ClearSearch
-            label={"Limpiar búsqueda: " + label}
+            label={t("clearSearch", { label })}
             onClear={() => {
               search.flush("");
               setValue("");
@@ -320,7 +329,7 @@ export function SelectInput(
         >
           {!filtered.length && (
             <p role="status" className="p-2 text-sm">
-              Sin coincidencias.
+              {t("emptyOptions")}
             </p>
           )}
           <ul id={listId} role="listbox" aria-labelledby={id + "-label"}>
@@ -356,7 +365,7 @@ export function SelectInput(
           id={id + "-error"}
           className="mt-1 text-sm text-red-800"
         >
-          Seleccioná una opción de la lista.
+          {t("requiredOption")}
         </p>
       )}
     </div>
@@ -379,6 +388,7 @@ const fullDate = new Intl.DateTimeFormat("es-AR", { dateStyle: "full" });
 export function CalendarInput(
   props: InputProps & { min?: string; max?: string },
 ) {
+  const t = useTranslations("controls");
   const { id, name, label, required, disabled, min, max } = props;
   const [value, setValue] = useInput(props);
   const { open, setOpen, container } = useDisclosure();
@@ -474,7 +484,7 @@ export function CalendarInput(
           type="button"
           disabled={disabled}
           className={iconButton + " absolute top-1/2 right-1 -translate-y-1/2"}
-          aria-label={"Abrir calendario de " + label}
+          aria-label={t("openCalendar", { label })}
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={openCalendar}
@@ -484,7 +494,7 @@ export function CalendarInput(
         {open && (
           <div
             role="dialog"
-            aria-label={"Elegir fecha para " + label}
+            aria-label={t("chooseDate", { label })}
             className={popup + " max-w-80"}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
@@ -499,13 +509,13 @@ export function CalendarInput(
                 variant="custom"
                 type="button"
                 className={iconButton}
-                aria-label="Mes anterior"
+                aria-label={t("previousMonth")}
                 onClick={() => adjustMonth(-1)}
               >
                 <ChevronLeft size={18} />
               </Button>
               <select
-                aria-label="Mes"
+                aria-label={t("month")}
                 className="min-w-0 flex-1 rounded border border-line p-1 text-sm capitalize"
                 value={month}
                 onChange={(event) =>
@@ -520,7 +530,7 @@ export function CalendarInput(
               </select>
               <Input
                 variant="custom"
-                aria-label="Año"
+                aria-label={t("year")}
                 type="text"
                 inputMode="numeric"
                 maxLength={4}
@@ -538,7 +548,7 @@ export function CalendarInput(
                 variant="custom"
                 type="button"
                 className={iconButton}
-                aria-label="Mes siguiente"
+                aria-label={t("nextMonth")}
                 onClick={() => adjustMonth(1)}
               >
                 <ChevronRight size={18} />

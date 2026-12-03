@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -70,14 +71,41 @@ const headings = [
 function StepProgress({ step }: { step: number }) {
   const names = ["Objetivo", "Trayectoria", "Resultado"];
   return (
-    <ol aria-label="Avance del generador" className="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
+    <ol
+      aria-label="Avance del generador"
+      className="mb-6 grid grid-cols-3 gap-2 sm:gap-4"
+    >
       {names.map((name, index) => (
-        <li key={name} aria-current={index === step ? "step" : undefined}
-          className={"flex items-center gap-1.5 border-b-[3px] pb-2 text-xs sm:gap-2 sm:text-sm " +
-            (index === step ? "border-blue font-bold text-navy" : index < step ? "border-teal-600 text-navy" : "border-line text-slate-600")}>
-          <span aria-hidden className={"grid size-6 shrink-0 place-items-center rounded-full " +
-            (index === step ? "bg-navy text-white" : index < step ? "bg-mint text-navy" : "bg-paper")}>
-            {index < step ? <Check size={14}/> : index === 2 ? <Copy size={13}/> : index + 1}
+        <li
+          key={name}
+          aria-current={index === step ? "step" : undefined}
+          className={
+            "flex items-center gap-1.5 border-b-[3px] pb-2 text-xs sm:gap-2 sm:text-sm " +
+            (index === step
+              ? "border-blue font-bold text-navy"
+              : index < step
+                ? "border-teal-600 text-navy"
+                : "border-line text-slate-600")
+          }
+        >
+          <span
+            aria-hidden
+            className={
+              "grid size-6 shrink-0 place-items-center rounded-full " +
+              (index === step
+                ? "bg-navy text-white"
+                : index < step
+                  ? "bg-mint text-navy"
+                  : "bg-paper")
+            }
+          >
+            {index < step ? (
+              <Check size={14} />
+            ) : index === 2 ? (
+              <Copy size={13} />
+            ) : (
+              index + 1
+            )}
           </span>
           {name}
         </li>
@@ -128,9 +156,15 @@ function FieldRow({
       <aside
         id={id}
         hidden={active !== id}
-        className={"mt-2 self-start rounded-lg border-l-4 px-4 py-3 text-sm leading-relaxed text-navy motion-safe:animate-portal-enter md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:p-5 " + contextColors[art]}
+        className={
+          "mt-2 self-start rounded-lg border-l-4 px-4 py-3 text-sm leading-relaxed text-navy motion-safe:animate-portal-enter md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:p-5 " +
+          contextColors[art]
+        }
       >
-        <HelpArt kind={art} className="float-right mb-1 ml-3 !w-12 md:float-none md:mb-3 md:ml-0 md:!w-20"/>
+        <HelpArt
+          kind={art}
+          className="float-right mb-1 ml-3 !w-12 md:float-none md:mb-3 md:ml-0 md:!w-20"
+        />
         <p>{hint}</p>
         <p className="mt-2">
           <strong>Ejemplo.</strong> {example}
@@ -141,6 +175,7 @@ function FieldRow({
 }
 
 export function CvGuide({ initialJob }: { initialJob: string }) {
+  const t = useTranslations("cvGuide");
   const [step, setStep] = useState(0),
     [active, setActive] = useState("cv-ayuda-objetivo"),
     [goal, setGoal] = useState<CvGoal>("crear"),
@@ -176,9 +211,13 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const offset = 9 * direction.current;
     const start = window.matchMedia("(min-width: 48rem)").matches
-      ? `translateX(${offset}px)` : `translateY(${offset}px)`;
+      ? `translateX(${offset}px)`
+      : `translateY(${offset}px)`;
     const animation = panel.current?.animate(
-      [{ opacity: 0.55, transform: start }, { opacity: 1, transform: "none" }],
+      [
+        { opacity: 0.55, transform: start },
+        { opacity: 1, transform: "none" },
+      ],
       { duration: 180, easing: "ease-out" },
     );
     return () => animation?.cancel();
@@ -201,211 +240,227 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
     >
       <header className="flex items-center justify-between gap-3 border-b border-teal-200 bg-mint p-5 sm:gap-6 sm:p-7">
         <div className="min-w-0">
-        <h2
-          id="generador-cv-title"
-          className="text-2xl font-semibold tracking-tight sm:text-3xl"
-        >
-          ¿Una ayuda para armar tu CV con IA?
-        </h2>
-        <p className="mt-2 max-w-prose leading-relaxed">
-          En dos pasos podés preparar una instrucción para copiar y pegar en el
-          asistente que elijas.
-        </p>
+          <h2
+            id="generador-cv-title"
+            className="text-2xl font-semibold tracking-tight sm:text-3xl"
+          >
+            ¿Una ayuda para armar tu CV con IA?
+          </h2>
+          <p className="mt-2 max-w-prose leading-relaxed">
+            En dos pasos podés preparar una instrucción para copiar y pegar en
+            el asistente que elijas.
+          </p>
         </div>
-        <HelpArt kind="cv" className="!w-16 sm:!w-28"/>
+        <HelpArt kind="cv" className="!w-16 sm:!w-28" />
       </header>
       <div className="p-4 sm:p-7">
         <StepProgress step={step} />
         <div ref={panel} key={step}>
-        <h3
-          tabIndex={-1}
-          ref={heading}
-          className="mb-4 scroll-mt-5 text-xl font-semibold sm:text-2xl"
-        >
-          <span className="sr-only">
-            {step < 2 ? "Paso " + (step + 1) + " de 2. " : "Resultado. "}
-          </span>
-          {headings[step]}
-        </h3>
-        {step < 2 ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              move(step + 1);
-            }}
+          <h3
+            tabIndex={-1}
+            ref={heading}
+            className="mb-4 scroll-mt-5 text-xl font-semibold sm:text-2xl"
           >
-            <p className="mb-5 max-w-prose text-sm leading-relaxed text-slate-700">
-              La instrucción se arma en este navegador. Omití DNI, domicilio,
-              teléfono y correo. Vos decidís qué copiar y con quién compartirlo.
-            </p>
-            <div className="grid gap-y-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-x-7">
-              {step === 0 ? (
-                <>
-                  <FieldRow
-                    active={active}
-                    onActive={setActive}
-                    row={0}
-                    art="cv"
-                    id="cv-ayuda-objetivo"
-                    hint={goals.find((g) => g[0] === goal)![2]}
-                    example={
-                      goal === "crear"
-                        ? "Ayudame a describir mi primer proyecto."
-                        : goal === "adaptar"
-                          ? "¿Qué tareas de mi experiencia puedo destacar para este puesto?"
-                          : "¿Qué parte de mi CV podría explicar mejor?"
-                    }
-                  >
-                    <fieldset aria-describedby="cv-ayuda-objetivo">
-                      <legend className={label}>¿Qué querés hacer?</legend>
-                      <div className="mt-2 grid gap-1">
-                        {goals.map(([key, text]) => (
-                          <label
-                            key={key}
-                            className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-line px-3 py-2 has-checked:border-blue has-checked:bg-mint/60 motion-safe:transition-colors"
-                          >
-                            <ChoiceInput
-                              type="radio"
-                              name="objetivo-cv"
-                              checked={goal === key}
-                              onChange={() => setGoal(key)}
-                            />
-                            {text}
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                  </FieldRow>
-                  <FieldRow
-                    active={active}
-                    onActive={setActive}
-                    row={1}
-                    art="search"
-                    id="cv-ayuda-puesto"
-                    hint="Podés poner un puesto del portal o el tipo de trabajo que buscás. Si todavía no lo sabés, dejalo vacío."
-                    example="Auxiliar de depósito."
-                  >
-                    <label className={label} htmlFor="cv-puesto">
-                      Puesto que te interesa (opcional)
-                    </label>
-                    <Input
-                      id="cv-puesto"
-                      aria-describedby="cv-ayuda-puesto"
-                      className="mt-2 w-full"
-                      maxLength={180}
-                      value={job}
-                      onChange={(e) => setJob(e.target.value)}
-                    />
-                  </FieldRow>
-                </>
-              ) : (
-                background.map((f, index) => (
-                  <FieldRow
-                    active={active}
-                    onActive={setActive}
-                    row={index}
-                    key={f.key}
-                    art={f.art}
-                    id={"ayuda-cv-" + f.key}
-                    hint={f.hint}
-                    example={f.example}
-                  >
-                    <label htmlFor={"cv-" + f.key} className={label}>
-                      {f.title} (opcional)
-                    </label>
-                    <Textarea
-                      id={"cv-" + f.key}
-                      className="mt-2 w-full"
-                      aria-describedby={"ayuda-cv-" + f.key}
-                      rows={3}
-                      maxLength={2500}
-                      value={profile[f.key]}
-                      onChange={(e) =>
-                        setProfile({ ...profile, [f.key]: e.target.value })
+            <span className="sr-only">
+              {step < 2 ? "Paso " + (step + 1) + " de 2. " : "Resultado. "}
+            </span>
+            {headings[step]}
+          </h3>
+          {step < 2 ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                move(step + 1);
+              }}
+            >
+              <p className="mb-5 max-w-prose text-sm leading-relaxed text-slate-700">
+                La instrucción se arma en este navegador. Omití DNI, domicilio,
+                teléfono y correo. Vos decidís qué copiar y con quién
+                compartirlo.
+              </p>
+              <div className="grid gap-y-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-x-7">
+                {step === 0 ? (
+                  <>
+                    <FieldRow
+                      active={active}
+                      onActive={setActive}
+                      row={0}
+                      art="cv"
+                      id="cv-ayuda-objetivo"
+                      hint={goals.find((g) => g[0] === goal)![2]}
+                      example={
+                        goal === "crear"
+                          ? "Ayudame a describir mi primer proyecto."
+                          : goal === "adaptar"
+                            ? "¿Qué tareas de mi experiencia puedo destacar para este puesto?"
+                            : "¿Qué parte de mi CV podría explicar mejor?"
                       }
-                    />
-                  </FieldRow>
-                ))
-              )}
-            </div>
-            <div className="mt-5 flex flex-wrap justify-end gap-3">
-              {step === 1 && (
+                    >
+                      <fieldset aria-describedby="cv-ayuda-objetivo">
+                        <legend className={label}>¿Qué querés hacer?</legend>
+                        <div className="mt-2 grid gap-1">
+                          {goals.map(([key, text]) => (
+                            <label
+                              key={key}
+                              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-line px-3 py-2 has-checked:border-blue has-checked:bg-mint/60 motion-safe:transition-colors"
+                            >
+                              <ChoiceInput
+                                type="radio"
+                                name="objetivo-cv"
+                                checked={goal === key}
+                                onChange={() => setGoal(key)}
+                              />
+                              {text}
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    </FieldRow>
+                    <FieldRow
+                      active={active}
+                      onActive={setActive}
+                      row={1}
+                      art="search"
+                      id="cv-ayuda-puesto"
+                      hint="Podés poner un puesto del portal o el tipo de trabajo que buscás. Si todavía no lo sabés, dejalo vacío."
+                      example="Auxiliar de depósito."
+                    >
+                      <label className={label} htmlFor="cv-puesto">
+                        Puesto que te interesa (opcional)
+                      </label>
+                      <Input
+                        id="cv-puesto"
+                        aria-describedby="cv-ayuda-puesto"
+                        className="mt-2 w-full"
+                        maxLength={180}
+                        value={job}
+                        onChange={(e) => setJob(e.target.value)}
+                      />
+                    </FieldRow>
+                  </>
+                ) : (
+                  background.map((f, index) => (
+                    <FieldRow
+                      active={active}
+                      onActive={setActive}
+                      row={index}
+                      key={f.key}
+                      art={f.art}
+                      id={"ayuda-cv-" + f.key}
+                      hint={f.hint}
+                      example={f.example}
+                    >
+                      <label htmlFor={"cv-" + f.key} className={label}>
+                        {f.title} (opcional)
+                      </label>
+                      <Textarea
+                        id={"cv-" + f.key}
+                        className="mt-2 w-full"
+                        aria-describedby={"ayuda-cv-" + f.key}
+                        rows={3}
+                        maxLength={2500}
+                        value={profile[f.key]}
+                        onChange={(e) =>
+                          setProfile({ ...profile, [f.key]: e.target.value })
+                        }
+                      />
+                    </FieldRow>
+                  ))
+                )}
+              </div>
+              <div className="mt-5 flex flex-wrap justify-end gap-3">
+                {step === 1 && (
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    className="mr-auto"
+                    onClick={() => move(0)}
+                  >
+                    <ArrowLeft size={16} aria-hidden />
+                    {t("back")}
+                  </Button>
+                )}
+                <Button type="submit">
+                  {step === 0 ? t("next") : t("generate")}
+                  <ArrowRight size={16} aria-hidden />
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <div className="flex items-center gap-3 rounded-lg border-l-4 border-teal-600 bg-mint p-3 sm:p-4">
+                <HelpArt kind="assistant" className="!w-14 sm:!w-20" />
+                <p className="text-sm leading-relaxed sm:text-base">
+                  {t("copyHint")}
+                </p>
+              </div>
+              <label className={label + " mt-4"} htmlFor="cv-instruccion">
+                {t("copyLabel")}
+              </label>
+              <Textarea
+                id="cv-instruccion"
+                ref={output}
+                readOnly
+                rows={10}
+                className="mt-2 w-full resize-y bg-paper leading-relaxed"
+                value={prompt}
+              />
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Button type="button" onClick={copy}>
+                  {notice === "copied" ? (
+                    <Check size={16} aria-hidden />
+                  ) : (
+                    <Copy size={16} aria-hidden />
+                  )}
+                  {notice === "copied" ? t("copied") : t("copy")}
+                </Button>
                 <Button
                   variant="secondary"
                   type="button"
-                  className="mr-auto"
-                  onClick={() => move(0)}
+                  onClick={() => move(1)}
                 >
-                  <ArrowLeft size={16} aria-hidden />
-                  Atrás
+                  <Pencil size={16} aria-hidden />
+                  {t("edit")}
                 </Button>
-              )}
-              <Button type="submit">
-                {step === 0 ? "Continuar" : "Generar instrucción"}
-                <ArrowRight size={16} aria-hidden />
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <>
-            <div className="flex items-center gap-3 rounded-lg border-l-4 border-teal-600 bg-mint p-3 sm:p-4">
-              <HelpArt kind="assistant" className="!w-14 sm:!w-20"/>
-              <p className="text-sm leading-relaxed sm:text-base">Copiá la instrucción y pegala en un chat nuevo con el asistente que elijas.</p>
-            </div>
-            <label className={label + " mt-4"} htmlFor="cv-instruccion">
-              Instrucción para copiar
-            </label>
-            <Textarea
-              id="cv-instruccion"
-              ref={output}
-              readOnly
-              rows={10}
-              className="mt-2 w-full resize-y bg-paper leading-relaxed"
-              value={prompt}
-            />
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Button type="button" onClick={copy}>
-                {notice === "copied" ? <Check size={16} aria-hidden/> : <Copy size={16} aria-hidden />}
-                {notice === "copied" ? "Instrucción copiada" : "Copiar instrucción"}
-              </Button>
-              <Button
-                variant="secondary"
-                type="button"
-                onClick={() => move(1)}
-              >
-                <Pencil size={16} aria-hidden />
-                Editar respuestas
-              </Button>
-            </div>
-            <p role="status" className={notice ? "mt-3 rounded-lg bg-mint px-4 py-3 text-sm font-medium text-navy motion-safe:animate-portal-enter" : "sr-only"}>
-              {notice === "copied" ? "Instrucción copiada. Ya podés pegarla en tu chat." : notice === "manual" ? "Seleccionamos la instrucción. Usá la opción Copiar de tu dispositivo." : ""}
-            </p>
-            <div className="mt-6 border-t border-line pt-4">
-              <p className="max-w-prose text-sm leading-relaxed">
-                Abrí un chat nuevo y pegá tu instrucción. Antes de usar la
-                respuesta en tu CV, comprobá que las tareas, fechas y estudios
-                sean correctos.
-              </p>
-              <div className="mt-2 flex flex-wrap gap-x-5">
-                {providers.map(([name, href]) => (
-                  <a
-                    key={name}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={
-                      link + " inline-flex min-h-11 items-center gap-1"
-                    }
-                  >
-                    {name}
-                    <ExternalLink aria-hidden size={14} />
-                    <span className="sr-only"> (abre en otra pestaña)</span>
-                  </a>
-                ))}
               </div>
-            </div>
-          </>
-        )}
+              <p
+                role="status"
+                className={
+                  notice
+                    ? "mt-3 rounded-lg bg-mint px-4 py-3 text-sm font-medium text-navy motion-safe:animate-portal-enter"
+                    : "sr-only"
+                }
+              >
+                {notice === "copied"
+                  ? t("copiedHint")
+                  : notice === "manual"
+                    ? t("manualCopy")
+                    : ""}
+              </p>
+              <div className="mt-6 border-t border-line pt-4">
+                <p className="max-w-prose text-sm leading-relaxed">
+                  {t("reviewHint")}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-x-5">
+                  {providers.map(([name, href]) => (
+                    <a
+                      key={name}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={
+                        link + " inline-flex min-h-11 items-center gap-1"
+                      }
+                    >
+                      {name}
+                      <ExternalLink aria-hidden size={14} />
+                      <span className="sr-only"> (abre en otra pestaña)</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>

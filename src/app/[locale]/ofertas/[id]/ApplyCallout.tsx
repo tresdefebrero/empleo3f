@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { primary } from "@/components/municipal-styles";
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function ApplyCallout({ id, title, status }: Props) {
+  const t = useTranslations("offer");
   const card = useRef<HTMLElement>(null);
   const [atBottom, setAtBottom] = useState(false);
   const placedBelow = useRef(false);
@@ -40,7 +42,8 @@ export function ApplyCallout({ id, title, status }: Props) {
       const next =
         desktop.matches &&
         rect.top <= stickyOffset + 1 &&
-        rect.bottom <= window.innerHeight - Math.min(200, window.innerHeight / 3);
+        rect.bottom <=
+          window.innerHeight - Math.min(200, window.innerHeight / 3);
       const animate = initialized && desktop.matches && !reducedMotion.matches;
       initialized = true;
       if (requested === next && (animate || !motion.current)) return;
@@ -65,7 +68,10 @@ export function ApplyCallout({ id, title, status }: Props) {
       }
       // Keep the card in its original grid cell until it is fully transparent.
       const exit = node!.animate(
-        [{ opacity, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(32px)" }],
+        [
+          { opacity, transform: "translateY(0)" },
+          { opacity: 0, transform: "translateY(32px)" },
+        ],
         { duration: 950, easing: "ease-in-out", fill: "forwards" },
       );
       motion.current = exit;
@@ -126,17 +132,17 @@ export function ApplyCallout({ id, title, status }: Props) {
             className="text-xl leading-tight font-semibold tracking-tight"
           >
             {open
-              ? "¿Te interesa esta oferta?"
+              ? t("interested")
               : status === "closed"
-                ? "Convocatoria cerrada"
-                : "Vigencia a confirmar"}
+                ? t("closed")
+                : t("unverified")}
           </h2>
           <p className="mt-2 text-sm leading-relaxed">
             {open
-              ? "Revisá los requisitos y completá tu postulación."
+              ? t("applyHint")
               : status === "closed"
-                ? "El período de postulación finalizó."
-                : "La Oficina de Empleo todavía no confirmó si esta búsqueda sigue abierta."}
+                ? t("ended")
+                : t("unverifiedHint")}
           </p>
         </div>
         <Link
@@ -145,10 +151,10 @@ export function ApplyCallout({ id, title, status }: Props) {
               ? "/ofertas/" + encodeURIComponent(id) + "/postular"
               : "/ofertas"
           }
-          aria-label={open ? "Iniciar postulación para " + title : undefined}
+          aria-label={open ? t("startApplicationFor", { title }) : undefined}
           className={primary + " mt-4 max-w-full shrink-0 @min-[30rem]:mt-0"}
         >
-          {open ? "Iniciar postulación" : "Ver otras búsquedas"}
+          {open ? t("startApplication") : t("seeOther")}
           <ArrowRight size={16} className="shrink-0" aria-hidden />
         </Link>
       </div>

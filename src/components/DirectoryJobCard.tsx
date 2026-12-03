@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   ArrowUpRight,
   BriefcaseBusiness,
@@ -50,6 +51,7 @@ export function DirectoryJobCard({
   sector: Sector;
   list: boolean;
 }) {
+  const t = useTranslations("offer");
   const Icon = sector.icon;
   const compact = list
     ? " grid grid-cols-1 gap-2 border-b border-b-line border-l-[7px] border-l-[color:var(--sector-ink)] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_7rem] sm:items-center sm:gap-x-5"
@@ -58,7 +60,7 @@ export function DirectoryJobCard({
     <article className="min-w-0">
       <Link
         href={"/ofertas/" + encodeURIComponent(job.id)}
-        aria-label={job.title + " · Ver oferta " + job.id}
+        aria-label={t("viewWithReference", { title: job.title, id: job.id })}
         className={
           sector.palette +
           " group h-full min-w-0 border border-line bg-white p-4 text-ink no-underline shadow-[0_2px_8px_#0f273621] hover:shadow-[0_4px_15px_#0f27362e] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue motion-safe:transition-shadow xl:p-5" +
@@ -74,7 +76,7 @@ export function DirectoryJobCard({
               {sector.name}
             </span>
             <span className="text-[0.69rem] text-slate-600 [overflow-wrap:anywhere]">
-              Ref. {job.id}
+              {t("referenceShort", { id: job.id })}
             </span>
           </div>
           <h3 className="text-[clamp(1rem,1.4vw,1.2rem)] leading-tight font-extrabold tracking-tight uppercase [overflow-wrap:anywhere]">
@@ -82,12 +84,12 @@ export function DirectoryJobCard({
           </h3>
           {job.status === "unverified" && (
             <p className="mt-1 text-xs font-medium text-amber-800">
-              Vigencia a confirmar
+              {t("unverified")}
             </p>
           )}
           {job.status === "closed" && (
             <p className="mt-1 text-xs font-medium text-slate-700">
-              Convocatoria cerrada
+              {t("closed")}
             </p>
           )}
         </div>
@@ -98,15 +100,11 @@ export function DirectoryJobCard({
               (list ? " gap-1.5 py-2" : " mt-3 gap-2 py-3")
             }
           >
-            <JobFact
-              icon={MapPin}
-              label="Lugar de trabajo"
-              value={job.location}
-            />
-            <JobFact icon={Clock3} label="Jornada" value={job.schedule} />
+            <JobFact icon={MapPin} label={t("location")} value={job.location} />
+            <JobFact icon={Clock3} label={t("schedule")} value={job.schedule} />
             <JobFact
               icon={BriefcaseBusiness}
-              label="Tipo de empleo"
+              label={t("type")}
               value={job.jobType}
             />
           </dl>
@@ -120,7 +118,7 @@ export function DirectoryJobCard({
               : " mt-auto pt-3")
           }
         >
-          Ver oferta <ArrowUpRight size={15} />
+          {t("view")} <ArrowUpRight size={15} />
         </span>
       </Link>
     </article>

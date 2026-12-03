@@ -1,12 +1,26 @@
-import { PublicBreadcrumbs, offersCrumb } from "@/components/PublicBreadcrumbs";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import {
+  PublicBreadcrumbs,
+  offersBreadcrumb,
+} from "@/components/PublicBreadcrumbs";
+import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { jobDetails } from "@/lib/db";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { ApplyForm } from "./apply-form";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Postulación | Empleo 3F" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const t = await getTranslations({
+    locale: (await params).locale,
+    namespace: "seo.private",
+  });
+  return { title: t("application") };
+}
 export default async function ApplicationPage({
   params,
 }: {
@@ -14,6 +28,9 @@ export default async function ApplicationPage({
 }) {
   const { locale, id } = await params;
   if (locale !== "es") notFound();
+  const offersCrumb = await offersBreadcrumb();
+  const title = await getTranslations("seo.private");
+  const t = await getTranslations("application");
   const details = jobDetails(id);
   if (!details) notFound();
   const { job, revision } = details;
@@ -27,11 +44,11 @@ export default async function ApplicationPage({
             items={[
               offersCrumb,
               { name: job.title, path: detailHref },
-              { name: "Postulación", path: detailHref + "/postular" },
+              { name: title("application"), path: detailHref + "/postular" },
             ]}
           />
           <p className="border-t border-white pt-3 text-xs font-semibold tracking-wider uppercase">
-            Postulación · Ref. {job.id}
+            {t("reference", { id: job.id })}
           </p>
           <h1 className="mt-2 max-w-4xl text-3xl leading-tight font-light tracking-tight sm:text-5xl">
             {job.title}
@@ -47,13 +64,11 @@ export default async function ApplicationPage({
         ) : (
           <section className="max-w-2xl rounded-lg border border-line bg-white p-6">
             <h2 className="mb-3 text-xl font-semibold">
-              {job.status === "closed"
-                ? "Convocatoria cerrada"
-                : "Vigencia pendiente de confirmación"}
+              {job.status === "closed" ? t("closed") : t("unverified")}
             </h2>
-            <p>Esta oferta no recibe postulaciones.</p>
+            <p>{t("unavailable")}</p>
             <Link className="mt-3 inline-block underline" href="/#ofertas">
-              Ver otras búsquedas
+              {t("seeOther")}
             </Link>
           </section>
         )}

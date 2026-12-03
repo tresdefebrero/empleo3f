@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ChoiceInput, Input } from "@/components/ui/Controls";
 import { useState } from "react";
 import { timeSlots, workSchedules } from "@/lib/proposal-availability";
@@ -6,6 +7,7 @@ const choice =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm has-checked:border-navy has-checked:bg-mint focus-within:outline-2 focus-within:outline-navy";
 
 export function SkillAvailability() {
+  const t = useTranslations("availability");
   const [hasChoice, setHasChoice] = useState(false);
   return (
     <fieldset
@@ -19,53 +21,46 @@ export function SkillAvailability() {
       }}
     >
       <legend className="text-sm font-semibold text-navy">
-        ¿Cuándo estás disponible?
+        {t("heading")}
       </legend>
-      <p className="text-sm text-slate-600">
-        Elegí una jornada, marcá las franjas que te sirven o escribí tu
-        disponibilidad.
-      </p>
+      <p className="text-sm text-slate-600">{t("hint")}</p>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-navy">
-          Jornada
+          {t("schedule")}
         </legend>
         <div className="flex flex-wrap gap-2">
-          {[...workSchedules, "Sin definir"].map((item) => (
-            <label key={item} className={choice}>
-              <ChoiceInput
-                type="radio"
-                name="workSchedule"
-                value={item === "Sin definir" ? "" : item}
-              />
-              {item}
+          {[
+            ...workSchedules.map((value) => ({ value, label: value })),
+            { value: "", label: t("unspecified") },
+          ].map(({ value, label }) => (
+            <label key={value} className={choice}>
+              <ChoiceInput type="radio" name="workSchedule" value={value} />
+              {label}
             </label>
           ))}
         </div>
       </fieldset>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-navy">
-          Franjas horarias
+          {t("timeSlots")}
         </legend>
         <div className="flex flex-wrap gap-2">
           {timeSlots.map((slot) => (
             <label key={slot} className={choice}>
-              <ChoiceInput
-                name="timeSlots"
-                value={slot}
-              />
+              <ChoiceInput name="timeSlots" value={slot} />
               {slot}
             </label>
           ))}
         </div>
       </fieldset>
       <label className="block text-sm font-semibold text-navy">
-        Días, horarios o frecuencia
+        {t("frequency")}
         <Input
           variant="rounded"
           name="availability"
           maxLength={1000}
           required={!hasChoice}
-          placeholder="Por ejemplo, martes y jueves de 9 a 13"
+          placeholder={t("example")}
           className="mt-1.5"
         />
       </label>

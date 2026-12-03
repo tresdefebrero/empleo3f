@@ -1,13 +1,23 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input } from "@/components/ui/Controls";
 
 import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { featureCard, featureCopy, featureIntro, featureLayout, featureTitle, label } from "@/components/municipal-styles";
+import {
+  featureCard,
+  featureCopy,
+  featureIntro,
+  featureLayout,
+  featureTitle,
+  label,
+} from "@/components/municipal-styles";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { sectorNames } from "@/lib/job-sectors";
 
 export default function Subscribe({ inline = false }: { inline?: boolean }) {
+  const t = useTranslations("subscription");
+  const section = useTranslations("seo.sections.alerts");
   const emailId = useId();
   const [step, setStep] = useState<"email" | "categories" | "sent">("email");
   const [email, setEmail] = useState("");
@@ -53,7 +63,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
     }
     if (step !== "categories" || pending.current) return;
     if (selected.length === 0) {
-      setError("Elegí al menos un sector o marcá «Todos los sectores».");
+      setError(t("selectSector"));
       allRef.current?.focus();
       return;
     }
@@ -73,17 +83,13 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
       });
       const data = await response.json();
       if (!response.ok) {
-        setError(
-          data.error || "No pudimos enviar la solicitud. Volvé a intentarlo.",
-        );
+        setError(data.error || t("sendError"));
         return;
       }
-      setReceipt(
-        data.message || "Revisá tu correo para confirmar las alertas.",
-      );
+      setReceipt(data.message || t("checkEmail"));
       changeStep("sent");
     } catch {
-      setError("No pudimos conectar con el portal. Probá de nuevo.");
+      setError(t("networkError"));
     } finally {
       pending.current = false;
       setBusy(false);
@@ -98,7 +104,9 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
     >
       <PageContainer
         constrained={inline}
-        className={inline ? "grid items-start gap-5 lg:grid-cols-2 lg:gap-12" : undefined}
+        className={
+          inline ? "grid items-start gap-5 lg:grid-cols-2 lg:gap-12" : undefined
+        }
       >
         <header>
           {!inline && <Mail size={30} className="mb-[0.7rem]" aria-hidden />}
@@ -109,11 +117,10 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                 : featureTitle
             }
           >
-            {inline ? "Recibí alertas de empleo" : "Alertas de empleo"}
+            {inline ? t("inlineTitle") : section("title")}
           </Title>
           <p className={inline ? "mt-2 max-w-[44ch] text-sm" : featureIntro}>
-            Recibí un boletín con las nuevas búsquedas de los
-            sectores que te interesan.
+            {t("intro")}
           </p>
         </header>
         {step === "sent" ? (
@@ -123,7 +130,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
               ref={headingRef}
               className="text-xl font-semibold"
             >
-              Solicitud recibida
+              {t("received")}
             </Subheading>
             <p className="mt-2 text-sm leading-relaxed">{receipt}</p>
             <Button
@@ -136,7 +143,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                 changeStep("email");
               }}
             >
-              Usar otro correo
+              {t("otherEmail")}
             </Button>
           </div>
         ) : (
@@ -146,7 +153,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
             className={inline ? "min-w-0" : featureCard}
           >
             <p className="mb-2 text-xs font-semibold tracking-wide">
-              Paso {step === "email" ? "1" : "2"} de 2
+              {t("step", { step: step === "email" ? 1 : 2, total: 2 })}
             </p>
             {step === "email" ? (
               <>
@@ -156,7 +163,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                     inline ? "mb-2 block text-sm font-semibold" : label
                   }
                 >
-                  Tu correo electrónico
+                  {t("email")}
                 </label>
                 <div
                   className={
@@ -172,7 +179,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                         ? "min-h-11 min-w-0 flex-1 rounded-sm border border-[#889da8] bg-white px-3 text-base text-ink sm:rounded-r-none"
                         : "mt-2"
                     }
-                    placeholder="nombre@ejemplo.com"
+                    placeholder={t("emailExample")}
                     type="email"
                     required
                     autoComplete="email"
@@ -186,7 +193,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                       type="submit"
                       className="sm:rounded-l-none"
                     >
-                      Continuar <ArrowRight size={17} aria-hidden />
+                      {t("next")} <ArrowRight size={17} aria-hidden />
                     </Button>
                   )}
                 </div>
@@ -195,11 +202,11 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                     inline ? "mt-2 text-xs leading-normal" : featureCopy
                   }
                 >
-                  En el próximo paso podés elegir los sectores de las alertas.
+                  {t("nextHint")}
                 </p>
                 {!inline && (
                   <Button type="submit">
-                    Continuar <ArrowRight size={17} aria-hidden />
+                    {t("next")} <ArrowRight size={17} aria-hidden />
                   </Button>
                 )}
               </>
@@ -210,13 +217,16 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                   tabIndex={-1}
                   className="text-xl font-semibold"
                 >
-                  Elegí tus sectores
+                  {t("chooseSectors")}
                 </Subheading>
                 <p className="mt-1 text-sm break-words">
-                  Correo para las alertas: <strong>{email}</strong>
+                  {t.rich("forEmail", {
+                    email,
+                    strong: (text) => <strong>{text}</strong>,
+                  })}
                 </p>
                 <fieldset disabled={busy} className="mt-3">
-                  <legend className="sr-only">Sectores de las alertas</legend>
+                  <legend className="sr-only">{t("sectorLegend")}</legend>
                   <label className="mb-2 flex min-h-10 cursor-pointer items-center gap-2 border-b border-navy/20 pb-2 font-semibold">
                     <ChoiceInput
                       ref={allRef}
@@ -226,7 +236,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                         setSelected(all ? [] : [...sectorNames]);
                       }}
                     />
-                    Todos los sectores
+                    {t("allSectors")}
                   </label>
                   <div className="grid gap-x-4 sm:grid-cols-2">
                     {sectorNames.map((name) => (
@@ -244,8 +254,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                   </div>
                 </fieldset>
                 <p className="my-3 text-xs leading-relaxed">
-                  Te enviaremos un enlace de confirmación. Podés cancelar las
-                  alertas desde cualquiera de los avisos.
+                  {t("confirmationHint")}
                 </p>
                 {error && (
                   <p
@@ -268,10 +277,14 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                     onClick={() => changeStep("email")}
                   >
                     <ArrowLeft size={16} aria-hidden />
-                    Volver
+                    {t("back")}
                   </Button>
-                  <Button variant={inline ? "filled" : "primary"} type="submit" disabled={busy}>
-                    {busy ? "Enviando…" : "Suscribirme"}{" "}
+                  <Button
+                    variant={inline ? "filled" : "primary"}
+                    type="submit"
+                    disabled={busy}
+                  >
+                    {busy ? t("sending") : t("submit")}{" "}
                     <ArrowRight size={16} aria-hidden />
                   </Button>
                 </div>

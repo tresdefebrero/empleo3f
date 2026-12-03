@@ -1,10 +1,12 @@
 "use client";
+import { useTranslations } from "next-intl";
 
 import { useEffect, useState, type MouseEvent } from "react";
 
 type Section = { id: string; title: string };
 
 export function SectionIndex({ sections }: { sections: Section[] }) {
+  const t = useTranslations("offer");
   const [active, setActive] = useState(sections[0]?.id);
 
   useEffect(() => {
@@ -106,7 +108,7 @@ export function SectionIndex({ sections }: { sections: Section[] }) {
   if (!sections.length) return null;
   return (
     <nav
-      aria-label="Secciones de la ficha"
+      aria-label={t("sections")}
       className="order-2 min-w-0 self-start md:order-none md:col-span-2 lg:sticky lg:top-[4.5rem] lg:col-span-1 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto print:hidden"
     >
       <h2 className="mb-2 font-semibold">En esta página</h2>

@@ -1,15 +1,20 @@
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
-import { sectionMetadata } from "@/lib/seo";
+import { sectionCopy, sectionMetadata } from "@/lib/localized-metadata";
 import { PageContainer } from "@/components/ui/PageContainer";
 import Assistant from "@/components/Assistant";
-export const metadata = sectionMetadata("/asistente");
-export default function Page() {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return sectionMetadata("/asistente", (await params).locale);
+}
+export default async function Page() {
+  const { title } = await sectionCopy("/asistente");
   return (
     <PageContainer as="main" className="min-h-[65vh] py-6 sm:py-10">
-      <PublicBreadcrumbs
-        items={[{ name: "Asistente de empleo", path: "/asistente" }]}
-      />
-      <PageSchema path="/asistente" name="Asistente de empleo" />
+      <PublicBreadcrumbs items={[{ name: title, path: "/asistente" }]} />
+      <PageSchema path="/asistente" name={title} />
       <Assistant />
     </PageContainer>
   );

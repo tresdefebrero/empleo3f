@@ -1,10 +1,12 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function RelatedCarousel({ children }: { children: ReactNode }) {
+  const t = useTranslations("offer");
   const track = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
   useEffect(() => {
@@ -46,33 +48,33 @@ export function RelatedCarousel({ children }: { children: ReactNode }) {
           id="related-offers-heading"
           className="text-2xl font-semibold text-navy sm:text-3xl"
         >
-          Ofertas relacionadas
+          {t("related")}
         </h2>
         {!(edges.start && edges.end) && (
           <div className="flex gap-1">
             {[
               {
-                label: "Oferta anterior",
+                label: t("previous"),
                 dir: -1,
                 disabled: edges.start,
                 Icon: ChevronLeft,
               },
               {
-                label: "Oferta siguiente",
+                label: t("next"),
                 dir: 1,
                 disabled: edges.end,
                 Icon: ChevronRight,
               },
             ].map(({ label, dir, disabled, Icon }) => (
               <Button
-                variant="custom"
+                variant="icon"
                 key={dir}
                 type="button"
                 aria-label={label}
                 aria-controls="related-offers-list"
                 disabled={disabled}
                 onClick={() => move(dir)}
-                className="grid size-11 place-items-center rounded-full border border-line bg-white text-navy hover:bg-mint disabled:opacity-40"
+                className="size-11! border border-line bg-white text-navy hover:bg-mint disabled:opacity-40"
               >
                 <Icon size={20} aria-hidden />
               </Button>

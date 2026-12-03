@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button, Textarea } from "@/components/ui/Controls";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -9,7 +10,13 @@ import {
   MessageCircle,
   Send,
 } from "lucide-react";
-import { featureIntro, featureLayout, featureTitle, primary, secondary } from "./municipal-styles";
+import {
+  featureIntro,
+  featureLayout,
+  featureTitle,
+  primary,
+  secondary,
+} from "./municipal-styles";
 import { priorFromChat } from "@/lib/assistant-context";
 import { composerKeyAction } from "@/lib/composer-key";
 import { AssistantAnswer } from "./AssistantAnswer";
@@ -27,16 +34,17 @@ function SuggestedQuestions({
   busy: boolean;
   onAsk: (question: string) => void;
 }) {
+  const t = useTranslations("assistant");
   return (
-    <div role="group" aria-label="Preguntas sugeridas" className="grid gap-1">
+    <div role="group" aria-label={t("suggestions")} className="grid gap-1">
       {items.map((item) => (
         <Button
-          variant="custom"
+          variant="compact"
           type="button"
           key={item}
           disabled={busy}
           onClick={() => onAsk(item)}
-          className="flex min-h-10 items-center justify-between gap-2 rounded-md border border-line bg-white px-3 py-2 text-left text-sm text-navy hover:bg-mint disabled:opacity-60"
+          className="justify-between! py-2 text-left font-medium!"
         >
           {item}
           <ArrowUpRight size={15} className="shrink-0" aria-hidden />
@@ -53,6 +61,8 @@ export default function Assistant({
   compact?: boolean;
   focusRequest?: number;
 }) {
+  const t = useTranslations("assistant");
+  const section = useTranslations("seo.sections.assistant");
   const composer = useRef<HTMLTextAreaElement>(null);
   const suggestionsId = useId();
   const suggestionsButton = useRef<HTMLButtonElement>(null);
@@ -171,7 +181,7 @@ export default function Assistant({
       setQuestion((current) => (current.trim() === text ? "" : current));
       applyQuota(data);
     } catch {
-      setError("No pudimos responderte en este momento. Volvé a intentarlo.");
+      setError(t("error"));
     } finally {
       sending.current = false;
       setBusy(false);
@@ -196,11 +206,8 @@ export default function Assistant({
       {!compact && (
         <header>
           <MessageCircle size={30} aria-hidden className="mb-3" />
-          <h1 className={featureTitle}>Asistente de empleo</h1>
-          <p className={featureIntro}>
-            Consultá sobre las ofertas de Tres de Febrero, las postulaciones y
-            las alertas de empleo.
-          </p>
+          <h1 className={featureTitle}>{section("title")}</h1>
+          <p className={featureIntro}>{t("intro")}</p>
         </header>
       )}
       <div
@@ -216,7 +223,7 @@ export default function Assistant({
         >
           {!turns.length && (
             <p className="max-w-lg text-base font-semibold text-navy">
-              ¿En qué te puedo ayudar?
+              {t("greeting")}
             </p>
           )}
           {!turns.length && !more && !busy && (
@@ -230,7 +237,7 @@ export default function Assistant({
           )}
           <div
             role="log"
-            aria-label="Conversación con el asistente"
+            aria-label={t("conversation")}
             aria-live="polite"
             aria-relevant="additions"
             className="grid gap-4"
@@ -241,15 +248,15 @@ export default function Assistant({
                 className="grid gap-2 motion-safe:animate-portal-enter"
               >
                 <div className="max-w-[88%] justify-self-end rounded-xl rounded-br-sm bg-navy px-3.5 py-2.5 text-white">
-                  <span className="sr-only">Tu pregunta. </span>
+                  <span className="sr-only">
+                    {t("yourQuestionAnnouncement")}{" "}
+                  </span>
                   <span className="whitespace-pre-wrap">{turn.question}</span>
                 </div>
                 <AssistantAnswer answer={turn.answer} notify={notify} />
               </div>
             ))}
-            {busy && (
-              <p className="text-sm text-slate-600">Buscando una respuesta…</p>
-            )}
+            {busy && <p className="text-sm text-slate-600">{t("loading")}</p>}
           </div>
         </div>
         {error && (
@@ -282,7 +289,7 @@ export default function Assistant({
             onClick={() => setMore((open) => !open)}
             className="flex min-h-10 items-center gap-1.5 text-sm font-semibold text-blue hover:underline"
           >
-            Otras preguntas{" "}
+            {t("moreQuestions")}{" "}
             <ChevronDown
               size={15}
               aria-hidden
@@ -306,15 +313,10 @@ export default function Assistant({
         {handoff ? (
           <section
             className="border-t border-line bg-paper p-4 motion-safe:animate-portal-enter sm:p-5"
-            aria-label="Contacto con la Oficina de Empleo"
+            aria-label={t("contact")}
           >
-            <h2 className="text-lg font-semibold">
-              También podés hablar con la Oficina de Empleo
-            </h2>
-            <p className="mt-1 text-sm">
-              En un momento podrás escribir otra consulta. Mientras tanto, podés
-              elegir una pregunta sugerida o contactar al equipo.
-            </p>
+            <h2 className="text-lg font-semibold">{t("contactTitle")}</h2>
+            <p className="mt-1 text-sm">{t("contactHint")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <a href={whatsapp} className={primary}>
                 <MessageCircle size={16} aria-hidden />
@@ -322,7 +324,7 @@ export default function Assistant({
               </a>
               <a href={"mailto:" + officeEmail} className={secondary}>
                 <Mail size={16} aria-hidden />
-                Enviar correo
+                {t("email")}
               </a>
             </div>
           </section>
@@ -333,7 +335,7 @@ export default function Assistant({
             className="flex shrink-0 items-end gap-2 border-t border-line bg-white p-3 sm:px-4"
           >
             <label className="min-w-0 flex-1">
-              <span className="sr-only">Tu pregunta</span>
+              <span className="sr-only">{t("yourQuestion")}</span>
               <Textarea
                 variant="custom"
                 ref={composer}
@@ -354,16 +356,16 @@ export default function Assistant({
                 rows={1}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Escribí tu consulta…"
+                placeholder={t("placeholder")}
                 className="block max-h-[calc(3lh+1.25rem+2px)] w-full resize-none field-sizing-content overflow-y-auto rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-base leading-6 text-ink"
               />
             </label>
             <Button
-              variant="custom"
+              variant="icon"
               disabled={busy || !question.trim()}
-              aria-label="Enviar pregunta"
-              title="Enviar pregunta"
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-navy text-white hover:bg-blue focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-55"
+              aria-label={t("send")}
+              title={t("send")}
+              className="size-11! bg-navy text-white hover:bg-blue disabled:opacity-55"
               type="submit"
             >
               <Send size={19} aria-hidden />

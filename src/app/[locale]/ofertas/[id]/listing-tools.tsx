@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";
 
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ export function ListingTools({
   publicText: string;
   id: string;
 }) {
+  const t = useTranslations("offer");
   const [url, setUrl] = useState("");
   useEffect(() => {
     setUrl(window.location.origin + window.location.pathname);
@@ -49,8 +51,8 @@ export function ListingTools({
           <>
             <a
               className={iconButton}
-              aria-label="Compartir por WhatsApp"
-              title="Compartir por WhatsApp"
+              aria-label={t("whatsapp")}
+              title={t("whatsapp")}
               href={"https://wa.me/?text=" + encodeURIComponent(message)}
               target="_blank"
               rel="noopener noreferrer"
@@ -59,8 +61,8 @@ export function ListingTools({
             </a>
             <a
               className={iconButton}
-              aria-label="Compartir por correo"
-              title="Compartir por correo"
+              aria-label={t("shareEmail")}
+              title={t("shareEmail")}
               href={
                 "mailto:?subject=" +
                 encodeURIComponent(title) +
@@ -80,8 +82,8 @@ export function ListingTools({
             ".png?formato=historia"
           }
           download={"oferta-" + id + "-historia.png"}
-          aria-label="Descargar imagen para historias de Instagram"
-          title="Descargar imagen para historias de Instagram"
+          aria-label={t("downloadStory")}
+          title={t("downloadStory")}
         >
           <Instagram aria-hidden />
         </a>
@@ -89,8 +91,8 @@ export function ListingTools({
           variant="custom"
           className={iconButton}
           type="button"
-          aria-label="Descargar ficha"
-          title="Descargar ficha"
+          aria-label={t("download")}
+          title={t("download")}
           onClick={download}
         >
           <Download aria-hidden />
@@ -99,8 +101,8 @@ export function ListingTools({
           variant="custom"
           className={iconButton}
           type="button"
-          aria-label="Imprimir ficha"
-          title="Imprimir ficha"
+          aria-label={t("print")}
+          title={t("print")}
           onClick={() => window.print()}
         >
           <Printer aria-hidden />

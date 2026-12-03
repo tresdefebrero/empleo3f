@@ -5,7 +5,9 @@
     "alerts": "Alertas",
     "skip": "Saltar al contenido",
     "home": "Inicio",
-    "help": "Ayuda"
+    "help": "Ayuda",
+    "homeLabel": "Empleo 3F, inicio",
+    "primary": "Principal"
   },
   "home": {
     "headline": "Trabajo cerca de casa.",
@@ -16,7 +18,30 @@
     "all": "Todos los sectores",
     "more": "Ver más ofertas",
     "empty": "No encontramos ofertas con esos filtros.",
-    "reset": "Limpiar filtros"
+    "reset": "Limpiar filtros",
+    "location": "Tres de Febrero, Buenos Aires",
+    "subscribe": "Recibir alertas de empleo",
+    "heroAlt": "Dos personas trabajando en un taller metalúrgico",
+    "searchPrompt": "¿Qué trabajo estás buscando?",
+    "locationLabel": "Localidad",
+    "anywhere": "En todas partes",
+    "clearSearch": "Limpiar búsqueda de ofertas",
+    "searchPlaceholder": "Puesto o palabra clave",
+    "searchButton": "Buscar",
+    "filterBySector": "Filtrar por sector",
+    "allSectors": "Todos",
+    "viewLabel": "Vista de ofertas",
+    "allOffers": "Todas las ofertas",
+    "layoutLabel": "Presentación de resultados",
+    "order": "Ordenar por",
+    "largestReference": "Mayor referencia",
+    "titleSort": "Puesto (A–Z)",
+    "locationSort": "Localidad (A–Z)",
+    "grid": "Grilla",
+    "list": "Lista",
+    "groupBySector": "Por sector",
+    "availableCount": "{count, plural, one {# empleo disponible} other {# empleos disponibles}}",
+    "unverifiedCount": "· {count, number} por confirmar"
   },
   "bubble": {
     "greeting": "¡Hey! ¿Necesitás ayuda?",
@@ -188,6 +213,519 @@
         "Sector",
         "Rubro de actividad, como logística o gastronomía. Sirve para elegir qué alertas recibir."
       ]
-    ]
+    ],
+    "directoryLabel": "Directorio de ayuda",
+    "searchLabel": "Buscar en la ayuda",
+    "searchPrompt": "¿Con qué necesitás ayuda?",
+    "clearSearch": "Limpiar búsqueda de ayuda",
+    "searchPlaceholder": "Por ejemplo, CV, alertas o taller",
+    "searchAction": "Buscar",
+    "sectionsLabel": "Secciones de ayuda",
+    "emptySection": "Esta sección no tiene coincidencias. Elegí otra pestaña o probá con otra palabra.",
+    "emptyHint": "Probá con el nombre de un trámite o una palabra más corta.",
+    "reset": "Limpiar búsqueda",
+    "results": "{count, plural, =0 {No encontramos resultados} one {# resultado} other {# resultados}} para «{query}».",
+    "tabs": {
+      "guias": "Guías",
+      "preguntas": "Preguntas frecuentes",
+      "glosario": "Glosario"
+    },
+    "breadcrumb": "Ayuda",
+    "headingIntro": "Guías y respuestas para buscar trabajo o presentar una propuesta.",
+    "contactTitle": "¿Necesitás hablar con la Oficina de Empleo?",
+    "contactWhatsapp": "Escribir por WhatsApp",
+    "heading": "Centro de <strong>ayuda</strong>",
+    "cvGuideAction": "Ir a la guía y al generador de CV"
+  },
+  "seo": {
+    "siteName": "Empleo 3F",
+    "defaultTitle": "Empleo 3F | Ofertas de trabajo en Tres de Febrero",
+    "titleTemplate": "{title} | Empleo 3F",
+    "defaultDescription": "Buscá ofertas de empleo por puesto y localidad en Tres de Febrero.",
+    "imageAlt": "{title} · Empleo 3F, Tres de Febrero",
+    "languageTag": "es-AR",
+    "sections": {
+      "home": {
+        "title": "Ofertas de trabajo en Tres de Febrero",
+        "description": "Buscá empleo por puesto y localidad, postulate y recibí alertas de la Oficina de Empleo de Tres de Febrero."
+      },
+      "offers": {
+        "title": "Ofertas de empleo",
+        "description": "Explorá las búsquedas laborales de Tres de Febrero. Consultá tareas, requisitos y horarios para elegir dónde postularte."
+      },
+      "alerts": {
+        "title": "Alertas de empleo",
+        "description": "Elegí los sectores que te interesan y recibí por correo las nuevas búsquedas laborales."
+      },
+      "assistant": {
+        "title": "Asistente de empleo",
+        "description": "Consultá por ofertas, requisitos, postulaciones y atención de la Oficina de Empleo de Tres de Febrero."
+      },
+      "help": {
+        "title": "Ayuda del portal",
+        "description": "Guías paso a paso para buscar empleo, presentar propuestas y recibir alertas. Consultá las preguntas frecuentes y el glosario."
+      },
+      "cv": {
+        "title": "Cómo armar tu CV",
+        "description": "Prepará un currículum para el puesto que buscás con una guía paso a paso, ejemplos y un generador de instrucciones para asistentes de IA."
+      },
+      "jobProposal": {
+        "title": "Proponé una oferta de empleo",
+        "description": "Presentá un puesto de tu organización para que la Oficina de Empleo de Tres de Febrero revise la propuesta."
+      },
+      "skillProposal": {
+        "title": "Ofrecé tu habilidad",
+        "description": "Proponé un oficio, un servicio o un taller para la comunidad de Tres de Febrero."
+      }
+    },
+    "private": {
+      "manageAlerts": "Gestionar mis alertas",
+      "proposalConfirmation": "Confirmar propuesta",
+      "application": "Postulación"
+    }
+  },
+  "demo": {
+    "label": "Aviso de demostración",
+    "title": "Portal de demostración.",
+    "description": "Toda la información de este sitio se muestra con fines de demostración. Usá datos ficticios y evitá cargar información sensible o un CV real.",
+    "source": "Ver el código abierto en GitHub"
+  },
+  "manageAlerts": {
+    "actions": {
+      "confirmar": "Confirmar mi suscripción",
+      "baja": "Cancelar mi suscripción"
+    },
+    "unsubscribeConfirmed": "Baja confirmada",
+    "confirmCancellation": "Sí, confirmar la baja",
+    "preview": "Esta es la vista de ejemplo. En un boletín de tu suscripción, acá podés confirmar la baja de todos tus sectores.",
+    "cancelPrompt": "¿Querés dejar de recibir el boletín de empleo? Al confirmar, se cancelarán los avisos de todos los sectores que elegiste.",
+    "back": "Volver a alertas de empleo",
+    "status": {
+      "sin-suscripcion": "Este enlace ya no corresponde a una suscripción activa.",
+      "invalido": "Este enlace es inválido.",
+      "baja": "Tu suscripción está cancelada.",
+      "confirmada": "Tus preferencias quedaron confirmadas. Vas a recibir avisos de las nuevas búsquedas que coincidan con tu selección.",
+      "vencido": "El enlace venció o ya fue utilizado. Podés volver a solicitar alertas."
+    }
+  },
+  "proposalConfirmation": {
+    "states": {
+      "valid": {
+        "title": "Confirmá tu correo",
+        "body": "Para enviar tu propuesta a la Oficina de Empleo, confirmá que esta dirección de correo es tuya."
+      },
+      "confirmed": {
+        "title": "Tu propuesta pasó a revisión",
+        "body": "Confirmaste tu correo. El equipo de la Oficina de Empleo revisará tu propuesta en breve."
+      },
+      "already_confirmed": {
+        "title": "Ya confirmaste esta propuesta",
+        "body": "Tu propuesta ya fue enviada a la Oficina de Empleo. No necesitás volver a confirmarla."
+      },
+      "expired": {
+        "title": "El enlace venció",
+        "body": "Volvé a cargar la propuesta para recibir un nuevo correo de confirmación."
+      },
+      "invalid": {
+        "title": "El enlace no es válido",
+        "body": "Abrí el enlace completo que recibiste por correo."
+      }
+    },
+    "pending": "Confirmando…",
+    "submit": "Confirmar y enviar a revisión",
+    "back": "Volver al portal de empleo"
+  },
+  "social": {
+    "pages": {
+      "home": {
+        "section": "Portal de empleo",
+        "title": "Encontrá trabajo en Tres de Febrero",
+        "description": "Ofertas de empleo, orientación y servicios para la comunidad."
+      },
+      "offers": {
+        "section": "Portal de empleo",
+        "title": "Ofertas de empleo",
+        "description": "Buscá por puesto, sector o localidad y consultá cómo postularte."
+      },
+      "help": {
+        "section": "Orientación laboral",
+        "title": "Ayuda para buscar empleo",
+        "description": "Respuestas sobre postulaciones, alertas y atención de la Oficina de Empleo."
+      },
+      "cv": {
+        "section": "Centro de ayuda",
+        "title": "Cómo armar tu CV",
+        "description": "Una guía con ejemplos y una herramienta para adaptar tu currículum al puesto."
+      },
+      "assistant": {
+        "section": "Orientación laboral",
+        "title": "Asistente de empleo",
+        "description": "Consultá qué ofertas están disponibles y cómo presentar tu postulación."
+      },
+      "alerts": {
+        "section": "Portal de empleo",
+        "title": "Alertas de empleo",
+        "description": "Recibí por correo nuevas ofertas de los sectores que te interesan."
+      },
+      "jobProposal": {
+        "section": "Propuestas de la comunidad",
+        "title": "Proponé una oferta de empleo",
+        "description": "Presentá una búsqueda laboral para que el equipo la revise."
+      },
+      "skillProposal": {
+        "section": "Propuestas de la comunidad",
+        "title": "Ofrecé tu habilidad",
+        "description": "Acercá un oficio, un servicio o un taller a la comunidad de Tres de Febrero."
+      }
+    },
+    "offer": {
+      "section": "Oferta de empleo",
+      "status": {
+        "open": "Abierta a postulaciones",
+        "closed": "Convocatoria cerrada",
+        "unverified": "Vigencia a confirmar"
+      }
+    },
+    "location": "Tres de Febrero · Buenos Aires"
+  },
+  "breadcrumbs": {
+    "label": "Ruta de navegación"
+  },
+  "subscription": {
+    "inlineTitle": "Recibí alertas de empleo",
+    "intro": "Recibí un boletín con las nuevas búsquedas de los sectores que te interesan.",
+    "received": "Solicitud recibida",
+    "otherEmail": "Usar otro correo",
+    "email": "Tu correo electrónico",
+    "emailExample": "nombre@ejemplo.com",
+    "next": "Continuar",
+    "nextHint": "En el próximo paso podés elegir los sectores de las alertas.",
+    "chooseSectors": "Elegí tus sectores",
+    "sectorLegend": "Sectores de las alertas",
+    "allSectors": "Todos los sectores",
+    "confirmationHint": "Te enviaremos un enlace de confirmación. Podés cancelar las alertas desde cualquiera de los avisos.",
+    "back": "Volver",
+    "sending": "Enviando…",
+    "submit": "Suscribirme",
+    "selectSector": "Elegí al menos un sector o marcá «Todos los sectores».",
+    "sendError": "No pudimos enviar la solicitud. Volvé a intentarlo.",
+    "checkEmail": "Revisá tu correo para confirmar las alertas.",
+    "networkError": "No pudimos conectar con el portal. Probá de nuevo.",
+    "step": "Paso {step} de {total}",
+    "forEmail": "Correo para las alertas: <strong>{email}</strong>",
+    "invalidEmail": "Ingresá un correo válido.",
+    "invalidSectors": "Elegí sectores válidos para tus alertas.",
+    "queued": "Si es necesario confirmar tu selección, vas a recibir un enlace por correo."
+  },
+  "offer": {
+    "open": "Convocatoria abierta",
+    "closed": "Convocatoria cerrada",
+    "unverified": "Vigencia a confirmar",
+    "navigation": "Navegación de ofertas",
+    "back": "Volver",
+    "detail": "Oferta",
+    "searchAgain": "Hacer otra búsqueda",
+    "call": "Convocatoria",
+    "ended": "El período de postulación finalizó.",
+    "reference": "Referencia: {id}",
+    "referenceShort": "Ref. {id}",
+    "interested": "¿Te interesa esta oferta?",
+    "applyHint": "Revisá los requisitos y completá tu postulación.",
+    "unverifiedHint": "La Oficina de Empleo todavía no confirmó si esta búsqueda sigue abierta.",
+    "startApplication": "Iniciar postulación",
+    "seeOther": "Ver otras búsquedas",
+    "startApplicationFor": "Iniciar postulación para {title}",
+    "related": "Ofertas relacionadas",
+    "previous": "Oferta anterior",
+    "next": "Oferta siguiente",
+    "actions": "Acciones de la oferta",
+    "backToOffers": "Volver a las ofertas",
+    "apply": "Postularme",
+    "applyFor": "Postularme a {title}",
+    "sections": "Secciones de la ficha",
+    "whatsapp": "Compartir por WhatsApp",
+    "shareEmail": "Compartir por correo",
+    "downloadStory": "Descargar imagen para historias de Instagram",
+    "download": "Descargar ficha",
+    "print": "Imprimir ficha",
+    "closedShort": "Cerrada",
+    "location": "Lugar de trabajo",
+    "schedule": "Jornada",
+    "type": "Tipo de empleo",
+    "view": "Ver oferta",
+    "viewWithReference": "{title} · Ver oferta {id}"
+  },
+  "application": {
+    "closed": "Convocatoria cerrada",
+    "unverified": "Vigencia pendiente de confirmación",
+    "unavailable": "Esta oferta no recibe postulaciones.",
+    "seeOther": "Ver otras búsquedas",
+    "reference": "Postulación · Ref. {id}",
+    "optional": "(opcional)",
+    "pdfHint": "PDF de hasta 4 MB.",
+    "cvQuestion": "¿Es tu primer CV o necesitás ayuda para armarlo?",
+    "received": "Postulación recibida",
+    "backToOffers": "Volver a las ofertas",
+    "steps": "Pasos de la postulación",
+    "privacy": "Este portal de Vaca Inteligente guarda tus respuestas y tu CV para que los revise el equipo que administra el portal.",
+    "back": "Atrás",
+    "working": "Procesando…",
+    "submit": "Enviar postulación",
+    "review": "Revisar respuestas",
+    "next": "Continuar",
+    "receivedFor": "Recibimos tu postulación a {title} (Ref. {id}).",
+    "step": "Paso {step} de {total}.",
+    "outdated": "La oferta cambió. Recargá la página para revisar las preguntas."
+  },
+  "assistant": {
+    "intro": "Consultá sobre las ofertas de Tres de Febrero, las postulaciones y las alertas de empleo.",
+    "error": "No pudimos responderte en este momento. Volvé a intentarlo.",
+    "greeting": "¿En qué te puedo ayudar?",
+    "conversation": "Conversación con el asistente",
+    "yourQuestionAnnouncement": "Tu pregunta.",
+    "loading": "Buscando una respuesta…",
+    "moreQuestions": "Otras preguntas",
+    "contact": "Contacto con la Oficina de Empleo",
+    "contactTitle": "También podés hablar con la Oficina de Empleo",
+    "contactHint": "En un momento podrás escribir otra consulta. Mientras tanto, podés elegir una pregunta sugerida o contactar al equipo.",
+    "email": "Enviar correo",
+    "yourQuestion": "Tu pregunta",
+    "placeholder": "Escribí tu consulta…",
+    "send": "Enviar pregunta",
+    "suggestions": "Preguntas sugeridas",
+    "copied": "Texto copiado al portapapeles.",
+    "manualCopy": "Seleccionamos el texto. Usá la opción Copiar de tu dispositivo.",
+    "copy": "Copiar",
+    "answerAnnouncement": "Respuesta del asistente.",
+    "copyField": "Copiar {label}",
+    "invalidQuestion": "Escribí una pregunta de hasta 450 caracteres.",
+    "invalidContext": "El contexto de la consulta es inválido."
+  },
+  "screeningQuestions": {
+    "legend": "Preguntas para quienes se postulen",
+    "optional": "(opcional)",
+    "remove": "Quitar",
+    "add": "Agregar pregunta",
+    "hint": "Escribí las preguntas que querés hacer sobre el puesto. Podés agregar hasta {max}.",
+    "question": "Pregunta {number}",
+    "removeQuestion": "Quitar pregunta {number}"
+  },
+  "proposalForm": {
+    "required": "Completá este campo.",
+    "phone": "Teléfono",
+    "failed": "No pudimos recibir la propuesta. Tus datos siguen en el formulario para que puedas volver a enviarla.",
+    "uncertain": "No pudimos confirmar la recepción. Tus datos siguen en el formulario. Volvé a intentarlo.",
+    "alreadyConfirmed": "Tu propuesta ya fue enviada a revisión",
+    "confirm": "Confirmá tu correo para continuar",
+    "confirmedHint": "Tu correo ya está confirmado. El equipo puede contactarte si necesita más información.",
+    "back": "Volver al inicio",
+    "privacy": "Tu propuesta y tus datos de contacto quedan en el portal de Vaca Inteligente. Para avanzar, la propuesta necesita la aprobación del municipio. El equipo puede contactarte si necesita más información.",
+    "jobDetails": "Datos de la búsqueda",
+    "proposalDetails": "Datos de la propuesta",
+    "jobTitle": "Puesto que querés cubrir",
+    "skillTitle": "Nombre del oficio, servicio o taller",
+    "organization": "Empresa u organización",
+    "jobDescription": "Tareas del puesto",
+    "skillDescription": "¿Qué ofrecés?",
+    "jobDescriptionHint": "Describí las tareas, los horarios y las condiciones que ya conocés.",
+    "skillDescriptionHint": "Describí el servicio o qué podrán aprender quienes participen del taller.",
+    "audience": "¿A quién está dirigido?",
+    "jobModality": "Modalidad de trabajo",
+    "optionalModality": "Modalidad (opcional)",
+    "quickRequirements": "Requisitos rápidos",
+    "requirements": "Otros requisitos o detalles",
+    "requirementsHint": "Por ejemplo, los años de experiencia o la categoría de licencia.",
+    "inclusion": "Inclusión y accesibilidad",
+    "cudOutreach": "Quiero difundir esta vacante entre personas con Certificado Único de Discapacidad (CUD)",
+    "offersAdjustments": "Podemos ofrecer ajustes en el proceso de selección",
+    "contact": "Datos de contacto",
+    "contactName": "Nombre y apellido",
+    "contactEmail": "Correo electrónico",
+    "contactPhone": "Teléfono de contacto",
+    "contactPhoneHint": "Ingresá de 8 a 15 dígitos, con código de área. También podés incluir el código de país.",
+    "beforeSubmit": "Al enviar, recibirás un enlace por correo electrónico. Confirmá tu correo para que el equipo pueda revisar la propuesta.",
+    "sending": "Enviando…",
+    "submit": "Enviar propuesta",
+    "workplace": "Localidad del puesto",
+    "workplacePlaceholder": "Buscá una localidad o elegí No aplica",
+    "address": "Dirección del lugar de trabajo",
+    "optional": "(opcional)",
+    "reference": "Referencia de tu propuesta: <strong>{id}</strong>",
+    "confirmationHint": "Buscá el mensaje de confirmación en <email>{address}</email> y abrí el enlace dentro de las próximas 24 horas. Cuando confirmes tu correo, la propuesta pasará a revisión.",
+    "remoteLocation": "No aplica (remoto)",
+    "modality": {
+      "Presencial": "Presencial",
+      "Remota": "Remota",
+      "Híbrida": "Híbrida"
+    },
+    "jsonRequired": "Enviá la propuesta como JSON.",
+    "emptyRequest": "Completá la propuesta.",
+    "tooLarge": "La propuesta supera el tamaño máximo.",
+    "invalidJson": "No pudimos leer la propuesta.",
+    "invalidFields": "Revisá los campos obligatorios, el correo y la extensión de tus respuestas.",
+    "rateLimited": "Ya se solicitaron varios correos. Intentá nuevamente más tarde.",
+    "conflictingRequest": "Ese identificador ya corresponde a otra propuesta."
+  },
+  "availability": {
+    "heading": "¿Cuándo estás disponible?",
+    "hint": "Elegí una jornada, marcá las franjas que te sirven o escribí tu disponibilidad.",
+    "schedule": "Jornada",
+    "timeSlots": "Franjas horarias",
+    "frequency": "Días, horarios o frecuencia",
+    "example": "Por ejemplo, martes y jueves de 9 a 13",
+    "unspecified": "Sin definir"
+  },
+  "cvGuide": {
+    "back": "Atrás",
+    "next": "Continuar",
+    "generate": "Generar instrucción",
+    "copyHint": "Copiá la instrucción y pegala en un chat nuevo con el asistente que elijas.",
+    "copyLabel": "Instrucción para copiar",
+    "copied": "Instrucción copiada",
+    "copy": "Copiar instrucción",
+    "edit": "Editar respuestas",
+    "copiedHint": "Instrucción copiada. Ya podés pegarla en tu chat.",
+    "manualCopy": "Seleccionamos la instrucción. Usá la opción Copiar de tu dispositivo.",
+    "reviewHint": "Abrí un chat nuevo y pegá tu instrucción. Antes de usar la respuesta en tu CV, comprobá que las tareas, fechas y estudios sean correctos."
+  },
+  "cv": {
+    "help": "Centro de ayuda",
+    "intro": "El currículum vitae (CV) es un documento breve que resume qué sabés hacer, dónde aprendiste y qué experiencia tenés.",
+    "generate": "Armar mi CV con ayuda de IA",
+    "back": "Volver al centro de ayuda",
+    "featuredIntro": "Elegí qué experiencias contar, mirá ejemplos y prepará una instrucción para adaptar tu currículum al puesto que te interesa.",
+    "featuredLink": "Ver la guía de CV"
+  },
+  "controls": {
+    "selectPlaceholder": "Seleccioná una opción",
+    "emptyOptions": "Sin coincidencias.",
+    "requiredOption": "Seleccioná una opción de la lista.",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "month": "Mes",
+    "year": "Año",
+    "clearSearch": "Limpiar búsqueda: {label}",
+    "openCalendar": "Abrir calendario de {label}",
+    "chooseDate": "Elegir fecha para {label}"
+  },
+  "proposalPage": {
+    "employmentIntro": "Si tu organización busca incorporar personal en Tres de Febrero, contanos qué puesto necesita cubrir y en qué condiciones.",
+    "skillsIntro": "Acercá un oficio, un servicio o un taller que puedas ofrecer en Tres de Febrero. Contanos a quién puede ayudar y cuándo estás disponible.",
+    "reviewTitle": "Qué revisa el equipo",
+    "checks": {
+      "audience": "Que la propuesta explique qué ofrecés y a quién está dirigida.",
+      "availability": "Que la modalidad y la disponibilidad permitan coordinar la actividad.",
+      "contact": "Que se pueda contactar a la persona que ofrece la actividad."
+    },
+    "review": "Cuando confirmes tu correo, el equipo revisará la propuesta de forma privada y podrá contactarte si necesita más información. Para avanzar, la propuesta necesita la aprobación del municipio."
+  },
+  "proposalHelp": {
+    "label": "Ayuda para completar la búsqueda",
+    "title": "Guía para completar la oferta",
+    "example": "Ejemplo",
+    "topics": {
+      "title": {
+        "title": "Puesto",
+        "tip": "Usá un título que la persona pueda reconocer al buscar trabajo.",
+        "example": "Auxiliar de administración"
+      },
+      "organization": {
+        "title": "Empresa u organización",
+        "tip": "Indicá el nombre con el que se identifica la organización que ofrece el puesto.",
+        "example": "Cooperativa de Servicios Caseros"
+      },
+      "description": {
+        "title": "Tareas del puesto",
+        "tip": "Nombrá las tareas principales y cómo se organiza una jornada habitual.",
+        "example": "Atender consultas, registrar pedidos y coordinar entregas de lunes a viernes."
+      },
+      "location": {
+        "title": "Lugar de trabajo",
+        "tip": "Elegí la localidad del puesto y, si la conocés, agregá la dirección. Para trabajo remoto, elegí «No aplica (remoto)».",
+        "example": "Ciudadela, a cuatro cuadras de la estación."
+      },
+      "modality": {
+        "title": "Modalidad de trabajo",
+        "tip": "Elegí la modalidad que mejor refleje cómo se va a trabajar.",
+        "example": "Híbrida: tres días en la oficina y dos desde casa."
+      },
+      "quickRequirements": {
+        "title": "Requisitos del puesto",
+        "tip": "Elegí las condiciones necesarias para realizar las tareas.",
+        "example": "Para un puesto de reparto puede hacer falta una licencia de conducir vigente."
+      },
+      "requirements": {
+        "title": "Otros requisitos",
+        "tip": "Aclarar el nivel o la experiencia necesaria ayuda a decidir si postularse.",
+        "example": "Para preparar pedidos con un autoelevador (clark), detallá qué experiencia necesita la persona."
+      },
+      "screeningQuestions": {
+        "title": "Preguntas para postulantes",
+        "tip": "Preguntá por una situación concreta relacionada con el trabajo.",
+        "example": "¿Cómo organizarías las entregas si llegan dos pedidos urgentes al mismo tiempo?"
+      },
+      "inclusion": {
+        "title": "Inclusión y accesibilidad",
+        "tip": "Indicá qué puede ofrecer la organización durante la selección.",
+        "example": "Entrevista por videollamada o en un espacio con acceso sin escalones."
+      },
+      "contact": {
+        "title": "Contacto",
+        "tip": "La persona responsable de la búsqueda debe poder abrir el enlace de confirmación que llegará por correo y atender consultas por teléfono.",
+        "example": "Un correo de selección que revises todos los días y un teléfono con código de área."
+      }
+    }
+  },
+  "footer": {
+    "services": "Servicios de empleo",
+    "municipalSite": "Municipalidad de Tres de Febrero, sitio oficial",
+    "municipality": "Municipalidad de Tres de Febrero",
+    "channels": "Canales de empleo",
+    "whatsapp": "WhatsApp de la Oficina de Empleo",
+    "email": "Enviar correo a la Oficina de Empleo",
+    "location": "Ubicación de la Oficina de Empleo",
+    "mapAlt": "Plano de Caseros. La Oficina de Empleo está sobre Juan Bautista Alberdi, al norte de la estación Caseros.",
+    "office": "Oficina de Empleo",
+    "address": "Juan Bautista Alberdi 4840, tercer piso",
+    "town": "Caseros, Tres de Febrero",
+    "hours": "Lunes a viernes de 9:30 a 13:30.",
+    "directions": "Cómo llegar",
+    "hostedBy": "Portal de empleo alojado por Vaca Inteligente",
+    "admin": "Administración",
+    "links": {
+      "jobs": "Buscar trabajo",
+      "alerts": "Alertas de empleo",
+      "assistant": "Asistente de empleo"
+    }
+  },
+  "cvWorkbook": {
+    "heading": "Qué incluir en tu CV",
+    "intro": "Abrí un documento en blanco y armá estas cuatro partes. Elegí la experiencia más útil para la persona que va a leer tu postulación.",
+    "examples": "Cuatro ejemplos para descargar",
+    "examplesHint": "Son CV ficticios para practicar. Abrí el modelo que más se parezca al trabajo que buscás y fijate qué tareas destaca.",
+    "download": "Descargar PDF",
+    "downloadExample": "Descargar CV de {name}, {role} (PDF)",
+    "sections": {
+      "search": {
+        "title": "Elegí el puesto y presentate",
+        "text": "Leé el aviso y subrayá dos tareas que ya sepas hacer. Debajo de tu nombre, escribí el puesto que buscás y dos líneas que expliquen por qué podrías hacerlo. Sumá tu localidad, un teléfono y un correo que revises.",
+        "example": "Ayudante de cocina. Preparé viandas para un comedor barrial y tengo práctica en el lavado, corte y porcionado de verduras."
+      },
+      "offer": {
+        "title": "Describí tus experiencias con acciones",
+        "text": "Empezá por la más reciente. Para cada experiencia, anotá el rol, el lugar y el período. Después escribí dos o tres tareas. También cuentan las changas, los trabajos familiares, las prácticas y el voluntariado.",
+        "example": "En lugar de «hacía de todo en el almacén», probá con «recibía los pedidos, comparaba la mercadería con el remito y acomodaba los productos por fecha de vencimiento»."
+      },
+      "skill": {
+        "title": "Sumá estudios, cursos y herramientas",
+        "text": "Indicá qué estudiaste, en qué institución y si completaste la formación, sigue en curso o la interrumpiste. Elegí conocimientos que sirvan para el aviso y contá dónde los usaste.",
+        "example": "Si buscás tu primer empleo, podés escribir «usé una planilla para registrar ventas en la feria de la escuela» y explicar esa tarea en la entrevista."
+      },
+      "cv": {
+        "title": "Revisá tu CV y guardalo en PDF",
+        "text": "Usá títulos claros y una letra que puedas leer desde el celular. Si recién empezás, una página suele alcanzar. Revisá los datos de contacto y abrí el PDF antes de enviarlo para comprobar que se vean todas las secciones.",
+        "example": "Usá un nombre fácil de reconocer, como Carla_Apellido_CV.pdf. Para postularte en este portal, el archivo puede pesar hasta 4 MB."
+      }
+    }
   }
 }

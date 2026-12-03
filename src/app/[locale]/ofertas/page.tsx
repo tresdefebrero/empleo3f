@@ -2,13 +2,20 @@ import { PageContainer } from "@/components/ui/PageContainer";
 import {
   PublicBreadcrumbs,
   PageSchema,
-  offersCrumb,
+  offersBreadcrumb,
 } from "@/components/PublicBreadcrumbs";
-import { sectionMetadata } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/localized-metadata";
 import { JobDirectory } from "@/components/JobDirectory";
-export const metadata = sectionMetadata("/ofertas");
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return sectionMetadata("/ofertas", (await params).locale);
+}
 export const dynamic = "force-dynamic";
-export default function Page() {
+export default async function Page() {
+  const offersCrumb = await offersBreadcrumb();
   return (
     <main>
       <PageContainer>
@@ -19,7 +26,7 @@ export default function Page() {
         name={offersCrumb.name}
         type="CollectionPage"
       />
-      <h1 className="sr-only">Ofertas de empleo</h1>
+      <h1 className="sr-only">{offersCrumb.name}</h1>
       <JobDirectory />
     </main>
   );

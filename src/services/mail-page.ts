@@ -1,14 +1,9 @@
 import { db } from "../lib/db";
 import { confirm, unsubscribe } from "./subscriptions";
 
-export const mailActions = {
-  confirmar: "Confirmar mi suscripción",
-  baja: "Cancelar mi suscripción",
-} as const;
-
 export function mailPage(
   request: Request,
-  action: keyof typeof mailActions,
+  action: "confirmar" | "baja",
   submit = false,
 ) {
   const token = new URL(request.url).searchParams.get("token") ?? "";

@@ -1,7 +1,8 @@
 "use client";
+import { useTranslations } from "next-intl";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { Job } from "@/lib/job-model";
 import { PageContainer } from "@/components/ui/PageContainer";
@@ -9,6 +10,7 @@ import { PageContainer } from "@/components/ui/PageContainer";
 type Props = { id: string; title: string; status: Job["status"] };
 
 export function CompactOfferHeader({ id, title, status }: Props) {
+  const t = useTranslations("offer");
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const hero = document.getElementById("cabecera-oferta");
@@ -27,19 +29,17 @@ export function CompactOfferHeader({ id, title, status }: Props) {
   if (!visible) return null;
   return (
     <nav
-      aria-label="Acciones de la oferta"
+      aria-label={t("actions")}
       className="fixed inset-x-0 top-0 z-40 h-14 border-b border-line bg-white text-navy shadow-sm motion-safe:animate-portal-enter print:hidden"
     >
-      <PageContainer
-        className="flex h-full min-w-0 items-center gap-2 sm:gap-3"
-      >
+      <PageContainer className="flex h-full min-w-0 items-center gap-2 sm:gap-3">
         <Link
           href="/#ofertas"
-          aria-label="Volver a las ofertas"
+          aria-label={t("backToOffers")}
           className="-ml-1 inline-flex h-11 shrink-0 items-center justify-center gap-1 rounded px-2 text-sm font-semibold hover:bg-mint focus-visible:outline-2"
         >
           <ArrowLeft size={18} aria-hidden />
-          <span className="hidden sm:inline">Volver</span>
+          <span className="hidden sm:inline">{t("back")}</span>
         </Link>
         <span
           className="min-w-0 grow truncate border-l border-line pl-2 text-sm font-semibold sm:pl-4 sm:text-base"
@@ -50,14 +50,14 @@ export function CompactOfferHeader({ id, title, status }: Props) {
         {status === "open" ? (
           <Link
             href={"/ofertas/" + encodeURIComponent(id) + "/postular"}
-            aria-label={"Postularme a " + title}
+            aria-label={t("applyFor", { title })}
             className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-navy px-3.5 text-sm font-semibold text-white hover:bg-blue sm:px-5"
           >
-            Postularme
+            {t("apply")}
           </Link>
         ) : (
           <span className="shrink-0 rounded-full bg-paper px-2.5 py-1.5 text-xs font-semibold text-navy sm:text-sm">
-            {status === "closed" ? "Cerrada" : "Vigencia a confirmar"}
+            {t(status === "closed" ? "closedShort" : "unverified")}
           </span>
         )}
       </PageContainer>

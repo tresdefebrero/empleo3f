@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
 
 import { ArrowUpRight, Copy } from "lucide-react";
@@ -12,16 +13,17 @@ type CopyDetail = {
   notify: (message: string) => void;
 };
 function CopyField({ label, value, notify }: CopyDetail) {
+  const t = useTranslations("assistant");
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      notify("Texto copiado al portapapeles.");
+      notify(t("copied"));
     } catch {
       input.current?.focus();
       input.current?.select();
-      notify("Seleccionamos el texto. Usá la opción Copiar de tu dispositivo.");
+      notify(t("manualCopy"));
     }
   }
   return (
@@ -45,12 +47,12 @@ function CopyField({ label, value, notify }: CopyDetail) {
         <Button
           variant="custom"
           type="button"
-          aria-label={"Copiar " + label}
+          aria-label={t("copy") + label}
           onClick={copy}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-r-md border-l border-line px-2.5 text-xs font-semibold text-blue hover:bg-paper"
         >
           <Copy size={14} aria-hidden />
-          Copiar
+          {t("copy")}
         </Button>
       </div>
     </div>
@@ -64,10 +66,11 @@ export function AssistantAnswer({
   answer: Answer;
   notify: (message: string) => void;
 }) {
+  const t = useTranslations("assistant");
   return (
     <div className="w-fit min-w-0 max-w-[95%] justify-self-start rounded-xl rounded-bl-sm bg-mint px-3.5 py-2.5 text-ink">
       <p className="leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
-        <span className="sr-only">Respuesta del asistente. </span>
+        <span className="sr-only">{t("answerAnnouncement")} </span>
         {answer.text}
       </p>
       {answer.links.length > 0 && (

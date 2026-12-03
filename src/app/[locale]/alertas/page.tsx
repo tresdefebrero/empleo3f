@@ -1,15 +1,20 @@
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
-import { sectionMetadata } from "@/lib/seo";
+import { sectionCopy, sectionMetadata } from "@/lib/localized-metadata";
 import { PageContainer } from "@/components/ui/PageContainer";
 import Subscribe from "@/components/Subscribe";
-export const metadata = sectionMetadata("/alertas");
-export default function Page() {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  return sectionMetadata("/alertas", (await params).locale);
+}
+export default async function Page() {
+  const { title } = await sectionCopy("/alertas");
   return (
     <PageContainer as="main" className="min-h-[65vh] py-6 sm:py-10">
-      <PublicBreadcrumbs
-        items={[{ name: "Alertas de empleo", path: "/alertas" }]}
-      />
-      <PageSchema path="/alertas" name="Alertas de empleo" />
+      <PublicBreadcrumbs items={[{ name: title, path: "/alertas" }]} />
+      <PageSchema path="/alertas" name={title} />
       <Subscribe />
     </PageContainer>
   );

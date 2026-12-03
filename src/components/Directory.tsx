@@ -30,10 +30,6 @@ const chip =
   "rounded-full border border-transparent bg-aqua px-[0.85rem] py-[0.32rem] text-[0.76rem] leading-[1.45] font-semibold text-[#123f5a] transition-colors duration-150 hover:bg-[#92cde5] aria-pressed:bg-[#215674] aria-pressed:text-white";
 const tabStyle =
   "border-b-4 border-transparent px-[0.05rem] pt-[0.98rem] pb-[0.74rem] text-[clamp(0.91rem,1.4vw,1.02rem)] leading-[1.35] font-[550] text-[#496172] aria-selected:border-aqua aria-selected:font-bold aria-selected:text-navy max-[500px]:pt-[0.8rem]";
-const action =
-  "bg-navy font-[650] tracking-[0.045em] text-white uppercase no-underline hover:bg-[#0f527f]";
-const secondaryAction =
-  "items-center justify-center gap-2 self-start rounded-[3px] border border-navy bg-white px-[1.1rem] py-2 text-[0.84rem] font-[650] text-navy";
 const pageSize = 12;
 function searchLocations(job: CardJob) {
   const places = job.location ? [job.location] : [];
@@ -124,9 +120,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
       className="scroll-mt-4 bg-paper text-[#101a21] [&_:is(button,input,a):focus-visible]:outline-3 [&_:is(button,input,a):focus-visible]:outline-[#1278ae] [&_:is(button,input,a):focus-visible]:outline-offset-2"
     >
       <div className="bg-mint">
-        <PageContainer
-          className="pt-[clamp(1.5rem,3.2vw,2.7rem)] pb-[1.7rem] max-[500px]:pt-[1.45rem] max-[500px]:pb-[1.2rem]"
-        >
+        <PageContainer className="pt-[clamp(1.5rem,3.2vw,2.7rem)] pb-[1.7rem] max-[500px]:pt-[1.45rem] max-[500px]:pb-[1.2rem]">
           <form
             className="w-full"
             role="search"
@@ -137,9 +131,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             }}
           >
             <h2 className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy">
-              <label htmlFor="jobdir-search">
-                ¿Qué trabajo estás buscando?
-              </label>
+              <label htmlFor="jobdir-search">{t("searchPrompt")}</label>
             </h2>
             <div className="flex min-w-0 items-stretch rounded-md border border-[#96a8b1] bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
               <div className="relative w-[9.75rem] shrink-0 border-r border-line sm:w-[min(30%,17rem)]">
@@ -151,45 +143,43 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
                 <SelectInput
                   id="jobdir-location"
                   name="location"
-                  label="Localidad"
+                  label={t("locationLabel")}
                   variant="search"
                   autocomplete
-                  options={["En todas partes", ...places]}
-                  placeholder="En todas partes"
-                  value={location || "En todas partes"}
+                  options={[{ value: "", label: t("anywhere") }, ...places]}
+                  placeholder={t("anywhere")}
+                  value={location}
                   onChange={(value) => {
-                    setLocation(value === "En todas partes" ? "" : value);
+                    setLocation(value);
                     setLimit(pageSize);
                   }}
                 />
               </div>
               <div className="relative flex min-w-0 flex-1">
-                <SearchInput variant="custom"
+                <SearchInput
+                  variant="custom"
                   className="min-w-0 flex-1 border-0 bg-transparent py-2 pr-9 pl-2 text-sm text-ink placeholder:text-[#526575] sm:pl-4 sm:text-base [&::-webkit-search-cancel-button]:hidden"
                   id="jobdir-search"
-                  clearLabel="Limpiar búsqueda de ofertas"
+                  clearLabel={t("clearSearch")}
                   search={search}
-                  placeholder="Puesto o palabra clave"
+                  placeholder={t("searchPlaceholder")}
                 />
               </div>
               <Button
-                variant="custom"
-                className={
-                  action +
-                  " inline-flex min-w-11 shrink-0 items-center justify-center gap-2 rounded-r-[5px] px-3 text-sm sm:px-7"
-                }
+                variant="filled"
+                className="min-w-11 shrink-0 rounded-l-none px-3! font-[650] tracking-[0.045em] uppercase sm:px-7!"
                 type="submit"
-                aria-label="Buscar"
+                aria-label={t("searchButton")}
               >
                 <Search size={18} aria-hidden />
-                <span className="hidden sm:inline">Buscar</span>
+                <span className="hidden sm:inline">{t("searchButton")}</span>
               </Button>
             </div>
           </form>
           <div
             className="mt-4 flex flex-wrap gap-[0.47rem] max-[500px]:gap-[0.38rem]"
             role="group"
-            aria-label="Filtrar por sector"
+            aria-label={t("filterBySector")}
           >
             <Button
               variant="custom"
@@ -198,7 +188,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
               aria-pressed={!area}
               onClick={() => chooseArea("")}
             >
-              Todos
+              {t("allSectors")}
             </Button>
             {allSectors.map((s) => (
               <Button
@@ -219,7 +209,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
         <PageContainer
           className="flex gap-[clamp(1.2rem,3.5vw,3.25rem)]"
           role="tablist"
-          aria-label="Vista de ofertas"
+          aria-label={t("viewLabel")}
         >
           <Button
             variant="custom"
@@ -234,7 +224,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             onKeyDown={tabKey}
             onClick={() => switchMode("all")}
           >
-            Todas las ofertas
+            {t("allOffers")}
           </Button>
           <Button
             variant="custom"
@@ -249,7 +239,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             onKeyDown={tabKey}
             onClick={() => switchMode("grouped")}
           >
-            Por sector
+            {t("groupBySector")}
           </Button>
         </PageContainer>
       </div>
@@ -263,24 +253,23 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
           <p className="font-semibold text-navy" aria-live="polite">
-            {available}{" "}
-            {available === 1 ? "empleo disponible" : "empleos disponibles"}
+            {t("availableCount", { count: available })}
             {matches.length > available && (
               <span className="ml-2 text-sm font-normal">
-                · {matches.length - available} por confirmar
+                {t("unverifiedCount", { count: matches.length - available })}
               </span>
             )}
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <SelectInput
               id="jobdir-order"
-              label="Ordenar por"
+              label={t("order")}
               variant="toolbar"
               value={order}
               options={[
-                { value: "reference", label: "Mayor referencia" },
-                { value: "title", label: "Puesto (A–Z)" },
-                { value: "location", label: "Localidad (A–Z)" },
+                { value: "reference", label: t("largestReference") },
+                { value: "title", label: t("titleSort") },
+                { value: "location", label: t("locationSort") },
               ]}
               onChange={(next) => {
                 setOrder(next);
@@ -289,13 +278,13 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             />
             <div
               role="group"
-              aria-label="Presentación de resultados"
+              aria-label={t("layoutLabel")}
               className="inline-flex overflow-hidden rounded border border-line"
             >
               {(
                 [
-                  { key: "grid", label: "Grilla", icon: LayoutGrid },
-                  { key: "list", label: "Lista", icon: List },
+                  { key: "grid", label: t("grid"), icon: LayoutGrid },
+                  { key: "list", label: t("list"), icon: List },
                 ] as const
               ).map(({ key, label, icon: Icon }) => (
                 <Button
@@ -353,8 +342,8 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
           <div className="py-4">
             <p className="mb-[0.7rem]">{t("empty")}</p>
             <Button
-              variant="custom"
-              className={secondaryAction + " inline-flex"}
+              variant="secondary"
+              type="button"
               onClick={() => {
                 search.flush("");
                 setLocation("");
@@ -367,8 +356,9 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
         )}
         {matches.length > limit && (
           <Button
-            variant="custom"
-            className={secondaryAction + " mx-auto mt-[1.6rem] flex"}
+            variant="secondary"
+            type="button"
+            className="mx-auto mt-[1.6rem] flex"
             onClick={() => setLimit((n) => n + pageSize)}
           >
             {t("more")} <ArrowDown size={17} aria-hidden />
