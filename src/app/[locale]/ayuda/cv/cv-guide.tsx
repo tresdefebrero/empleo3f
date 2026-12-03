@@ -1,48 +1,145 @@
 "use client";
-import { useRef, useState } from "react";
-import { Copy, ExternalLink } from "lucide-react";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  ExternalLink,
+  Pencil,
+} from "lucide-react";
 import {
   control,
-  focus,
   label,
   link,
   primary,
+  secondary,
 } from "@/components/municipal-styles";
 import { cvPrompt, type CvGoal } from "@/lib/cv-guidance";
 
 const goals = [
-  ["crear", "Armar mi primer CV"],
-  ["adaptar", "Adaptar un CV al puesto"],
-  ["revisar", "Revisar un CV existente"],
+  [
+    "crear",
+    "Armar mi primer CV",
+    "Podés empezar con lo que hiciste en la escuela, por tu cuenta o en tu barrio.",
+  ],
+  [
+    "adaptar",
+    "Adaptar un CV al puesto",
+    "Usá el nombre del puesto del aviso para destacar las tareas que tengan relación.",
+  ],
+  [
+    "revisar",
+    "Revisar un CV existente",
+    "Podés pedir mejoras en el orden o la redacción de las experiencias que ya incluiste.",
+  ],
 ] as const;
-const examples = [
-  [
-    "Atención al público",
-    "Atendí consultas por WhatsApp y en el mostrador, cobré con tarjeta y cerré la caja al final del turno.",
-  ],
-  [
-    "Depósito y logística",
-    "Preparé pedidos con la lista de productos, controlé las cantidades y avisé cuando faltaba mercadería.",
-  ],
-  [
-    "Primer empleo",
-    "Organicé con dos compañeros una feria escolar. Registré los pedidos en una planilla y entregué los productos vendidos.",
-  ],
-];
-const assistants = [
+const background = [
+  {
+    key: "experience",
+    title: "Experiencias y tareas",
+    example:
+      "En el almacén familiar armé pedidos y anoté las entregas en una planilla.",
+    hint: "Pensá en una tarea concreta y cómo la hacías. También cuentan changas, proyectos y voluntariados.",
+  },
+  {
+    key: "studies",
+    title: "Estudios y cursos",
+    example:
+      "Secundario completo. Estoy cursando electricidad domiciliaria en un centro de formación profesional.",
+    hint: "Indicá el nombre de la formación y si está completa, en curso o interrumpida.",
+  },
+  {
+    key: "interests",
+    title: "Intereses y hobbies",
+    example: "Arreglo bicicletas y aprendí a cambiar frenos y ajustar cadenas.",
+    hint: "Elegí un interés que muestre una habilidad relacionada con el puesto.",
+  },
+] as const;
+const providers = [
   ["ChatGPT", "https://chatgpt.com/"],
   ["Claude", "https://claude.ai/"],
   ["Gemini", "https://gemini.google.com/"],
+] as const;
+const headings = [
+  "Elegí tu objetivo y el puesto",
+  "Contá algo de tu trayectoria",
+  "Tu instrucción está lista",
 ];
+
+function FieldRow({
+  children,
+  id,
+  hint,
+  example,
+  active,
+  onActive,
+  row,
+}: {
+  children: ReactNode;
+  id: string;
+  hint: string;
+  example: string;
+  active: string;
+  onActive: (id: string) => void;
+  row: number;
+}) {
+  return (
+    <div className="min-w-0 md:contents">
+      <div
+        className={
+          "min-w-0 md:col-start-1 " +
+          ["md:row-start-1", "md:row-start-2", "md:row-start-3"][row]
+        }
+        onFocusCapture={() => onActive(id)}
+      >
+        {children}
+      </div>
+      <aside
+        id={id}
+        hidden={active !== id}
+        className="mt-2 md:mt-0 md:col-start-2 md:row-start-1 md:row-span-2 self-start rounded-lg border-l-4 border-aqua bg-mint/60 px-4 py-3 text-sm leading-relaxed text-navy"
+      >
+        <p>{hint}</p>
+        <p className="mt-2">
+          <strong>Ejemplo.</strong> {example}
+        </p>
+      </aside>
+    </div>
+  );
+}
+
 export function CvGuide({ initialJob }: { initialJob: string }) {
-  const [goal, setGoal] = useState<CvGoal>("crear");
-  const [job, setJob] = useState(initialJob);
-  const [experience, setExperience] = useState("");
-  const [studies, setStudies] = useState("");
-  const [interests, setInterests] = useState("");
-  const [notice, setNotice] = useState("");
-  const output = useRef<HTMLTextAreaElement>(null);
-  const prompt = cvPrompt(goal, job, experience, studies, interests);
+  const [step, setStep] = useState(0),
+    [active, setActive] = useState("cv-ayuda-objetivo"),
+    [goal, setGoal] = useState<CvGoal>("crear"),
+    [job, setJob] = useState(initialJob);
+  const [profile, setProfile] = useState({
+      experience: "",
+      studies: "",
+      interests: "",
+    }),
+    [notice, setNotice] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null),
+    output = useRef<HTMLTextAreaElement>(null),
+    navigated = useRef(false);
+  const prompt = cvPrompt(
+    goal,
+    job,
+    profile.experience,
+    profile.studies,
+    profile.interests,
+  );
+  function move(next: number) {
+    navigated.current = true;
+    setNotice("");
+    setActive(next === 0 ? "cv-ayuda-objetivo" : "ayuda-cv-experience");
+    setStep(next);
+  }
+  useEffect(() => {
+    if (navigated.current) heading.current?.focus();
+  }, [step]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(prompt);
@@ -58,204 +155,235 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
     }
   }
   return (
-    <div className="space-y-10 sm:space-y-14">
-      <section
-        id="contenido-cv"
-        aria-labelledby="contenido-cv-title"
-        className="scroll-mt-6"
-      >
-        <h2
-          id="contenido-cv-title"
-          className="mb-3 text-2xl font-semibold tracking-tight sm:text-3xl"
-        >
-          Qué incluir en tu CV
-        </h2>
-        <p className="max-w-prose leading-relaxed">
-          Leé las tareas del aviso y elegí dos o tres experiencias que se
-          relacionen con el puesto. También cuentan los trabajos por tu cuenta,
-          las prácticas y las actividades en tu barrio o en la escuela.
-        </p>
-        <ol className="my-6 max-w-3xl list-decimal space-y-4 pl-6 leading-relaxed marker:font-bold marker:text-blue">
-          <li>
-            <strong>Presentate.</strong> Escribí tu nombre, localidad, teléfono
-            y correo en tu CV final. Sumá dos líneas sobre el puesto que buscás
-            y qué sabés hacer.
-          </li>
-          <li>
-            <strong>Contá qué hiciste.</strong> Para cada experiencia, indicá el
-            lugar, las fechas y tus tareas. Empezá por la más reciente y usá
-            ejemplos que puedas explicar en una entrevista.
-          </li>
-          <li>
-            <strong>Agregá estudios y herramientas.</strong> Incluí el curso o
-            la carrera, la institución y si los estudios están en curso,
-            completos o interrumpidos.
-          </li>
-          <li>
-            <strong>Revisá el archivo.</strong> Comprobá que el teléfono y el
-            correo sean correctos, exportá el CV como PDF y abrilo desde tu
-            celular. El portal acepta archivos de hasta 4 MB.
-          </li>
-        </ol>
-        <details
-          className={
-            "mb-6 max-w-3xl rounded-lg border border-line bg-white px-4 " +
-            focus
-          }
-        >
-          <summary className="cursor-pointer py-3 font-semibold">
-            Ver ejemplos de cómo describir una experiencia
-          </summary>
-          <dl className="space-y-3 pb-4">
-            {examples.map(([name, text]) => (
-              <div key={name}>
-                <dt className="font-semibold">{name}</dt>
-                <dd className="mt-1 leading-relaxed">“{text}”</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      </section>
-      <section
-        id="generador-cv"
-        aria-labelledby="generador-cv-title"
-        className="scroll-mt-6 rounded-xl border border-line bg-white p-4 sm:p-7 lg:p-9"
-      >
+    <section
+      id="generador-cv"
+      aria-labelledby="generador-cv-title"
+      className="scroll-mt-6 overflow-hidden rounded-xl border border-line bg-white text-navy"
+    >
+      <header className="bg-mint p-5 sm:p-7">
         <h2
           id="generador-cv-title"
           className="text-2xl font-semibold tracking-tight sm:text-3xl"
         >
-          Prepará una instrucción para un asistente de IA
+          ¿Una ayuda para armar tu CV con IA?
         </h2>
-        <p className="my-3 max-w-prose leading-relaxed">
-          Elegí qué querés hacer y completá sólo lo que quieras compartir. La
-          instrucción se arma en este navegador. Omití DNI, domicilio, teléfono
-          y correo. Vos decidís si copiás el texto y dónde pegarlo.
+        <p className="mt-2 max-w-prose leading-relaxed">
+          En dos pasos podés preparar una instrucción para copiar y pegar en el
+          asistente que elijas.
         </p>
-        <div className="my-5 max-w-3xl border-l-4 border-aqua pl-4">
-          <h3 className="font-semibold">Ejemplos de qué pedirle a la IA</h3>
-          <p className="mt-2 leading-relaxed">
-            “Quiero postularme como auxiliar de depósito. Preparé pedidos en un
-            almacén familiar y usé una planilla para controlar el stock. ¿Cómo
-            resumo esas tareas en dos frases para mi CV?”
-          </p>
-          <p className="mt-2 leading-relaxed">
-            “Busco mi primer empleo en un taller. Terminé la secundaria y
-            arreglo bicicletas en mi tiempo libre. Haceme tres preguntas para
-            escribir mi presentación sin atribuirme experiencia profesional.”
-          </p>
-        </div>
-        <div
-          onChange={() => setNotice("")}
-          className="grid gap-6 lg:grid-cols-2"
+      </header>
+      <div className="p-4 sm:p-7">
+        <ol
+          aria-label="Avance del generador"
+          className="mb-6 flex flex-wrap gap-x-4 gap-y-2 border-b border-line pb-4 text-xs sm:text-sm"
         >
-          <div className="grid content-start gap-4">
-            <label className={label}>
-              ¿Qué necesitás?
-              <select
-                className={control}
-                value={goal}
-                onChange={(e) => setGoal(e.target.value as CvGoal)}
+          {["Objetivo", "Trayectoria", "Resultado"].map((name, i) => (
+            <li
+              key={name}
+              aria-current={i === step ? "step" : undefined}
+              className={
+                "flex items-center gap-1.5 " +
+                (i === step ? "font-bold" : "text-slate-600")
+              }
+            >
+              <span
+                aria-hidden
+                className={
+                  "grid size-6 place-items-center rounded-full " +
+                  (i === step ? "bg-navy text-white" : "bg-mint text-navy")
+                }
               >
-                {goals.map(([id, title]) => (
-                  <option key={id} value={id}>
-                    {title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={label}>
-              Puesto de interés (opcional)
-              <input
-                className={control}
-                value={job}
-                maxLength={180}
-                placeholder="Ej. Auxiliar de depósito"
-                onChange={(e) => setJob(e.target.value)}
-              />
-            </label>
-            <label className={label}>
-              Experiencias y tareas (opcional)
-              <textarea
-                className={control}
-                rows={2}
-                maxLength={2500}
-                value={experience}
-                placeholder="Ej. Preparé pedidos y controlé el stock."
-                onChange={(e) => setExperience(e.target.value)}
-              />
-            </label>
-            <label className={label}>
-              Estudios y cursos (opcional)
-              <textarea
-                className={control}
-                rows={2}
-                maxLength={2500}
-                value={studies}
-                placeholder="Ej. Secundario completo y curso de Excel en curso."
-                onChange={(e) => setStudies(e.target.value)}
-              />
-            </label>
-            <label className={label}>
-              Intereses y hobbies (opcional)
-              <textarea
-                className={control}
-                rows={2}
-                maxLength={2500}
-                value={interests}
-                placeholder="Ej. Arreglo bicicletas y me interesa trabajar en un taller."
-                onChange={(e) => setInterests(e.target.value)}
-              />
-            </label>
-          </div>
-          <div className="min-w-0 rounded-lg bg-mint p-4 sm:p-5">
+                {i < step ? <Check size={14} /> : i === 2 ? "✓" : i + 1}
+              </span>
+              {name}
+            </li>
+          ))}
+        </ol>
+        <h3
+          tabIndex={-1}
+          ref={heading}
+          className="mb-4 scroll-mt-5 text-xl font-semibold sm:text-2xl"
+        >
+          <span className="sr-only">
+            {step < 2 ? "Paso " + (step + 1) + " de 2. " : "Resultado. "}
+          </span>
+          {headings[step]}
+        </h3>
+        {step < 2 ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              move(step + 1);
+            }}
+          >
+            <p className="mb-5 max-w-prose text-sm leading-relaxed text-slate-700">
+              La instrucción se arma en este navegador. Omití DNI, domicilio,
+              teléfono y correo. Vos decidís qué copiar y con quién compartirlo.
+            </p>
+            <div className="grid gap-y-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-x-7">
+              {step === 0 ? (
+                <>
+                  <FieldRow
+                    active={active}
+                    onActive={setActive}
+                    row={0}
+                    id="cv-ayuda-objetivo"
+                    hint={goals.find((g) => g[0] === goal)![2]}
+                    example={
+                      goal === "crear"
+                        ? "Ayudame a describir mi primer proyecto."
+                        : goal === "adaptar"
+                          ? "¿Qué tareas de mi experiencia puedo destacar para este puesto?"
+                          : "¿Qué parte de mi CV podría explicar mejor?"
+                    }
+                  >
+                    <fieldset aria-describedby="cv-ayuda-objetivo">
+                      <legend className={label}>¿Qué querés hacer?</legend>
+                      <div className="mt-2 grid gap-1">
+                        {goals.map(([key, text]) => (
+                          <label
+                            key={key}
+                            className="flex min-h-10 cursor-pointer items-center gap-2.5"
+                          >
+                            <input
+                              type="radio"
+                              name="objetivo-cv"
+                              checked={goal === key}
+                              onChange={() => setGoal(key)}
+                              className="size-4 accent-navy"
+                            />
+                            {text}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  </FieldRow>
+                  <FieldRow
+                    active={active}
+                    onActive={setActive}
+                    row={1}
+                    id="cv-ayuda-puesto"
+                    hint="Podés poner un puesto del portal o el tipo de trabajo que buscás. Si todavía no lo sabés, dejalo vacío."
+                    example="Auxiliar de depósito."
+                  >
+                    <label className={label} htmlFor="cv-puesto">
+                      Puesto que te interesa (opcional)
+                    </label>
+                    <input
+                      id="cv-puesto"
+                      aria-describedby="cv-ayuda-puesto"
+                      className={control + " mt-2 w-full"}
+                      maxLength={180}
+                      value={job}
+                      onChange={(e) => setJob(e.target.value)}
+                    />
+                  </FieldRow>
+                </>
+              ) : (
+                background.map((f, index) => (
+                  <FieldRow
+                    active={active}
+                    onActive={setActive}
+                    row={index}
+                    key={f.key}
+                    id={"ayuda-cv-" + f.key}
+                    hint={f.hint}
+                    example={f.example}
+                  >
+                    <label htmlFor={"cv-" + f.key} className={label}>
+                      {f.title} (opcional)
+                    </label>
+                    <textarea
+                      id={"cv-" + f.key}
+                      className={control + " mt-2 w-full"}
+                      aria-describedby={"ayuda-cv-" + f.key}
+                      rows={3}
+                      maxLength={2500}
+                      value={profile[f.key]}
+                      onChange={(e) =>
+                        setProfile({ ...profile, [f.key]: e.target.value })
+                      }
+                    />
+                  </FieldRow>
+                ))
+              )}
+            </div>
+            <div className="mt-5 flex flex-wrap justify-end gap-3">
+              {step === 1 && (
+                <button
+                  type="button"
+                  className={secondary + " mr-auto"}
+                  onClick={() => move(0)}
+                >
+                  <ArrowLeft size={16} aria-hidden />
+                  Atrás
+                </button>
+              )}
+              <button type="submit" className={primary}>
+                {step === 0 ? "Continuar" : "Generar instrucción"}
+                <ArrowRight size={16} aria-hidden />
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
             <label className={label} htmlFor="cv-instruccion">
-              Tu instrucción
+              Instrucción para copiar
             </label>
             <textarea
               id="cv-instruccion"
               ref={output}
-              className={
-                control +
-                " mt-2 resize-y border border-line bg-white leading-relaxed"
-              }
               readOnly
-              rows={13}
+              rows={10}
+              className={
+                control + " mt-2 w-full resize-y bg-paper leading-relaxed"
+              }
               value={prompt}
             />
-            <button type="button" className={primary + " mt-4"} onClick={copy}>
-              <Copy size={17} aria-hidden />
-              Copiar instrucción
-            </button>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button type="button" className={primary} onClick={copy}>
+                <Copy size={16} aria-hidden />
+                Copiar instrucción
+              </button>
+              <button
+                type="button"
+                className={secondary}
+                onClick={() => move(1)}
+              >
+                <Pencil size={16} aria-hidden />
+                Editar respuestas
+              </button>
+            </div>
             <p role="status" className="mt-2 text-sm empty:hidden">
               {notice}
             </p>
-            <p className="mt-5 text-sm">
-              Abrí un asistente y pegá la instrucción en un chat nuevo. Los tres
-              ofrecen acceso gratuito con límites de uso.
-            </p>
-            <div className="mt-1 flex flex-wrap gap-x-5">
-              {assistants.map(([name, url]) => (
-                <a
-                  key={name}
-                  className={link + " inline-flex min-h-11 items-center gap-1"}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {name}
-                  <ExternalLink size={14} aria-hidden />
-                  <span className="sr-only"> (abre en otra pestaña)</span>
-                </a>
-              ))}
+            <div className="mt-6 border-t border-line pt-4">
+              <p className="max-w-prose text-sm leading-relaxed">
+                Abrí un chat nuevo y pegá tu instrucción. Antes de usar la
+                respuesta en tu CV, comprobá que las tareas, fechas y estudios
+                sean correctos.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-x-5">
+                {providers.map(([name, href]) => (
+                  <a
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={
+                      link + " inline-flex min-h-11 items-center gap-1"
+                    }
+                  >
+                    {name}
+                    <ExternalLink aria-hidden size={14} />
+                    <span className="sr-only"> (abre en otra pestaña)</span>
+                  </a>
+                ))}
+              </div>
             </div>
-            <p className="mt-1 text-sm">
-              Revisá que cada frase de la respuesta describa algo que realmente
-              hiciste antes de sumarla a tu CV.
-            </p>
-          </div>
-        </div>
-      </section>
-    </div>
+          </>
+        )}
+      </div>
+    </section>
   );
 }

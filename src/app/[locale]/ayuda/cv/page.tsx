@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { titleFromQuery } from "@/lib/cv-guidance";
 import { sectionMetadata } from "@/lib/seo";
 import { HelpArt } from "../HelpArt";
+import { CvWorkbook } from "./CvWorkbook";
 import { CvGuide } from "./cv-guide";
 
 export const metadata = sectionMetadata("/ayuda/cv");
@@ -44,7 +45,7 @@ export default async function CvPage({
                   focus
                 }
               >
-                Ir al generador de instrucciones{" "}
+                Armar mi CV con ayuda de IA{" "}
                 <ArrowDown size={16} aria-hidden />
               </a>
             </div>
@@ -58,6 +59,7 @@ export default async function CvPage({
         </div>
       </header>
       <div className={pageWidth + " py-8 sm:py-12"}>
+        <CvWorkbook />
         <CvGuide key={job} initialJob={job} />
         <Link
           className={link + " mt-8 inline-flex min-h-11 items-center gap-2"}

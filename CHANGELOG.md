@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.12.0 · 2026-12-03
+
+- La guía de CV incorpora cuatro modelos descargables, ejemplos de redacción y un generador de instrucciones para IA en dos pasos con ayuda por campo.
+
 ## 0.11.0 · 2026-12-03
 
 - Mi perfil reúne las sesiones abiertas de la cuenta y las credenciales de integración con creación, vencimiento, último uso y revocación.

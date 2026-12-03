@@ -85,3 +85,7 @@ En **Integraciones MCP**, asignale un nombre a cada cliente y elegí **Crear cre
 ## Base de conocimiento
 
 Entrá en **Base de conocimiento** desde el menú del panel. Buscá por tarea o módulo y abrí la guía correspondiente. La ayuda del panel toma los pasos de la misma biblioteca que consulta el MCP. Podés volver a ella desde otra pantalla con el botón flotante de ayuda.
+
+## Guía práctica para armar un CV
+
+En Ayuda → Cómo armar tu CV, los cuatro modelos descargables muestran cómo ordenar la experiencia para distintos puestos. Debajo, el generador de dos pasos ofrece ideas para completar cada campo. Al terminar, la persona puede copiar la instrucción, abrir el asistente que prefiera en otra pestaña o volver a editar sus respuestas. Si llegó desde una oferta, el puesto ya figura en el generador.
