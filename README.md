@@ -30,6 +30,7 @@ La [Guía de Trámites de Tres de Febrero](https://guia.tresdefebrero.gov.ar/) o
 
 | Documento | Cuándo consultarlo |
 | --- | --- |
+| [Integración MCP](docs/mcp.md) | Conectar un cliente al servidor de lectura, descubrir herramientas y consultar guías actualizadas. |
 | [Guía de funcionalidades](docs/funcionalidad.md) | Conocer el recorrido de vecinos, organizaciones y personal municipal, desde la búsqueda hasta la revisión de una propuesta. |
 | [Despliegue y operación](docs/despliegue.md) | Preparar el servidor, publicar una revisión, comprobar web y correo, recuperar datos o volver a una versión anterior. |
 | [Versiones, ramas y releases](docs/versiones.md) | Elegir la rama para una mejora o corrección, preparar el cambio de versión y etiquetar una entrega. |

@@ -18,6 +18,8 @@ function pageBounds(total: number, requested: number) {
   return { total, page, pages, offset: (page - 1) * pageSize };
 }
 export const auditActions: Record<string, string> = {
+  "mcp.create": "Crear credencial MCP",
+  "mcp.revoke": "Revocar credencial MCP",
   "job.create": "Crear oferta",
   "job.update": "Editar oferta",
   "job.publish": "Publicar oferta",
@@ -45,6 +47,7 @@ export const auditActions: Record<string, string> = {
 };
 export const actionName = (key: string) => auditActions[key] ?? key;
 export const entityNames: Record<string, string> = {
+  mcp: "Credencial MCP",
   session: "Sesión",
   section: "Sección",
   offer: "Oferta",

@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.11.0 · 2026-12-03
+
+- Mi perfil reúne las sesiones abiertas de la cuenta y las credenciales de integración con creación, vencimiento, último uso y revocación.
+- El servidor MCP permite consultar ofertas publicadas y las guías del panel. Su documentación de API se genera con el catálogo que sirve la aplicación.
+- La base de conocimiento del panel permite buscar instrucciones por módulo y consultarlas desde una burbuja de ayuda propia.
+
 ## 0.10.2 · 2026-12-03
 
 - La tarjeta de postulación baja y se desvanece en el lateral. Luego aparece debajo del texto con su ancho definitivo.

@@ -1,3 +1,4 @@
+import { AdminHelpBubble } from "@/components/AdminHelpBubble";
 import { AdminToast } from "@/app/admin/AdminToast";
 import { Suspense, type ReactNode } from "react";
 import { requireAdmin } from "@/lib/admin-session";
@@ -10,7 +11,7 @@ export default async function PanelLayout({
 }: {
   children: ReactNode;
 }) {
-  await requireAdmin();
+  const username = await requireAdmin();
   return (
     <div className="min-h-dvh bg-paper text-navy lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block print:bg-white">
       <a
@@ -22,12 +23,13 @@ export default async function PanelLayout({
       <Suspense>
         <AdminToast />
       </Suspense>
-      <AdminSidebar username={process.env.ADMIN_USERNAME || "Administrador"} />
+      <AdminSidebar username={username} />
       <main id="panel-contenido" tabIndex={-1} className="min-w-0">
         <PageTransition className="mx-auto max-w-[90rem] px-4 pt-2 pb-12 sm:px-7 sm:pt-4 lg:px-[clamp(1.5rem,3vw,4rem)] lg:pt-5">
           {children}
         </PageTransition>
       </main>
+      <AdminHelpBubble />
     </div>
   );
 }

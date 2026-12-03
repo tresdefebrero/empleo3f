@@ -17,6 +17,15 @@ const installed = new WeakSet<DatabaseSync>();
 // delivery recipients and credentials are never passed to SQLite audit functions.
 const definitions = [
   {
+    table: "mcp_tokens",
+    kind: "mcp",
+    fields: {
+      created_at: "$.created_at",
+      expires_at: "$.expires_at",
+      revoked_at: "$.revoked_at",
+    },
+  },
+  {
     table: "jobs",
     kind: "job",
     fields: {

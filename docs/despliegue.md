@@ -99,3 +99,10 @@ PY
 ```
 
 Para recuperar una copia, validá primero su integridad y su fecha en una ubicación de ensayo. Coordiná la ventana de recuperación porque se reemplazarán los cambios posteriores al respaldo elegido. Detené `empleo3f-web` y `empleo3f-mail`, guardá una copia de la base actual y usá la misma API de backup con el origen y el destino invertidos. Conservá el propietario `empleo3f` y modo `0600` en el archivo de destino, verificá `PRAGMA integrity_check` y arrancá ambas unidades. Revisá la cola de correo antes de reanudar entregas para evitar reenvíos de mensajes ya aceptados después de la fecha de respaldo. Las credenciales y la configuración de nginx, systemd y Postfix requieren copias separadas con permisos restringidos.
+
+
+## Metadatos de las sesiones administrativas
+
+El perfil muestra las sesiones de la cuenta, su última actividad con precisión de un minuto y el vencimiento. El navegador y el sistema operativo se estiman a partir del agente informado al iniciar sesión. Las sesiones emitidas antes de la actualización se incorporan cuando vuelven a autenticarse con su cookie vigente.
+
+Para informar IP y ubicación, configurá un secreto aleatorio de al menos 32 caracteres en `ADMIN_SESSION_PROXY_SECRET` y en el proxy de ingreso. El proxy debe eliminar los valores de `X-Empleo-Proxy-Key`, `X-Empleo-Client-IP` y `X-Empleo-Client-Location` que lleguen desde el cliente antes de fijar los suyos. Enviá el secreto en `X-Empleo-Proxy-Key` y una única IP obtenida de la conexión confiable en `X-Empleo-Client-IP`. Si el proxy ya dispone de una ubicación aproximada de confianza, puede enviarla en `X-Empleo-Client-Location`. Protegé el tramo interno y restringí el acceso al origen. Con el secreto vacío, la interfaz muestra «Sin informar». El portal no consulta servicios públicos de geolocalización.

@@ -6,6 +6,8 @@
 - Usá datos sintéticos para pruebas y capturas. Para ensayar postulaciones o correo configurá un `EMPLEO_DATA_DIR` aislado y `MAIL_TRANSPORT=local` en desarrollo. Mantené fuera del repositorio los CV, la base de datos, los archivos de entorno con secretos, los enlaces con tokens y los datos personales.
 - Verificá el flujo modificado y ejecutá `npm run typecheck` y `npm test`. Antes de publicar, seguí la comprobación de la guía de versiones.
 
+Al cambiar un recorrido administrativo, actualizá los pasos en `src/lib/admin-guides.ts` junto con su implementación. La base de conocimiento y el MCP comparten esas guías. Para modificar el contrato del MCP, seguí [la guía de integración](docs/mcp.md) y verificá descubrimiento, autenticación y visibilidad de ofertas.
+
 ## Mapa de trabajo
 
 | Cambio | Entrada en el repositorio |

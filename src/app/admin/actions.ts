@@ -2,7 +2,8 @@
 import { auditMutation } from "@/lib/admin-audit";
 import { withNotice, type actionNotices } from "@/lib/admin-notices";
 import { adminLanding } from "@/lib/admin-landing";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { sessionContext } from "@/lib/admin-session-inventory";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
@@ -26,6 +27,8 @@ export async function signIn(_previous: string, form: FormData) {
   const token = login(
     String(form.get("username") || ""),
     String(form.get("password") || ""),
+    Date.now(),
+    sessionContext(await headers()),
   );
   if (!token)
     return "No se pudo iniciar sesión. Revisá las credenciales o intentá más tarde.";

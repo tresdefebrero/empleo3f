@@ -1,4 +1,5 @@
 import { transaction } from "./sqlite-transaction";
+import { setupSessionInventory } from "./admin-session-inventory";
 import { setupAudit } from "./admin-audit";
 import {
   sqlOrder,
@@ -87,6 +88,7 @@ export function db(): DatabaseSync {
         scope TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL
       );
     `);
+    setupSessionInventory(database);
     setupProposalConfirmations(database);
     setupAudit(database);
     transaction(database, () => {

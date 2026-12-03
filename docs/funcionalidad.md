@@ -75,3 +75,13 @@ El catálogo inicial, las ofertas editadas, los CV, las propuestas, las preferen
 En Administración → Historial se puede buscar por cuenta o identificador de registro, filtrar por acción y abrir el detalle de cada operación. Los cambios masivos aparecen juntos. Las filas modificadas incluyen las derivadas de la operación, como el alta de un evento de publicación. El historial registra únicamente operaciones que cambian datos. Iniciar sesión, navegar, buscar, consultar fichas o descargar archivos queda fuera del historial. Este criterio también se aplica al consultar registros de versiones anteriores.
 
 La comparación resalta los campos modificados y permite desplegar todos los valores registrados. El historial conserva los cambios registrados desde la instalación de la versión 0.5.0. Cada evento identifica la cuenta administrativa utilizada. Si varias personas comparten una credencial, figuran con el mismo usuario. Se excluyen contraseñas, tokens, CV, datos de contacto de postulantes y respuestas privadas. La base SQLite y sus copias de seguridad contienen el historial.
+
+## Mi perfil e integraciones
+
+En la parte inferior del menú, seleccioná tu nombre y **Mi perfil**. Consultá las sesiones abiertas, el último ingreso y los datos de conexión disponibles. Las fechas se muestran en horario de Buenos Aires. Las sesiones del navegador y las credenciales de clientes MCP se administran por separado.
+
+En **Integraciones MCP**, asignale un nombre a cada cliente y elegí **Crear credencial**. Copiá el token cuando aparece y guardalo en la configuración privada del cliente. La tabla muestra creación, vencimiento y último uso. Para rotarlo, creá uno nuevo, probá la conexión y revocá el anterior. Una revocación impide la siguiente consulta. La documentación de conexión y descubrimiento está en la [guía MCP](mcp.md).
+
+## Base de conocimiento
+
+Entrá en **Base de conocimiento** desde el menú del panel. Buscá por tarea o módulo y abrí la guía correspondiente. La ayuda del panel toma los pasos de la misma biblioteca que consulta el MCP. Podés volver a ella desde otra pantalla con el botón flotante de ayuda.

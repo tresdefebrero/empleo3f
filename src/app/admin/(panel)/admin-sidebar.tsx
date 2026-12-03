@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import {
+  BookOpen,
   BriefcaseBusiness,
   ClipboardList,
   FileText,
@@ -24,6 +25,11 @@ const sections = [
   { href: "/admin/postulaciones", label: "Postulaciones", icon: ClipboardList },
   { href: "/admin/propuestas", label: "Propuestas", icon: FileText },
   { href: "/admin/suscripciones", label: "Suscripciones", icon: Mail },
+  {
+    href: "/admin/conocimiento",
+    label: "Base de conocimiento",
+    icon: BookOpen,
+  },
   { href: "/admin/historial", label: "Historial", icon: History },
 ];
 
@@ -102,15 +108,23 @@ export function AdminSidebar({ username }: { username: string }) {
           </ul>
         </nav>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line p-4 sm:px-6 lg:grid lg:gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <Link
+            href="/admin/perfil"
+            aria-current={pathname === "/admin/perfil" ? "page" : undefined}
+            onClick={() => setOpen(false)}
+            className="flex min-w-0 items-center gap-2.5 rounded-md p-2 hover:bg-paper aria-[current]:bg-mint"
+          >
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-navy">
               <UserRound size={18} aria-hidden />
             </span>
             <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
               <span className="sr-only">Usuario conectado: </span>
               {username}
+              <span className="block text-xs font-medium text-blue">
+                Mi perfil
+              </span>
             </span>
-          </div>
+          </Link>
           <form action={signOut}>
             <button
               type="submit"
