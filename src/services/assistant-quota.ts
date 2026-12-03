@@ -1,9 +1,9 @@
+import { windowMs, limit } from "@/constants/assistant/quota";
+
 import { lte, sql } from "drizzle-orm";
 import { assistantQueryTimes } from "../lib/schema";
 import type { Database } from "../lib/database";
 
-const windowMs = 60_000;
-const limit = 3;
 export function setupAssistantQuota(database: Database, now: number) {
   database.$client
     .exec(`CREATE TABLE IF NOT EXISTS assistant_query_times(visitor_id TEXT NOT NULL,asked_at INTEGER NOT NULL);

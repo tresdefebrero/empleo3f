@@ -1,7 +1,6 @@
-export type PriorTurn = { question: string; offerIds: string[] };
+import { validId, maxOffers } from "@/constants/assistant/context";
 
-const validId = /^[a-zA-Z0-9_-]{1,128}$/;
-const maxOffers = 4;
+export type PriorTurn = { question: string; offerIds: string[] };
 
 export function canShareAssistantText(question: string) {
   // Do not repeat contact details, credentials, personal identifiers or private links.

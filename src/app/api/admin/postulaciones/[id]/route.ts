@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server";
-import { adminCookie, authenticatedAdmin } from "@/lib/admin-auth";
+import { adminCookie } from "@/constants/admin/session";
+import { authenticatedAdmin } from "@/lib/admin-auth";
 import {
   applicationDetail,
   setApplicationReview,

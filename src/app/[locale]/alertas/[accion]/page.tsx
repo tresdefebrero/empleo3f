@@ -1,3 +1,5 @@
+import { alertStatuses } from "@/constants/subscriptions";
+
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
@@ -21,13 +23,6 @@ export async function generateMetadata({
     referrer: "no-referrer",
   } as const;
 }
-const alertStatuses = [
-  "sin-suscripcion",
-  "invalido",
-  "baja",
-  "confirmada",
-  "vencido",
-] as const;
 
 export default async function ManageAlert({
   params,
@@ -71,7 +66,9 @@ export default async function ManageAlert({
           action={"/api/suscripciones/" + accion + "?token=" + token}
           method="post"
         >
-          {accion === "baja" && <Paragraph className="mb-5">{t("cancelPrompt")}</Paragraph>}
+          {accion === "baja" && (
+            <Paragraph className="mb-5">{t("cancelPrompt")}</Paragraph>
+          )}
           <Button type="submit">
             {accion === "baja" ? t("confirmCancellation") : actionLabel}
           </Button>

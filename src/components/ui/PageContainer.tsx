@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { Paragraph } from "./Typography";
-import { pageWidth } from "./layout";
+import { pageWidth } from "@/constants/ui/layout";
 
 type ContainerElement =
   | ({ as?: "div" } & ComponentProps<"div">)

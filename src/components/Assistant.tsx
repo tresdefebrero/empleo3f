@@ -1,4 +1,8 @@
 "use client";
+import { officeEmail, whatsapp } from "@/constants/office";
+import { featureLayout } from "@/constants/ui/municipal";
+import { suggestions } from "@/constants/assistant/questions";
+
 import { flipChevron } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -13,14 +17,13 @@ import {
   MessageCircle,
   Send,
 } from "@/assets/icons";
-import { featureLayout } from "./municipal-styles";
+
 import { priorFromChat } from "@/lib/assistant-context";
 import { composerKeyAction } from "@/lib/composer-key";
 import { AssistantAnswer } from "./AssistantAnswer";
-import { suggestions, whatsapp, type Answer } from "@/services/questions";
+import { type Answer } from "@/services/questions";
 
 type Turn = { question: string; answer: Answer };
-const officeEmail = "oficinadeempleo@tresdefebrero.gob.ar";
 
 function SuggestedQuestions({
   items,
@@ -203,7 +206,9 @@ export default function Assistant({
       {!compact && (
         <header>
           <MessageCircle size={30} aria-hidden className="mb-3" />
-          <Heading as="h1" variant="feature">{section("title")}</Heading>
+          <Heading as="h1" variant="feature">
+            {section("title")}
+          </Heading>
           <Paragraph variant="intro">{t("intro")}</Paragraph>
         </header>
       )}
@@ -312,14 +317,20 @@ export default function Assistant({
             className="border-t border-line bg-paper p-4 motion-safe:animate-portal-enter sm:p-5"
             aria-label={t("contact")}
           >
-            <Heading as="h2" className="text-lg font-semibold">{t("contactTitle")}</Heading>
+            <Heading as="h2" className="text-lg font-semibold">
+              {t("contactTitle")}
+            </Heading>
             <Paragraph className="mt-1 text-sm">{t("contactHint")}</Paragraph>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link navigation="native" href={whatsapp} variant="primary">
                 <MessageCircle size={16} aria-hidden />
                 WhatsApp
               </Link>
-              <Link navigation="native" href={"mailto:" + officeEmail} variant="secondary">
+              <Link
+                navigation="native"
+                href={"mailto:" + officeEmail}
+                variant="secondary"
+              >
                 <Mail size={16} aria-hidden />
                 {t("email")}
               </Link>

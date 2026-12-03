@@ -1,4 +1,7 @@
 "use client";
+import { sections, guideStyles, cvStyle } from "@/constants/ui/help";
+import { focus } from "@/constants/ui/municipal";
+
 import { disclosureChevron, openChevron } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -10,29 +13,18 @@ import { ArrowRight, ChevronDown, Search } from "@/assets/icons";
 
 import { PageContainer } from "@/components/ui/PageContainer";
 import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
-import { focus } from "@/components/municipal-styles";
+
 import { openAssistantInPlace } from "@/components/assistant-launch";
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 
-const sections = ["guias", "preguntas", "glosario"] as const;
 type Section = (typeof sections)[number];
 type Guide = { title: string; action: string; steps: string[]; href: string };
 type Entry = [string, string];
 type Props = { guides: Guide[]; questions: Entry[]; terms: Entry[] };
 
-const guideStyles = [
-  { kind: "search", stripe: "border-b-[#66afab]" },
-  { kind: "apply", stripe: "border-b-[#edaf54]" },
-  { kind: "alerts", stripe: "border-b-[#7ab4d0]" },
-  { kind: "offer", stripe: "border-b-[#e58d78]" },
-  { kind: "skill", stripe: "border-b-[#aaa0c3]" },
-  { kind: "assistant", stripe: "border-b-[#8fae72]" },
-] as const;
-
 const fold = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es-AR");
 
-const cvStyle = { kind: "cv", stripe: "border-b-[#66afab]" } as const;
 function filterHelp(
   query: string,
   { guides, questions, terms }: Props,
@@ -85,7 +77,10 @@ function GuideCard({
         }
       >
         <HelpIllustration kind={style.kind} className="w-full" />
-        <Heading as="h3" className="text-base leading-tight font-bold text-navy sm:text-lg">
+        <Heading
+          as="h3"
+          className="text-base leading-tight font-bold text-navy sm:text-lg"
+        >
           {guide.title}
         </Heading>
         <ChevronDown
@@ -302,7 +297,9 @@ export function HelpDirectory(props: Props) {
             {id === section &&
               (!count ? (
                 <div className="border-l-4 border-aqua bg-paper p-5">
-                  <Paragraph>{total ? t("emptySection") : t("emptyHint")}</Paragraph>
+                  <Paragraph>
+                    {total ? t("emptySection") : t("emptyHint")}
+                  </Paragraph>
                   <Button
                     variant="custom"
                     type="button"

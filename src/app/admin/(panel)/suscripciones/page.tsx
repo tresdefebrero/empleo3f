@@ -1,18 +1,26 @@
+import { subscriptionsPath as base } from "@/constants/admin/routes";
+import { states } from "@/constants/admin/subscriptions";
+import { subscriberSortColumns } from "@/constants/admin/sort";
+import { filterFieldClass } from "@/constants/ui/forms";
+
+import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
-import {
-  tableSort,
-  tableUrl,
-  subscriberSortColumns,
-  type SortQuery,
-} from "@/lib/admin-sort";
+import { tableSort, tableUrl, type SortQuery } from "@/lib/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 
-import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
-import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
-import { filterItem } from "@/app/admin/styles";
+import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
+import {
+  DataTable,
+  TableCell,
+  TableHeader,
+  TableCaption,
+  TableHead,
+  TableRow,
+  TableEmptyRow,
+} from "@/components/ui/DataTable";
 
 import { listAdminSubscribers } from "@/lib/admin-subscribers";
 import { requireAdmin } from "@/lib/admin-session";
@@ -20,14 +28,9 @@ import { db } from "@/lib/db";
 import { readNewsletterFrequency } from "@/services/subscriptions";
 import { FrequencySettings } from "./frequency-form";
 
-const base = "/admin/suscripciones";
 const sectorText = (sectors: string[]) =>
   sectors.length ? sectors.join(", ") : "Todos los sectores";
-const states = {
-  verificadas: "Verificadas",
-  pendientes: "Pendientes de verificación",
-  cambios: "Cambio de sectores pendiente",
-};
+
 export default async function Subscriptions({
   searchParams,
 }: {
@@ -58,10 +61,12 @@ export default async function Subscriptions({
   return (
     <>
       <header className="flex items-center justify-between gap-2">
-        <Heading as="h1" className={title + " max-sm:text-2xl"}>Suscripciones</Heading>
+        <Heading as="h1" className={title + " max-sm:text-2xl"}>
+          Suscripciones
+        </Heading>
         <FrequencySettings current={readNewsletterFrequency(database)} />
       </header>
-      <AdminSearchForm
+      <FilterSearchForm
         action={base}
         initialQuery={query}
         label="Buscar correo electrónico"
@@ -69,7 +74,7 @@ export default async function Subscriptions({
       >
         <SortInputs sort={sort} />
         <SelectInput
-          className={filterItem}
+          className={filterFieldClass}
           label="Estado"
           name="estado"
           defaultValue={state}
@@ -85,13 +90,13 @@ export default async function Subscriptions({
         <Link navigation="next" variant="inline" className="py-2" href={base}>
           Limpiar
         </Link>
-      </AdminSearchForm>
+      </FilterSearchForm>
       <DataTable label="Tabla de suscripciones">
         <TableCaption>
           {total} {total === 1 ? "suscripción" : "suscripciones"}
         </TableCaption>
-        <thead className="bg-navy text-white">
-          <tr>
+        <TableHead>
+          <TableRow>
             {[
               ["correo", "Correo electrónico"],
               ["estado", "Estado"],
@@ -107,11 +112,11 @@ export default async function Subscriptions({
                 filters={sortFilters}
               />
             ))}
-          </tr>
-        </thead>
+          </TableRow>
+        </TableHead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id}>
+            <TableRow key={row.id}>
               <TableHeader
                 scope="row"
                 className="font-semibold [overflow-wrap:anywhere]"
@@ -141,38 +146,27 @@ export default async function Subscriptions({
                   </span>
                 )}
               </TableCell>
-            </tr>
+            </TableRow>
           ))}
           {!rows.length && (
-            <tr>
-              <TableCell colSpan={4}>
-                {query || state
-                  ? "Ninguna suscripción coincide con la búsqueda."
-                  : "Todavía no hay suscripciones."}
-              </TableCell>
-            </tr>
+            <TableEmptyRow columns={4}>
+              {" "}
+              {query || state
+                ? "Ninguna suscripción coincide con la búsqueda."
+                : "Todavía no hay suscripciones."}
+            </TableEmptyRow>
           )}
         </tbody>
       </DataTable>
       {pages > 1 && (
-        <nav
-          aria-label="Páginas de suscripciones"
-          className="my-4 flex flex-wrap items-center gap-4"
-        >
-          {page > 1 && (
-            <Link navigation="next" variant="inline" href={pageUrl(page - 1)}>
-              Anterior
-            </Link>
-          )}
-          <span>
-            Página {page} de {pages}
-          </span>
-          {page < pages && (
-            <Link navigation="next" variant="inline" href={pageUrl(page + 1)}>
-              Siguiente
-            </Link>
-          )}
-        </nav>
+        <TablePagination
+          page={page}
+          pages={pages}
+          label="Páginas de suscripciones"
+          href={pageUrl}
+          navigation="next"
+          className="my-4"
+        />
       )}
     </>
   );

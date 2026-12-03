@@ -1,40 +1,41 @@
 "use client";
+import {
+  narrativeFields,
+  hints,
+  skillPresets,
+} from "@/constants/admin/offer-editor";
+import { label } from "@/constants/ui/municipal";
+import {
+  timeSlots,
+  workSchedules,
+  quickRequirements,
+} from "@/constants/proposals";
+import {
+  inclusionStatements,
+  offerHeadings,
+  offerLocations,
+  otherLocality,
+  type OfferPart,
+} from "@/constants/offers";
+
 import { Paragraph } from "@/components/ui/Typography";
 import { Input, Switch, Textarea } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState } from "react";
-import { label } from "@/components/municipal-styles";
+
 import { SingleTerm, PresetTerms } from "./offer-term-inputs";
-import { timeSlots, workSchedules } from "@/lib/proposal-availability";
-import { quickRequirements } from "@/lib/proposal-requirements";
+
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import type { Job } from "@/lib/job-model";
 import {
   detailsContentError,
-  inclusionStatements,
   hasOfferTerm,
   toggleOfferTerm,
   knownLocality,
-  offerHeadings,
-  offerLocations,
-  otherLocality,
   readOfferParts,
   writeOfferParts,
-  type OfferPart,
 } from "@/lib/offer-details";
 
-const narrativeFields = ["overview", "duties"] as const;
-const hints = {
-  overview: "Presentá la búsqueda y el contexto del puesto.",
-  duties: "Indicá las tareas principales de una jornada habitual.",
-};
-const skillPresets = [
-  "Trabajo en equipo",
-  "Comunicación",
-  "Atención al cliente",
-  "Manejo de herramientas informáticas",
-  "Organización y planificación",
-];
 export function OfferDetails({ job }: { job?: Job }) {
   const [title, setTitle] = useState(job?.title ?? "");
   const [source, setSource] = useState(job?.source ?? "");

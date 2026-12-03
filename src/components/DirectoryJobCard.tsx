@@ -80,7 +80,10 @@ export function DirectoryJobCard({
               {t("referenceShort", { id: job.id })}
             </span>
           </div>
-          <Heading as="h3" className="text-[clamp(1rem,1.4vw,1.2rem)] leading-tight font-extrabold tracking-tight uppercase [overflow-wrap:anywhere]">
+          <Heading
+            as="h3"
+            className="text-[clamp(1rem,1.4vw,1.2rem)] leading-tight font-extrabold tracking-tight uppercase [overflow-wrap:anywhere]"
+          >
             {job.title}
           </Heading>
           {job.status === "unverified" && (

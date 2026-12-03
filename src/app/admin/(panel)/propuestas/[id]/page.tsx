@@ -4,9 +4,10 @@ import { Button, Textarea } from "@/components/ui/Controls";
 
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-session";
-import { getProposal, statusLabels, typeLabels } from "@/lib/proposals";
+import { statusLabels, typeLabels } from "@/constants/proposals";
+import { label } from "@/constants/ui/municipal";
+import { getProposal } from "@/lib/proposals";
 
-import { label } from "@/components/municipal-styles";
 import { decide } from "../actions";
 
 export default async function ProposalDetail({
@@ -45,7 +46,10 @@ export default async function ProposalDetail({
     ["Requisitos", p.requirements],
     ["Destinatarios", p.audience],
     ["Jornada", p.type === "habilidad" ? p.workSchedule : undefined],
-    ["Franjas horarias", p.type === "habilidad" ? p.timeSlots?.join(", ") : undefined],
+    [
+      "Franjas horarias",
+      p.type === "habilidad" ? p.timeSlots?.join(", ") : undefined,
+    ],
     ["Disponibilidad", p.availability],
     ["Contacto", p.contactName],
     ["Correo electrónico", p.contactEmail],
@@ -58,7 +62,9 @@ export default async function ProposalDetail({
       <Link navigation="next" href="/admin/propuestas" variant="inline">
         Volver a propuestas
       </Link>
-      <Heading as="h1" variant="page">{p.title}</Heading>
+      <Heading as="h1" variant="page">
+        {p.title}
+      </Heading>
       <dl className="max-w-3xl divide-y divide-line">
         {rows
           .filter(([, v]) => v)
@@ -74,15 +80,13 @@ export default async function ProposalDetail({
           action={decide}
           className="my-7 grid max-w-2xl gap-4 rounded-lg border border-line p-5"
         >
-          <Heading as="h2" className="text-xl font-semibold">Revisar propuesta</Heading>
+          <Heading as="h2" className="text-xl font-semibold">
+            Revisar propuesta
+          </Heading>
           <input type="hidden" name="id" value={p.requestId} />
           <label className={label}>
             Nota interna (opcional)
-            <Textarea
-              rows={3}
-              name="note"
-              maxLength={2000}
-            />
+            <Textarea rows={3} name="note" maxLength={2000} />
           </label>
           <div className="flex flex-wrap gap-3">
             <Button name="decision" value="approved">

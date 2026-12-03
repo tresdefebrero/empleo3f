@@ -1,12 +1,12 @@
 "use client";
+import { Dialog, DialogClose } from "@/components/ui/Dialog";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
 
 import { notifyAdmin } from "@/app/admin/AdminToast";
 import type { AdminNotice } from "@/lib/admin-notices";
 import { useActionState, useRef, useState } from "react";
-import { Settings, X } from "@/assets/icons";
-import { focus } from "@/components/municipal-styles";
+import { Settings } from "@/assets/icons";
 import { saveFrequency } from "./actions";
 
 type Props = { current: "daily" | "weekly" };
@@ -28,34 +28,28 @@ export function FrequencySettings({ current }: Props) {
       >
         <Settings size={17} aria-hidden /> Configuración
       </Button>
-      <dialog
+      <Dialog
         ref={dialog}
         aria-labelledby="subscription-settings-title"
         onClose={() => setOpen(false)}
         className="fixed inset-0 m-auto max-h-[90dvh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-xl bg-white p-5 text-navy shadow-xl backdrop:bg-black/45 sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between gap-3">
-          <Heading as="h2"
+          <Heading
+            as="h2"
             id="subscription-settings-title"
             className="text-xl font-semibold"
           >
             Configuración de suscripciones
           </Heading>
-          <Button
-            variant="custom"
-            type="button"
-            aria-label="Cerrar"
-            className={
-              focus +
-              " grid size-10 shrink-0 place-items-center rounded-full hover:bg-mint"
-            }
+          <DialogClose
+            label="Cerrar"
+            className="hover:bg-mint"
             onClick={() => dialog.current?.close()}
-          >
-            <X size={20} aria-hidden />
-          </Button>
+          />
         </div>
         {open && <FrequencyForm current={current} />}
-      </dialog>
+      </Dialog>
     </>
   );
 }

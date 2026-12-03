@@ -1,65 +1,28 @@
+import { auditPageSize } from "@/constants/pagination";
+import { historyColumns, auditActions } from "@/constants/admin/history";
+
+export {
+  historyColumns,
+  auditActions,
+  entityNames,
+} from "@/constants/admin/history";
 import { eq, sql, type SQL } from "drizzle-orm";
 import { adminChanges } from "./schema";
 import type { Database } from "./database";
 import { setupAudit } from "./admin-audit";
 import { sqlOrder, type TableSort } from "./admin-sort";
 
-export const historyColumns = {
-  fecha: "fecha",
-  usuario: "actor COLLATE NOCASE",
-  accion: "action",
-  filas: "affected",
-};
-const pageSize = 25;
 function pageBounds(total: number, requested: number) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const pages = Math.max(1, Math.ceil(total / auditPageSize));
   const page = Math.min(
     pages,
     Math.max(1, Number.isSafeInteger(requested) ? requested : 1),
   );
-  return { total, page, pages, offset: (page - 1) * pageSize };
+  return { total, page, pages, offset: (page - 1) * auditPageSize };
 }
-export const auditActions: Record<string, string> = {
-  "mcp.create": "Crear credencial MCP",
-  "mcp.revoke": "Revocar credencial MCP",
-  "job.create": "Crear oferta",
-  "job.update": "Editar oferta",
-  "job.publish": "Publicar oferta",
-  "job.unpublish": "Retirar publicación",
-  "job.archive": "Archivar oferta",
-  "job.restore": "Restaurar oferta",
-  "job.delete": "Eliminar oferta",
-  "batch.offers.publish": "Publicar ofertas",
-  "batch.offers.unpublish": "Retirar publicaciones",
-  "batch.offers.archive": "Archivar ofertas",
-  "batch.offers.restore": "Restaurar ofertas",
-  "batch.offers.open": "Abrir convocatorias",
-  "batch.offers.close": "Cerrar convocatorias",
-  "batch.offers.unverified": "Marcar convocatorias sin verificar",
-  "batch.proposals.approve": "Aprobar propuestas",
-  "batch.proposals.reject": "Rechazar propuestas",
-  "application.unreview": "Anular revisión de postulación",
-  "application.review": "Marcar postulación como revisada",
-  "application.dismiss": "Descartar postulación",
-  "application.restore": "Restaurar postulación",
-  "application.email": "Enviar postulación por correo",
-  "proposal.approve": "Aprobar propuesta",
-  "proposal.reject": "Rechazar propuesta",
-  "newsletter.frequency": "Cambiar frecuencia del boletín",
-};
+
 export const actionName = (key: string) => auditActions[key] ?? key;
-export const entityNames: Record<string, string> = {
-  mcp: "Credencial MCP",
-  session: "Sesión",
-  section: "Sección",
-  offer: "Oferta",
-  job: "Oferta",
-  publication: "Evento de publicación",
-  application: "Postulación",
-  proposal: "Propuesta",
-  application_email: "Envío de correo",
-  newsletter: "Boletín",
-};
+
 export function auditDate(value: string) {
   const utc = value.includes("T") ? value : value.replace(" ", "T") + "Z";
   return new Date(utc).toLocaleString("es-AR", {
@@ -104,7 +67,7 @@ export function historyList(
       COUNT(*) AS affected, MAX(a.id) AS last_id
     FROM admin_changes a ${where}
     GROUP BY a.group_id ORDER BY ${sql.raw(sqlOrder(historyColumns, sort, "last_id DESC"))}
-    LIMIT ${pageSize} OFFSET ${bounds.offset}
+    LIMIT ${auditPageSize} OFFSET ${bounds.offset}
   `);
   return {
     actions,
@@ -140,7 +103,7 @@ export function historyDetail(
     .from(adminChanges)
     .where(eq(adminChanges.group_id, group))
     .orderBy(adminChanges.id)
-    .limit(pageSize)
+    .limit(auditPageSize)
     .offset(bounds.offset)
     .all();
   const parse = (value: unknown): Record<string, unknown> | null =>

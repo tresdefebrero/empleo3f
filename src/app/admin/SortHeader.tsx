@@ -1,9 +1,4 @@
-import { Link } from "@/components/ui/Link";
-import { TableHeader } from "@/components/ui/DataTable";
-import { Button } from "@/components/ui/Controls";
-
-import { ArrowDown, ArrowUp, ArrowUpDown } from "@/assets/icons";
-
+import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
 import { tableUrl, type TableSort } from "@/lib/admin-sort";
 
 type Navigate =
@@ -26,51 +21,21 @@ export function SortHeader({
     orden: column,
     dir: active ? (sort.dir === "asc" ? "desc" : "asc") : firstDirection,
   };
-  const Icon = active
-    ? sort.dir === "asc"
-      ? ArrowUp
-      : ArrowDown
-    : ArrowUpDown;
-  const content = (
-    <>
-      {label}
-      <Icon className="shrink-0" size={14} aria-hidden />
-    </>
-  );
   const props = {
-    className:
-      "inline-flex items-center gap-1 py-1 text-left font-semibold underline-offset-4 hover:underline focus-visible:outline-2",
-    "aria-label":
-      label +
-      " · Ordenar " +
-      (next.dir === "asc" ? "ascendente" : "descendente"),
+    label,
+    direction: active ? sort.dir : undefined,
+    nextDirection: next.dir,
   };
+  if (navigation.onSort) {
+    const onSort = navigation.onSort;
+    return <SortableTableHeader {...props} onSort={() => onSort(next)} />;
+  }
   return (
-    <TableHeader
-      scope="col"
-      aria-sort={
-        active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined
-      }
-    >
-      {navigation.onSort ? (
-        <Button
-          variant="custom"
-          type="button"
-          {...props}
-          onClick={() => navigation.onSort(next)}
-        >
-          {content}
-        </Button>
-      ) : (
-        <Link navigation="next"
-          {...props}
-          scroll={false}
-          href={tableUrl(navigation.base, navigation.filters, next)}
-        >
-          {content}
-        </Link>
-      )}
-    </TableHeader>
+    <SortableTableHeader
+      {...props}
+      navigation="next"
+      href={tableUrl(navigation.base, navigation.filters, next)}
+    />
   );
 }
 export function SortInputs({ sort }: { sort: TableSort }) {

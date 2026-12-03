@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
-import { adminCookie, authenticatedAdmin } from "./admin-auth";
+import { adminCookie } from "@/constants/admin/session";
+import { authenticatedAdmin } from "./admin-auth";
 
 // Next.js routes can also be reached by HEAD requests and speculative fetches.
 export function downloadAccess(request: NextRequest) {

@@ -1,4 +1,14 @@
 "use client";
+import {
+  goals,
+  background,
+  providers,
+  headings,
+  type ContextArt,
+  contextColors,
+} from "@/constants/ui/cv-guide";
+import { label } from "@/constants/ui/municipal";
+
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -13,62 +23,9 @@ import {
   ExternalLink,
   Pencil,
 } from "@/assets/icons";
-import { label } from "@/components/municipal-styles";
+
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { cvPrompt, type CvGoal } from "@/lib/cv-guidance";
-
-const goals = [
-  [
-    "crear",
-    "Armar mi primer CV",
-    "Podés empezar con lo que hiciste en la escuela, por tu cuenta o en tu barrio.",
-  ],
-  [
-    "adaptar",
-    "Adaptar un CV al puesto",
-    "Usá el nombre del puesto del aviso para destacar las tareas que tengan relación.",
-  ],
-  [
-    "revisar",
-    "Revisar un CV existente",
-    "Podés pedir mejoras en el orden o la redacción de las experiencias que ya incluiste.",
-  ],
-] as const;
-const background = [
-  {
-    key: "experience",
-    art: "offer",
-    title: "Experiencias y tareas",
-    example:
-      "En el almacén familiar armé pedidos y anoté las entregas en una planilla.",
-    hint: "Pensá en una tarea concreta y cómo la hacías. También cuentan changas, proyectos y voluntariados.",
-  },
-  {
-    key: "studies",
-    art: "apply",
-    title: "Estudios y cursos",
-    example:
-      "Secundario completo. Estoy cursando electricidad domiciliaria en un centro de formación profesional.",
-    hint: "Indicá el nombre de la formación y si está completa, en curso o interrumpida.",
-  },
-  {
-    key: "interests",
-    art: "skill",
-    title: "Intereses y hobbies",
-    example: "Arreglo bicicletas y aprendí a cambiar frenos y ajustar cadenas.",
-    hint: "Elegí un interés que muestre una habilidad relacionada con el puesto.",
-  },
-] as const;
-const providers = [
-  ["ChatGPT", "https://chatgpt.com/"],
-  ["Claude", "https://claude.ai/"],
-  ["Gemini", "https://gemini.google.com/"],
-] as const;
-const headings = [
-  "Elegí tu objetivo y el puesto",
-  "Contá algo de tu trayectoria",
-  "Tu instrucción está lista",
-];
 
 function StepProgress({ step }: { step: number }) {
   const names = ["Objetivo", "Trayectoria", "Resultado"];
@@ -115,15 +72,6 @@ function StepProgress({ step }: { step: number }) {
     </ol>
   );
 }
-
-type ContextArt = "cv" | "search" | "offer" | "apply" | "skill";
-const contextColors: Record<ContextArt, string> = {
-  cv: "border-teal-600 bg-mint",
-  search: "border-blue bg-[#e9f3fa]",
-  offer: "border-[#bc821e] bg-[#fff5d9]",
-  apply: "border-[#806da7] bg-[#f1edf8]",
-  skill: "border-[#ba725c] bg-[#fbede8]",
-};
 
 function FieldRow({
   children,
@@ -242,7 +190,8 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
     >
       <header className="flex items-center justify-between gap-3 border-b border-teal-200 bg-mint p-5 sm:gap-6 sm:p-7">
         <div className="min-w-0">
-          <Heading as="h2"
+          <Heading
+            as="h2"
             id="generador-cv-title"
             className="text-2xl font-semibold tracking-tight sm:text-3xl"
           >
@@ -258,7 +207,8 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
       <div className="p-4 sm:p-7">
         <StepProgress step={step} />
         <div ref={panel} key={step}>
-          <Heading as="h3"
+          <Heading
+            as="h3"
             tabIndex={-1}
             ref={heading}
             className="mb-4 scroll-mt-5 text-xl font-semibold sm:text-2xl"
@@ -445,12 +395,14 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                 </Paragraph>
                 <div className="mt-2 flex flex-wrap gap-x-5">
                   {providers.map(([name, href]) => (
-                    <Link navigation="native"
+                    <Link
+                      navigation="native"
                       key={name}
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      variant="inline" className="inline-flex min-h-11 items-center gap-1"
+                      variant="inline"
+                      className="inline-flex min-h-11 items-center gap-1"
                     >
                       {name}
                       <ExternalLink aria-hidden size={14} />

@@ -1,23 +1,27 @@
+import { dayMs } from "@/constants/time";
+import {
+  acceptedRequirements,
+  statusLabels,
+  timeSlots,
+  workSchedules,
+  maxScreeningQuestions,
+  maxScreeningQuestionLength,
+  proposalLocations,
+  remoteLocation,
+} from "@/constants/proposals";
+import { proposalSortColumns } from "@/constants/admin/sort";
+
+export { statusLabels, typeLabels } from "@/constants/proposals";
 import { and, count, eq, gt, isNotNull, lte, sql } from "drizzle-orm";
 import {
   proposalConfirmationMail,
   proposalSubmissionQueue,
   proposals,
 } from "./schema";
-import {
-  sqlOrder,
-  tableSort,
-  proposalSortColumns,
-  type SortQuery,
-} from "./admin-sort";
-import { timeSlots, workSchedules } from "./proposal-availability";
-import {
-  quickRequirements,
-  maxScreeningQuestions,
-  maxScreeningQuestionLength,
-} from "./proposal-requirements";
+import { sqlOrder, tableSort, type SortQuery } from "./admin-sort";
+
 import { z } from "zod";
-import { proposalLocations, remoteLocation } from "./proposal-locations";
+
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Database } from "./database";
 import { applicationFieldError } from "./application-validation";
@@ -27,10 +31,7 @@ const line = (max: number) => z.string().trim().min(1).max(max);
 const optional = (max: number) =>
   z.string().trim().max(max).optional().default("");
 // Sigue siendo válido para reintentos de formularios anteriores.
-const acceptedRequirements = [
-  ...quickRequirements,
-  "Experiencia en manejo de autoelevador (clark)",
-] as const;
+
 const common = {
   requestId: z.uuid(),
   title: line(160),
@@ -101,19 +102,10 @@ export const proposalSchema = z
     return proposal;
   });
 export type Proposal = z.infer<typeof proposalSchema>;
-export const statusLabels = {
-  pending: "Pendiente",
-  approved: "Aprobada",
-  rejected: "Rechazada",
-} as const;
-export const typeLabels = {
-  empleo: "Oferta de empleo",
-  habilidad: "Propuesta de habilidad",
-} as const;
+
 export type ProposalStatus = keyof typeof statusLabels;
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
-const day = 24 * 3600000;
 export function saveProposal(proposal: Proposal, now = Date.now()) {
   const database = db(),
     payload = JSON.stringify(proposal),
@@ -163,7 +155,7 @@ export function saveProposal(proposal: Proposal, now = Date.now()) {
         digest: digest(token),
         proposal_id: id,
         issued: now,
-        expires: now + day,
+        expires: now + dayMs,
         secret: token,
       })
       .run();

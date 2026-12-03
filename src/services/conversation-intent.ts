@@ -1,12 +1,12 @@
+import { contact, browse } from "@/constants/assistant/answers";
+import { whatsapp } from "@/constants/office";
+
 import type { Job } from "../lib/job-model";
 import { catalogIntent, fold } from "./catalog-intent";
-import { whatsapp, type Answer } from "./questions";
+import { type Answer } from "./questions";
 
 import type { PriorTurn } from "../lib/assistant-context";
 import { normalizeSearch } from "./portal-intent";
-
-const contact = { href: whatsapp, label: "Escribir a la Oficina de Empleo" };
-const browse = { href: "/#ofertas", label: "Ver ofertas" };
 
 export function socialAnswer(q: string): Answer | undefined {
   if (

@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
 import { db, listAdminJobs } from "../src/lib/db";
-import { adminCookie, login } from "../src/lib/admin-auth";
+import { adminCookie } from "@/constants/admin/session";
+import { login } from "../src/lib/admin-auth";
 import {
   GET,
   POST,

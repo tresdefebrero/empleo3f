@@ -1,14 +1,12 @@
+import { applicationPageSize } from "@/constants/pagination";
+import { applicantSortColumns } from "@/constants/admin/sort";
+
 import { and, count, desc, eq, getColumns, sql } from "drizzle-orm";
 import { appMeta, applications, jobPublications, jobs } from "./schema";
 import { transaction } from "./sqlite-transaction";
 import { setupSessionInventory } from "./admin-session-inventory";
 import { setupAudit } from "./admin-audit";
-import {
-  sqlOrder,
-  tableSort,
-  applicantSortColumns,
-  type SortQuery,
-} from "./admin-sort";
+import { sqlOrder, tableSort, type SortQuery } from "./admin-sort";
 import { isDeepStrictEqual } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 import { connectDatabase, type Database } from "./database";
@@ -476,7 +474,6 @@ export function saveApplication(
   });
 }
 
-const applicationPageSize = 10;
 export function listJobApplications(
   jobId: string,
   requestedPage = 1,

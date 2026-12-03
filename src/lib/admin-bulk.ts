@@ -1,17 +1,9 @@
+import { changes } from "@/constants/admin/bulk";
+
 import type { Database } from "./database";
 import { z } from "zod";
 import { applyJobStateChange, transaction, type JobStateChange } from "./db";
 import { reviewProposal } from "./proposals";
-
-const changes = {
-  publish: { publication: "published", from: "draft" },
-  unpublish: { publication: "draft", from: "published" },
-  archive: { publication: "archived" },
-  restore: { publication: "draft", from: "archived" },
-  open: { status: "open" },
-  close: { status: "closed" },
-  unverified: { status: "unverified" },
-} as const satisfies Record<string, JobStateChange>;
 
 const entry = z.object({
   id: z.string().min(1),

@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { officeAnswer } from "../src/services/office-answers";
-import { suggestions, whatsapp } from "../src/services/questions";
+import { suggestions } from "@/constants/assistant/questions";
+import { whatsapp } from "@/constants/office";
 
 test("Cada sugerencia municipal ofrece un resultado con datos sin duplicar", () => {
   for (const q of suggestions.slice(3)) {
@@ -18,7 +19,6 @@ test("La consulta breve en inglés y la consulta presencial en español cubren l
     "where can i go and check",
     "¿Dónde me puedo acercar a la oficina?",
     "¿En qué horario atiende la Oficina de Empleo?",
-
   ]) {
     const a = officeAnswer(q);
     assert.ok(a, q);

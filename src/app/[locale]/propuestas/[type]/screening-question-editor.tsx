@@ -2,11 +2,11 @@ import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Plus, Trash2 } from "@/assets/icons";
 import {
   maxScreeningQuestions,
   maxScreeningQuestionLength,
-} from "@/lib/proposal-requirements";
+} from "@/constants/proposals";
+import { Plus, Trash2 } from "@/assets/icons";
 
 export function ScreeningQuestionEditor() {
   const t = useTranslations("screeningQuestions");

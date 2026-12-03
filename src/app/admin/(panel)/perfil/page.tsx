@@ -1,9 +1,10 @@
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
+import { tokenLifetimeDays } from "@/constants/mcp";
 import { Cable } from "@/assets/icons";
 import { requireAdmin } from "@/lib/admin-session";
-import { listMcpTokens, tokenLifetimeDays } from "@/lib/mcp-tokens";
+import { listMcpTokens } from "@/lib/mcp-tokens";
 import { absolute } from "@/lib/seo";
 
 import { Credentials } from "./Credentials";
@@ -19,7 +20,9 @@ export default async function ProfilePage() {
         </Link>{" "}
         / Mi perfil
       </nav>
-      <Heading as="h1" variant="page">Mi perfil</Heading>
+      <Heading as="h1" variant="page">
+        Mi perfil
+      </Heading>
       <Paragraph className="mb-7">
         Cuenta de administración de <strong>{username}</strong>.
       </Paragraph>
@@ -29,7 +32,8 @@ export default async function ProfilePage() {
         aria-labelledby="mcp-title"
         className="my-7 grid gap-5 rounded-xl border border-line bg-white p-5 sm:p-7"
       >
-        <Heading as="h2"
+        <Heading
+          as="h2"
           id="mcp-title"
           className="flex items-center gap-3 text-2xl font-bold"
         >
@@ -59,7 +63,8 @@ export default async function ProfilePage() {
           <Link navigation="next" variant="inline" href="/admin/conocimiento">
             Consultar las guías del panel
           </Link>
-          <Link navigation="native"
+          <Link
+            navigation="native"
             variant="inline"
             href="/api/mcp/docs"
             target="_blank"

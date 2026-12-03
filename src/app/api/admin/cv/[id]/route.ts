@@ -1,4 +1,5 @@
-import { adminCookie } from "@/lib/admin-auth";
+import { adminCookie } from "@/constants/admin/session";
+
 import { readApplicationCv } from "@/lib/application-inspection";
 import type { NextRequest } from "next/server";
 import { downloadAccess } from "@/lib/admin-download";

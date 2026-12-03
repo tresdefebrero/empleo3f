@@ -6,7 +6,7 @@ import { withErrorNotice } from "@/app/admin/AdminToast";
 import { useActionState } from "react";
 import { Archive, ArchiveRestore, EyeOff } from "@/assets/icons";
 
-import { checkLabel } from "@/app/admin/styles";
+import { ChoiceLabel } from "@/components/ui/FormLayout";
 import type { Publication } from "@/lib/job-model";
 import { changePublication, removeJob } from "../../actions";
 
@@ -19,7 +19,10 @@ export function PublicationActions({
   revision: number;
   publication: Publication;
 }) {
-  const [error, action, pending] = useActionState(withErrorNotice(changePublication), "");
+  const [error, action, pending] = useActionState(
+    withErrorNotice(changePublication),
+    "",
+  );
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={id} />
@@ -76,7 +79,10 @@ export function DeleteOffer({
   id: string;
   revision: number;
 }) {
-  const [error, action, pending] = useActionState(withErrorNotice(removeJob), "");
+  const [error, action, pending] = useActionState(
+    withErrorNotice(removeJob),
+    "",
+  );
   return (
     <details className="mt-8 border-t border-line pt-4 text-sm">
       <summary className="w-fit cursor-pointer text-slate-700 underline">
@@ -85,15 +91,11 @@ export function DeleteOffer({
       <form action={action} className="mt-3 grid justify-items-start gap-3">
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="revision" value={revision} />
-        <label className={checkLabel}>
-          <ChoiceInput
-            required
-            name="confirmar"
-            value="si"
-          />
+        <ChoiceLabel>
+          <ChoiceInput required name="confirmar" value="si" />
           Confirmo la eliminación definitiva de la oferta. Las postulaciones
           recibidas se conservarán.
-        </label>
+        </ChoiceLabel>
         <Button
           variant="custom"
           className="rounded-lg border border-red-700 px-3 py-2 font-semibold text-red-800"

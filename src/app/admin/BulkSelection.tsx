@@ -1,4 +1,6 @@
 "use client";
+import { iconButton } from "@/constants/ui/bulk-selection";
+
 import { Paragraph } from "@/components/ui/Typography";
 import { TableCell, TableHeader } from "@/components/ui/DataTable";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
@@ -34,8 +36,6 @@ function useSelection() {
   if (!state) throw new Error("Falta el contexto de selección");
   return state;
 }
-const iconButton =
-  "inline-flex size-10 items-center justify-center rounded-md border border-line bg-white text-navy hover:bg-paper disabled:opacity-50";
 
 export function BulkSelection({
   kind,

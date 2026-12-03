@@ -1,14 +1,11 @@
+import { subscriberPageSize } from "@/constants/pagination";
+import { subscriberSortColumns } from "@/constants/admin/sort";
+
 import { sql, type SQL } from "drizzle-orm";
-import {
-  sqlOrder,
-  tableSort,
-  subscriberSortColumns,
-  type SortQuery,
-} from "./admin-sort";
+import { sqlOrder, tableSort, type SortQuery } from "./admin-sort";
 import type { Database } from "./database";
 import { setupMail } from "../services/subscriptions";
 
-const pageSize = 25;
 function sectors(value: unknown): string[] {
   const result: unknown = JSON.parse(String(value ?? "[]"));
   return Array.isArray(result)
@@ -37,7 +34,7 @@ export function listAdminSubscribers(
   const total = Number(
     database.get(sql`SELECT COUNT(*) AS n FROM subscribers s ${where}`)?.n ?? 0,
   );
-  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const pages = Math.max(1, Math.ceil(total / subscriberPageSize));
   const page = Math.max(
     1,
     Math.min(Number.isSafeInteger(requestedPage) ? requestedPage : 1, pages),
@@ -51,7 +48,7 @@ export function listAdminSubscribers(
     SELECT s.id,s.email,s.verified,s.requested_at,s.confirmation IS NOT NULL AS awaiting,
       p.active,p.pending
     FROM subscribers s LEFT JOIN subscriber_preferences p ON p.subscriber=s.id
-    ${where} ORDER BY ${sql.raw(order)} LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
+    ${where} ORDER BY ${sql.raw(order)} LIMIT ${subscriberPageSize} OFFSET ${(page - 1) * subscriberPageSize}
   `);
   const rows = records.map((row) => ({
     id: Number(row.id),

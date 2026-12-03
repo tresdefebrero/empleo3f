@@ -1,60 +1,25 @@
 "use client";
+import {
+  typeLabels,
+  type DraftField,
+  presets,
+} from "@/constants/admin/offer-editor";
+import { label } from "@/constants/ui/municipal";
+import { fieldTypes } from "@/constants/application";
+
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 
 import { withErrorNotice } from "@/app/admin/AdminToast";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
-import { label } from "@/components/municipal-styles";
-import { checkLabel, form } from "@/app/admin/styles";
+
+import { ChoiceLabel, FormGrid } from "@/components/ui/FormLayout";
 import { useState, useActionState, useRef } from "react";
 import { writeJob } from "../../actions";
-import { fieldTypes, type Job, type Publication } from "@/lib/job-model";
+import { type Job, type Publication } from "@/lib/job-model";
 import { OfferDetails } from "./offer-details";
 import { ApplicationPreview } from "./application-preview";
-import { proposalLocations } from "@/lib/proposal-locations";
 
-const typeLabels: Record<string, string> = {
-  text: "Texto breve",
-  textarea: "Texto extenso",
-  email: "Correo",
-  tel: "Teléfono",
-  url: "Enlace",
-  number: "Número",
-  date: "Fecha",
-  select: "Lista",
-  radio: "Una opción",
-  multiselect: "Varias opciones",
-  checkbox: "Casilla de aceptación",
-  file: "CV en PDF",
-};
-type DraftField = {
-  label: string;
-  type: string;
-  required: boolean;
-  choices: string;
-};
-const presets: DraftField[] = [
-  {
-    label: "Localidad de residencia",
-    type: "select",
-    choices: [...proposalLocations, "Otra localidad"].join("\n"),
-    required: false,
-  },
-  { label: "Fecha de nacimiento", type: "date", choices: "", required: false },
-  { label: "DNI", type: "text", choices: "", required: false },
-  {
-    label: "¿Cuenta con CUD?",
-    type: "radio",
-    choices: "Sí\nNo\nPrefiero no responder",
-    required: false,
-  },
-  {
-    label: "Experiencia relacionada con el puesto",
-    type: "textarea",
-    choices: "",
-    required: false,
-  },
-];
 export function Editor({
   job,
   revision,
@@ -78,7 +43,10 @@ export function Editor({
     setStep(next);
     requestAnimationFrame(() => stepTitle.current?.focus());
   }
-  const [error, action, pending] = useActionState(withErrorNotice(writeJob), "");
+  const [error, action, pending] = useActionState(
+    withErrorNotice(writeJob),
+    "",
+  );
   const [fields, setFields] = useState<DraftField[]>(
     (job?.fields || []).map((f) => ({
       ...f,
@@ -101,9 +69,8 @@ export function Editor({
   );
   return (
     <>
-      <form
+      <FormGrid
         action={action}
-        className={form}
         onSubmit={(event) => {
           if (step === 1) {
             event.preventDefault();
@@ -125,7 +92,8 @@ export function Editor({
             </li>
           ))}
         </ol>
-        <Heading as="h2"
+        <Heading
+          as="h2"
           tabIndex={-1}
           ref={stepTitle}
           className="text-2xl font-semibold text-navy"
@@ -214,7 +182,7 @@ export function Editor({
                       />
                     </label>
                   )}
-                  <label className={checkLabel}>
+                  <ChoiceLabel>
                     <ChoiceInput
                       checked={f.required}
                       onChange={(e) =>
@@ -222,7 +190,7 @@ export function Editor({
                       }
                     />
                     Obligatoria
-                  </label>
+                  </ChoiceLabel>
                   <Button
                     variant="secondary"
                     type="button"
@@ -292,7 +260,7 @@ export function Editor({
             </div>
           </>
         )}
-      </form>
+      </FormGrid>
     </>
   );
 }

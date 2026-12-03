@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { absolute, allowsIndexing, publicOrigin, publicPages } from "./seo";
+import { publicPages } from "@/constants/seo";
+import { absolute, allowsIndexing, publicOrigin } from "./seo";
 
 export async function sectionCopy(
   path: keyof typeof publicPages,

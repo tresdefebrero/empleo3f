@@ -1,16 +1,20 @@
 "use client";
+import { Dialog } from "@/components/ui/Dialog";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import dynamic from "next/dynamic";
+import { assistantOpenEvent } from "@/constants/assistant/events";
 import { Maximize2, MessagesSquare, Minimize2, X } from "@/assets/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { assistantOpenEvent } from "./assistant-launch";
+
 import { usePathname } from "@/i18n/navigation";
 
 const Assistant = dynamic(() => import("./Assistant"), {
-  loading: () => <Paragraph className="p-4 text-sm">Cargando asistente…</Paragraph>,
+  loading: () => (
+    <Paragraph className="p-4 text-sm">Cargando asistente…</Paragraph>
+  ),
 });
 
 export function AssistantBubble() {
@@ -146,7 +150,7 @@ export function AssistantBubble() {
           <MessagesSquare aria-hidden size={34} strokeWidth={1.8} />
         </Button>
       </aside>
-      <dialog
+      <Dialog
         id="asistente-flotante"
         ref={dialog}
         aria-labelledby="asistente-titulo"
@@ -180,7 +184,8 @@ export function AssistantBubble() {
         }
       >
         <header className="flex shrink-0 items-center justify-between gap-3 bg-navy px-4 py-3 text-white">
-          <Heading as="h2"
+          <Heading
+            as="h2"
             id="asistente-titulo"
             className="flex items-center gap-2 font-semibold"
           >
@@ -193,7 +198,8 @@ export function AssistantBubble() {
               type="button"
               aria-label={expanded ? "Reducir asistente" : "Ampliar asistente"}
               title={expanded ? "Reducir asistente" : "Ampliar asistente"}
-              onClick={() => setExpanded((current) => !current)} className="hover:bg-white/15"
+              onClick={() => setExpanded((current) => !current)}
+              className="hover:bg-white/15"
             >
               {expanded ? (
                 <Minimize2 size={19} aria-hidden />
@@ -205,7 +211,8 @@ export function AssistantBubble() {
               variant="icon"
               type="button"
               onClick={close}
-              aria-label={t("close")} className="hover:bg-white/15"
+              aria-label={t("close")}
+              className="hover:bg-white/15"
             >
               <X />
             </Button>
@@ -214,7 +221,7 @@ export function AssistantBubble() {
         <div className="min-h-0 flex-1 overflow-hidden">
           {activated && <Assistant compact focusRequest={focusRequest} />}
         </div>
-      </dialog>
+      </Dialog>
     </>
   );
 }

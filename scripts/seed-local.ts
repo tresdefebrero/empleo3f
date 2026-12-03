@@ -8,8 +8,8 @@ import { proposalSchema } from "../src/lib/proposals";
 import {
   quickRequirements,
   screeningQuestions,
-} from "../src/lib/proposal-requirements";
-import { timeSlots, workSchedules } from "../src/lib/proposal-availability";
+} from "../src/constants/proposals";
+import { timeSlots, workSchedules } from "../src/constants/proposals";
 
 const source = "Empresa simulada · Datos sintéticos";
 const sectors = [

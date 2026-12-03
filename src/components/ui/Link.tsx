@@ -1,14 +1,8 @@
+import { variants } from "@/constants/ui/controls";
+
 import type { ComponentProps } from "react";
 import NextLink from "next/link";
 import { Link as LocalizedLink } from "@/i18n/navigation";
-import { link, primary, secondary } from "../municipal-styles";
-
-const variants = {
-  plain: "",
-  inline: link,
-  primary,
-  secondary,
-};
 
 type LinkProps = (
   | ({ navigation?: "localized" } & ComponentProps<typeof LocalizedLink>)

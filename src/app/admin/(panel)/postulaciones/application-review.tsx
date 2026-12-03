@@ -1,4 +1,10 @@
 "use client";
+import {
+  Dialog,
+  DialogHeader,
+  DialogBody,
+  DialogClose,
+} from "@/components/ui/Dialog";
 import { flipChevron } from "@/assets/animations/svg-motion";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { TableCell } from "@/components/ui/DataTable";
@@ -7,11 +13,11 @@ import { Button } from "@/components/ui/Controls";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { focus, link } from "@/constants/ui/municipal";
 import { Check, ChevronDown, Download, X } from "@/assets/icons";
 import { notifyAdmin } from "@/app/admin/AdminToast";
 
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
-import { focus, link } from "@/components/municipal-styles";
 
 type Answer = { label: string; answer: string | string[] };
 type Detail = {
@@ -286,45 +292,44 @@ function ReviewDialog({
   }
   const answers = more ? all : record?.answers;
   return (
-    <dialog
+    <Dialog
+      variant="table"
       ref={ref}
       aria-labelledby={title}
       onClose={(e) => {
         e.stopPropagation();
         onClose();
       }}
-      className="fixed inset-0 m-auto max-h-[92dvh] w-[min(39rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-navy/45 open:flex"
+      className="max-h-[92dvh] w-[min(39rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)]"
     >
-      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line bg-mint p-4 sm:p-5">
+      <DialogHeader>
         <div className="min-w-0">
           <Paragraph className="text-sm font-semibold text-navy">
             Ficha de postulación
           </Paragraph>
-          <Heading as="h2"
+          <Heading
+            as="h2"
             id={title}
             className="mt-1 text-xl font-semibold wrap-anywhere text-navy"
           >
             {record?.name ?? name}
           </Heading>
         </div>
-        <Button
-          variant="custom"
-          type="button"
-          aria-label="Cerrar ficha"
-          className={
-            focus +
-            " grid size-10 shrink-0 place-items-center rounded-full hover:bg-white"
-          }
+        <DialogClose
+          label="Cerrar ficha"
+          className="hover:bg-white"
           onClick={() => ref.current?.close()}
-        >
-          <X size={20} />
-        </Button>
-      </header>
-      <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5">
+        />
+      </DialogHeader>
+      <DialogBody className="p-4 sm:p-5">
         {loadError ? (
           <div>
             <Paragraph role="alert">{loadError}</Paragraph>
-            <Button variant="custom" className={link} onClick={() => retry((n) => n + 1)}>
+            <Button
+              variant="custom"
+              className={link}
+              onClick={() => retry((n) => n + 1)}
+            >
               Volver a intentar
             </Button>
           </div>
@@ -406,7 +411,7 @@ function ReviewDialog({
             </section>
           </>
         )}
-      </div>
+      </DialogBody>
       {record && (
         <footer className="shrink-0 border-t border-line bg-white p-4 sm:px-5">
           <Paragraph id={hintId} variant="detail" className="mb-2">
@@ -475,6 +480,6 @@ function ReviewDialog({
           </div>
         </footer>
       )}
-    </dialog>
+    </Dialog>
   );
 }

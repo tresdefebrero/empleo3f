@@ -1,11 +1,8 @@
 import { auditMutation } from "@/lib/admin-audit";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { NextRequest } from "next/server";
-import {
-  adminCookie,
-  authenticatedAdmin,
-  isSessionValid,
-} from "@/lib/admin-auth";
+import { adminCookie } from "@/constants/admin/session";
+import { authenticatedAdmin, isSessionValid } from "@/lib/admin-auth";
 import { db, listJobApplications, setApplicationDismissed } from "@/lib/db";
 
 export const runtime = "nodejs";

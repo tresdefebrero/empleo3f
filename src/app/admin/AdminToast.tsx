@@ -1,4 +1,6 @@
 "use client";
+import { eventName, actionNotices } from "@/constants/admin/notices";
+
 import { Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
@@ -6,9 +8,8 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
 import { CircleCheck, CircleAlert, Info, X } from "@/assets/icons";
-import { actionNotices, type AdminNotice } from "@/lib/admin-notices";
+import { type AdminNotice } from "@/lib/admin-notices";
 
-const eventName = "admin:notice";
 export function notifyAdmin(notice: AdminNotice) {
   window.dispatchEvent(new CustomEvent(eventName, { detail: notice }));
 }

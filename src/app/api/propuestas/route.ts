@@ -1,7 +1,8 @@
+import { maxBytes } from "@/constants/proposals";
+
 import { apiTranslator } from "@/i18n/messages";
 import { proposalSchema, saveProposal } from "@/lib/proposals";
 export const runtime = "nodejs";
-const maxBytes = 64 * 1024;
 
 export async function POST(request: Request) {
   const t = apiTranslator("proposalForm");

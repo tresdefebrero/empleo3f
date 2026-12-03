@@ -1,14 +1,20 @@
 "use client";
+import { control } from "@/constants/ui/applications";
+import { applicantSortColumns } from "@/constants/admin/sort";
+
+import {
+  Dialog,
+  DialogHeader,
+  DialogBody,
+  DialogClose,
+} from "@/components/ui/Dialog";
+import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { SortHeader } from "@/app/admin/SortHeader";
-import {
-  applicantSortColumns,
-  tableSort,
-  type TableSort,
-} from "@/lib/admin-sort";
+import { tableSort, type TableSort } from "@/lib/admin-sort";
 
 import {
   createContext,
@@ -18,15 +24,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  UsersRound,
-  X,
-} from "@/assets/icons";
+import { Download, UsersRound } from "@/assets/icons";
 import { ApplicantRow, type Applicant } from "./applicant-row";
-import { DataTable, TableHeader } from "@/components/ui/DataTable";
+import {
+  DataTable,
+  TableHeader,
+  TableHead,
+  TableRow,
+} from "@/components/ui/DataTable";
 
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
@@ -39,8 +44,7 @@ type ResponsePage = {
   pages: number;
 };
 const OpenDialog = createContext<((job: JobSummary) => void) | null>(null);
-const control =
-  "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md border border-line bg-white px-3 text-sm font-semibold text-navy hover:bg-mint disabled:opacity-50";
+
 export function ApplicantCount({
   job,
   count,
@@ -190,7 +194,8 @@ function ApplicantsDialog({
   const move = (page: number) =>
     setRequest({ page, app: undefined, attempt: 0 });
   return (
-    <dialog
+    <Dialog
+      variant="table"
       ref={ref}
       aria-labelledby="applicants-title"
       onClose={onClose}
@@ -206,28 +211,24 @@ function ApplicantsDialog({
             ref.current?.close();
         }
       }}
-      className="fixed inset-0 m-auto max-h-[min(90dvh,56rem)] w-[min(64rem,calc(100vw-1rem))] max-w-none flex-col overflow-hidden rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-navy/45 open:flex motion-safe:open:animate-portal-enter"
+      className="max-h-[min(90dvh,56rem)] w-[min(64rem,calc(100vw-1rem))] max-w-none motion-safe:open:animate-portal-enter"
     >
-      <header className="flex shrink-0 items-start justify-between gap-2 border-b border-line bg-mint p-4 sm:p-5">
+      <DialogHeader className="gap-2!">
         <div className="min-w-0">
           <Heading as="h2" id="applicants-title" variant="card">
             Postulaciones
           </Heading>
-          <Paragraph className="mt-1 text-sm [overflow-wrap:anywhere]">{job.title}</Paragraph>
+          <Paragraph className="mt-1 text-sm [overflow-wrap:anywhere]">
+            {job.title}
+          </Paragraph>
         </div>
-        <Button
-          variant="icon"
-          type="button"
-          aria-label="Cerrar postulaciones" className="hover:bg-white"
+        <DialogClose
+          label="Cerrar postulaciones"
+          className="hover:bg-white"
           onClick={() => ref.current?.close()}
-        >
-          <X size={20} aria-hidden />
-        </Button>
-      </header>
-      <div
-        className="min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5"
-        aria-busy={!error && !data}
-      >
+        />
+      </DialogHeader>
+      <DialogBody className="p-3 sm:p-5" aria-busy={!error && !data}>
         {error ? (
           <div>
             <Paragraph role="alert">{error}</Paragraph>
@@ -258,7 +259,8 @@ function ApplicantsDialog({
               </Paragraph>
               {data.total > 0 && (
                 <ActionTooltip label="Descargar todas en PDF">
-                  <Link navigation="native"
+                  <Link
+                    navigation="native"
                     href={
                       "/api/admin/ofertas/" +
                       encodeURIComponent(job.id) +
@@ -278,8 +280,8 @@ function ApplicantsDialog({
               </Paragraph>
             ) : (
               <DataTable label="Postulaciones de la oferta">
-                <thead className="bg-navy text-white">
-                  <tr>
+                <TableHead>
+                  <TableRow>
                     {[
                       ["postulante", "Postulante"],
                       ["contacto", "Contacto"],
@@ -294,11 +296,9 @@ function ApplicantsDialog({
                         onSort={changeSort}
                       />
                     ))}
-                    <TableHeader scope="col">
-                      Acciones
-                    </TableHeader>
-                  </tr>
-                </thead>
+                    <TableHeader scope="col">Acciones</TableHeader>
+                  </TableRow>
+                </TableHead>
                 <tbody>
                   {data.items.map((application) => (
                     <ApplicantRow
@@ -342,35 +342,16 @@ function ApplicantsDialog({
             )}
           </>
         )}
-      </div>
+      </DialogBody>
       {data && data.pages > 1 && (
-        <nav
-          aria-label="Páginas de postulantes de la oferta"
-          className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-t border-line bg-paper p-3"
-        >
-          <Button
-            variant="compact"
-            type="button"
-            disabled={data.page <= 1}
-            onClick={() => move(data.page - 1)}
-          >
-            <ChevronLeft size={15} aria-hidden />
-            Anterior
-          </Button>
-          <span className="text-sm">
-            Página {data.page} de {data.pages}
-          </span>
-          <Button
-            variant="compact"
-            type="button"
-            disabled={data.page >= data.pages}
-            onClick={() => move(data.page + 1)}
-          >
-            Siguiente
-            <ChevronRight size={15} aria-hidden />
-          </Button>
-        </nav>
+        <TablePagination
+          page={data.page}
+          pages={data.pages}
+          label="Páginas de postulantes de la oferta"
+          onPageChange={move}
+          className="shrink-0 justify-between gap-1! border-t border-line bg-paper p-3 text-sm"
+        />
       )}
-    </dialog>
+    </Dialog>
   );
 }

@@ -1,19 +1,9 @@
+import { topics } from "@/constants/ui/proposal";
+
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Lightbulb } from "@/assets/icons";
 
-const topics = [
-  "title",
-  "organization",
-  "description",
-  "location",
-  "modality",
-  "quickRequirements",
-  "requirements",
-  "screeningQuestions",
-  "inclusion",
-  "contact",
-] as const;
 export type HelpTopic = (typeof topics)[number];
 
 export function topicFromTarget(target: EventTarget | null) {
@@ -28,7 +18,10 @@ export function JobProposalHelp({ topic }: { topic: HelpTopic }) {
       aria-label={t("label")}
       className="sticky top-6 hidden self-start rounded-lg border border-line bg-white p-5 lg:col-start-2 lg:row-start-1 lg:block"
     >
-      <Heading as="h2" className="flex items-center gap-2 text-lg font-semibold text-navy">
+      <Heading
+        as="h2"
+        className="flex items-center gap-2 text-lg font-semibold text-navy"
+      >
         <Lightbulb aria-hidden size={20} />
         {t("title")}
       </Heading>

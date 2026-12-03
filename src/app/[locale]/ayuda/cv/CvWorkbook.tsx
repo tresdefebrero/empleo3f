@@ -1,21 +1,14 @@
+import { sections, previewColors } from "@/constants/ui/cv-workbook";
+import { focus } from "@/constants/ui/municipal";
+
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Download } from "@/assets/icons";
 import { cvExamples } from "@/lib/cv-examples";
-import { focus } from "@/components/municipal-styles";
 
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
-
-const sections = ["search", "offer", "skill", "cv"] as const;
-
-const previewColors = [
-  "bg-rose-100",
-  "bg-amber-100",
-  "bg-sky-100",
-  "bg-emerald-100",
-];
 
 export async function CvWorkbook() {
   const t = await getTranslations("cvWorkbook");
@@ -26,7 +19,8 @@ export async function CvWorkbook() {
         aria-labelledby="contenido-cv-title"
         className="scroll-mt-6"
       >
-        <Heading as="h2"
+        <Heading
+          as="h2"
           id="contenido-cv-title"
           className="text-3xl font-semibold tracking-tight"
         >
@@ -41,7 +35,10 @@ export async function CvWorkbook() {
             >
               <HelpIllustration kind={art} className="mt-1 w-full" />
               <div>
-                <Heading as="h3" className="flex items-baseline gap-3 text-lg font-bold">
+                <Heading
+                  as="h3"
+                  className="flex items-baseline gap-3 text-lg font-bold"
+                >
                   <span aria-hidden className="text-blue">
                     {i + 1}.
                   </span>
@@ -62,13 +59,20 @@ export async function CvWorkbook() {
         aria-labelledby="cv-ejemplos"
         className="min-w-0 bg-mint p-4 sm:p-6"
       >
-        <Heading as="h2" id="cv-ejemplos" className="text-2xl font-semibold tracking-tight">
+        <Heading
+          as="h2"
+          id="cv-ejemplos"
+          className="text-2xl font-semibold tracking-tight"
+        >
           {t("examples")}
         </Heading>
-        <Paragraph className="mt-2 text-sm leading-relaxed">{t("examplesHint")}</Paragraph>
+        <Paragraph className="mt-2 text-sm leading-relaxed">
+          {t("examplesHint")}
+        </Paragraph>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {cvExamples.map(({ name, role, summary, href }, index) => (
-            <Link navigation="native"
+            <Link
+              navigation="native"
               href={href}
               download
               key={href}
@@ -90,7 +94,12 @@ export async function CvWorkbook() {
               </div>
               <div className="flex flex-1 flex-col p-4">
                 <span className="text-sm font-medium text-blue">{name}</span>
-                <Heading as="h3" className="mt-1 text-lg font-bold leading-tight">{role}</Heading>
+                <Heading
+                  as="h3"
+                  className="mt-1 text-lg font-bold leading-tight"
+                >
+                  {role}
+                </Heading>
                 <Paragraph className="mt-2 mb-4 text-sm leading-relaxed text-slate-700">
                   {summary}
                 </Paragraph>

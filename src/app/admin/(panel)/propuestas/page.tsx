@@ -1,25 +1,28 @@
+import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { SortHeader } from "@/app/admin/SortHeader";
-import {
-  tableSort,
-  tableUrl,
-  proposalSortColumns,
-  type SortQuery,
-} from "@/lib/admin-sort";
+import { proposalSortColumns } from "@/constants/admin/sort";
+import { statusLabels, typeLabels } from "@/constants/proposals";
+import { link } from "@/constants/ui/municipal";
+import { tableSort, tableUrl, type SortQuery } from "@/lib/admin-sort";
 import { BulkCell, BulkHeader, BulkSelection } from "@/app/admin/BulkSelection";
-import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
+import {
+  DataTable,
+  TableCell,
+  TableHeader,
+  TableCaption,
+  TableHead,
+  TableRow,
+} from "@/components/ui/DataTable";
 
 import { requireAdmin } from "@/lib/admin-session";
 import {
   listProposals,
   proposalSelection,
-  statusLabels,
-  typeLabels,
   type ProposalStatus,
 } from "@/lib/proposals";
 
-import { link } from "@/components/municipal-styles";
 export default async function ProposalList({
   searchParams,
 }: {
@@ -39,13 +42,16 @@ export default async function ProposalList({
   );
   return (
     <>
-      <Heading as="h1" variant="page">Propuestas recibidas</Heading>
+      <Heading as="h1" variant="page">
+        Propuestas recibidas
+      </Heading>
       <nav
         aria-label="Estado de revisión"
         className="my-5 flex flex-wrap gap-4"
       >
         {Object.entries(statusLabels).map(([key, label]) => (
-          <Link navigation="next"
+          <Link
+            navigation="next"
             key={key}
             href={tableUrl(base, { estado: key }, sort)}
             aria-current={status === key ? "page" : undefined}
@@ -66,8 +72,8 @@ export default async function ProposalList({
             <TableCaption>
               {total} {total === 1 ? "propuesta" : "propuestas"}
             </TableCaption>
-            <thead className="bg-navy text-white">
-              <tr>
+            <TableHead>
+              <TableRow>
                 <BulkHeader />
                 {[
                   ["propuesta", "Propuesta"],
@@ -83,20 +89,24 @@ export default async function ProposalList({
                     filters={{ estado: status }}
                   />
                 ))}
-              </tr>
-            </thead>
+              </TableRow>
+            </TableHead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id}>
+                <TableRow key={row.id}>
                   <BulkCell entry={{ id: row.id }} label={row.title} />
                   <TableHeader scope="row">
-                    <Link navigation="next" variant="inline" href={"/admin/propuestas/" + row.id}>
+                    <Link
+                      navigation="next"
+                      variant="inline"
+                      href={"/admin/propuestas/" + row.id}
+                    >
                       {row.title}
                     </Link>
                   </TableHeader>
                   <TableCell>{typeLabels[row.kind]}</TableCell>
                   <TableCell>{row.created}</TableCell>
-                </tr>
+                </TableRow>
               ))}
             </tbody>
           </DataTable>
@@ -104,24 +114,15 @@ export default async function ProposalList({
           <Paragraph>Todavía no hay propuestas en este estado.</Paragraph>
         )}
       </BulkSelection>
-      <nav aria-label="Páginas" className="my-5 flex flex-wrap gap-5">
-        {page > 1 && (
-          <Link navigation="next"
-            variant="inline"
-            href={tableUrl(base, { estado: status }, sort, page - 1)}
-          >
-            Anterior
-          </Link>
-        )}
-        {page < pages && (
-          <Link navigation="next"
-            variant="inline"
-            href={tableUrl(base, { estado: status }, sort, page + 1)}
-          >
-            Siguiente
-          </Link>
-        )}
-      </nav>
+      <TablePagination
+        page={page}
+        pages={pages}
+        label="Páginas"
+        href={(next) => tableUrl(base, { estado: status }, sort, next)}
+        navigation="next"
+        showCount={false}
+        className="my-5"
+      />
     </>
   );
 }

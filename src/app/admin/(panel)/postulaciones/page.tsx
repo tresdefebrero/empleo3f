@@ -1,3 +1,8 @@
+import { adminApplicationPageSize } from "@/constants/pagination";
+import { applicationSortColumns } from "@/constants/admin/sort";
+import { filterFieldClass } from "@/constants/ui/forms";
+
+import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { and, count, isNull, isNotNull, sql } from "drizzle-orm";
@@ -6,20 +11,20 @@ import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
 import {
   tableSort,
   tableUrl,
-  applicationSortColumns,
   sqlOrder,
   type SortQuery,
 } from "@/lib/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
-import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
+import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import {
   DataTable,
   TableCell,
   TableHeader,
   TableCaption,
+  TableHead,
+  TableRow,
+  TableEmptyRow,
 } from "@/components/ui/DataTable";
-
-import { filterItem } from "@/app/admin/styles";
 
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
@@ -67,7 +72,7 @@ export default async function Applications({
   const total =
     database.select({ n: count() }).from(applications).where(filter).get()?.n ??
     0;
-  const pages = Math.max(1, Math.ceil(total / 30));
+  const pages = Math.max(1, Math.ceil(total / adminApplicationPageSize));
   const page = Math.min(pages, Math.max(1, Math.floor(Number(pagina) || 1)));
   const results = database
     .select({
@@ -83,16 +88,18 @@ export default async function Applications({
     .from(applications)
     .where(filter)
     .orderBy(sql.raw(sqlOrder(applicationSortColumns, sort, "rowid DESC")))
-    .limit(30)
-    .offset((page - 1) * 30)
+    .limit(adminApplicationPageSize)
+    .offset((page - 1) * adminApplicationPageSize)
     .all();
   const options = database.all(sql`SELECT id AS key,title FROM jobs UNION ALL
     SELECT job_key AS key,MAX(job_title)||' (eliminada)' AS title FROM applications WHERE job_id IS NULL GROUP BY job_key ORDER BY title`);
   const pageHref = (n: number) => tableUrl(base, sortFilters, sort, n);
   return (
     <>
-      <Heading as="h1" variant="page">Postulaciones</Heading>
-      <AdminSearchForm
+      <Heading as="h1" variant="page">
+        Postulaciones
+      </Heading>
+      <FilterSearchForm
         action="/admin/postulaciones"
         initialQuery={q}
         label="Buscar postulante"
@@ -100,7 +107,7 @@ export default async function Applications({
       >
         <SortInputs sort={sort} />
         <SelectInput
-          className={filterItem}
+          className={filterFieldClass}
           label="Oferta"
           name="oferta"
           defaultValue={oferta}
@@ -113,7 +120,7 @@ export default async function Applications({
           ]}
         />
         <SelectInput
-          className={filterItem}
+          className={filterFieldClass}
           label="Estado"
           name="estado"
           defaultValue={estado}
@@ -124,16 +131,21 @@ export default async function Applications({
           ]}
         />
         <Button>Buscar</Button>
-        <Link navigation="next" variant="inline" className="py-[0.6rem]" href="/admin/postulaciones">
+        <Link
+          navigation="next"
+          variant="inline"
+          className="py-[0.6rem]"
+          href="/admin/postulaciones"
+        >
           Limpiar
         </Link>
-      </AdminSearchForm>
+      </FilterSearchForm>
       <DataTable label="Tabla de postulantes">
         <TableCaption>
           {total} {total === 1 ? "postulación" : "postulaciones"}
         </TableCaption>
-        <thead className="bg-navy text-white">
-          <tr>
+        <TableHead>
+          <TableRow>
             {[
               ["postulante", "Postulante"],
               ["oferta", "Oferta"],
@@ -159,11 +171,11 @@ export default async function Applications({
               base={base}
               filters={sortFilters}
             />
-          </tr>
-        </thead>
+          </TableRow>
+        </TableHead>
         <tbody>
           {results.map((row) => (
-            <tr key={String(row.id)}>
+            <TableRow key={String(row.id)}>
               <TableHeader className="font-semibold" scope="row">
                 {String(row.name)}
               </TableHeader>
@@ -184,31 +196,24 @@ export default async function Applications({
                 reviewedAt={row.reviewed_at ? String(row.reviewed_at) : null}
                 dismissed={!!row.dismissed_at}
               />
-            </tr>
+            </TableRow>
           ))}
           {total === 0 && (
-            <tr>
-              <TableCell colSpan={6}>
-                No se encontraron postulaciones para esta búsqueda.
-              </TableCell>
-            </tr>
+            <TableEmptyRow columns={6}>
+              No se encontraron postulaciones para esta búsqueda.
+            </TableEmptyRow>
           )}
         </tbody>
       </DataTable>
       {pages > 1 && (
-        <nav className="mt-4 flex gap-4" aria-label="Páginas de postulaciones">
-          {page > 1 && (
-            <Link navigation="next" variant="inline" href={pageHref(page - 1)}>
-              Anterior
-            </Link>
-          )}
-          Página {page} de {pages}{" "}
-          {page < pages && (
-            <Link navigation="next" variant="inline" href={pageHref(page + 1)}>
-              Siguiente
-            </Link>
-          )}
-        </nav>
+        <TablePagination
+          page={page}
+          pages={pages}
+          label="Páginas de postulaciones"
+          href={pageHref}
+          navigation="next"
+          className="mt-4"
+        />
       )}
     </>
   );

@@ -1,3 +1,7 @@
+import { statuses, publicationLabels } from "@/constants/admin/publication";
+import { jobSortColumns } from "@/constants/admin/sort";
+import { filterFieldClass } from "@/constants/ui/forms";
+
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
@@ -5,30 +9,32 @@ import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
 import {
   compareTableValues,
   tableSort,
-  jobSortColumns,
   type SortQuery,
 } from "@/lib/admin-sort";
 import { BulkCell, BulkHeader, BulkSelection } from "@/app/admin/BulkSelection";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
-import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
-import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
+import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
+import {
+  DataTable,
+  TableCell,
+  TableHeader,
+  TableCaption,
+  TableHead,
+  TableRow,
+  TableEmptyRow,
+} from "@/components/ui/DataTable";
 
-import { filterItem, toolbar } from "@/app/admin/styles";
+import { Toolbar } from "@/components/ui/FormLayout";
 
 import { listAdminJobs } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-session";
 
 import { PublicationActions } from "./publication-actions";
-import { publicationLabels } from "./publication-labels";
+
 import { Archive } from "@/assets/icons";
 
 import { ApplicantsProvider, ApplicantCount } from "./applicants-dialog";
 
-const statuses = {
-  open: "Abierta",
-  closed: "Cerrada",
-  unverified: "Sin verificar",
-};
 const normalize = (value: string) =>
   value
     .normalize("NFD")
@@ -101,30 +107,40 @@ export async function JobsTable({
       key={[base, postulaciones, app].join("|")}
       initial={initial}
     >
-      <div className={toolbar}>
-        <Heading as="h1" variant="page">{archived ? "Archivo de ofertas" : "Ofertas"}</Heading>
+      <Toolbar>
+        <Heading as="h1" variant="page">
+          {archived ? "Archivo de ofertas" : "Ofertas"}
+        </Heading>
         {archived ? (
           <Link navigation="next" variant="secondary" href="/admin/ofertas">
             Volver a ofertas
           </Link>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <Link navigation="next" variant="secondary" href="/admin/ofertas/archivo">
+            <Link
+              navigation="next"
+              variant="secondary"
+              href="/admin/ofertas/archivo"
+            >
               <Archive size={16} aria-hidden />
               Archivo
             </Link>
-            <Link navigation="next" variant="primary" href="/admin/ofertas/nueva">
+            <Link
+              navigation="next"
+              variant="primary"
+              href="/admin/ofertas/nueva"
+            >
               Crear oferta
             </Link>
           </div>
         )}
-      </div>
+      </Toolbar>
       {archived && (
         <Paragraph className="mt-4 text-sm">
           Al restaurar una oferta, vuelve a la lista de ofertas como borrador.
         </Paragraph>
       )}
-      <AdminSearchForm
+      <FilterSearchForm
         action={base}
         initialQuery={q}
         label="Buscar oferta"
@@ -132,7 +148,7 @@ export async function JobsTable({
       >
         {sort.orden && <SortInputs sort={sort} />}
         <SelectInput
-          className={filterItem}
+          className={filterFieldClass}
           label="Estado de la convocatoria"
           name="estado"
           defaultValue={estado}
@@ -146,7 +162,7 @@ export async function JobsTable({
         />
         {!archived && (
           <SelectInput
-            className={filterItem}
+            className={filterFieldClass}
             label="Publicación"
             name="publicacion"
             defaultValue={publicacion}
@@ -158,10 +174,15 @@ export async function JobsTable({
           />
         )}
         <Button>Buscar</Button>
-        <Link navigation="next" variant="inline" className="py-[0.6rem]" href={base}>
+        <Link
+          navigation="next"
+          variant="inline"
+          className="py-[0.6rem]"
+          href={base}
+        >
           Limpiar
         </Link>
-      </AdminSearchForm>
+      </FilterSearchForm>
       <BulkSelection
         kind="offers"
         key={JSON.stringify([base, query, estado, publicacion])}
@@ -172,8 +193,8 @@ export async function JobsTable({
           <TableCaption>
             {jobs.length} {jobs.length === 1 ? "oferta" : "ofertas"}
           </TableCaption>
-          <thead className="bg-navy text-white">
-            <tr>
+          <TableHead>
+            <TableRow>
               <BulkHeader />
               {[
                 ["puesto", "Puesto"],
@@ -195,11 +216,11 @@ export async function JobsTable({
               <TableHeader className="whitespace-nowrap" scope="col">
                 Acciones
               </TableHeader>
-            </tr>
-          </thead>
+            </TableRow>
+          </TableHead>
           <tbody>
             {jobs.map((job) => (
-              <tr key={job.id}>
+              <TableRow key={job.id}>
                 <BulkCell
                   entry={{ id: job.id, revision: job.revision }}
                   label={job.title}
@@ -217,7 +238,8 @@ export async function JobsTable({
                   />
                 </TableCell>
                 <TableCell>
-                  <Link navigation="next"
+                  <Link
+                    navigation="next"
                     variant="inline"
                     href={"/admin/ofertas/" + encodeURIComponent(job.id)}
                     aria-label={(archived ? "Ver " : "Editar ") + job.title}
@@ -234,16 +256,15 @@ export async function JobsTable({
                     </div>
                   )}
                 </TableCell>
-              </tr>
+              </TableRow>
             ))}
             {jobs.length === 0 && (
-              <tr>
-                <TableCell colSpan={7}>
-                  {archived
-                    ? "No se encontraron ofertas archivadas."
-                    : "No se encontraron ofertas para esta búsqueda."}
-                </TableCell>
-              </tr>
+              <TableEmptyRow columns={7}>
+                {" "}
+                {archived
+                  ? "No se encontraron ofertas archivadas."
+                  : "No se encontraron ofertas para esta búsqueda."}
+              </TableEmptyRow>
             )}
           </tbody>
         </DataTable>

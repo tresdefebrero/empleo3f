@@ -7,7 +7,8 @@ import { requireAdmin } from "@/lib/admin-session";
 
 import { Editor } from "../editor";
 import { PublicationActions, DeleteOffer } from "../publication-actions";
-import { publicationLabels } from "../publication-labels";
+import { publicationLabels } from "@/constants/admin/publication";
+
 export default async function EditJob({
   params,
 }: {
@@ -20,13 +21,16 @@ export default async function EditJob({
   const archived = publication === "archived";
   return (
     <>
-      <Link navigation="next"
+      <Link
+        navigation="next"
         href={archived ? "/admin/ofertas/archivo" : "/admin/ofertas"}
         className="inline-block pt-4 text-sm text-blue underline"
       >
         {archived ? "Volver al archivo" : "Volver a ofertas"}
       </Link>
-      <Heading as="h1" variant="page">{archived ? job.title : "Editar oferta"}</Heading>
+      <Heading as="h1" variant="page">
+        {archived ? job.title : "Editar oferta"}
+      </Heading>
       <section className="mb-6 max-w-2xl rounded-lg border border-line bg-white p-4">
         <Heading as="h2" className="mb-2 font-semibold">
           Publicación: {publicationLabels[publication]}

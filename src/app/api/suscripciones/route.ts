@@ -1,7 +1,8 @@
 import { apiTranslator } from "@/i18n/messages";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { sectorNames } from "@/lib/job-sectors";
+import { sectorNames } from "@/constants/job-sectors";
+
 import { subscribe } from "@/services/subscriptions";
 export const runtime = "nodejs";
 export async function POST(request: Request) {

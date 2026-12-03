@@ -1,6 +1,7 @@
-import type { MouseEvent } from "react";
+import { assistantOpenEvent } from "@/constants/assistant/events";
 
-export const assistantOpenEvent = "empleo:open-assistant";
+export { assistantOpenEvent } from "@/constants/assistant/events";
+import type { MouseEvent } from "react";
 
 // Keep the link usable for modified clicks, standalone navigation and before hydration.
 export function openAssistantInPlace(event: MouseEvent<HTMLAnchorElement>) {

@@ -1,12 +1,8 @@
+import { argentinaDate } from "@/constants/date-formats";
+
 import { z } from "zod";
 
 const emailAddress = z.string().email().max(254);
-const argentinaDate = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/Argentina/Buenos_Aires",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
 
 export function birthDateMax(): string {
   return argentinaDate.format(new Date());

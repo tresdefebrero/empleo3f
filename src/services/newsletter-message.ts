@@ -1,15 +1,8 @@
+import { officeAddress, officeHours as hours } from "@/constants/office";
+import { socials } from "@/constants/subscriptions";
+
 import type { Message } from "./subscriptions";
 import { sectorName } from "../lib/job-sectors";
-
-const officeAddress = "Juan Bautista Alberdi 4840, tercer piso, Caseros, Tres de Febrero";
-const hours = "Lunes a viernes de 9:30 a 13:30";
-const socials = [
-  ["Facebook", "https://www.facebook.com/MunicipalidadTresdeFebrero"],
-  ["Instagram", "https://www.instagram.com/municipalidad3f/"],
-  ["X", "https://x.com/municipalidad3f"],
-  ["YouTube", "https://www.youtube.com/channel/UCtC87pol4_f0FZPoQz1GFwA"],
-  ["LinkedIn", "https://www.linkedin.com/company/municipalidad3f/"],
-] as const;
 
 type Newsletter = {
   to: string;
@@ -44,13 +37,15 @@ export function newsletterMessage({
   const overview = new URL("/#ofertas", origin).href;
   const unsubscribe = unsubscribeToken
     ? new URL(
-        "/alertas/baja?" +
-          new URLSearchParams({ token: unsubscribeToken }),
+        "/alertas/baja?" + new URLSearchParams({ token: unsubscribeToken }),
         origin,
       ).href
     : "";
-  const unsubscribeHref = unsubscribe || new URL("/alertas/baja?ejemplo=1", origin).href;
-  const unsubscribeLabel = example ? "Ver ejemplo de baja" : "Cancelar mi suscripción";
+  const unsubscribeHref =
+    unsubscribe || new URL("/alertas/baja?ejemplo=1", origin).href;
+  const unsubscribeLabel = example
+    ? "Ver ejemplo de baja"
+    : "Cancelar mi suscripción";
   const heading =
     frequency === "daily"
       ? "Boletín diario de empleo"
@@ -81,12 +76,18 @@ export function newsletterMessage({
     unsubscribeLabel + ": " + unsubscribeHref,
   ].join("\n\n");
   const logo = escaped(new URL("/marca-municipal.png", origin).href);
-  const socialLinks = socials.map(([label, url]) =>
-    `<a href="${url}" style="color:white;text-decoration:underline;display:inline-block;padding:4px 7px 4px 0">${label}</a>`
-  ).join(" ");
-  const listings = items.map(item =>
-    `<tr><td style="border-bottom:1px solid #d7e1e1;padding:17px 0"><a href="${escaped(item.href)}" style="color:#183e67;font-weight:bold;font-size:18px">${escaped(item.title)}</a><br><span style="color:#43596b">${escaped(item.detail)}</span></td></tr>`
-  ).join("");
+  const socialLinks = socials
+    .map(
+      ([label, url]) =>
+        `<a href="${url}" style="color:white;text-decoration:underline;display:inline-block;padding:4px 7px 4px 0">${label}</a>`,
+    )
+    .join(" ");
+  const listings = items
+    .map(
+      (item) =>
+        `<tr><td style="border-bottom:1px solid #d7e1e1;padding:17px 0"><a href="${escaped(item.href)}" style="color:#183e67;font-weight:bold;font-size:18px">${escaped(item.title)}</a><br><span style="color:#43596b">${escaped(item.detail)}</span></td></tr>`,
+    )
+    .join("");
   const html = `<!doctype html><html lang="es-AR"><body style="margin:0;background:#edf4f2;color:#213548;font:16px/1.55 Arial,sans-serif">
     <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:white">
       <tr><td style="padding:22px 26px;border-bottom:4px solid #70c9bc"><img src="${logo}" width="220" alt="Municipalidad de Tres de Febrero" style="display:block;max-width:100%;height:auto"></td></tr>

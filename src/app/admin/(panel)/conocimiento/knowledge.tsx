@@ -1,4 +1,6 @@
 "use client";
+import { tabs } from "@/constants/admin/navigation";
+
 import { flipChevron } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -16,11 +18,6 @@ import {
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
 
-const tabs = [
-  ["guias", "Guías"],
-  ["preguntas", "Preguntas frecuentes"],
-  ["glosario", "Glosario"],
-] as const;
 type Tab = (typeof tabs)[number][0];
 export function AdminKnowledge() {
   const [query, setQuery] = useState(""),
@@ -62,7 +59,10 @@ export function AdminKnowledge() {
           <Heading as="h1" variant="section">
             Base de conocimiento
           </Heading>
-          <Paragraph variant="detail" className="mt-2 max-w-prose  sm:text-base">
+          <Paragraph
+            variant="detail"
+            className="mt-2 max-w-prose  sm:text-base"
+          >
             Guías para administrar el portal de empleo. En esta demostración,
             usá datos ficticios al practicar.
           </Paragraph>
@@ -83,7 +83,8 @@ export function AdminKnowledge() {
         <div className="mt-2 flex max-w-2xl">
           <div className="relative grow">
             <Search aria-hidden size={17} className="absolute left-3 top-3.5" />
-            <SearchInput variant="custom"
+            <SearchInput
+              variant="custom"
               id="knowledge-query"
               clearLabel="Limpiar búsqueda de ayuda"
               search={search}
@@ -160,14 +161,19 @@ export function AdminKnowledge() {
                     <li key={step}>{step}</li>
                   ))}
                 </ol>
-                <Link navigation="next"
+                <Link
+                  navigation="next"
                   className="mt-4 inline-flex items-center gap-1 font-semibold underline"
                   href={g.href}
                 >
                   Abrir módulo <ArrowRight size={14} aria-hidden />
                 </Link>
                 {g.slug === "mcp" && (
-                  <Link navigation="native" className="ml-3 underline" href="/api/mcp/docs">
+                  <Link
+                    navigation="native"
+                    className="ml-3 underline"
+                    href="/api/mcp/docs"
+                  >
                     Documentación MCP
                   </Link>
                 )}
@@ -182,7 +188,8 @@ export function AdminKnowledge() {
             <details key={f.q} className="bg-white p-4">
               <summary className="cursor-pointer font-semibold">{f.q}</summary>
               <Paragraph className="my-3">{f.a}</Paragraph>
-              <Link navigation="native"
+              <Link
+                navigation="native"
                 href={"#" + f.slug}
                 className="font-semibold underline"
                 onClick={() => {

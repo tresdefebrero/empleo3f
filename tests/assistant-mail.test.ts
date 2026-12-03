@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { ask } from "../src/services/assistant";
+import { suggestions } from "@/constants/assistant/questions";
 import { visitor } from "../src/services/identity";
-import { suggestions } from "../src/services/questions";
+
 import type { Job } from "../src/lib/job-model";
 
 function fixture() {

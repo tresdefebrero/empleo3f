@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { inclusionStatements } from "@/constants/offers";
 import {
   readOfferParts,
   writeOfferParts,
@@ -95,11 +96,7 @@ test("el servidor valida localidad, texto combinado y admite descripción sin ta
   assert(!("error" in validateOfferDetails(form)));
 });
 
-import {
-  hasOfferTerm,
-  inclusionStatements,
-  toggleOfferTerm,
-} from "../src/lib/offer-details";
+import { hasOfferTerm, toggleOfferTerm } from "../src/lib/offer-details";
 
 test("requisitos y habilidades se agregan y quitan preservando detalles propios", () => {
   const original = "• Secundario completo.\nManejo de balanza electrónica";

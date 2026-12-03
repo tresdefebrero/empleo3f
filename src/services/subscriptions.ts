@@ -1,3 +1,7 @@
+import { argentinaTimeZone } from "@/constants/date-formats";
+import { dayMs } from "@/constants/time";
+import { sectorNames } from "@/constants/job-sectors";
+
 import { and, eq, gte, inArray, lt, lte, ne, sql } from "drizzle-orm";
 import {
   mailOutbox,
@@ -9,7 +13,7 @@ import { transaction } from "../lib/sqlite-transaction";
 import { newsletterMessage } from "./newsletter-message";
 import { deliverWithSendmail } from "./sendmail";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { sectorName, sectorNames } from "../lib/job-sectors";
+import { sectorName } from "../lib/job-sectors";
 import type { Database } from "../lib/database";
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const token = () => randomBytes(32).toString("hex");
@@ -76,9 +80,8 @@ export function setNewsletterFrequency(
   );
 }
 
-const day = 86400000;
 const localClock = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/Argentina/Buenos_Aires",
+  timeZone: argentinaTimeZone,
   year: "numeric",
   month: "2-digit",
   day: "2-digit",
@@ -96,9 +99,9 @@ function latestSlot(now: number, frequency: NewsletterFrequency) {
     Number(parts.day),
     9,
   );
-  if (Number(parts.hour) < 9) date -= day;
+  if (Number(parts.hour) < 9) date -= dayMs;
   if (frequency === "weekly")
-    date -= ((new Date(date).getUTCDay() + 6) % 7) * day;
+    date -= ((new Date(date).getUTCDay() + 6) % 7) * dayMs;
   const offset = localClock
     .formatToParts(date)
     .find((part) => part.type === "timeZoneName")!.value;
@@ -235,7 +238,7 @@ export function confirm(database: Database, value: string, now = Date.now()) {
       .where(
         and(
           eq(subscribers.confirmation, hash(value)),
-          gte(subscribers.requested_at, now - 86400000),
+          gte(subscribers.requested_at, now - dayMs),
         ),
       )
       .get();
@@ -403,7 +406,7 @@ export async function drain(
       (verification
         ? !sub.confirmation ||
           sub.confirmation !== hash(String(row.secret)) ||
-          Number(sub.requested_at) < now - 86400000
+          Number(sub.requested_at) < now - dayMs
         : !jobs.length);
     try {
       if (!skip) {

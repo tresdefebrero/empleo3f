@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { publicPages } from "@/lib/seo";
+import { publicPages } from "@/constants/seo";
+
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";

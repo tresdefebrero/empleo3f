@@ -14,7 +14,10 @@ La revisión del código del portal y del panel encontró tres patrones repetido
 | Ingresar una fecha | `CalendarInput` en `ApplicationInputs.tsx` | La postulación usa el mismo campo para escribir la fecha o elegirla del calendario. Admite límites con `min` y `max`. |
 | Buscar texto libre | `SearchInput` en `search.tsx` | Ofertas, ayuda y filtros del panel. La pantalla controla la consulta con `useDebouncedSearch`. Al limpiar, el componente envía la consulta vacía y devuelve el foco al campo. Ubicalo dentro de un contenedor con posición relativa. |
 | Alinear contenido de página | `PageContainer` | Encabezados, navegación, contenido y pie del portal. La propiedad `as` conserva la semántica del elemento y `className` permite ajustar el espaciado local. |
-| Mostrar datos tabulares | `DataTable`, `TableHeader`, `TableCell` y `TableCaption` | El panel comparte la región desplazable con nombre accesible, los encabezados y el espaciado de las celdas. Cada vista determina sus columnas, orden y acciones. |
+| Mostrar datos tabulares | `DataTable`, `TableHead`, `TableRow`, `TableHeader`, `TableCell`, `TableCaption` y `TableEmptyRow` | El panel comparte la región desplazable con nombre accesible, los encabezados y el espaciado de las celdas. Cada vista determina sus columnas, orden y acciones. |
+| Ordenar y paginar | `SortableTableHeader` y `TablePagination` | Comparten etiquetas y navegación accesibles. Las páginas del panel generan URLs con sus filtros y su orden. Los diálogos pasan una función para cambiar de página en el lugar. |
+| Armar filtros y formularios | `FilterSearchForm`, `Toolbar`, `FormGrid` y `ChoiceLabel` | Reutilizan el layout y los controles. Las pantallas conservan sus parámetros de búsqueda y las acciones de cada formulario. |
+| Mostrar paneles y diálogos | `Panel`, `Dialog`, `DialogHeader`, `DialogBody` y `DialogClose` | Comparten los contenedores, encabezados y el botón de cierre. Cada diálogo conserva su título accesible y su ciclo de apertura y cierre. |
 
 Los componentes viven en `src/components/ui/`. Los estilos municipales de botones también se pueden aplicar a enlaces. Los campos ocultos de los formularios siguen usando HTML nativo.
 

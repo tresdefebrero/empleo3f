@@ -1,3 +1,6 @@
+import { tokenLifetimeDays } from "@/constants/mcp";
+
+export { tokenLifetimeDays } from "@/constants/mcp";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { mcpTokens } from "./schema";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -5,7 +8,6 @@ import { adminSessionKey } from "./admin-auth";
 import { auditMutation } from "./admin-audit";
 import { db } from "./db";
 
-export const tokenLifetimeDays = 90;
 const initialized = new WeakSet<ReturnType<typeof db>>();
 function storage() {
   const database = db();

@@ -1,21 +1,8 @@
+import { fieldTypes, optionTypes } from "@/constants/application";
+
+export { fieldTypes, MAX_CV } from "@/constants/application";
 import { applicationFieldError } from "./application-validation";
 import { z } from "zod";
-
-export const fieldTypes = [
-  "text",
-  "textarea",
-  "email",
-  "tel",
-  "url",
-  "number",
-  "date",
-  "select",
-  "radio",
-  "multiselect",
-  "checkbox",
-  "file",
-] as const;
-const optionTypes = new Set(["select", "radio", "multiselect"]);
 
 export const fieldSchema = z
   .object({
@@ -92,8 +79,6 @@ export const jobSchema = z.object({
     ),
 });
 export type JobInput = z.infer<typeof jobSchema>;
-
-export const MAX_CV = 4 * 1024 * 1024;
 
 export function fieldBindings(fields: Job["fields"]): string[] {
   const used = new Set<string>();

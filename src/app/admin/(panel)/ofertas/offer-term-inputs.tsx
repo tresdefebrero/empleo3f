@@ -1,10 +1,13 @@
 "use client";
+import { pill } from "@/constants/ui/offer-editor";
+import { label } from "@/constants/ui/municipal";
+
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput, Textarea } from "@/components/ui/Controls";
 
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { useState } from "react";
-import { label } from "@/components/municipal-styles";
+
 import {
   hasOfferTerm,
   sameOfferTerm,
@@ -18,8 +21,6 @@ type TermProps = {
   value: string;
   onChange: (next: string) => void;
 };
-const pill =
-  "flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-navy has-checked:border-navy has-checked:bg-mint";
 
 export function SingleTerm({
   name,

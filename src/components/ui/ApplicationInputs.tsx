@@ -1,4 +1,7 @@
 "use client";
+import { fullDate, months } from "@/constants/date-formats";
+import { field, popup, labelStyle, iconButton } from "@/constants/ui/inputs";
+
 import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
@@ -25,13 +28,6 @@ type InputProps = {
   "aria-describedby"?: string;
 };
 
-const field =
-  "min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-left text-base text-ink disabled:opacity-60";
-const popup =
-  "absolute top-full left-0 z-30 mt-1 w-full rounded-lg border border-line bg-white p-2 text-ink shadow-lg";
-const labelStyle = "mb-1.5 block text-sm font-semibold text-navy";
-const iconButton =
-  "inline-flex size-10 shrink-0 items-center justify-center rounded-md text-navy hover:bg-mint";
 function useInput(
   props: Pick<InputProps, "value" | "defaultValue" | "onChange">,
 ) {
@@ -364,7 +360,8 @@ export function SelectInput(
         <Paragraph
           role="alert"
           id={id + "-error"}
-          variant="error" className="mt-1"
+          variant="error"
+          className="mt-1"
         >
           {t("requiredOption")}
         </Paragraph>
@@ -380,12 +377,6 @@ function iso(date: Date) {
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
 }
-const months = Array.from({ length: 12 }, (_, i) =>
-  new Intl.DateTimeFormat("es-AR", { month: "long" }).format(
-    new Date(2000, i, 1),
-  ),
-);
-const fullDate = new Intl.DateTimeFormat("es-AR", { dateStyle: "full" });
 export function CalendarInput(
   props: InputProps & { min?: string; max?: string },
 ) {

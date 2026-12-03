@@ -1,13 +1,14 @@
-import { whatsapp, type Answer } from "./questions";
+import {
+  municipalityEmail,
+  officeEmail,
+  officePhone as phone,
+  officeStreet as street,
+  officeDirections as mapUrl,
+  officeDirectory as directoryUrl,
+  whatsapp,
+} from "@/constants/office";
 
-const municipalityEmail = "empleorrhh3f@gmail.com";
-const officeEmail = "oficinadeempleo@tresdefebrero.gob.ar";
-const phone = "+54 9 11 3182-4779";
-const street = "Juan Bautista Alberdi 4840";
-const mapUrl =
-  "https://www.google.com/maps/dir/?api=1&destination=" +
-  encodeURIComponent(street + ", Caseros, Buenos Aires, Argentina");
-const directoryUrl = "https://linktr.ee/empleo3f";
+import { type Answer } from "./questions";
 
 function wording(english: boolean) {
   const tr = (es: string, en: string) => (english ? en : es);

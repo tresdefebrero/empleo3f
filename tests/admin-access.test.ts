@@ -4,9 +4,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
+import { adminCookie } from "@/constants/admin/session";
 import {
   authenticatedAdmin,
-  adminCookie,
   login,
   revokeSession,
 } from "../src/lib/admin-auth";

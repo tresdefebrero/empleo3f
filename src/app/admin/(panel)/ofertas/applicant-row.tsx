@@ -1,7 +1,10 @@
 "use client";
+import { mediumArgentinaDateTime } from "@/constants/date-formats";
+import { quick } from "@/constants/ui/applications";
+
 import { Link } from "@/components/ui/Link";
 import { Paragraph } from "@/components/ui/Typography";
-import { TableCell, TableHeader } from "@/components/ui/DataTable";
+import { TableCell, TableHeader, TableRow } from "@/components/ui/DataTable";
 import { Button, Input } from "@/components/ui/Controls";
 
 import { ApplicationReview } from "../postulaciones/application-review";
@@ -9,13 +12,7 @@ import { notifyAdmin } from "@/app/admin/AdminToast";
 import { useId, useRef, useState, type Ref, type FormEvent } from "react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
-import {
-  Download,
-  LinkIcon,
-  Mail,
-  RotateCcw,
-  UserMinus,
-} from "@/assets/icons";
+import { Download, LinkIcon, Mail, RotateCcw, UserMinus } from "@/assets/icons";
 
 export type Applicant = {
   id: string;
@@ -26,20 +23,16 @@ export type Applicant = {
   dismissed: boolean;
   reviewedAt: string | null;
 };
-const quick =
-  "inline-flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1 text-sm font-semibold text-navy hover:bg-mint disabled:opacity-60";
-const dateFormat = new Intl.DateTimeFormat("es-AR", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "America/Argentina/Buenos_Aires",
-});
+
 function displayDate(raw: string) {
   const date = new Date(
     /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)
       ? raw.replace(" ", "T") + "Z"
       : raw,
   );
-  return Number.isNaN(date.valueOf()) ? raw : dateFormat.format(date);
+  return Number.isNaN(date.valueOf())
+    ? raw
+    : mediumArgentinaDateTime.format(date);
 }
 function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
   const [to, setTo] = useState("");
@@ -233,15 +226,12 @@ export function ApplicantRow({
   }
   return (
     <>
-      <tr
+      <TableRow
         id={"postulante-" + id}
         ref={rowRef}
         className={highlight ? "bg-mint" : undefined}
       >
-        <TableHeader
-          scope="row"
-          className="text-navy [overflow-wrap:anywhere]"
-        >
+        <TableHeader scope="row" className="text-navy [overflow-wrap:anywhere]">
           {name}
         </TableHeader>
         <TableCell className="[overflow-wrap:anywhere]">
@@ -280,12 +270,18 @@ export function ApplicantRow({
               </Button>
             </ActionTooltip>
             <ActionTooltip label="Copiar enlace">
-              <Button variant="custom" type="button" className={quick} onClick={copyLink}>
+              <Button
+                variant="custom"
+                type="button"
+                className={quick}
+                onClick={copyLink}
+              >
                 <LinkIcon size={16} aria-hidden />
               </Button>
             </ActionTooltip>
             <ActionTooltip label="Descargar PDF">
-              <Link navigation="native"
+              <Link
+                navigation="native"
                 className={quick}
                 href={
                   "/api/admin/postulaciones/" + encodeURIComponent(id) + "/pdf"
@@ -309,8 +305,8 @@ export function ApplicantRow({
             </ActionTooltip>
           </div>
         </TableCell>
-      </tr>
-      <tr hidden={!(emailOpen || feedback || share || error)}>
+      </TableRow>
+      <TableRow hidden={!(emailOpen || feedback || share || error)}>
         <TableCell colSpan={5}>
           <div hidden={!emailOpen}>
             <ApplicantEmail id={id} formId={formId} />
@@ -337,7 +333,7 @@ export function ApplicantRow({
             </Paragraph>
           )}
         </TableCell>
-      </tr>
+      </TableRow>
     </>
   );
 }

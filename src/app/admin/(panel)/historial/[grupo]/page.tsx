@@ -1,48 +1,54 @@
+import { fields, entityNames } from "@/constants/admin/history";
+
+import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
+import { actionName, auditDate, historyDetail } from "@/lib/audit-history";
 import {
-  actionName,
-  auditDate,
-  entityNames,
-  historyDetail,
-} from "@/lib/audit-history";
-import { DataTable, TableCell, TableHeader } from "@/components/ui/DataTable";
+  DataTable,
+  TableCell,
+  TableHeader,
+  TableHead,
+  TableRow,
+} from "@/components/ui/DataTable";
 
-const fields: Record<string, string> = {
-  id: "ID",
-  title: "Título",
-  description: "Descripción",
-  location: "Ubicación",
-  source: "Huella del origen",
-  source_url: "Huella del enlace de origen",
-  has_note: "Tiene nota de revisión",
-  status: "Estado",
-  publication: "Publicación",
-  revision: "Revisión",
-  fields: "Campos de postulación",
-  created_at: "Fecha de creación",
-  reviewed_at: "Fecha de revisión",
-  dismissed_at: "Fecha de descarte",
-  frequency: "Frecuencia",
-  job_id: "ID de oferta",
-  application_id: "ID de postulación",
-  review_note: "Nota de revisión",
-  kind: "Tipo",
-  job_key: "Referencia de la oferta",
-};
 function display(value: unknown, field?: string) {
   if (value === undefined) return "—";
   if (value === null || value === "") return "Sin valor";
   if (field === "has_note") return value ? "Sí" : "No";
-  if (field === "fields" && typeof value === "string" && value.startsWith("[")) {
+  if (
+    field === "fields" &&
+    typeof value === "string" &&
+    value.startsWith("[")
+  ) {
     try {
-      const entries = JSON.parse(value) as {label:string;type:string;required:boolean;options?:string[]}[];
-      return entries.map(entry=>[entry.label, entry.type, entry.required?"Obligatorio":"Opcional",entry.options?.join(", ")].filter(Boolean).join(" · ")).join("\n") || "Sin campos";
-    } catch { return value; }
+      const entries = JSON.parse(value) as {
+        label: string;
+        type: string;
+        required: boolean;
+        options?: string[];
+      }[];
+      return (
+        entries
+          .map((entry) =>
+            [
+              entry.label,
+              entry.type,
+              entry.required ? "Obligatorio" : "Opcional",
+              entry.options?.join(", "),
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          )
+          .join("\n") || "Sin campos"
+      );
+    } catch {
+      return value;
+    }
   }
   if (typeof value === "boolean") return value ? "Sí" : "No";
   if (
@@ -86,7 +92,9 @@ export default async function Detail({
       <Link navigation="next" href="/admin/historial" variant="inline">
         Volver al historial
       </Link>
-      <Heading as="h1" variant="page">{actionName(data.action)}</Heading>
+      <Heading as="h1" variant="page">
+        {actionName(data.action)}
+      </Heading>
       <Paragraph className="mb-5">
         {data.actor} · {auditDate(data.fecha)} (Argentina) · {data.total}{" "}
         {data.total === 1 ? "registro" : "registros"}
@@ -113,21 +121,19 @@ export default async function Detail({
               </Heading>
               {keys.length ? (
                 <DataTable label="Comparación de valores">
-                  <thead className="bg-navy text-white">
-                    <tr>
+                  <TableHead>
+                    <TableRow>
                       {["Campo", "Antes", "Después"].map((s) => (
                         <TableHeader scope="col" key={s}>
                           {s}
                         </TableHeader>
                       ))}
-                    </tr>
-                  </thead>
+                    </TableRow>
+                  </TableHead>
                   <tbody>
                     {keys.map((k) => (
-                      <tr key={k}>
-                        <TableHeader scope="row">
-                          {fields[k] ?? k}
-                        </TableHeader>
+                      <TableRow key={k}>
+                        <TableHeader scope="row">{fields[k] ?? k}</TableHeader>
                         {[row.before, row.after].map((snap, i) => (
                           <TableCell
                             key={i}
@@ -136,7 +142,7 @@ export default async function Detail({
                             {display(snap?.[k], k)}
                           </TableCell>
                         ))}
-                      </tr>
+                      </TableRow>
                     ))}
                   </tbody>
                 </DataTable>
@@ -168,7 +174,9 @@ export default async function Detail({
                             </div>
                           ))}
                         </dl>
-                        {!snap && <Paragraph>El registro no existía.</Paragraph>}
+                        {!snap && (
+                          <Paragraph>El registro no existía.</Paragraph>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -179,19 +187,14 @@ export default async function Detail({
         })}
       </div>
       {data.pages > 1 && (
-        <nav className="my-5 flex gap-4" aria-label="Páginas de registros">
-          {data.page > 1 && (
-            <Link navigation="next" variant="inline" href={"?pagina=" + (data.page - 1)}>
-              Anterior
-            </Link>
-          )}
-          Página {data.page} de {data.pages}
-          {data.page < data.pages && (
-            <Link navigation="next" variant="inline" href={"?pagina=" + (data.page + 1)}>
-              Siguiente
-            </Link>
-          )}
-        </nav>
+        <TablePagination
+          page={data.page}
+          pages={data.pages}
+          label="Páginas de registros"
+          href={(next) => "?pagina=" + next}
+          navigation="next"
+          className="my-5"
+        />
       )}
     </>
   );

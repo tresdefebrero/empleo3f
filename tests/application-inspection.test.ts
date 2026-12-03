@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
 import { db } from "../src/lib/db";
-import { login, adminCookie, revokeSession } from "../src/lib/admin-auth";
+import { adminCookie } from "@/constants/admin/session";
+import { login, revokeSession } from "../src/lib/admin-auth";
 import { GET, POST } from "../src/app/api/admin/postulaciones/[id]/route";
 import { GET as cv } from "../src/app/api/admin/cv/[id]/route";
 

@@ -1,22 +1,25 @@
 "use client";
+import { shortArgentinaDateTime } from "@/constants/date-formats";
+import { label } from "@/constants/ui/municipal";
+
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
 
 import { useFormStatus } from "react-dom";
 import { useState, useTransition } from "react";
 import { Copy, KeyRound, Unplug } from "@/assets/icons";
-import { DataTable, TableCell, TableHeader } from "@/components/ui/DataTable";
+import {
+  DataTable,
+  TableCell,
+  TableHeader,
+  TableHead,
+  TableRow,
+} from "@/components/ui/DataTable";
 import { notifyAdmin } from "@/app/admin/AdminToast";
 
-import { label } from "@/components/municipal-styles";
 import type { McpCredential } from "@/lib/mcp-tokens";
 import { createCredential, revokeCredential } from "./actions";
 
-const formatDate = new Intl.DateTimeFormat("es-AR", {
-  timeZone: "America/Argentina/Buenos_Aires",
-  dateStyle: "short",
-  timeStyle: "short",
-});
 function CreateButton() {
   const { pending } = useFormStatus();
   return (
@@ -92,7 +95,11 @@ export function Credentials({
               <Copy size={16} />
               Copiar
             </Button>
-            <Button variant="custom" className="text-sm underline" onClick={() => setSecret("")}>
+            <Button
+              variant="custom"
+              className="text-sm underline"
+              onClick={() => setSecret("")}
+            >
               Ya lo guardé
             </Button>
           </div>
@@ -100,8 +107,8 @@ export function Credentials({
       )}
       {items.length > 0 ? (
         <DataTable label="Credenciales MCP">
-          <thead>
-            <tr>
+          <TableHead tone="plain">
+            <TableRow>
               {[
                 "Conexión",
                 "Estado",
@@ -114,8 +121,8 @@ export function Credentials({
                   {t}
                 </TableHeader>
               ))}
-            </tr>
-          </thead>
+            </TableRow>
+          </TableHead>
           <tbody>
             {items.map((item) => {
               const state = item.revoked_at
@@ -124,16 +131,18 @@ export function Credentials({
                   ? "Vencida"
                   : "Activa";
               return (
-                <tr key={item.id}>
-                  <TableHeader scope="row">
-                    {item.label}
-                  </TableHeader>
+                <TableRow key={item.id}>
+                  <TableHeader scope="row">{item.label}</TableHeader>
                   <TableCell>{state}</TableCell>
-                  <TableCell>{formatDate.format(item.created_at)}</TableCell>
-                  <TableCell>{formatDate.format(item.expires_at)}</TableCell>
+                  <TableCell>
+                    {shortArgentinaDateTime.format(item.created_at)}
+                  </TableCell>
+                  <TableCell>
+                    {shortArgentinaDateTime.format(item.expires_at)}
+                  </TableCell>
                   <TableCell>
                     {item.last_used_at
-                      ? formatDate.format(item.last_used_at)
+                      ? shortArgentinaDateTime.format(item.last_used_at)
                       : "Sin uso"}
                   </TableCell>
                   <TableCell>
@@ -166,7 +175,7 @@ export function Credentials({
                       </Button>
                     )}
                   </TableCell>
-                </tr>
+                </TableRow>
               );
             })}
           </tbody>

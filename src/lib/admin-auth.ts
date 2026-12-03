@@ -1,3 +1,6 @@
+import { sessionSeconds } from "@/constants/admin/session";
+
+export { adminCookie, sessionSeconds } from "@/constants/admin/session";
 import { and, eq, lt, lte, sql } from "drizzle-orm";
 import {
   adminLoginTimes,
@@ -20,8 +23,6 @@ import {
 } from "./admin-session-inventory";
 import { db } from "./db";
 
-export const adminCookie = "empleo_admin_session";
-export const sessionSeconds = 8 * 60 * 60;
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
 function credentials() {

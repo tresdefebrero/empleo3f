@@ -1,3 +1,6 @@
+import { Panel } from "@/components/ui/Panel";
+import { action } from "@/constants/ui/admin-dashboard";
+
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
@@ -13,9 +16,6 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-session";
 import { adminDashboard } from "@/lib/admin-dashboard";
 
-const panel = "rounded-xl border border-slate-200 bg-white p-5 sm:p-6";
-const action =
-  "inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-mint";
 const dateLabel = (date: string) =>
   new Intl.DateTimeFormat("es-AR", {
     day: "numeric",
@@ -46,7 +46,10 @@ export default async function AdminHome({
     <div className="space-y-7 text-slate-800">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Heading as="h1" className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+          <Heading
+            as="h1"
+            className="text-3xl font-bold tracking-tight text-navy sm:text-4xl"
+          >
             Panel de empleo
           </Heading>
           <Paragraph variant="muted" className="mt-2">
@@ -58,20 +61,25 @@ export default async function AdminHome({
           aria-label="Acciones rápidas"
           className="flex flex-wrap gap-2"
         >
-          <Link navigation="next"
+          <Link
+            navigation="next"
             href="/admin/ofertas/nueva"
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy px-4 text-sm font-semibold text-white hover:bg-blue"
           >
             <Plus size={17} />
             Crear oferta
           </Link>
-          <Link navigation="next" href="/admin/postulaciones" className={action}>
+          <Link
+            navigation="next"
+            href="/admin/postulaciones"
+            className={action}
+          >
             <Search size={17} />
             Buscar postulaciones
           </Link>
         </div>
       </header>
-      <section aria-labelledby="pending" className={panel}>
+      <Panel aria-labelledby="pending">
         <Heading as="h2" id="pending" variant="panelSection">
           Pendientes de atención
         </Heading>
@@ -93,7 +101,8 @@ export default async function AdminHome({
               href: "/admin/ofertas?estado=unverified",
             },
           ].map((item) => (
-            <Link navigation="next"
+            <Link
+              navigation="next"
               key={item.href}
               href={item.href}
               className="flex min-h-12 items-center gap-3 py-2 text-sm font-semibold text-navy hover:underline"
@@ -106,7 +115,7 @@ export default async function AdminHome({
             </Link>
           ))}
         </div>
-      </section>
+      </Panel>
       <section aria-labelledby="activity">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <Heading as="h2" id="activity" variant="panelSection">
@@ -117,7 +126,8 @@ export default async function AdminHome({
             className="inline-flex gap-1 rounded-lg border border-line bg-white p-1"
           >
             {([7, 30, 90] as const).map((n) => (
-              <Link navigation="next"
+              <Link
+                navigation="next"
                 href={"?dias=" + n}
                 key={n}
                 aria-current={n === days ? "page" : undefined}
@@ -135,7 +145,7 @@ export default async function AdminHome({
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {stats.map(({ label, value, Icon }) => (
-            <div key={label} className={panel}>
+            <Panel as="div" key={label}>
               <div className="flex items-start justify-between gap-2 text-sm font-semibold text-navy">
                 {label}
                 <Icon
@@ -150,13 +160,15 @@ export default async function AdminHome({
               <Paragraph className="mt-1 text-xs text-slate-600">
                 {value.previous} en los {days} días anteriores
               </Paragraph>
-            </div>
+            </Panel>
           ))}
         </div>
       </section>
       <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
-        <section className={panel}>
-          <Heading as="h2" variant="panelSection">Postulaciones por día</Heading>
+        <Panel>
+          <Heading as="h2" variant="panelSection">
+            Postulaciones por día
+          </Heading>
           <Paragraph variant="muted" className="mt-1">
             {dateLabel(data.daily[0].date)} –{" "}
             {dateLabel(data.daily[days - 1].date)}
@@ -198,14 +210,17 @@ export default async function AdminHome({
               Todavía no hay postulaciones en este período.
             </Paragraph>
           )}
-        </section>
-        <section className={panel}>
-          <Heading as="h2" variant="panelSection">Ofertas con más postulaciones</Heading>
+        </Panel>
+        <Panel>
+          <Heading as="h2" variant="panelSection">
+            Ofertas con más postulaciones
+          </Heading>
           {data.top.length ? (
             <ol className="mt-3 divide-y divide-line">
               {data.top.map((row) => (
                 <li key={row.id}>
-                  <Link navigation="next"
+                  <Link
+                    navigation="next"
                     href={
                       "/admin/postulaciones?oferta=" +
                       encodeURIComponent(row.id)
@@ -223,7 +238,7 @@ export default async function AdminHome({
               Aún no hay ofertas con postulaciones en este período.
             </Paragraph>
           )}
-        </section>
+        </Panel>
       </div>
     </div>
   );

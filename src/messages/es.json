@@ -727,5 +727,12 @@
         "example": "Usá un nombre fácil de reconocer, como Carla_Apellido_CV.pdf. Para postularte en este portal, el archivo puede pesar hasta 4 MB."
       }
     }
+  },
+  "table": {
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {page, number} de {pages, number}",
+    "sortAscending": "{label} · Ordenar ascendente",
+    "sortDescending": "{label} · Ordenar descendente"
   }
 }

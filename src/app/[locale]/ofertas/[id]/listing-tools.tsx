@@ -1,4 +1,6 @@
 "use client";
+import { iconButton } from "@/constants/ui/listing-tools";
+
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -13,8 +15,6 @@ import {
   MessageCircle,
 } from "@/assets/icons";
 
-const iconButton =
-  "inline-flex size-11 items-center justify-center rounded-full text-navy transition-colors hover:bg-white focus-visible:bg-white";
 export function ListingTools({
   title,
   publicText,
@@ -42,7 +42,8 @@ export function ListingTools({
   }
   return (
     <section aria-labelledby="compartir-oferta" className="print:hidden">
-      <Heading as="h2"
+      <Heading
+        as="h2"
         id="compartir-oferta"
         className="mb-2 text-xs font-bold tracking-wide uppercase"
       >
@@ -51,7 +52,8 @@ export function ListingTools({
       <div className="-ml-2 flex flex-wrap gap-1">
         {url && (
           <>
-            <Link navigation="native"
+            <Link
+              navigation="native"
               className={iconButton}
               aria-label={t("whatsapp")}
               title={t("whatsapp")}
@@ -61,7 +63,8 @@ export function ListingTools({
             >
               <MessageCircle aria-hidden />
             </Link>
-            <Link navigation="native"
+            <Link
+              navigation="native"
               className={iconButton}
               aria-label={t("shareEmail")}
               title={t("shareEmail")}
@@ -76,7 +79,8 @@ export function ListingTools({
             </Link>
           </>
         )}
-        <Link navigation="native"
+        <Link
+          navigation="native"
           className={iconButton}
           href={
             "/social/ofertas/" +

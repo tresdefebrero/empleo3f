@@ -1,8 +1,10 @@
+import { MAX_MULTIPART, MAX_CV } from "@/constants/application";
+
+export { MAX_MULTIPART } from "@/constants/application";
 import { applicationFieldError } from "./application-validation";
 import { z } from "zod";
-import { MAX_CV, parseAnswers, type Job } from "./job-model";
+import { parseAnswers, type Job } from "./job-model";
 
-export const MAX_MULTIPART = MAX_CV + 512 * 1024;
 export class FormError extends Error {
   constructor(
     message: string,

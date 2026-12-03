@@ -1,3 +1,5 @@
+import { heading, bullet } from "@/constants/offers";
+
 export type ListingSection = {
   title: string;
   id: string;
@@ -5,9 +7,6 @@ export type ListingSection = {
 };
 
 // Sólo reconocemos rótulos que aparecen en las convocatorias. El resto del texto conserva su orden.
-const heading =
-  /^((?:tipo de contratación|turnos|inclusión y accesibilidad|descripción del puesto|tareas del puesto|habilidades deseadas|jornada laboral|modalidad|condiciones de contratación|condiciones de la búsqueda|condiciones y requisitos principales|requisitos(?: principales)?(?: \(excluyentes\)| excluyentes)?|principales tareas(?: del puesto)?|tareas(?: principales| a desempeñar en el puesto)?|las tareas a desempeñas son|conocimientos (?:valorados|requeridos)|se valorará))\s*:\s*(.*)$/i;
-const bullet = /^[•●▪◦]\s*|^[-–]\s+/;
 
 export function listingCopy(description: string) {
   const lines = description

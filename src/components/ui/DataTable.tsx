@@ -1,9 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
-
-const tableFrame =
-  "max-w-full overflow-x-auto rounded-[0.4rem] border border-[#bdcec7] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#26829c]";
-const table =
-  "w-full border-collapse text-left text-[0.93rem] max-[600px]:min-w-[37rem]";
+import {
+  dataTableClass,
+  tableCaptionClass,
+  tableCellClass,
+  tableFrameClass,
+  tableHeadClass,
+} from "@/constants/ui/table";
 
 export function DataTable({
   label,
@@ -14,38 +16,69 @@ export function DataTable({
 }) {
   return (
     <div
-      className={tableFrame + " bg-white"}
+      className={tableFrameClass}
       role="region"
       aria-label={label}
       tabIndex={0}
     >
-      <table
-        className={
-          table +
-          " [&>tbody>tr:hover]:bg-mint [&>tbody>tr:focus-within]:bg-mint motion-safe:[&>tbody>tr]:transition-colors"
-        }
-      >
-        {children}
-      </table>
+      <table className={dataTableClass}>{children}</table>
     </div>
   );
 }
 
-const cell = "border-b border-line px-[0.85rem] py-[0.7rem] align-top";
+export function TableHead({
+  tone = "strong",
+  className = "",
+  ...props
+}: ComponentProps<"thead"> & { tone?: "strong" | "plain" }) {
+  return (
+    <thead
+      {...props}
+      className={(tone === "strong" ? tableHeadClass + " " : "") + className}
+    />
+  );
+}
+
+export function TableRow(props: ComponentProps<"tr">) {
+  return <tr {...props} />;
+}
 
 export function TableCell({ className = "", ...props }: ComponentProps<"td">) {
-  return <td {...props} className={cell + " " + className} />;
+  return <td {...props} className={tableCellClass + " " + className} />;
 }
 
-export function TableHeader({ className = "", ...props }: ComponentProps<"th">) {
-  return <th {...props} className={cell + " " + className} />;
+export function TableHeader({
+  className = "",
+  ...props
+}: ComponentProps<"th">) {
+  return <th {...props} className={tableCellClass + " " + className} />;
 }
 
-export function TableCaption({ hiddenLabel, className = "", ...props }: ComponentProps<"caption"> & { hiddenLabel?: boolean }) {
+export function TableEmptyRow({
+  columns,
+  children,
+}: {
+  columns: number;
+  children: ReactNode;
+}) {
+  return (
+    <TableRow>
+      <TableCell colSpan={columns}>{children}</TableCell>
+    </TableRow>
+  );
+}
+
+export function TableCaption({
+  hiddenLabel,
+  className = "",
+  ...props
+}: ComponentProps<"caption"> & { hiddenLabel?: boolean }) {
   return (
     <caption
       {...props}
-      className={(hiddenLabel ? "sr-only" : "caption-top bg-paper px-4 py-[0.65rem] text-left font-[650]") + " " + className}
+      className={
+        (hiddenLabel ? "sr-only" : tableCaptionClass) + " " + className
+      }
     />
   );
 }

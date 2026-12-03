@@ -1,3 +1,10 @@
+import {
+  official,
+  cacheDays,
+  localFallbackMs,
+} from "@/constants/assistant/answers";
+import { suggestions } from "@/constants/assistant/questions";
+
 import { eq, sql } from "drizzle-orm";
 import { assistantAnswers } from "../lib/schema";
 import { reserveQuestion, quotaStatus } from "./assistant-quota";
@@ -14,7 +21,7 @@ import { followUp, socialAnswer } from "./conversation-intent";
 import { geminiModel, generateAnswer } from "./gemini-answer";
 import { cacheQuestion } from "./question-cache";
 import { officeAnswer } from "./office-answers";
-import { suggestions, type Answer } from "./questions";
+import { type Answer } from "./questions";
 
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -25,7 +32,6 @@ const jobLink = (job: Job) => ({
   label:
     job.title + (job.status === "unverified" ? " · Vigencia a confirmar" : ""),
 });
-const official = { href: "/#ofertas", label: "Ver todas las ofertas" };
 
 function suggested(index: number, jobs: Job[]): Answer {
   if (index === 1)
@@ -147,8 +153,6 @@ function localAnswer(question: string, jobs: Job[]): Answer {
     : empty;
 }
 
-const cacheDays = 30 * 86400000;
-const localFallbackMs = 2 * 60_000;
 const inFlight = new Map<string, Promise<Answer | undefined>>();
 
 export async function ask(

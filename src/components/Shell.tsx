@@ -1,17 +1,18 @@
 "use client";
+import { officeDirections, officeEmail, whatsapp } from "@/constants/office";
+import { footerLinks, contactButton } from "@/constants/ui/shell";
+
 import { arrowForward } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import Image from "next/image";
-import { whatsapp } from "@/services/questions";
+
 import {
   Mail,
   Phone,
   Navigation,
   MapPin,
   ArrowRight,
-  BriefcaseBusiness,
-  Bell,
   MessageCircle,
 } from "@/assets/icons";
 import { usePathname } from "@/i18n/navigation";
@@ -22,7 +23,8 @@ export function Header() {
     t = useTranslations("nav");
   return (
     <>
-      <Link navigation="native"
+      <Link
+        navigation="native"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:bg-white focus:p-3 print:hidden"
         href="#contenido"
       >
@@ -74,34 +76,6 @@ export function Header() {
     </>
   );
 }
-const footerLinks = [
-  {
-    key: "jobs",
-    href: "/ofertas",
-    icon: BriefcaseBusiness,
-    stripe: "border-l-[#58b8b3]",
-  },
-  {
-    key: "alerts",
-    href: "/alertas",
-    icon: Bell,
-    stripe: "border-l-[#e9ad45]",
-  },
-  {
-    key: "assistant",
-    href: "/asistente",
-    icon: MessageCircle,
-    stripe: "border-l-[#ae91cb]",
-  },
-];
-
-const officeAddress =
-  "Juan Bautista Alberdi 4840, Caseros, Buenos Aires, Argentina";
-const directions =
-  "https://www.google.com/maps/dir/?api=1&destination=" +
-  encodeURIComponent(officeAddress);
-const contactButton =
-  "inline-flex size-12 items-center justify-center rounded-full border border-white/60 text-white transition-colors hover:bg-white hover:text-navy focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4";
 
 export function Footer() {
   const t = useTranslations("footer");
@@ -132,7 +106,8 @@ export function Footer() {
         </nav>
         <div className="mt-8 grid items-start gap-8 border-t border-white/25 pt-7 text-sm md:grid-cols-[minmax(13rem,1fr)_minmax(0,2fr)]">
           <div>
-            <Link navigation="native"
+            <Link
+              navigation="native"
               href="https://www.tresdefebrero.gov.ar/"
               aria-label={t("municipalSite")}
               className="inline-block w-fit"
@@ -149,9 +124,12 @@ export function Footer() {
               aria-hidden="true"
               className="my-5 h-px w-full max-w-64 bg-white"
             />
-            <Heading as="h2" className="mb-3 text-lg font-bold">{t("channels")}</Heading>
+            <Heading as="h2" className="mb-3 text-lg font-bold">
+              {t("channels")}
+            </Heading>
             <div className="flex gap-3">
-              <Link navigation="native"
+              <Link
+                navigation="native"
                 className={contactButton}
                 href={whatsapp}
                 target="_blank"
@@ -169,9 +147,10 @@ export function Footer() {
                   />
                 </span>
               </Link>
-              <Link navigation="native"
+              <Link
+                navigation="native"
                 className={contactButton}
-                href="mailto:oficinadeempleo@tresdefebrero.gob.ar"
+                href={"mailto:" + officeEmail}
                 aria-label={t("email")}
                 title={t("email")}
               >
@@ -205,7 +184,8 @@ export function Footer() {
                   className="-mb-0.5 text-navy drop-shadow-[0_2px_1px_#1939604d]"
                 />
               </span>
-              <Link navigation="native"
+              <Link
+                navigation="native"
                 href="https://www.openstreetmap.org/copyright"
                 className="absolute right-1.5 bottom-1.5 rounded-sm bg-white/95 px-1.5 py-0.5 text-[0.65rem] text-navy underline underline-offset-2"
               >
@@ -214,7 +194,9 @@ export function Footer() {
             </div>
             <div className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-5">
               <div>
-                <Heading as="h2" className="mb-1 text-lg font-bold">{t("office")}</Heading>
+                <Heading as="h2" className="mb-1 text-lg font-bold">
+                  {t("office")}
+                </Heading>
                 <address className="not-italic leading-relaxed">
                   {t("address")}
                   <br />
@@ -222,9 +204,10 @@ export function Footer() {
                 </address>
                 <Paragraph className="mt-1 text-xs">{t("hours")}</Paragraph>
               </div>
-              <Link navigation="native"
+              <Link
+                navigation="native"
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-4 py-2 font-semibold text-white hover:bg-blue"
-                href={directions}
+                href={officeDirections}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -238,7 +221,11 @@ export function Footer() {
       <div className="bg-white text-navy">
         <PageContainer className="flex flex-wrap items-center justify-between gap-3 pt-4 pb-20 text-xs sm:py-4 sm:pr-16">
           <span>{t("hostedBy")}</span>
-          <Link navigation="native" className="underline underline-offset-4" href="/admin">
+          <Link
+            navigation="native"
+            className="underline underline-offset-4"
+            href="/admin"
+          >
             {t("admin")}
           </Link>
         </PageContainer>

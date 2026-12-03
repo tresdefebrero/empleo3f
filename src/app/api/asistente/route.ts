@@ -3,8 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { quotaStatus } from "@/services/assistant-quota";
 import { readPrior } from "@/lib/assistant-context";
 import { ask } from "@/services/assistant";
-import { visitor, visitorSeconds } from "@/services/identity";
-import { whatsapp } from "@/services/questions";
+import { visitorSeconds } from "@/constants/assistant/quota";
+import { whatsapp } from "@/constants/office";
+import { visitor } from "@/services/identity";
+
 import { db, listJobs } from "@/lib/db";
 export const runtime = "nodejs";
 function response(

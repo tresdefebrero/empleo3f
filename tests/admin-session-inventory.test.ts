@@ -3,13 +3,13 @@ import { test } from "node:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { sessionSeconds } from "@/constants/admin/session";
 import {
   adminSessionKey,
   browserSessionInventory,
   isSessionValid,
   login,
   revokeSession,
-  sessionSeconds,
 } from "../src/lib/admin-auth";
 import {
   sessionContext,

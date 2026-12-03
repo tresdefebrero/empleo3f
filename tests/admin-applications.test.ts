@@ -3,12 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  login,
-  isSessionValid,
-  revokeSession,
-  sessionSeconds,
-} from "../src/lib/admin-auth";
+import { sessionSeconds } from "@/constants/admin/session";
+import { MAX_MULTIPART } from "@/constants/application";
+import { login, isSessionValid, revokeSession } from "../src/lib/admin-auth";
 import {
   db,
   listJobs,
@@ -23,11 +20,7 @@ import {
   deleteJob,
   saveApplication,
 } from "../src/lib/db";
-import {
-  parseApplicant,
-  readApplicantForm,
-  MAX_MULTIPART,
-} from "../src/lib/application";
+import { parseApplicant, readApplicantForm } from "../src/lib/application";
 import type { JobInput } from "../src/lib/job-model";
 
 const temp = mkdtempSync(join(tmpdir(), "empleo-app-test-"));

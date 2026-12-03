@@ -1,4 +1,6 @@
 "use client";
+import { states } from "@/constants/ui/proposal";
+
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
@@ -6,14 +8,6 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { submitConfirmation } from "./actions";
-
-const states = [
-  "valid",
-  "confirmed",
-  "already_confirmed",
-  "expired",
-  "invalid",
-] as const;
 
 export function Confirmation({
   token,

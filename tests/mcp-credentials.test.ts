@@ -4,12 +4,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { db } from "../src/lib/db";
+import { tokenLifetimeDays } from "@/constants/mcp";
 import {
   authenticateMcpToken,
   issueMcpToken,
   listMcpTokens,
   revokeMcpToken,
-  tokenLifetimeDays,
 } from "../src/lib/mcp-tokens";
 
 test("Las credenciales son personales, vencen, se revocan y el historial no guarda secretos", () => {

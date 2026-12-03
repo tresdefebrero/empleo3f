@@ -3,15 +3,12 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input } from "@/components/ui/Controls";
 
+import { featureCard, featureLayout, label } from "@/constants/ui/municipal";
+import { sectorNames } from "@/constants/job-sectors";
 import { ArrowLeft, ArrowRight, Mail } from "@/assets/icons";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import {
-  featureCard,
-  featureLayout,
-  label,
-} from "@/components/municipal-styles";
+
 import { PageContainer } from "@/components/ui/PageContainer";
-import { sectorNames } from "@/lib/job-sectors";
 
 export default function Subscribe({ inline = false }: { inline?: boolean }) {
   const t = useTranslations("subscription");

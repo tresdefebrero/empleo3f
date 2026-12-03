@@ -11,9 +11,13 @@ import {
 } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  quickRequirements,
+  proposalLocations,
+  remoteLocation,
+} from "@/constants/proposals";
 import { CheckCircle2 } from "@/assets/icons";
 
-import { quickRequirements } from "@/lib/proposal-requirements";
 import { SkillAvailability } from "./skill-availability";
 import { ScreeningQuestionEditor } from "./screening-question-editor";
 import {
@@ -22,7 +26,7 @@ import {
   type HelpTopic,
 } from "./job-proposal-help";
 import { applicationFieldError } from "@/lib/application-validation";
-import { proposalLocations, remoteLocation } from "@/lib/proposal-locations";
+
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 
 function JobLocationFields() {
@@ -269,7 +273,8 @@ export function ProposalForm({ type }: { type: ProposalType }) {
     return (
       <section className={frame}>
         <CheckCircle2 aria-hidden size={32} className="mb-3 text-navy" />
-        <Heading as="h2"
+        <Heading
+          as="h2"
           tabIndex={-1}
           ref={success}
           className="text-2xl font-semibold text-navy"
@@ -311,7 +316,9 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         }}
         className={frame}
       >
-        <Paragraph variant="detail" className="mb-4">{t("privacy")}</Paragraph>
+        <Paragraph variant="detail" className="mb-4">
+          {t("privacy")}
+        </Paragraph>
         <fieldset disabled={sending} className="space-y-4">
           <legend className="text-xl font-semibold text-navy">
             {isJob ? t("jobDetails") : t("proposalDetails")}
@@ -420,7 +427,8 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         {error && (
           <Paragraph
             role="alert"
-            variant="error" className="mt-3 rounded border border-red-200 bg-red-50 p-3"
+            variant="error"
+            className="mt-3 rounded border border-red-200 bg-red-50 p-3"
           >
             {error}
           </Paragraph>

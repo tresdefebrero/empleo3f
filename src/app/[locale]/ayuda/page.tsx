@@ -1,3 +1,6 @@
+import { destinations } from "@/constants/ui/help";
+import { whatsapp } from "@/constants/office";
+
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
@@ -7,19 +10,11 @@ import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { titleFromQuery } from "@/lib/cv-guidance";
 import { sectionMetadata } from "@/lib/localized-metadata";
-import { whatsapp } from "@/services/questions";
+
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { HelpCvFeature } from "./HelpCvFeature";
 import { HelpDirectory } from "./HelpDirectory";
 
-const destinations = [
-  "/ofertas",
-  "/ofertas",
-  "/alertas",
-  "/propuestas/empleo",
-  "/propuestas/habilidad",
-  "/asistente",
-];
 export async function generateMetadata({
   params,
 }: {
@@ -69,7 +64,10 @@ export default async function Help({
           />
           <div className="flex items-center justify-between gap-4 pb-5 pt-2 sm:pb-7">
             <div>
-              <Heading as="h1" className="text-[clamp(2rem,5.6vw,4.5rem)] font-light leading-none tracking-tight">
+              <Heading
+                as="h1"
+                className="text-[clamp(2rem,5.6vw,4.5rem)] font-light leading-none tracking-tight"
+              >
                 {t.rich("heading", {
                   strong: (text) => (
                     <strong className="font-extrabold">{text}</strong>
@@ -80,7 +78,10 @@ export default async function Help({
                 {t("headingIntro")}
               </Paragraph>
             </div>
-            <HelpIllustration kind="hero" className="w-24 shrink-0 sm:w-44 lg:w-60" />
+            <HelpIllustration
+              kind="hero"
+              className="w-24 shrink-0 sm:w-44 lg:w-60"
+            />
           </div>
         </PageContainer>
       </header>
@@ -97,9 +98,12 @@ export default async function Help({
         <aside className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line py-6">
           <div className="flex items-center gap-3">
             <MessagesSquare aria-hidden className="size-6" />
-            <Heading as="h2" className="text-lg font-semibold">{t("contactTitle")}</Heading>
+            <Heading as="h2" className="text-lg font-semibold">
+              {t("contactTitle")}
+            </Heading>
           </div>
-          <Link navigation="native"
+          <Link
+            navigation="native"
             href={whatsapp}
             className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-blue"
           >

@@ -2,7 +2,8 @@
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
 
-import { focus, label } from "@/components/municipal-styles";
+import { focus, label } from "@/constants/ui/municipal";
+
 import { useState, useActionState } from "react";
 import { Eye, EyeOff } from "@/assets/icons";
 import { signIn } from "../actions";

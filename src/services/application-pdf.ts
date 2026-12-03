@@ -1,3 +1,5 @@
+import { navy, teal, ink, muted, margin } from "@/constants/pdf";
+
 import { desc, eq, sql } from "drizzle-orm";
 import { applications, jobs } from "../lib/schema";
 import type { Database } from "../lib/database";
@@ -5,11 +7,6 @@ import { join } from "node:path";
 import PDFKit from "pdfkit";
 import { PDFDocument, PDFName } from "pdf-lib";
 
-const navy = "#163c61",
-  teal = "#00847a",
-  ink = "#213544",
-  muted = "#516775";
-const margin = 48;
 const fontPath = (filename: string) =>
   join(process.cwd(), "node_modules", "dejavu-fonts-ttf", "ttf", filename);
 const regular = fontPath("DejaVuSans.ttf"),

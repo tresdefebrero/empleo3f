@@ -1,22 +1,27 @@
+import { shortArgentinaDateTime } from "@/constants/date-formats";
+import { adminCookie } from "@/constants/admin/session";
+
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
+import {
+  DataTable,
+  TableCell,
+  TableHeader,
+  TableCaption,
+  TableHead,
+  TableRow,
+} from "@/components/ui/DataTable";
 
-import { adminCookie, browserSessionInventory } from "@/lib/admin-auth";
+import { browserSessionInventory } from "@/lib/admin-auth";
 
-const timestamp = new Intl.DateTimeFormat("es-AR", {
-  dateStyle: "short",
-  timeStyle: "short",
-  timeZone: "America/Argentina/Buenos_Aires",
-});
 function Moment({ value }: { value: number }) {
   return (
     <time
       className="whitespace-nowrap"
       dateTime={new Date(value).toISOString()}
     >
-      {timestamp.format(value)}
+      {shortArgentinaDateTime.format(value)}
     </time>
   );
 }
@@ -42,8 +47,8 @@ export default async function SessionsTable() {
       </Paragraph>
       <DataTable label="Sesiones activas de tu cuenta">
         <TableCaption hiddenLabel>Sesiones activas de tu cuenta</TableCaption>
-        <thead className="bg-navy text-white">
-          <tr>
+        <TableHead>
+          <TableRow>
             {[
               "Dispositivo",
               "Inicio de sesión",
@@ -56,11 +61,11 @@ export default async function SessionsTable() {
                 {title}
               </TableHeader>
             ))}
-          </tr>
-        </thead>
+          </TableRow>
+        </TableHead>
         <tbody>
           {inventory.sessions.map((s, i) => (
-            <tr key={i}>
+            <TableRow key={i}>
               <TableHeader scope="row">
                 <span className="block">{s.device}</span>
                 {s.current && (
@@ -82,7 +87,7 @@ export default async function SessionsTable() {
                 {s.ip || "Sin informar"}
               </TableCell>
               <TableCell>{s.location || "Sin informar"}</TableCell>
-            </tr>
+            </TableRow>
           ))}
         </tbody>
       </DataTable>

@@ -1,4 +1,6 @@
 "use client";
+import { sections } from "@/constants/admin/navigation";
+
 import { Link } from "@/components/ui/Link";
 import { Button } from "@/components/ui/Controls";
 
@@ -6,34 +8,8 @@ import Image from "next/image";
 
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import {
-  BookOpen,
-  BriefcaseBusiness,
-  ClipboardList,
-  FileText,
-  LayoutDashboard,
-  History,
-  LogOut,
-  Mail,
-  Menu,
-  UserRound,
-  X,
-} from "@/assets/icons";
+import { LogOut, Menu, UserRound, X } from "@/assets/icons";
 import { signOut } from "../actions";
-
-const sections = [
-  { href: "/admin", label: "Resumen", icon: LayoutDashboard },
-  { href: "/admin/ofertas", label: "Ofertas", icon: BriefcaseBusiness },
-  { href: "/admin/postulaciones", label: "Postulaciones", icon: ClipboardList },
-  { href: "/admin/propuestas", label: "Propuestas", icon: FileText },
-  { href: "/admin/suscripciones", label: "Suscripciones", icon: Mail },
-  {
-    href: "/admin/conocimiento",
-    label: "Base de conocimiento",
-    icon: BookOpen,
-  },
-  { href: "/admin/historial", label: "Historial", icon: History },
-];
 
 export function AdminSidebar({ username }: { username: string }) {
   const pathname = usePathname();
@@ -51,7 +27,8 @@ export function AdminSidebar({ username }: { username: string }) {
       }}
     >
       <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:min-h-24 lg:border-b lg:border-line">
-        <Link navigation="next"
+        <Link
+          navigation="next"
           href="/"
           aria-label="Ir al portal público de empleo de Tres de Febrero"
           className="inline-flex min-h-11 min-w-0 items-center rounded"
@@ -96,7 +73,8 @@ export function AdminSidebar({ username }: { username: string }) {
                     : undefined;
               return (
                 <li key={href}>
-                  <Link navigation="next"
+                  <Link
+                    navigation="next"
                     href={href}
                     aria-current={current}
                     onClick={() => setOpen(false)}
@@ -111,7 +89,8 @@ export function AdminSidebar({ username }: { username: string }) {
           </ul>
         </nav>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line p-4 sm:px-6 lg:grid lg:gap-3">
-          <Link navigation="next"
+          <Link
+            navigation="next"
             href="/admin/perfil"
             aria-current={pathname === "/admin/perfil" ? "page" : undefined}
             onClick={() => setOpen(false)}

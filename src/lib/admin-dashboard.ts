@@ -1,9 +1,9 @@
+import { buenosAiresOffset, dayMs } from "@/constants/time";
+
 import { and, count, eq, isNull, ne, sql } from "drizzle-orm";
 import { applications, jobs, proposals } from "./schema";
 import type { Database } from "./database";
 
-const day = 86_400_000;
-const buenosAiresOffset = 3 * 3_600_000;
 const sqlTimestamp = (ms: number) =>
   new Date(ms).toISOString().slice(0, 19).replace("T", " ");
 
@@ -12,12 +12,12 @@ export function adminDashboard(
   days: 7 | 30 | 90,
   now = Date.now(),
 ) {
-  const today = Math.floor((now - buenosAiresOffset) / day) * day;
-  const end = today + day + buenosAiresOffset;
-  const first = end - days * day;
+  const today = Math.floor((now - buenosAiresOffset) / dayMs) * dayMs;
+  const end = today + dayMs + buenosAiresOffset;
+  const first = end - days * dayMs;
   const start = sqlTimestamp(first),
     until = sqlTimestamp(end),
-    previous = sqlTimestamp(first - days * day);
+    previous = sqlTimestamp(first - days * dayMs);
   const periods = (
     table: typeof jobs | typeof applications | typeof proposals,
   ) => {
@@ -32,7 +32,10 @@ export function adminDashboard(
     WHERE created_at >= ${start} AND created_at < ${until} GROUP BY 1`);
   const totals = new Map(rows.map((row) => [String(row.date), Number(row.n)]));
   const daily = Array.from({ length: days }, (_, i) => {
-    const date = sqlTimestamp(first - buenosAiresOffset + i * day).slice(0, 10);
+    const date = sqlTimestamp(first - buenosAiresOffset + i * dayMs).slice(
+      0,
+      10,
+    );
     return { date, count: totals.get(date) ?? 0 };
   });
   const top = db

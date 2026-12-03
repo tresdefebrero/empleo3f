@@ -1,3 +1,5 @@
+import { stop, synonyms } from "@/constants/admin/guide-search";
+
 export type AdminGuide = {
   slug: string;
   title: string;
@@ -227,29 +229,7 @@ export const adminGlossary = [
 ];
 const fold = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const stop = new Set(
-  "como puedo donde debo hago para que por una las los del hay mis mi un el la de en al a y esta están es se me quiero cual cuales tengo ver el con tus una sus mi".split(
-    " ",
-  ),
-);
-const synonyms: Record<string, string> = {
-  conecto: "conectar",
-  conectarme: "conectar",
-  genero: "generar",
-  revoco: "revocar",
-  cierro: "cerrar",
-  publico: "publicar",
-  descargo: "descargar",
-  apruebo: "aprobar",
-  restauro: "restaurar",
-  archivo: "archivo",
-  reviso: "revisar",
-  gestiono: "gestionar",
-  credenciales: "credencial",
-  tokens: "token",
-  sesiones: "sesion",
-  cuenta: "cuenta",
-};
+
 function tokens(q: string) {
   return [...new Set(fold(q).match(/[a-z0-9]+/g) || [])]
     .filter((t) => !stop.has(t))
@@ -275,7 +255,9 @@ export function searchAdminGuides(q: string) {
       );
       return {
         guide,
-        score: scores.every(Boolean) ? scores.reduce<number>((a, b) => a + b, 0) : 0,
+        score: scores.every(Boolean)
+          ? scores.reduce<number>((a, b) => a + b, 0)
+          : 0,
       };
     })
     .filter((r) => r.score > 0)

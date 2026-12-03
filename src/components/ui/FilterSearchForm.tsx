@@ -1,13 +1,15 @@
 "use client";
 
-import { label as labelClass } from "@/components/municipal-styles";
+import { label as labelClass } from "@/constants/ui/municipal";
+import { filterBarClass, filterFieldClass } from "@/constants/ui/forms";
+
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
-import { filters, filterItem } from "./styles";
+import { useTranslations } from "next-intl";
 import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
 
-export function AdminSearchForm({
+export function FilterSearchForm({
   action,
   initialQuery,
   label,
@@ -20,6 +22,7 @@ export function AdminSearchForm({
   placeholder: string;
   children: ReactNode;
 }) {
+  const t = useTranslations("controls");
   const router = useRouter(),
     id = useId();
   const form = useRef<HTMLFormElement>(null);
@@ -79,7 +82,7 @@ export function AdminSearchForm({
     <form
       ref={form}
       action={action}
-      className={filters}
+      className={filterBarClass}
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
@@ -100,7 +103,7 @@ export function AdminSearchForm({
         }
       }}
     >
-      <div className={filterItem}>
+      <div className={filterFieldClass}>
         <label className={labelClass} htmlFor={id}>
           {label}
         </label>
@@ -108,7 +111,7 @@ export function AdminSearchForm({
           <SearchInput
             id={id}
             className="pr-10 [&::-webkit-search-cancel-button]:hidden"
-            clearLabel={"Limpiar búsqueda: " + label}
+            clearLabel={t("clearSearch", { label })}
             name="q"
             placeholder={placeholder}
             search={search}

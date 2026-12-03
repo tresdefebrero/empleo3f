@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminCookie, authenticatedAdmin } from "./admin-auth";
+import { adminCookie } from "@/constants/admin/session";
+import { authenticatedAdmin } from "./admin-auth";
 
 export async function authenticatedUsername() {
   return authenticatedAdmin((await cookies()).get(adminCookie)?.value);

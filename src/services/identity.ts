@@ -1,10 +1,12 @@
+import { visitorSeconds } from "@/constants/assistant/quota";
+
+export { visitorSeconds } from "@/constants/assistant/quota";
 import { eq, lte, sql } from "drizzle-orm";
 import { assistantVisitors } from "../lib/schema";
 import { quotaStatus, setupAssistantQuota } from "./assistant-quota";
 import { createHash, randomBytes } from "node:crypto";
 import type { Database } from "../lib/database";
 
-export const visitorSeconds = 365 * 86400;
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 export function visitor(database: Database, cookie?: string, now = Date.now()) {

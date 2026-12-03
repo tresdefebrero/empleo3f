@@ -1,4 +1,7 @@
 "use client";
+import { labelStyle, check } from "@/constants/ui/application";
+import { MAX_CV, applicationSteps as steps } from "@/constants/application";
+
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -12,17 +15,14 @@ import {
   applicationFieldError,
   birthDateMax,
 } from "@/lib/application-validation";
-import { MAX_CV, parseAnswers, type Job } from "@/lib/job-model";
+import { parseAnswers, type Job } from "@/lib/job-model";
 
 import {
-  applicationSteps as steps,
   applicationSections,
   type ApplicationField,
 } from "@/lib/application-sections";
 type Row = { label: string; value: string };
-const labelStyle =
-  "grid gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase";
-const check = "flex min-h-10 items-center gap-3 text-sm";
+
 function Question({
   field,
   jobTitle,
@@ -98,7 +98,10 @@ function Question({
           required
           aria-describedby={"ayuda-archivo-" + name}
         />
-        <Paragraph id={"ayuda-archivo-" + name} className="text-xs text-slate-600">
+        <Paragraph
+          id={"ayuda-archivo-" + name}
+          className="text-xs text-slate-600"
+        >
           {t("pdfHint")}
         </Paragraph>
         {name === "cv" && (
@@ -304,10 +307,17 @@ export function ApplyForm({
         className="max-w-3xl rounded-lg border border-teal-200 bg-white p-6 sm:p-9"
         role="status"
       >
-        <Heading as="h2" ref={heading} tabIndex={-1} className="mb-3 text-2xl font-semibold">
+        <Heading
+          as="h2"
+          ref={heading}
+          tabIndex={-1}
+          className="mb-3 text-2xl font-semibold"
+        >
           {t("received")}
         </Heading>
-        <Paragraph>{t("receivedFor", { title: job.title, id: job.id })}</Paragraph>
+        <Paragraph>
+          {t("receivedFor", { title: job.title, id: job.id })}
+        </Paragraph>
         <Link href="/#ofertas" className="mt-4 inline-block underline">
           {t("backToOffers")}
         </Link>
@@ -341,7 +351,8 @@ export function ApplyForm({
           </li>
         ))}
       </ol>
-      <Heading as="h2"
+      <Heading
+        as="h2"
         ref={heading}
         tabIndex={-1}
         className="mb-5 text-xl font-semibold sm:text-2xl"
@@ -352,7 +363,9 @@ export function ApplyForm({
         {steps[step]}
       </Heading>
       <form onSubmit={submit} noValidate>
-        <Paragraph variant="detail" className="mb-4">{t("privacy")}</Paragraph>
+        <Paragraph variant="detail" className="mb-4">
+          {t("privacy")}
+        </Paragraph>
         <input type="hidden" name="revision" value={revision} />
         {groups.map((group, i) => (
           <div

@@ -1,23 +1,29 @@
+import { historyPath as base } from "@/constants/admin/routes";
+import { historyColumns } from "@/constants/admin/history";
+import { filterFieldClass } from "@/constants/ui/forms";
+
+import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
-import {
-  actionName,
-  auditDate,
-  historyColumns,
-  historyList,
-} from "@/lib/audit-history";
+import { actionName, auditDate, historyList } from "@/lib/audit-history";
 import { tableSort, tableUrl, type SortQuery } from "@/lib/admin-sort";
-import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
+import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
-import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
+import {
+  DataTable,
+  TableCell,
+  TableHeader,
+  TableCaption,
+  TableHead,
+  TableRow,
+  TableEmptyRow,
+} from "@/components/ui/DataTable";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
-import { filterItem } from "@/app/admin/styles";
 
-const base = "/admin/historial";
 export default async function History({
   searchParams,
 }: {
@@ -38,8 +44,10 @@ export default async function History({
   );
   return (
     <>
-      <Heading as="h1" variant="page">Historial de actividad</Heading>
-      <AdminSearchForm
+      <Heading as="h1" variant="page">
+        Historial de actividad
+      </Heading>
+      <FilterSearchForm
         action={base}
         initialQuery={filters.q}
         label="Buscar por usuario o ID de registro"
@@ -48,7 +56,7 @@ export default async function History({
         <SortInputs sort={sort} />
         <SelectInput
           name="accion"
-          className={filterItem}
+          className={filterFieldClass}
           label="Acción"
           defaultValue={filters.accion}
           options={[
@@ -63,13 +71,13 @@ export default async function History({
         <Link navigation="next" href={base} variant="inline">
           Limpiar
         </Link>
-      </AdminSearchForm>
+      </FilterSearchForm>
       <DataTable label="Actividad administrativa">
         <TableCaption>
           {total} {total === 1 ? "acción registrada" : "acciones registradas"}
         </TableCaption>
-        <thead className="bg-navy text-white">
-          <tr>
+        <TableHead>
+          <TableRow>
             {[
               ["fecha", "Fecha (Argentina)"],
               ["usuario", "Usuario"],
@@ -81,57 +89,42 @@ export default async function History({
                 {...{ column, label, sort, base, filters }}
               />
             ))}
-            <TableHeader scope="col">
-              Detalle
-            </TableHeader>
-          </tr>
-        </thead>
+            <TableHeader scope="col">Detalle</TableHeader>
+          </TableRow>
+        </TableHead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id}>
+            <TableRow key={row.id}>
               <TableCell>{auditDate(row.fecha)}</TableCell>
               <TableCell>{row.actor}</TableCell>
-              <TableHeader scope="row">
-                {actionName(row.action)}
-              </TableHeader>
+              <TableHeader scope="row">{actionName(row.action)}</TableHeader>
               <TableCell>{row.affected}</TableCell>
               <TableCell>
-                <Link navigation="next"
+                <Link
+                  navigation="next"
                   href={base + "/" + encodeURIComponent(row.id)}
                   variant="inline"
                 >
                   Ver registros
                 </Link>
               </TableCell>
-            </tr>
+            </TableRow>
           ))}
           {!rows.length && (
-            <tr>
-              <TableCell colSpan={5}>
-                No hay acciones registradas para esta consulta.
-              </TableCell>
-            </tr>
+            <TableEmptyRow columns={5}>
+              No hay acciones registradas para esta consulta.
+            </TableEmptyRow>
           )}
         </tbody>
       </DataTable>
-      <nav
-        aria-label="Páginas del historial"
-        className="my-5 flex items-center gap-4"
-      >
-        {page > 1 && (
-          <Link navigation="next" variant="inline" href={tableUrl(base, filters, sort, page - 1)}>
-            Anterior
-          </Link>
-        )}
-        <span>
-          Página {page} de {pages}
-        </span>
-        {page < pages && (
-          <Link navigation="next" variant="inline" href={tableUrl(base, filters, sort, page + 1)}>
-            Siguiente
-          </Link>
-        )}
-      </nav>
+      <TablePagination
+        page={page}
+        pages={pages}
+        label="Páginas del historial"
+        href={(next) => tableUrl(base, filters, sort, next)}
+        navigation="next"
+        className="my-5"
+      />
     </>
   );
 }

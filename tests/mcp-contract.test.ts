@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { db, listJobs } from "../src/lib/db";
+import { revision } from "@/constants/mcp";
 import {
   issueMcpToken,
   listMcpTokens,
@@ -12,7 +13,6 @@ import {
 } from "../src/lib/mcp-tokens";
 import { POST } from "../src/app/api/mcp/route";
 import { GET as docs } from "../src/app/api/mcp/docs/route";
-import { revision } from "../src/app/api/mcp/catalog";
 
 test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a las guías y las ofertas públicas", async (t) => {
   const temp = mkdtempSync(join(tmpdir(), "empleo-mcp-"));

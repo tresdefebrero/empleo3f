@@ -1,25 +1,13 @@
+import { fieldTypes } from "@/constants/admin/applications";
+import { applicationSteps } from "@/constants/application";
+
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import {
   applicationSections,
-  applicationSteps,
   type ApplicationField,
 } from "@/lib/application-sections";
 import type { Job } from "@/lib/job-model";
 
-const fieldTypes: Record<string, string> = {
-  text: "Texto breve",
-  textarea: "Texto extenso",
-  email: "Correo electrónico",
-  tel: "Teléfono",
-  url: "Enlace",
-  number: "Número",
-  date: "Fecha",
-  select: "Lista de opciones",
-  radio: "Una opción",
-  multiselect: "Varias opciones",
-  checkbox: "Casilla de aceptación",
-  file: "Archivo PDF de hasta 4 MB",
-};
 function controlName(field: ApplicationField) {
   if (field.autocomplete) return "Lista con autocompletado";
   if (field.type === "checkbox" && field.options?.length)

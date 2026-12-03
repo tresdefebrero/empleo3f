@@ -1,4 +1,7 @@
 "use client";
+import { directoryPageSize } from "@/constants/pagination";
+import { grid, chip, tabStyle } from "@/constants/ui/directory";
+
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
@@ -25,13 +28,7 @@ const normalize = (text: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-const grid =
-  "grid grid-cols-4 gap-[clamp(0.8rem,1.6vw,1.3rem)] max-[1000px]:grid-cols-3 max-[760px]:grid-cols-2 max-[500px]:grid-cols-1";
-const chip =
-  "rounded-full border border-transparent bg-aqua px-[0.85rem] py-[0.32rem] text-[0.76rem] leading-[1.45] font-semibold text-[#123f5a] transition-colors duration-150 hover:bg-[#92cde5] aria-pressed:bg-[#215674] aria-pressed:text-white";
-const tabStyle =
-  "border-b-4 border-transparent px-[0.05rem] pt-[0.98rem] pb-[0.74rem] text-[clamp(0.91rem,1.4vw,1.02rem)] leading-[1.35] font-[550] text-[#496172] aria-selected:border-aqua aria-selected:font-bold aria-selected:text-navy max-[500px]:pt-[0.8rem]";
-const pageSize = 12;
+
 function searchLocations(job: CardJob) {
   const places = job.location ? [job.location] : [];
   if (/^remot[oa]$/i.test(job.jobType)) places.push("Remoto");
@@ -53,10 +50,10 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
   );
   const [area, setArea] = useState("");
   const [mode, setMode] = useState<"all" | "grouped">("all");
-  const [limit, setLimit] = useState(pageSize);
+  const [limit, setLimit] = useState(directoryPageSize);
   const search = useDebouncedSearch("", (value) => {
     setQuery(value);
-    setLimit(pageSize);
+    setLimit(directoryPageSize);
   });
   const resultTab = useRef<HTMLButtonElement>(null);
   const groupTab = useRef<HTMLButtonElement>(null);
@@ -95,11 +92,11 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
   const visible = matches.slice(0, limit);
   const chooseArea = (next: string) => {
     setArea(next);
-    setLimit(pageSize);
+    setLimit(directoryPageSize);
   };
   const switchMode = (next: typeof mode) => {
     setMode(next);
-    setLimit(pageSize);
+    setLimit(directoryPageSize);
   };
   function tabKey(event: KeyboardEvent<HTMLButtonElement>) {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -131,7 +128,10 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
               results.current?.focus();
             }}
           >
-            <Heading as="h2" className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy">
+            <Heading
+              as="h2"
+              className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy"
+            >
               <label htmlFor="jobdir-search">{t("searchPrompt")}</label>
             </Heading>
             <div className="flex min-w-0 items-stretch rounded-md border border-[#96a8b1] bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
@@ -152,7 +152,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
                   value={location}
                   onChange={(value) => {
                     setLocation(value);
-                    setLimit(pageSize);
+                    setLimit(directoryPageSize);
                   }}
                 />
               </div>
@@ -274,7 +274,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
               ]}
               onChange={(next) => {
                 setOrder(next);
-                setLimit(pageSize);
+                setLimit(directoryPageSize);
               }}
             />
             <div
@@ -321,7 +321,10 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             return (
               group.length > 0 && (
                 <section className="[section+&]:mt-[1.7rem]" key={s}>
-                  <Heading as="h2" className="mb-[0.6rem] text-xl font-[650] text-navy">
+                  <Heading
+                    as="h2"
+                    className="mb-[0.6rem] text-xl font-[650] text-navy"
+                  >
                     {s}
                   </Heading>
                   <div className={layout}>
@@ -360,7 +363,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             variant="secondary"
             type="button"
             className="mx-auto mt-[1.6rem] flex"
-            onClick={() => setLimit((n) => n + pageSize)}
+            onClick={() => setLimit((n) => n + directoryPageSize)}
           >
             {t("more")} <ArrowDown size={17} aria-hidden />
           </Button>
