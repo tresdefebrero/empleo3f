@@ -125,8 +125,8 @@ export function AssistantBubble() {
             </button>
           </div>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {activated && <Assistant compact expanded={expanded} />}
+        <div className="min-h-0 flex-1 overflow-hidden">
+          {activated && <Assistant compact />}
         </div>
       </dialog>
     </>

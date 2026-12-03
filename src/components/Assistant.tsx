@@ -14,13 +14,7 @@ import { suggestions, whatsapp, type Answer } from "@/services/questions";
 type Turn = { question: string; answer: Answer };
 const officeEmail = "oficinadeempleo@tresdefebrero.gob.ar";
 
-export default function Assistant({
-  compact = false,
-  expanded = false,
-}: {
-  compact?: boolean;
-  expanded?: boolean;
-}) {
+export default function Assistant({ compact = false }: { compact?: boolean }) {
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [handoff, setHandoff] = useState(false);
@@ -95,7 +89,13 @@ export default function Assistant({
     void ask(question);
   }
   return (
-    <section className={compact ? "text-sm text-navy" : featureLayout}>
+    <section
+      className={
+        compact
+          ? "flex h-full min-h-0 flex-col text-sm text-navy"
+          : featureLayout
+      }
+    >
       {!compact && (
         <header>
           <MessageCircle size={30} aria-hidden className="mb-3" />
@@ -109,74 +109,24 @@ export default function Assistant({
       <div
         className={
           compact
-            ? "flex min-h-full flex-col bg-white"
-            : "overflow-hidden rounded-xl border border-line bg-white shadow-sm"
+            ? "flex min-h-0 flex-1 flex-col bg-white"
+            : "flex h-[min(75dvh,42rem)] flex-col overflow-hidden rounded-xl border border-line bg-white shadow-sm"
         }
       >
         <div
           ref={transcript}
-          role="log"
-          aria-label="Conversación con el asistente"
-          aria-live="polite"
-          aria-relevant="additions"
-          className={
-            "grid content-start gap-4 overflow-y-auto overscroll-contain p-4 sm:p-5 " +
-            (expanded
-              ? "max-h-[min(58dvh,38rem)]"
-              : compact
-                ? "max-h-[min(40dvh,27rem)]"
-                : "max-h-[50dvh]")
-          }
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5"
         >
           {!turns.length && (
             <p className="max-w-lg text-base font-semibold text-navy">
               ¿En qué te puedo ayudar?
             </p>
           )}
-          {turns.map((turn, index) => (
-            <div
-              key={index}
-              className="grid gap-2 motion-safe:animate-portal-enter"
-            >
-              <div className="max-w-[88%] justify-self-end rounded-xl rounded-br-sm bg-navy px-3.5 py-2.5 text-white">
-                <span className="sr-only">Tu pregunta. </span>
-                {turn.question}
-              </div>
-              <div className="max-w-[94%] justify-self-start rounded-xl rounded-bl-sm bg-mint px-3.5 py-2.5 text-ink">
-                <p className="whitespace-pre-line">
-                  <span className="sr-only">Respuesta del asistente. </span>
-                  {turn.answer.text}
-                </p>
-                {turn.answer.links.length > 0 && (
-                  <ul className="mt-2 space-y-1.5">
-                    {turn.answer.links.map((item, i) => (
-                      <li key={i}>
-                        <a
-                          href={item.href}
-                          className="font-semibold text-blue underline underline-offset-2"
-                        >
-                          {item.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          ))}
-          {busy && (
-            <p className="text-sm text-slate-600">Buscando una respuesta…</p>
-          )}
-        </div>
-        <details
-          key={turns.length ? "conversation" : "start"}
-          open={!turns.length}
-          className="px-4 pb-3 sm:px-5"
-        >
-          <summary className="mb-2 w-fit cursor-pointer text-sm font-semibold text-navy">
-            Preguntas frecuentes
-          </summary>
-          <div className="grid gap-1" aria-label="Preguntas frecuentes">
+          <div
+            role="group"
+            aria-label="Preguntas sugeridas"
+            className="mb-4 mt-3 grid gap-1"
+          >
             {suggestions.map((item) => (
               <button
                 type="button"
@@ -190,7 +140,49 @@ export default function Assistant({
               </button>
             ))}
           </div>
-        </details>
+          <div
+            role="log"
+            aria-label="Conversación con el asistente"
+            aria-live="polite"
+            aria-relevant="additions"
+            className="grid gap-4"
+          >
+            {turns.map((turn, index) => (
+              <div
+                key={index}
+                className="grid gap-2 motion-safe:animate-portal-enter"
+              >
+                <div className="max-w-[88%] justify-self-end rounded-xl rounded-br-sm bg-navy px-3.5 py-2.5 text-white">
+                  <span className="sr-only">Tu pregunta. </span>
+                  {turn.question}
+                </div>
+                <div className="max-w-[94%] justify-self-start rounded-xl rounded-bl-sm bg-mint px-3.5 py-2.5 text-ink">
+                  <p className="whitespace-pre-line">
+                    <span className="sr-only">Respuesta del asistente. </span>
+                    {turn.answer.text}
+                  </p>
+                  {turn.answer.links.length > 0 && (
+                    <ul className="mt-2 space-y-1.5">
+                      {turn.answer.links.map((item, i) => (
+                        <li key={i}>
+                          <a
+                            href={item.href}
+                            className="font-semibold text-blue underline underline-offset-2"
+                          >
+                            {item.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            ))}
+            {busy && (
+              <p className="text-sm text-slate-600">Buscando una respuesta…</p>
+            )}
+          </div>
+        </div>
         {error && (
           <p role="alert" className="px-4 py-2 text-sm text-red-800">
             {error}
@@ -219,34 +211,33 @@ export default function Assistant({
             </div>
           </section>
         ) : (
-          <>
-            <form
-              onSubmit={submit}
-              aria-busy={busy}
-              className="mt-auto border-t border-line p-4 sm:p-5"
+          <form
+            onSubmit={submit}
+            aria-busy={busy}
+            className="flex shrink-0 items-end gap-2 border-t border-line bg-white p-3 sm:px-4"
+          >
+            <label className="min-w-0 flex-1">
+              <span className="sr-only">Tu pregunta</span>
+              <textarea
+                required
+                maxLength={450}
+                rows={1}
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="Escribí tu consulta…"
+                className="block max-h-[calc(3lh+1.25rem+2px)] w-full resize-none field-sizing-content overflow-y-auto rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-base leading-6 text-ink"
+              />
+            </label>
+            <button
+              disabled={busy || !question.trim()}
+              aria-label="Enviar pregunta"
+              title="Enviar pregunta"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-navy text-white hover:bg-blue focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-55"
+              type="submit"
             >
-              <label className="block text-sm font-semibold text-navy">
-                Tu pregunta
-                <textarea
-                  required
-                  maxLength={450}
-                  rows={2}
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="Escribí tu consulta sobre empleo…"
-                  className="mt-1.5 block w-full resize-y rounded-lg border border-slate-400 bg-white px-3 py-2 text-base font-normal text-ink"
-                />
-              </label>
-              <button
-                disabled={busy || !question.trim()}
-                className={primary + " mt-3"}
-                type="submit"
-              >
-                {busy ? "Consultando…" : "Consultar"}
-                <Send size={16} aria-hidden />
-              </button>
-            </form>
-          </>
+              <Send size={19} aria-hidden />
+            </button>
+          </form>
         )}
       </div>
     </section>
