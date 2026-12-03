@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import {
   queueApplicationEmail,
   queueApplicationEmailResult,
@@ -11,9 +11,9 @@ import {
 import { formatMail } from "../src/services/sendmail";
 
 test("El informe sólo se prepara para el destinatario elegido y los reintentos conservan un único envío", async () => {
-  const db = new DatabaseSync(":memory:");
+  const db = drizzle(":memory:");
   try {
-    db.exec(
+    db.$client.exec(
       "CREATE TABLE applications(id TEXT PRIMARY KEY,name TEXT,job_title TEXT,created_at TEXT); INSERT INTO applications VALUES('c','Persona <a>','Taller','2026-12-03');",
     );
     const input = { requestId: randomUUID(), to: "rrhh@example.org" };
@@ -70,6 +70,6 @@ test("El informe sólo se prepara para el destinatario elegido y los reintentos 
       0,
     );
   } finally {
-    db.close();
+    db.$client.close();
   }
 });

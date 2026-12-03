@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import { setupAudit } from "../src/lib/admin-audit";
 import { historyDetail, historyList } from "../src/lib/audit-history";
 
 test("El historial agrupa cambios y omite lecturas heredadas del listado, búsqueda, filtros y detalle", () => {
-  const db = new DatabaseSync(":memory:");
+  const db = drizzle(":memory:");
   try {
     setupAudit(db);
-    const insert = db.prepare(
+    const insert = db.$client.prepare(
       "INSERT INTO admin_audit(group_id,actor,action,entity_type,entity_id,before_json,after_json) VALUES('group','prueba','batch.offers.publish','job',?,?,?)",
     );
     for (let id = 1; id <= 28; id++)
@@ -17,7 +17,7 @@ test("El historial agrupa cambios y omite lecturas heredadas del listado, búsqu
         '{"publication":"draft"}',
         '{"publication":"published"}',
       );
-    const access = db.prepare(
+    const access = db.$client.prepare(
       "INSERT INTO admin_audit(group_id,actor,action,entity_type,entity_id) VALUES(?, 'legado', 'navigation.open', 'section', ?)",
     );
     access.run("lectura-antigua", "resumen");
@@ -47,6 +47,6 @@ test("El historial agrupa cambios y omite lecturas heredadas del listado, búsqu
     assert.deepEqual(last.rows[2].after, { publication: "published" });
     assert.equal(historyDetail(db, "absent", 1), null);
   } finally {
-    db.close();
+    db.$client.close();
   }
 });

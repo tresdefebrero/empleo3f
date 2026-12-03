@@ -34,13 +34,13 @@ test("Las postulaciones existentes comienzan como nuevas y sólo la revisión ex
     assert.equal(getAdminJobDetails("historica")?.publication, "published");
     assert.equal(getJob("historica")?.title, "Oferta histórica");
     const pending = () =>
-      database
+      database.$client
         .prepare(
           "SELECT COUNT(*) n FROM applications WHERE reviewed_at IS NULL",
         )
         .get()?.n;
     const row = () =>
-      database
+      database.$client
         .prepare("SELECT reviewed_at FROM applications WHERE id='legacy'")
         .get();
     assert.equal(pending(), 1);
@@ -54,7 +54,7 @@ test("Las postulaciones existentes comienzan como nuevas y sólo la revisión ex
     assert.equal(setApplicationReview("legacy", session, true).changed, true);
     assert.ok(row()?.reviewed_at);
     assert.equal(pending(), 0);
-    database
+    database.$client
       .prepare(
         "UPDATE applications SET reviewed_at='2026-01-01 10:00:00' WHERE id='legacy'",
       )
@@ -65,14 +65,14 @@ test("Las postulaciones existentes comienzan como nuevas y sólo la revisión ex
       setApplicationReview("desconocida", session, true).status,
       404,
     );
-    database
+    database.$client
       .prepare(
         "INSERT INTO applications(id,job_key,job_title,name,email,phone,answers,cv) VALUES('new','2','Otra','Nueva','nueva@example.test','','[]',X'00')",
       )
       .run();
     assert.equal(pending(), 1);
   } finally {
-    database.close();
+    database.$client.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

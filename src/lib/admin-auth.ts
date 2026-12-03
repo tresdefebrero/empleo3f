@@ -1,3 +1,10 @@
+import { and, eq, lt, lte, sql } from "drizzle-orm";
+import {
+  adminLoginTimes,
+  adminSessionDetails,
+  adminSessions,
+  loginFailures,
+} from "./schema";
 import {
   createHash,
   createHmac,
@@ -26,7 +33,8 @@ function credentials() {
 }
 // A password change invalidates old cookies; only show sessions from the current credential generation.
 let scopeCache:
-  { username: string; password: string; scope: string } | undefined;
+  | { username: string; password: string; scope: string }
+  | undefined;
 function credentialScope(config: { username: string; password: string }) {
   if (
     scopeCache?.username !== config.username ||
@@ -65,7 +73,9 @@ export function login(
   const database = db();
   return transaction(database, () => {
     const attempts = database
-      .prepare("SELECT count,since FROM login_failures WHERE scope='admin'")
+      .select({ count: loginFailures.count, since: loginFailures.since })
+      .from(loginFailures)
+      .where(eq(loginFailures.scope, "admin"))
       .get();
     const windowMs = 5 * 60 * 1000;
     if (
@@ -83,22 +93,31 @@ export function login(
       digest(config.password),
     );
     if (!userMatches || !passwordMatches) {
+      const expired = sql`${loginFailures.since} <= ${now - windowMs}`;
       database
-        .prepare(
-          `INSERT INTO login_failures VALUES('admin',1,?)
-      ON CONFLICT(scope) DO UPDATE SET count=CASE WHEN since <= ? THEN 1 ELSE count+1 END,
-      since=CASE WHEN since <= ? THEN excluded.since ELSE since END`,
-        )
-        .run(now, now - windowMs, now - windowMs);
+        .insert(loginFailures)
+        .values({ scope: "admin", count: 1, since: now })
+        .onConflictDoUpdate({
+          target: loginFailures.scope,
+          set: {
+            count: sql`CASE WHEN ${expired} THEN 1 ELSE ${loginFailures.count} + 1 END`,
+            since: sql`CASE WHEN ${expired} THEN excluded.since ELSE ${loginFailures.since} END`,
+          },
+        })
+        .run();
       return null;
     }
-    database.prepare("DELETE FROM login_failures WHERE scope='admin'").run();
-    database.prepare("DELETE FROM admin_sessions WHERE expires <= ?").run(now);
+    database
+      .delete(loginFailures)
+      .where(eq(loginFailures.scope, "admin"))
+      .run();
+    database.delete(adminSessions).where(lte(adminSessions.expires, now)).run();
     const token = randomBytes(32).toString("hex");
     const key = adminSessionKey(token)!;
     database
-      .prepare("INSERT INTO admin_sessions(token_hash,expires) VALUES(?,?)")
-      .run(key, now + sessionSeconds * 1000);
+      .insert(adminSessions)
+      .values({ token_hash: key, expires: now + sessionSeconds * 1000 })
+      .run();
     recordSession(
       database,
       key,
@@ -116,11 +135,9 @@ export function isSessionValid(token?: string, now = Date.now()) {
   const key = adminSessionKey(token);
   if (!key) return false;
   const database = db();
-  const session = database
-    .prepare(
-      `SELECT s.expires,d.last_seen FROM admin_sessions s LEFT JOIN admin_session_details d USING(token_hash) WHERE s.token_hash=? AND s.expires>?`,
-    )
-    .get(key, now);
+  const session = database.get(
+    sql`SELECT s.expires,d.last_seen FROM admin_sessions s LEFT JOIN admin_session_details d USING(token_hash) WHERE s.token_hash=${key} AND s.expires>${now}`,
+  );
   if (!session) return false;
   if (session.last_seen === null) {
     recordSession(
@@ -133,10 +150,15 @@ export function isSessionValid(token?: string, now = Date.now()) {
     );
   } else if (Number(session.last_seen) <= now - 60_000) {
     database
-      .prepare(
-        "UPDATE admin_session_details SET last_seen=? WHERE token_hash=? AND last_seen<?",
+      .update(adminSessionDetails)
+      .set({ last_seen: now })
+      .where(
+        and(
+          eq(adminSessionDetails.token_hash, key),
+          lt(adminSessionDetails.last_seen, now),
+        ),
       )
-      .run(now, key, now);
+      .run();
   }
   return true;
 }
@@ -150,7 +172,7 @@ export function revokeSession(token?: string) {
   if (!token) return;
   const key = adminSessionKey(token);
   if (!key) return;
-  db().prepare("DELETE FROM admin_sessions WHERE token_hash=?").run(key);
+  db().delete(adminSessions).where(eq(adminSessions.token_hash, key)).run();
 }
 
 export function browserSessionInventory(
@@ -162,19 +184,18 @@ export function browserSessionInventory(
   const database = db();
   const key = adminSessionKey(token)!;
   const scope = credentialScope(credentials()!);
-  const rows = database
-    .prepare(
-      `SELECT d.token_hash=? AS current,d.login_at,d.last_seen,d.user_agent,d.client_ip,d.client_location,s.expires
+  const rows =
+    database.all(sql`SELECT d.token_hash=${key} AS current,d.login_at,d.last_seen,d.user_agent,d.client_ip,d.client_location,s.expires
     FROM admin_session_details d JOIN admin_sessions s USING(token_hash)
-    WHERE d.username=? AND d.credential_scope=? AND s.expires>? ORDER BY current DESC,d.last_seen DESC,d.login_at DESC`,
-    )
-    .all(key, username, scope, now);
+    WHERE d.username=${username} AND d.credential_scope=${scope} AND s.expires>${now} ORDER BY current DESC,d.last_seen DESC,d.login_at DESC`);
   return {
     lastLogin:
       Number(
         database
-          .prepare("SELECT last_login FROM admin_login_times WHERE username=?")
-          .get(username)?.last_login,
+          .select({ last_login: adminLoginTimes.last_login })
+          .from(adminLoginTimes)
+          .where(eq(adminLoginTimes.username, username))
+          .get()?.last_login,
       ) || null,
     sessions: rows.map((row) => ({
       current: !!row.current,

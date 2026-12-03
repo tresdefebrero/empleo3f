@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import { ask } from "../src/services/assistant";
 import { visitor } from "../src/services/identity";
 import type { PriorTurn } from "../src/lib/assistant-context";
 import type { Job } from "../src/lib/job-model";
 
 test("Contacto, conversación y referencias usan sólo fichas públicas actuales", async (t) => {
-  const db = new DatabaseSync(":memory:");
-  t.after(() => db.close());
+  const db = drizzle(":memory:");
+  t.after(() => db.$client.close());
   const job: Job = {
     id: "45",
     title: "Recepción",

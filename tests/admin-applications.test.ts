@@ -59,7 +59,7 @@ before(() => {
   process.env.ADMIN_PASSWORD = "clave-de-prueba-aleatoria-para-suite";
 });
 after(() => {
-  db().close();
+  db().$client.close();
   process.chdir(previous);
   rmSync(temp, { recursive: true, force: true });
 });
@@ -68,7 +68,7 @@ test("una semilla se conserva y las transiciones a abierta generan exactamente u
   assert.equal(listJobs()[0].id, "seed");
   const key = saveJob(undefined, { ...sample, status: "unverified" });
   assert.equal(
-    db().prepare("SELECT COUNT(*) AS n FROM job_publications").get()?.n,
+    db().$client.prepare("SELECT COUNT(*) AS n FROM job_publications").get()?.n,
     0,
   );
   saveJob(key, sample, 1);
@@ -76,7 +76,9 @@ test("una semilla se conserva y las transiciones a abierta generan exactamente u
   assert.throws(() => saveJob(key, sample, 1), /cambió/);
   assert.equal(
     db()
-      .prepare("SELECT COUNT(*) AS n FROM job_publications WHERE job_id=?")
+      .$client.prepare(
+        "SELECT COUNT(*) AS n FROM job_publications WHERE job_id=?",
+      )
       .get(key)?.n,
     1,
   );
@@ -84,7 +86,9 @@ test("una semilla se conserva y las transiciones a abierta generan exactamente u
   saveJob(key, sample, 4);
   assert.equal(
     db()
-      .prepare("SELECT COUNT(*) AS n FROM job_publications WHERE job_id=?")
+      .$client.prepare(
+        "SELECT COUNT(*) AS n FROM job_publications WHERE job_id=?",
+      )
       .get(key)?.n,
     2,
   );
@@ -105,7 +109,7 @@ test("guardar una oferta idéntica conserva la revisión y no duplica publicacio
   assert.equal(getAdminJobDetails(first.id)?.revision, 1);
   assert.equal(
     db()
-      .prepare("SELECT count(*) n FROM job_publications WHERE job_id=?")
+      .$client.prepare("SELECT count(*) n FROM job_publications WHERE job_id=?")
       .get(first.id)?.n,
     1,
   );
@@ -122,7 +126,9 @@ test("credenciales, vencimiento, cierre y rotación de sesión", () => {
   assert.ok(isSessionValid(token, time));
   assert.equal(isSessionValid(token, time + sessionSeconds * 1000), false);
   assert.equal(
-    db().prepare("SELECT 1 FROM admin_sessions WHERE token_hash=?").get(token),
+    db()
+      .$client.prepare("SELECT 1 FROM admin_sessions WHERE token_hash=?")
+      .get(token),
     undefined,
   );
   process.env.ADMIN_PASSWORD += "x";
@@ -155,7 +161,7 @@ test("se validan campos de selección y PDF; los reintentos conservan una sola p
   saveApplication(id, 1, candidate);
   assert.equal(
     db()
-      .prepare("SELECT COUNT(*) AS n FROM applications WHERE job_key=?")
+      .$client.prepare("SELECT COUNT(*) AS n FROM applications WHERE job_key=?")
       .get(id)?.n,
     1,
   );
@@ -166,8 +172,9 @@ test("se validan campos de selección y PDF; los reintentos conservan una sola p
   assert.throws(() => saveApplication(id, 1, candidate), /cambió/);
   deleteJob(id, 2);
   assert.equal(
-    db().prepare("SELECT job_id FROM applications WHERE job_key=?").get(id)
-      ?.job_id,
+    db()
+      .$client.prepare("SELECT job_id FROM applications WHERE job_key=?")
+      .get(id)?.job_id,
     null,
   );
 });
@@ -267,7 +274,9 @@ test("Borrador, publicación, archivo y restauración respetan visibilidad, revi
   const events = () =>
     Number(
       db()
-        .prepare("SELECT COUNT(*) n FROM job_publications WHERE job_id=?")
+        .$client.prepare(
+          "SELECT COUNT(*) n FROM job_publications WHERE job_id=?",
+        )
         .get(id)?.n,
     );
   const publicPresence = (visible: boolean) => {
@@ -316,8 +325,9 @@ test("Borrador, publicación, archivo y restauración respetan visibilidad, revi
   publicPresence(true);
   assert.equal(events(), 2);
   assert.equal(
-    db().prepare("SELECT COUNT(*) n FROM applications WHERE job_id=?").get(id)
-      ?.n,
+    db()
+      .$client.prepare("SELECT COUNT(*) n FROM applications WHERE job_id=?")
+      .get(id)?.n,
     1,
   );
 });

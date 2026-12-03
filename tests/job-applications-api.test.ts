@@ -19,7 +19,7 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
   const database = db();
   try {
     const [one, two] = listAdminJobs();
-    const insert = database.prepare(
+    const insert = database.$client.prepare(
       "INSERT INTO applications(id,job_id,job_key,job_title,name,email,phone,answers,cv) VALUES(?,?,?,?,?,?,?,'[]',X'00')",
     );
     for (let i = 1; i <= 12; i++)
@@ -87,7 +87,15 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
     assert.equal(data.pages, 2);
     assert.deepEqual(
       Object.keys(data.items[0]).sort(),
-      ["id", "name", "email", "phone", "createdAt", "reviewedAt", "dismissed"].sort(),
+      [
+        "id",
+        "name",
+        "email",
+        "phone",
+        "createdAt",
+        "reviewedAt",
+        "dismissed",
+      ].sort(),
     );
     const ordered = await (
       await get("?app=app-1&orden=postulante&dir=asc")
@@ -110,7 +118,7 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
       changed: true,
     });
     assert.equal(
-      database
+      database.$client
         .prepare(
           "SELECT COUNT(*) n FROM applications WHERE reviewed_at IS NULL AND dismissed_at IS NULL AND job_id=?",
         )
@@ -118,14 +126,14 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
       11,
     );
     const stamps = () =>
-      database
+      database.$client
         .prepare(
           "SELECT dismissed_at,reviewed_at FROM applications WHERE id='app-1'",
         )
         .get()!;
     assert.ok(stamps().dismissed_at);
-    assert.equal(stamps().reviewed_at,null);
-    database.exec(
+    assert.equal(stamps().reviewed_at, null);
+    database.$client.exec(
       "UPDATE applications SET dismissed_at='2026-01-01',reviewed_at='2025-12-30' WHERE id='app-1'",
     );
     await post("app-1", true);
@@ -143,7 +151,7 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
       12,
     );
   } finally {
-    database.close();
+    database.$client.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

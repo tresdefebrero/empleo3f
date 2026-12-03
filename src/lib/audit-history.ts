@@ -1,4 +1,6 @@
-import type { DatabaseSync } from "node:sqlite";
+import { eq, sql, type SQL } from "drizzle-orm";
+import { adminChanges } from "./schema";
+import type { Database } from "./database";
 import { setupAudit } from "./admin-audit";
 import { sqlOrder, type TableSort } from "./admin-sort";
 
@@ -67,7 +69,7 @@ export function auditDate(value: string) {
   });
 }
 export function historyList(
-  database: DatabaseSync,
+  database: Database,
   filter: string,
   query: string,
   requested: number,
@@ -75,37 +77,35 @@ export function historyList(
 ) {
   setupAudit(database);
   const actions = database
-    .prepare("SELECT DISTINCT action FROM admin_changes ORDER BY action")
+    .selectDistinct({ action: adminChanges.action })
+    .from(adminChanges)
+    .orderBy(adminChanges.action)
     .all()
     .map((row) => String(row.action));
-  const where: string[] = [];
-  const params: string[] = [];
-  if (filter) {
-    where.push("a.action=?");
-    params.push(filter);
+  const terms: SQL[] = [];
+  if (filter) terms.push(sql`a.action=${filter}`);
+  const text = query.trim();
+  if (text) {
+    terms.push(sql`(instr(lower(a.actor),lower(${text}))>0 OR a.group_id IN (
+      SELECT group_id FROM admin_changes WHERE instr(lower(entity_id),lower(${text}))>0
+    ))`);
   }
-  if (query.trim()) {
-    where.push(
-      "(instr(lower(a.actor),lower(?))>0 OR a.group_id IN (SELECT group_id FROM admin_changes WHERE instr(lower(entity_id),lower(?))>0))",
-    );
-    params.push(query.trim(), query.trim());
-  }
-  const clause = where.length ? " WHERE " + where.join(" AND ") : "";
+  const where = terms.length
+    ? sql`WHERE ${sql.join(terms, sql` AND `)}`
+    : sql.empty();
   const total = Number(
-    database
-      .prepare(
-        "SELECT COUNT(DISTINCT a.group_id) AS n FROM admin_changes a" + clause,
-      )
-      .get(...params)?.n,
+    database.get(
+      sql`SELECT COUNT(DISTINCT a.group_id) AS n FROM admin_changes a ${where}`,
+    )?.n,
   );
   const bounds = pageBounds(total, requested);
-  const rows = database
-    .prepare(
-      `SELECT a.group_id,MIN(a.occurred_at) AS fecha,MIN(a.actor) AS actor,MIN(a.action) AS action,
-    COUNT(*) AS affected, MAX(a.id) AS last_id
-    FROM admin_changes a ${clause} GROUP BY a.group_id ORDER BY ${sqlOrder(historyColumns, sort, "last_id DESC")} LIMIT ? OFFSET ?`,
-    )
-    .all(...params, pageSize, bounds.offset);
+  const rows = database.all(sql`
+    SELECT a.group_id,MIN(a.occurred_at) AS fecha,MIN(a.actor) AS actor,MIN(a.action) AS action,
+      COUNT(*) AS affected, MAX(a.id) AS last_id
+    FROM admin_changes a ${where}
+    GROUP BY a.group_id ORDER BY ${sql.raw(sqlOrder(historyColumns, sort, "last_id DESC"))}
+    LIMIT ${pageSize} OFFSET ${bounds.offset}
+  `);
   return {
     actions,
     ...bounds,
@@ -119,23 +119,30 @@ export function historyList(
   };
 }
 export function historyDetail(
-  database: DatabaseSync,
+  database: Database,
   group: string,
   requested: number,
 ) {
   setupAudit(database);
-  const summary = database
-    .prepare(
-      "SELECT COUNT(*) n, MIN(actor) actor, MIN(action) action,MIN(occurred_at) fecha FROM admin_changes WHERE group_id=?",
-    )
-    .get(group)!;
+  const summary = database.get(
+    sql`SELECT COUNT(*) n, MIN(actor) actor, MIN(action) action,MIN(occurred_at) fecha FROM admin_changes WHERE group_id=${group}`,
+  )!;
   if (!summary.n) return null;
   const bounds = pageBounds(Number(summary.n), requested);
   const rows = database
-    .prepare(
-      "SELECT id, entity_type, entity_id, before_json, after_json FROM admin_changes WHERE group_id=? ORDER BY id LIMIT ? OFFSET ?",
-    )
-    .all(group, pageSize, bounds.offset);
+    .select({
+      id: adminChanges.id,
+      entity_type: adminChanges.entity_type,
+      entity_id: adminChanges.entity_id,
+      before_json: adminChanges.before_json,
+      after_json: adminChanges.after_json,
+    })
+    .from(adminChanges)
+    .where(eq(adminChanges.group_id, group))
+    .orderBy(adminChanges.id)
+    .limit(pageSize)
+    .offset(bounds.offset)
+    .all();
   const parse = (value: unknown): Record<string, unknown> | null =>
     value == null ? null : JSON.parse(String(value));
   return {

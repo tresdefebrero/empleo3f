@@ -1,3 +1,4 @@
+import { and, count, isNull, isNotNull, sql } from "drizzle-orm";
 import { Button } from "@/components/ui/Controls";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
 import {
@@ -9,12 +10,18 @@ import {
 } from "@/lib/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
-import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
+import {
+  DataTable,
+  TableCell,
+  TableHeader,
+  TableCaption,
+} from "@/components/ui/DataTable";
 import { link } from "@/components/municipal-styles";
 import { filterItem, title } from "@/app/admin/styles";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
+import { applications } from "@/lib/schema";
 import { ApplicationReview } from "./application-review";
 
 export default async function Applications({
@@ -42,34 +49,43 @@ export default async function Applications({
   const base = "/admin/postulaciones";
   const sortFilters = { q, oferta, estado };
   const query = "%" + q.trim().replace(/[\\%_]/g, "\\$&") + "%";
-  const filter =
-    (estado === "nuevas"
-      ? "WHERE reviewed_at IS NULL AND dismissed_at IS NULL AND "
+  const review =
+    estado === "nuevas"
+      ? and(isNull(applications.reviewed_at), isNull(applications.dismissed_at))
       : estado === "descartadas"
-        ? "WHERE dismissed_at IS NOT NULL AND "
-        : "WHERE ") +
-    "(?='' OR job_key=?) AND (name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\')";
-  const bindings = [oferta, oferta, query, query];
-  const total = Number(
-    database
-      .prepare("SELECT COUNT(*) AS n FROM applications " + filter)
-      .get(...bindings)?.n || 0,
+        ? isNotNull(applications.dismissed_at)
+        : undefined;
+  const filter = and(
+    review,
+    sql`
+    (${oferta}='' OR ${applications.job_key}=${oferta})
+      AND (${applications.name} LIKE ${query} ESCAPE '\\' OR ${applications.email} LIKE ${query} ESCAPE '\\')
+  `,
   );
+  const total =
+    database.select({ n: count() }).from(applications).where(filter).get()?.n ??
+    0;
   const pages = Math.max(1, Math.ceil(total / 30));
   const page = Math.min(pages, Math.max(1, Math.floor(Number(pagina) || 1)));
   const results = database
-    .prepare(
-      "SELECT id,job_title,name,email,phone,created_at,reviewed_at,dismissed_at FROM applications " +
-        filter +
-        ` ORDER BY ${sqlOrder(applicationSortColumns, sort, "rowid DESC")} LIMIT 30 OFFSET ?`,
-    )
-    .all(...bindings, (page - 1) * 30);
-  const options = database
-    .prepare(
-      `SELECT id AS key,title FROM jobs UNION ALL
-    SELECT job_key AS key,MAX(job_title)||' (eliminada)' AS title FROM applications WHERE job_id IS NULL GROUP BY job_key ORDER BY title`,
-    )
+    .select({
+      id: applications.id,
+      job_title: applications.job_title,
+      name: applications.name,
+      email: applications.email,
+      phone: applications.phone,
+      created_at: applications.created_at,
+      reviewed_at: applications.reviewed_at,
+      dismissed_at: applications.dismissed_at,
+    })
+    .from(applications)
+    .where(filter)
+    .orderBy(sql.raw(sqlOrder(applicationSortColumns, sort, "rowid DESC")))
+    .limit(30)
+    .offset((page - 1) * 30)
     .all();
+  const options = database.all(sql`SELECT id AS key,title FROM jobs UNION ALL
+    SELECT job_key AS key,MAX(job_title)||' (eliminada)' AS title FROM applications WHERE job_id IS NULL GROUP BY job_key ORDER BY title`);
   const pageHref = (n: number) => tableUrl(base, sortFilters, sort, n);
   return (
     <>

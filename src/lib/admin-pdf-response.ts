@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
 import { downloadAccess } from "./admin-download";
 import { db } from "./db";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "./database";
 
 export async function adminPdfResponse(
   request: NextRequest,
   params: Promise<{ id: string }>,
-  generate: (database: DatabaseSync, id: string) => Promise<Uint8Array | null>,
+  generate: (database: Database, id: string) => Promise<Uint8Array | null>,
   entityType: "application" | "offer",
 ) {
   const access = downloadAccess(request);

@@ -1,3 +1,5 @@
+import { and, eq, sql } from "drizzle-orm";
+import { applications } from "./schema";
 import { db, transaction } from "./db";
 import { adminSessionKey, authenticatedAdmin } from "./admin-auth";
 import { auditMutation } from "./admin-audit";
@@ -31,13 +33,9 @@ function summary(answers: Answer[]) {
     }));
 }
 function state(id: string, session: string) {
-  return db()
-    .prepare(
-      `SELECT reviewed_at,dismissed_at,length(cv)>0 has_cv,
- EXISTS(SELECT 1 FROM application_cv_receipts WHERE application_id=applications.id AND session_hash=?) downloaded
- FROM applications WHERE id=?`,
-    )
-    .get(session, id);
+  return db().get(sql`SELECT reviewed_at,dismissed_at,length(cv)>0 has_cv,
+ EXISTS(SELECT 1 FROM application_cv_receipts WHERE application_id=applications.id AND session_hash=${session}) downloaded
+ FROM applications WHERE id=${id}`);
 }
 export function applicationDetail(id: string, token: string, full: boolean) {
   const database = db();
@@ -48,10 +46,19 @@ export function applicationDetail(id: string, token: string, full: boolean) {
     database,
     () => {
       const row = database
-        .prepare(
-          "SELECT id,job_id,job_title,name,email,phone,created_at,answers FROM applications WHERE id=?",
-        )
-        .get(id);
+        .select({
+          id: applications.id,
+          job_id: applications.job_id,
+          job_title: applications.job_title,
+          name: applications.name,
+          email: applications.email,
+          phone: applications.phone,
+          created_at: applications.created_at,
+          answers: applications.answers,
+        })
+        .from(applications)
+        .where(eq(applications.id, id))
+        .get();
       const flags = state(id, session);
       if (!row || !flags) return null;
       const answers: Answer[] = JSON.parse(String(row.answers));
@@ -84,14 +91,14 @@ export function readApplicationCv(id: string, token: string) {
       session = adminSessionKey(token);
     if (!actor || !session) return null;
     const row = database
-      .prepare("SELECT cv FROM applications WHERE id=? AND length(cv)>0")
-      .get(id);
+      .select({ cv: applications.cv })
+      .from(applications)
+      .where(and(eq(applications.id, id), sql`length(${applications.cv}) > 0`))
+      .get();
     if (!row) return null;
-    database
-      .prepare(
-        "INSERT OR IGNORE INTO application_cv_receipts(session_hash,application_id) VALUES(?,?)",
-      )
-      .run(session, id);
+    database.run(
+      sql`INSERT OR IGNORE INTO application_cv_receipts(session_hash,application_id) VALUES(${session},${id})`,
+    );
     return new Uint8Array(row.cv as Uint8Array);
   });
 }
@@ -129,10 +136,11 @@ export function setApplicationReview(
           reviewed ? "application.review" : "application.unreview",
           () =>
             database
-              .prepare(
-                "UPDATE applications SET reviewed_at=CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE NULL END WHERE id=? RETURNING reviewed_at",
-              )
-              .get(+reviewed, id)!.reviewed_at,
+              .update(applications)
+              .set({ reviewed_at: reviewed ? sql`CURRENT_TIMESTAMP` : null })
+              .where(eq(applications.id, id))
+              .returning({ reviewed_at: applications.reviewed_at })
+              .get()!.reviewed_at,
         )
       : flags.reviewed_at;
     return {

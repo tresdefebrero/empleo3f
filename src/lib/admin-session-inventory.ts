@@ -1,6 +1,8 @@
+import { sql } from "drizzle-orm";
+import { adminLoginTimes } from "./schema";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "./database";
 
 type HeadersLike = Pick<Headers, "get">;
 export type SessionContext = {
@@ -9,8 +11,8 @@ export type SessionContext = {
   location: string | null;
 };
 
-export function setupSessionInventory(database: DatabaseSync) {
-  database.exec(`CREATE TABLE IF NOT EXISTS admin_session_details (
+export function setupSessionInventory(database: Database) {
+  database.$client.exec(`CREATE TABLE IF NOT EXISTS admin_session_details (
     token_hash TEXT PRIMARY KEY REFERENCES admin_sessions(token_hash) ON DELETE CASCADE,
     username TEXT NOT NULL, credential_scope TEXT NOT NULL, login_at INTEGER NOT NULL, last_seen INTEGER NOT NULL,
     user_agent TEXT, client_ip TEXT, client_location TEXT
@@ -44,7 +46,7 @@ export function sessionContext(headers: HeadersLike): SessionContext {
 }
 
 export function recordSession(
-  database: DatabaseSync,
+  database: Database,
   key: string,
   username: string,
   scope: string,
@@ -53,27 +55,18 @@ export function recordSession(
   context?: SessionContext,
 ) {
   // Selecting the live parent also handles a concurrent logout during adoption of an older session.
+  database.run(sql`INSERT INTO admin_session_details(token_hash,username,credential_scope,login_at,last_seen,user_agent,client_ip,client_location)
+  SELECT token_hash,${username},${scope},${created},${seen},${context?.agent ?? null},${context?.ip ?? null},${context?.location ?? null} FROM admin_sessions WHERE token_hash=${key} AND expires>${seen} ON CONFLICT(token_hash) DO NOTHING`);
   database
-    .prepare(
-      `INSERT INTO admin_session_details(token_hash,username,credential_scope,login_at,last_seen,user_agent,client_ip,client_location)
-  SELECT token_hash,?,?,?,?,?,?,? FROM admin_sessions WHERE token_hash=? AND expires>? ON CONFLICT(token_hash) DO NOTHING`,
-    )
-    .run(
-      username,
-      scope,
-      created,
-      seen,
-      context?.agent ?? null,
-      context?.ip ?? null,
-      context?.location ?? null,
-      key,
-      seen,
-    );
-  database
-    .prepare(
-      "INSERT INTO admin_login_times(username,last_login) VALUES(?,?) ON CONFLICT(username) DO UPDATE SET last_login=MAX(last_login,excluded.last_login)",
-    )
-    .run(username, created);
+    .insert(adminLoginTimes)
+    .values({ username, last_login: created })
+    .onConflictDoUpdate({
+      target: adminLoginTimes.username,
+      set: {
+        last_login: sql`MAX(${adminLoginTimes.last_login}, excluded.last_login)`,
+      },
+    })
+    .run();
 }
 
 export function deviceLabel(agent: string | null) {

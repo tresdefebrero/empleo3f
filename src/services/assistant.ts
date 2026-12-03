@@ -1,7 +1,9 @@
+import { eq, sql } from "drizzle-orm";
+import { assistantAnswers } from "../lib/schema";
 import { reserveQuestion, quotaStatus } from "./assistant-quota";
 import { createHash } from "node:crypto";
 import { canShareAssistantText } from "../lib/assistant-context";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "../lib/database";
 import { directoryFacts } from "../lib/directory-facts";
 import { sectorName } from "../lib/job-sectors";
 import type { Job } from "../lib/job-model";
@@ -150,7 +152,7 @@ const localFallbackMs = 2 * 60_000;
 const inFlight = new Map<string, Promise<Answer | undefined>>();
 
 export async function ask(
-  database: DatabaseSync,
+  database: Database,
   id: string,
   question: string,
   allJobs: Job[],
@@ -183,16 +185,16 @@ export async function ask(
     ]),
   );
   const now = Date.now();
-  database
-    .prepare(
-      "DELETE FROM assistant_answers WHERE COALESCE(json_extract(answer, '$.expires'),0)<=?",
-    )
-    .run(now);
+  database.run(
+    sql`DELETE FROM assistant_answers WHERE COALESCE(json_extract(answer, '$.expires'),0)<=${now}`,
+  );
   const cached =
     publicQuestion &&
     database
-      .prepare("SELECT answer FROM assistant_answers WHERE key=?")
-      .get(cacheKey);
+      .select({ answer: assistantAnswers.answer })
+      .from(assistantAnswers)
+      .where(eq(assistantAnswers.key, cacheKey))
+      .get();
   if (cached) {
     return {
       answer: JSON.parse(String(cached.answer)).result as Answer,
@@ -225,12 +227,9 @@ export async function ask(
   const answer = generated ?? fallback;
   if (publicQuestion) {
     const ttl = useGemini && !generated ? localFallbackMs : cacheDays;
-    database
-      .prepare("INSERT OR IGNORE INTO assistant_answers VALUES(?,?)")
-      .run(
-        cacheKey,
-        JSON.stringify({ expires: Date.now() + ttl, result: answer }),
-      );
+    database.run(
+      sql`INSERT OR IGNORE INTO assistant_answers VALUES(${cacheKey},${JSON.stringify({ expires: Date.now() + ttl, result: answer })})`,
+    );
   }
   return { answer, ...quotaStatus(database, id) };
 }

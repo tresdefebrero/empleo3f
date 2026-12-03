@@ -1,4 +1,6 @@
-import type { DatabaseSync } from "node:sqlite";
+import { desc, eq, sql } from "drizzle-orm";
+import { applications, jobs } from "../lib/schema";
+import type { Database } from "../lib/database";
 import { join } from "node:path";
 import PDFKit from "pdfkit";
 import { PDFDocument, PDFName } from "pdf-lib";
@@ -222,12 +224,24 @@ async function appendApplication(
   if (cv) await appendPages(target, cv);
 }
 
-function readApplication(database: DatabaseSync, id: string) {
+function readApplication(database: Database, id: string) {
   return database
-    .prepare(
-      "SELECT id,job_key,job_title,name,email,phone,created_at,reviewed_at,dismissed_at,answers,cv FROM applications WHERE id=?",
-    )
-    .get(id) as Application | undefined;
+    .select({
+      id: applications.id,
+      job_key: applications.job_key,
+      job_title: applications.job_title,
+      name: applications.name,
+      email: applications.email,
+      phone: applications.phone,
+      created_at: applications.created_at,
+      reviewed_at: applications.reviewed_at,
+      dismissed_at: applications.dismissed_at,
+      answers: applications.answers,
+      cv: applications.cv,
+    })
+    .from(applications)
+    .where(eq(applications.id, id))
+    .get() as Application | undefined;
 }
 function metadata(doc: PDFDocument, title: string) {
   doc.setTitle(title);
@@ -236,7 +250,7 @@ function metadata(doc: PDFDocument, title: string) {
 }
 
 export async function createApplicationPdf(
-  database: DatabaseSync,
+  database: Database,
   applicationId: string,
 ): Promise<Uint8Array | null> {
   const row = readApplication(database, applicationId);
@@ -248,15 +262,25 @@ export async function createApplicationPdf(
 }
 
 export async function createOfferApplicationsPdf(
-  database: DatabaseSync,
+  database: Database,
   jobId: string,
 ): Promise<Uint8Array | null> {
-  const job = database.prepare("SELECT title FROM jobs WHERE id=?").get(jobId);
+  const job = database
+    .select({ title: jobs.title })
+    .from(jobs)
+    .where(eq(jobs.id, jobId))
+    .get();
   const rows = database
-    .prepare(
-      "SELECT id,name,job_title,created_at FROM applications WHERE job_key=? ORDER BY created_at DESC,rowid DESC",
-    )
-    .all(jobId);
+    .select({
+      id: applications.id,
+      name: applications.name,
+      job_title: applications.job_title,
+      created_at: applications.created_at,
+    })
+    .from(applications)
+    .where(eq(applications.job_key, jobId))
+    .orderBy(desc(applications.created_at), sql`rowid DESC`)
+    .all();
   if (!job && !rows.length) return null;
   const title = String(job?.title ?? rows[0].job_title);
   const target = await PDFDocument.create();

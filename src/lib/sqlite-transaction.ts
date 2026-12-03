@@ -1,26 +1,25 @@
-import type { DatabaseSync } from "node:sqlite";
+import { sql } from "drizzle-orm";
+import type { Database } from "./database";
 
 export function transaction<T>(
-  database: DatabaseSync,
+  database: Database,
   work: () => T,
   mode: "read" | "write" = "write",
 ): T {
-  const nested = database.isTransaction;
-  database.exec(
-    nested
-      ? "SAVEPOINT empleo_nested"
-      : mode === "read"
-        ? "BEGIN"
-        : "BEGIN IMMEDIATE",
-  );
+  if (!database.$client.isTransaction) {
+    return database.transaction(() => ({ result: work() }), {
+      behavior: mode === "read" ? "deferred" : "immediate",
+    }).result;
+  }
+
+  database.run(sql`SAVEPOINT empleo_nested`);
   try {
     const result = work();
-    database.exec(nested ? "RELEASE empleo_nested" : "COMMIT");
+    database.run(sql`RELEASE empleo_nested`);
     return result;
   } catch (error) {
-    database.exec(
-      nested ? "ROLLBACK TO empleo_nested; RELEASE empleo_nested" : "ROLLBACK",
-    );
+    database.run(sql`ROLLBACK TO empleo_nested`);
+    database.run(sql`RELEASE empleo_nested`);
     throw error;
   }
 }

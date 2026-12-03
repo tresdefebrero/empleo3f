@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import {
   subscribe,
   unsubscribe,
@@ -14,8 +14,8 @@ import {
 const day = 86400000;
 const monday = Date.parse("2026-12-07T09:00:00-03:00");
 function fixture() {
-  const db = new DatabaseSync(":memory:");
-  db.exec(`PRAGMA foreign_keys=ON;
+  const db = drizzle(":memory:");
+  db.$client.exec(`PRAGMA foreign_keys=ON;
  CREATE TABLE jobs(id TEXT PRIMARY KEY,title TEXT,location TEXT,status TEXT,publication TEXT);
  CREATE TABLE job_publications(id INTEGER PRIMARY KEY,job_id TEXT,title TEXT,created_at TEXT);`);
   const messages: Message[] = [];
@@ -30,19 +30,18 @@ function fixture() {
     status = "open",
     publication = "published",
   ) => {
-    db.prepare("INSERT OR REPLACE INTO jobs VALUES(?,?,'Caseros',?,?)").run(
-      id,
-      title,
-      status,
-      publication,
-    );
-    db.prepare(
-      "INSERT INTO job_publications(job_id,title,created_at) VALUES(?,?,?)",
-    ).run(
-      id,
-      title,
-      new Date(when).toISOString().slice(0, 19).replace("T", " "),
-    );
+    db.$client
+      .prepare("INSERT OR REPLACE INTO jobs VALUES(?,?,'Caseros',?,?)")
+      .run(id, title, status, publication);
+    db.$client
+      .prepare(
+        "INSERT INTO job_publications(job_id,title,created_at) VALUES(?,?,?)",
+      )
+      .run(
+        id,
+        title,
+        new Date(when).toISOString().slice(0, 19).replace("T", " "),
+      );
   };
   const register = async (
     email: string,
@@ -65,7 +64,7 @@ function fixture() {
 }
 test("El boletín diario agrupa por sector a las 09 argentinas; excluye anteriores, no verificadas, cerradas y canceladas", async (t) => {
   const { db, publish, run, register, digests, messages } = fixture();
-  t.after(() => db.close());
+  t.after(() => db.$client.close());
   const email = "target@example.test";
   const at = monday - 3600000;
   assert.equal(readNewsletterFrequency(db), "daily");
@@ -117,18 +116,23 @@ test("El boletín diario agrupa por sector a las 09 argentinas; excluye anterior
   await run(monday + 3 * day);
   assert.equal(digests(email).length, 3);
   const personalToken = text.match(/token=([a-f0-9]{64})/)![1];
-  const otherToken = digests("todos@example.test")[0].text.match(/token=([a-f0-9]{64})/)![1];
+  const otherToken =
+    digests("todos@example.test")[0].text.match(/token=([a-f0-9]{64})/)![1];
   assert.notEqual(personalToken, otherToken);
   assert.equal(unsubscribe(db, personalToken), true);
   assert.equal(unsubscribe(db, personalToken), false);
-  assert.ok(db.prepare("SELECT 1 FROM subscribers WHERE unsubscribe=?").get(otherToken));
+  assert.ok(
+    db.$client
+      .prepare("SELECT 1 FROM subscribers WHERE unsubscribe=?")
+      .get(otherToken),
+  );
   publish("g", "Cocinero nocturno", monday + 3 * day + 1000);
   await run(monday + 4 * day);
   assert.equal(digests(email).length, 3);
 });
 test("Los cambios entre diario y semanal mantienen un cursor y recuperan novedades si el worker estuvo detenido", async (t) => {
   const { db, publish, run, register, digests } = fixture();
-  t.after(() => db.close());
+  t.after(() => db.$client.close());
   const email = "weekly@example.test";
   await register(email, monday - 3600000);
   publish("1", "Primera", monday - 1000);
@@ -157,7 +161,7 @@ test("Los cambios entre diario y semanal mantienen un cursor y recuperan novedad
 });
 test("Los reintentos conservan idempotencia y revalidan publicaciones y bajas", async (t) => {
   const { db, publish, run, register, digests, send } = fixture();
-  t.after(() => db.close());
+  t.after(() => db.$client.close());
   const email = "retry@example.test";
   await register(email, monday - 60000);
   publish("1", "Chofer", monday - 5000);
@@ -172,7 +176,7 @@ test("Los reintentos conservan idempotencia y revalidan publicaciones y bajas", 
     monday,
   );
   assert.equal(failure.failed, 1);
-  db.exec("UPDATE jobs SET publication='archived' WHERE id='1'");
+  db.$client.exec("UPDATE jobs SET publication='archived' WHERE id='1'");
   await drain(
     db,
     async (m, id) => {
@@ -203,9 +207,10 @@ test("Los reintentos conservan idempotencia y revalidan publicaciones y bajas", 
 });
 test("La migración conserva suscriptores históricos y agrupa el pendiente heredado con las novedades sin reenviar lo ya entregado", async (t) => {
   const { db, publish, run, digests } = fixture();
-  t.after(() => db.close());
+  t.after(() => db.$client.close());
   const email = "legacy@example.test";
-  db.exec(`CREATE TABLE subscribers(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT UNIQUE,verified INTEGER,confirmation TEXT,requested_at INTEGER,unsubscribe TEXT,after_publication INTEGER DEFAULT 0);
+  db.$client
+    .exec(`CREATE TABLE subscribers(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT UNIQUE,verified INTEGER,confirmation TEXT,requested_at INTEGER,unsubscribe TEXT,after_publication INTEGER DEFAULT 0);
  INSERT INTO subscribers VALUES(1,'legacy@example.test',1,NULL,0,'token',0);
  CREATE TABLE mail_outbox(id INTEGER PRIMARY KEY AUTOINCREMENT,subscriber INTEGER,kind TEXT,event INTEGER,secret TEXT,available INTEGER DEFAULT 0,attempts INTEGER DEFAULT 0,lease TEXT,sent INTEGER DEFAULT 0,UNIQUE(subscriber,kind,event));
  INSERT INTO mail_outbox(subscriber,kind,event,sent) VALUES(1,'job',1,1),(1,'job',2,0);

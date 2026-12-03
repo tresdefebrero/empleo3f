@@ -1,3 +1,5 @@
+import { eq } from "drizzle-orm";
+import { applications, jobs, proposals } from "../src/lib/schema";
 import { realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { db, transaction } from "../src/lib/db";
@@ -170,15 +172,6 @@ const jobCreated = (i: number) =>
 const database = localDatabase();
 try {
   const result = transaction(database, () => {
-    const jobInsert = database.prepare(`INSERT INTO jobs
-      (id,title,description,location,source,status,fields,created_at)
-      VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`);
-    const applicationInsert = database.prepare(`INSERT INTO applications
-      (id,job_id,job_key,job_title,name,email,phone,answers,cv,created_at,reviewed_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`);
-    const proposalInsert = database.prepare(`INSERT INTO proposals
-      (id,kind,title,payload,status,review_note,reviewed_at,created_at)
-      VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`);
     const counts = { ofertas: 0, postulaciones: 0, propuestas: 0 };
     // Use the tables directly so local fixtures never create publication or mail events.
     for (let i = 0; i < 100; i++) {
@@ -198,27 +191,36 @@ try {
         description: `Datos sintéticos para pruebas locales.\n${task}\nJornada: ${shift}.\nModalidad: Presencial.\nRequisitos: ${quickRequirements[i % quickRequirements.length]}.`,
       });
       counts.ofertas += Number(
-        jobInsert.run(
-          jobId(i),
-          job.title,
-          job.description,
-          location,
-          source,
-          status,
-          JSON.stringify(fields),
-          timestamp(jobCreated(i)),
-        ).changes,
+        database
+          .insert(jobs)
+          .values({
+            id: jobId(i),
+            title: job.title,
+            description: job.description,
+            location,
+            source,
+            status,
+            fields: JSON.stringify(fields),
+            created_at: timestamp(jobCreated(i)),
+          })
+          .onConflictDoNothing({ target: jobs.id })
+          .run().changes,
       );
     }
     const cv = sampleCv();
-    const findJob = database.prepare(
-      "SELECT title,source,created_at FROM jobs WHERE id=?",
-    );
     for (let i = 0; i < 100; i++) {
       // Concentrate a share of applications on popular roles, leaving some jobs without responses.
       const jobIndex = i % 3 === 0 ? i % 10 : (i * 17) % 89;
       const id = jobId(jobIndex);
-      const record = findJob.get(id);
+      const record = database
+        .select({
+          title: jobs.title,
+          source: jobs.source,
+          created_at: jobs.created_at,
+        })
+        .from(jobs)
+        .where(eq(jobs.id, id))
+        .get();
       if (!record || record.source !== source)
         throw new Error("Una referencia sintética coincide con otra oferta.");
       const created = Date.parse(
@@ -231,19 +233,26 @@ try {
         answer: fields[0].options![i % 3],
       };
       counts.postulaciones += Number(
-        applicationInsert.run(
-          "demo-local-postulacion-" + serial(i),
-          id,
-          id,
-          String(record.title),
-          sampleName(i) + " (simulado)",
-          sampleEmail(i),
-          samplePhone(i),
-          JSON.stringify([answer]),
-          cv,
-          timestamp(applied),
-          i % 5 < 3 ? timestamp(Math.min(now, applied + (i % 4 + 1) * day)) : null,
-        ).changes,
+        database
+          .insert(applications)
+          .values({
+            id: "demo-local-postulacion-" + serial(i),
+            job_id: id,
+            job_key: id,
+            job_title: String(record.title),
+            name: sampleName(i) + " (simulado)",
+            email: sampleEmail(i),
+            phone: samplePhone(i),
+            answers: JSON.stringify([answer]),
+            cv,
+            created_at: timestamp(applied),
+            reviewed_at:
+              i % 5 < 3
+                ? timestamp(Math.min(now, applied + ((i % 4) + 1) * day))
+                : null,
+          })
+          .onConflictDoNothing({ target: applications.id })
+          .run().changes,
       );
     }
     for (let i = 0; i < 100; i++) {
@@ -292,21 +301,25 @@ try {
           ? null
           : timestamp(Math.min(now, created + ((i % 7) + 1) * day));
       counts.propuestas += Number(
-        proposalInsert.run(
-          id,
-          kind,
-          proposal.title,
-          JSON.stringify(proposal),
-          status,
-          reviewed ? "Revisión simulada." : "",
-          reviewed,
-          timestamp(created),
-        ).changes,
+        database
+          .insert(proposals)
+          .values({
+            id,
+            kind,
+            title: proposal.title,
+            payload: JSON.stringify(proposal),
+            status,
+            review_note: reviewed ? "Revisión simulada." : "",
+            reviewed_at: reviewed,
+            created_at: timestamp(created),
+          })
+          .onConflictDoNothing({ target: proposals.id })
+          .run().changes,
       );
     }
     return counts;
   });
   console.log("Registros sintéticos agregados:", result);
 } finally {
-  database.close();
+  database.$client.close();
 }

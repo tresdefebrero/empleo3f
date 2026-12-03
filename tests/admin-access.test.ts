@@ -28,7 +28,7 @@ test("Los accesos y descargas conservan sus controles de sesión sin generar his
     const origin = "https://empleo.example.test";
     const cookie = adminCookie + "=" + token;
     const job = listAdminJobs()[0];
-    database
+    database.$client
       .prepare(
         "INSERT INTO applications(id,job_id,job_key,job_title,name,email,phone,answers,cv) VALUES('qa-id',?,?,?,'Persona QA','privado@example.test','123','[]',X'00')",
       )
@@ -54,11 +54,12 @@ test("Los accesos y descargas conservan sus controles de sesión sin generar his
     assert.equal(authenticatedAdmin(token), null);
     assert.equal((await cv(req(), ctx("qa-id"))).status, 401);
     assert.equal(
-      database.prepare("SELECT COUNT(*) AS n FROM admin_audit").get()?.n,
+      database.$client.prepare("SELECT COUNT(*) AS n FROM admin_audit").get()
+        ?.n,
       0,
     );
   } finally {
-    database.close();
+    database.$client.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

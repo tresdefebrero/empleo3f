@@ -47,7 +47,7 @@ test("el perfil aísla cuentas y credenciales, adopta sesiones verificadas y con
   try {
     const first = login("operadora", password, now, context)!;
     const legacy = "a".repeat(64);
-    database
+    database.$client
       .prepare("INSERT INTO admin_sessions(token_hash,expires) VALUES(?,?)")
       .run(adminSessionKey(legacy)!, now - 1000 + sessionSeconds * 1000);
     assert.equal(browserSessionInventory(first, now)!.sessions.length, 1);
@@ -95,7 +95,7 @@ test("el perfil aísla cuentas y credenciales, adopta sesiones verificadas y con
       1,
     );
   } finally {
-    database.close();
+    database.$client.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

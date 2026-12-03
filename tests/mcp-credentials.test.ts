@@ -36,7 +36,7 @@ test("Las credenciales son personales, vencen, se revocan y el historial no guar
     assert.equal(authenticateMcpToken(token, now + 4), null);
     assert.equal(revokeMcpToken(owner, row.id, now + 5), false);
     const events = db()
-      .prepare("SELECT * FROM admin_changes ORDER BY id")
+      .$client.prepare("SELECT * FROM admin_changes ORDER BY id")
       .all();
     assert.deepEqual(
       events.map((event) => event.action),
@@ -44,12 +44,12 @@ test("Las credenciales son personales, vencen, se revocan y el historial no guar
     );
     assert.ok(!JSON.stringify(events).includes(token));
     assert.ok(
-      !JSON.stringify(db().prepare("SELECT * FROM mcp_tokens").all()).includes(
-        token,
-      ),
+      !JSON.stringify(
+        db().$client.prepare("SELECT * FROM mcp_tokens").all(),
+      ).includes(token),
     );
   } finally {
-    db().close();
+    db().$client.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

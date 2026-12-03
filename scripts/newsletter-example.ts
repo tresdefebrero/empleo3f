@@ -1,3 +1,5 @@
+import { and, desc, eq, sql } from "drizzle-orm";
+import { jobs as jobsTable } from "../src/lib/schema";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "../src/lib/db";
@@ -14,11 +16,17 @@ async function main() {
   const database = db();
   setupMail(database);
   const jobs = database
-    .prepare(
-      `SELECT id,title,location FROM jobs
-    WHERE publication='published' AND status='open'
-    ORDER BY created_at DESC,rowid DESC LIMIT 3`,
+    .select({
+      id: jobsTable.id,
+      title: jobsTable.title,
+      location: jobsTable.location,
+    })
+    .from(jobsTable)
+    .where(
+      and(eq(jobsTable.publication, "published"), eq(jobsTable.status, "open")),
     )
+    .orderBy(desc(jobsTable.created_at), sql`rowid DESC`)
+    .limit(3)
     .all()
     .map((row) => ({
       id: String(row.id),

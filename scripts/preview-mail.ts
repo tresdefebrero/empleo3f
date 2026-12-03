@@ -1,3 +1,5 @@
+import { eq, sql } from "drizzle-orm";
+import { localMail } from "../src/lib/schema";
 import { db } from "../src/lib/db";
 import { deliverQueuedMail } from "../src/services/mail-worker";
 
@@ -15,10 +17,12 @@ async function showMailbox() {
   const database = db();
   await deliverQueuedMail(database);
   const messages = database
-    .prepare(
-      "SELECT subject, body FROM local_mail WHERE recipient = ? ORDER BY rowid DESC LIMIT 3",
-    )
-    .all(email);
+    .select({ subject: localMail.subject, body: localMail.body })
+    .from(localMail)
+    .where(eq(localMail.recipient, email))
+    .orderBy(sql`rowid DESC`)
+    .limit(3)
+    .all();
   if (!messages.length)
     console.log("Todavía no hay mensajes de prueba para ese correo.");
   for (const message of messages)

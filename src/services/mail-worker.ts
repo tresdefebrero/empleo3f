@@ -1,10 +1,10 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "../lib/database";
 import { createApplicationPdf } from "./application-pdf";
 import { drainApplicationEmails } from "./application-email";
 import { drainProposalMail } from "../lib/proposals";
 import { appBase, drain, mailDelivery } from "./subscriptions";
 
-export async function deliverQueuedMail(database: DatabaseSync) {
+export async function deliverQueuedMail(database: Database) {
   const deliver = mailDelivery(database);
   const alerts = await drain(database, deliver);
   const proposals = await drainProposalMail(

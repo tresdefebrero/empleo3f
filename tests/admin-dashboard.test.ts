@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import { adminDashboard } from "../src/lib/admin-dashboard";
 
 test("El tablero respeta los días de Argentina, muestra días vacíos y separa el período de las colas actuales", () => {
-  const db = new DatabaseSync(":memory:");
+  const db = drizzle(":memory:");
   try {
-    db.exec(`
+    db.$client.exec(`
       CREATE TABLE jobs(id TEXT, title TEXT, status TEXT, created_at TEXT, publication TEXT);
       CREATE TABLE proposals(status TEXT,created_at TEXT);
       CREATE TABLE applications(job_key TEXT,job_title TEXT,reviewed_at TEXT,dismissed_at TEXT,created_at TEXT);
@@ -26,6 +26,6 @@ test("El tablero respeta los días de Argentina, muestra días vacíos y separa 
     assert.equal(stats.jobs.current, 0);
     assert.equal(stats.open, 1);
   } finally {
-    db.close();
+    db.$client.close();
   }
 });

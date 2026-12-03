@@ -21,7 +21,7 @@ test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a l
   process.env.ADMIN_PASSWORD = "una-clave-sintetica-de-prueba";
   const database = db();
   t.after(() => {
-    database.close();
+    database.$client.close();
     rmSync(temp, { recursive: true, force: true });
   });
   const token = issueMcpToken("equipo-prueba", "cliente de prueba");
@@ -157,7 +157,9 @@ test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a l
     ).id,
     id,
   );
-  database.prepare("UPDATE jobs SET publication='draft' WHERE id=?").run(id);
+  database.$client
+    .prepare("UPDATE jobs SET publication='draft' WHERE id=?")
+    .run(id);
   assert.equal((await read("get_offer", { id })).isError, true);
   const resources = await rpc("resources/list");
   assert.ok(

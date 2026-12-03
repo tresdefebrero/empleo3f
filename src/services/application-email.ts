@@ -1,5 +1,7 @@
+import { and, eq, isNull, lte, sql } from "drizzle-orm";
+import { applicationEmailQueue, applications } from "../lib/schema";
 import { randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "../lib/database";
 import { z } from "zod";
 import type { Message } from "./subscriptions";
 
@@ -15,8 +17,8 @@ export const emailRequest = z
   })
   .strict();
 
-export function setupApplicationEmail(db: DatabaseSync) {
-  db.exec(`CREATE TABLE IF NOT EXISTS application_email_queue (
+export function setupApplicationEmail(db: Database) {
+  db.$client.exec(`CREATE TABLE IF NOT EXISTS application_email_queue (
     id TEXT PRIMARY KEY, application_id TEXT NOT NULL REFERENCES applications(id), recipient TEXT NOT NULL,
     available INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, lease TEXT, sent_at TEXT
   );
@@ -24,7 +26,7 @@ export function setupApplicationEmail(db: DatabaseSync) {
 }
 
 export function queueApplicationEmail(
-  db: DatabaseSync,
+  db: Database,
   id: string,
   input: z.infer<typeof emailRequest>,
 ) {
@@ -32,23 +34,33 @@ export function queueApplicationEmail(
 }
 
 export function queueApplicationEmailResult(
-  db: DatabaseSync,
+  db: Database,
   id: string,
   input: z.infer<typeof emailRequest>,
 ) {
   setupApplicationEmail(db);
-  if (!db.prepare("SELECT 1 FROM applications WHERE id=?").get(id))
+  if (
+    !db
+      .select({ exists: sql<number>`1` })
+      .from(applications)
+      .where(eq(applications.id, id))
+      .get()
+  )
     return { status: "missing", changed: false } as const;
   const inserted = db
-    .prepare(
-      "INSERT INTO application_email_queue(id,application_id,recipient) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING",
-    )
-    .run(input.requestId, id, input.to);
+    .insert(applicationEmailQueue)
+    .values({ id: input.requestId, application_id: id, recipient: input.to })
+    .onConflictDoNothing({ target: applicationEmailQueue.id })
+    .run();
   const row = db
-    .prepare(
-      "SELECT application_id,recipient,sent_at FROM application_email_queue WHERE id=?",
-    )
-    .get(input.requestId)!;
+    .select({
+      application_id: applicationEmailQueue.application_id,
+      recipient: applicationEmailQueue.recipient,
+      sent_at: applicationEmailQueue.sent_at,
+    })
+    .from(applicationEmailQueue)
+    .where(eq(applicationEmailQueue.id, input.requestId))
+    .get()!;
   if (row.application_id !== id || row.recipient !== input.to)
     return { status: "conflict", changed: false } as const;
   return {
@@ -108,7 +120,7 @@ export function applicationEmail(
 }
 
 export async function drainApplicationEmails(
-  db: DatabaseSync,
+  db: Database,
   send: (msg: Message, id: string) => Promise<void>,
   makePdf: (id: string) => Promise<Uint8Array>,
   now = Date.now(),
@@ -119,19 +131,42 @@ export async function drainApplicationEmails(
     failed = 0;
   for (let i = 0; i < limit; i++) {
     const lease = randomUUID();
-    const row = db
-      .prepare(
-        `UPDATE application_email_queue SET lease=?,available=?,attempts=attempts+1
-      WHERE id=(SELECT id FROM application_email_queue WHERE sent_at IS NULL AND available<=? ORDER BY rowid LIMIT 1) RETURNING *`,
+    const next = db
+      .select({ id: applicationEmailQueue.id })
+      .from(applicationEmailQueue)
+      .where(
+        and(
+          isNull(applicationEmailQueue.sent_at),
+          lte(applicationEmailQueue.available, now),
+        ),
       )
-      .get(lease, now + 300000, now);
+      .orderBy(sql`rowid`)
+      .limit(1);
+    const row = db
+      .update(applicationEmailQueue)
+      .set({
+        lease,
+        available: now + 300000,
+        attempts: sql`${applicationEmailQueue.attempts} + 1`,
+      })
+      .where(eq(applicationEmailQueue.id, next))
+      .returning()
+      .get();
     if (!row) break;
+    const leaseFilter = and(
+      eq(applicationEmailQueue.id, row.id),
+      eq(applicationEmailQueue.lease, lease),
+    );
     try {
       const candidate = db
-        .prepare(
-          "SELECT name,job_title,created_at FROM applications WHERE id=?",
-        )
-        .get(row.application_id)!;
+        .select({
+          name: applications.name,
+          job_title: applications.job_title,
+          created_at: applications.created_at,
+        })
+        .from(applications)
+        .where(eq(applications.id, row.application_id))
+        .get()!;
       const pdf = await makePdf(String(row.application_id));
       await send(
         applicationEmail(
@@ -145,19 +180,20 @@ export async function drainApplicationEmails(
         ),
         "empleo3f-ficha-" + row.id,
       );
-      db.prepare(
-        "UPDATE application_email_queue SET sent_at=CURRENT_TIMESTAMP,lease=NULL WHERE id=? AND lease=?",
-      ).run(row.id, lease);
+      db.update(applicationEmailQueue)
+        .set({ sent_at: sql`CURRENT_TIMESTAMP`, lease: null })
+        .where(leaseFilter)
+        .run();
       sent++;
     } catch {
-      db.prepare(
-        "UPDATE application_email_queue SET lease=NULL,available=? WHERE id=? AND lease=?",
-      ).run(
-        now +
-          Math.min(3600000, 30000 * 2 ** Math.min(Number(row.attempts) - 1, 7)),
-        row.id,
-        lease,
+      const retryDelay = Math.min(
+        3600000,
+        30000 * 2 ** Math.min(row.attempts - 1, 7),
       );
+      db.update(applicationEmailQueue)
+        .set({ lease: null, available: now + retryDelay })
+        .where(leaseFilter)
+        .run();
       failed++;
     }
   }

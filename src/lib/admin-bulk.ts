@@ -1,4 +1,4 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "./database";
 import { z } from "zod";
 import { applyJobStateChange, transaction, type JobStateChange } from "./db";
 import { reviewProposal } from "./proposals";
@@ -34,7 +34,7 @@ export type BatchEntry = z.input<typeof entry>;
 export type BatchResult = { changed: number; skipped: number; error?: string };
 
 export function applyAdminBatch(
-  database: DatabaseSync,
+  database: Database,
   input: unknown,
 ): BatchResult {
   const parsed = batch.safeParse(input);

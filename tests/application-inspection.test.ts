@@ -16,7 +16,7 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
   process.env.ADMIN_PASSWORD = "credencial-aislada";
   const d = db();
   t.after(() => {
-    d.close();
+    d.$client.close();
     rmSync(dir, { recursive: true, force: true });
   });
   const answers = [
@@ -25,14 +25,16 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
     { label: "Disponibilidad", answer: ["mañana"] },
   ];
   for (const id of ["uno", "dos", "sinCV"])
-    d.prepare(
-      "INSERT INTO applications(id,job_key,job_title,name,email,phone,answers,cv) VALUES(?,'oferta','Puesto','Nombre',?,'abc',?,?)",
-    ).run(
-      id,
-      id + "@example.test",
-      JSON.stringify(answers),
-      Buffer.from(id === "sinCV" ? "" : "%PDF-archivo"),
-    );
+    d.$client
+      .prepare(
+        "INSERT INTO applications(id,job_key,job_title,name,email,phone,answers,cv) VALUES(?,'oferta','Puesto','Nombre',?,'abc',?,?)",
+      )
+      .run(
+        id,
+        id + "@example.test",
+        JSON.stringify(answers),
+        Buffer.from(id === "sinCV" ? "" : "%PDF-archivo"),
+      );
   const session = login("operadora", process.env.ADMIN_PASSWORD)!,
     other = login("operadora", process.env.ADMIN_PASSWORD)!;
   const origin = "https://empleo.example.test";
@@ -106,12 +108,14 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
     (await (await set("uno", session, false)).json()).reviewedAt,
     null,
   );
-  d.prepare(
-    "UPDATE applications SET dismissed_at=CURRENT_TIMESTAMP WHERE id='uno'",
-  ).run();
+  d.$client
+    .prepare(
+      "UPDATE applications SET dismissed_at=CURRENT_TIMESTAMP WHERE id='uno'",
+    )
+    .run();
   assert.equal((await set("uno", session, true)).status, 409);
   assert.deepEqual(
-    d
+    d.$client
       .prepare(
         "SELECT action FROM admin_audit WHERE entity_id='uno' ORDER BY id",
       )
@@ -122,7 +126,8 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
   revokeSession(session);
   assert.equal((await set("uno", session, false)).status, 401);
   assert.equal(
-    d.prepare("SELECT COUNT(*) n FROM application_cv_receipts").get()!.n,
+    d.$client.prepare("SELECT COUNT(*) n FROM application_cv_receipts").get()!
+      .n,
     0,
   );
 });

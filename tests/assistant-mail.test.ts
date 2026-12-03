@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import { ask } from "../src/services/assistant";
 import { visitor } from "../src/services/identity";
 import { suggestions } from "../src/services/questions";
 import type { Job } from "../src/lib/job-model";
 
 function fixture() {
-  const database = new DatabaseSync(":memory:");
-  database.exec(
+  const database = drizzle(":memory:");
+  database.$client.exec(
     "PRAGMA foreign_keys=ON; CREATE TABLE jobs(id TEXT PRIMARY KEY,title TEXT,status TEXT,publication TEXT DEFAULT 'published'); CREATE TABLE job_publications(id INTEGER PRIMARY KEY,job_id TEXT,title TEXT);",
   );
   return database;
@@ -21,7 +21,8 @@ test("Las sugerencias son ilimitadas y cada cookie anónima conserva su cuota en
     for (let i = 0; i < 5; i++)
       assert.ok(await ask(database, session.id, suggestions[0], []));
     assert.equal(
-      database.prepare("SELECT COUNT(*) n FROM assistant_answers").get()?.n,
+      database.$client.prepare("SELECT COUNT(*) n FROM assistant_answers").get()
+        ?.n,
       1,
     );
     assert.equal(visitor(database, session.token).id, session.id);
@@ -37,17 +38,18 @@ test("Las sugerencias son ilimitadas y cada cookie anónima conserva su cuota en
     assert.ok(await ask(database, other.id, "¿Hay ofertas de logística?", []));
     assert.notEqual(other.id, session.id);
     assert.equal(
-      database.prepare("SELECT COUNT(*) n FROM assistant_answers").get()?.n,
+      database.$client.prepare("SELECT COUNT(*) n FROM assistant_answers").get()
+        ?.n,
       2,
     );
     assert.equal(
-      database
+      database.$client
         .prepare("SELECT COUNT(*) n FROM assistant_visitors WHERE token_hash=?")
         .get(session.token)?.n,
       0,
     );
   } finally {
-    database.close();
+    database.$client.close();
   }
 });
 test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando cambian", async (t) => {
@@ -58,7 +60,7 @@ test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando
   t.after(() => {
     if (oldKey === undefined) delete process.env.GEMINI_API_KEY;
     else process.env.GEMINI_API_KEY = oldKey;
-    database.close();
+    database.$client.close();
   });
   const job: Job = {
     id: "r",
@@ -137,13 +139,13 @@ test("Una consulta de atención presencial no devuelve vacantes aunque existan",
       result.answer.links.every((item) => !item.href.startsWith("/ofertas/")),
     );
   } finally {
-    database.close();
+    database.$client.close();
   }
 });
 
 test("Las consultas desconocidas derivan a una persona sin convertir una coincidencia incidental en una oferta", async (t) => {
   const db = fixture();
-  t.after(() => db.close());
+  t.after(() => db.$client.close());
   const job: Job = {
     id: "1513",
     title: "Chofer",
@@ -225,7 +227,7 @@ test("Gemini responde una consulta libre sobre el portal y comparte la caché de
   t.after(() => {
     if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
     else process.env.GEMINI_API_KEY = previousKey;
-    database.close();
+    database.$client.close();
   });
   const mock = t.mock.method(globalThis, "fetch", async () =>
     Response.json({

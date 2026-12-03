@@ -26,13 +26,13 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
   process.env.EMPLEO_DATA_DIR = root;
   const d = db();
   t.after(() => {
-    d.close();
+    d.$client.close();
     rmSync(root, { recursive: true, force: true });
   });
   const audit = <T>(action: string, fn: () => T) =>
     auditMutation(d, "operadora", action, fn);
   const events = (action: string) =>
-    d
+    d.$client
       .prepare("SELECT * FROM admin_audit WHERE action=? ORDER BY id")
       .all(action);
   const job = {
@@ -84,9 +84,11 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
     "published",
   );
   assert.equal(JSON.parse(String(archived.after_json)).publication, "archived");
-  d.prepare(
-    "INSERT INTO applications(id,job_id,job_key,job_title,name,email,phone,answers,cv) VALUES('app',?,?,'Puesto','Nombre personal','persona@example.test','telefono privado','respuestas privadas',X'1234')",
-  ).run(id, id);
+  d.$client
+    .prepare(
+      "INSERT INTO applications(id,job_id,job_key,job_title,name,email,phone,answers,cv) VALUES('app',?,?,'Puesto','Nombre personal','persona@example.test','telefono privado','respuestas privadas',X'1234')",
+    )
+    .run(id, id);
   process.env.ADMIN_USERNAME = "operadora";
   process.env.ADMIN_PASSWORD = "clave-de-prueba-local";
   const session = login("operadora", process.env.ADMIN_PASSWORD)!;
@@ -105,9 +107,11 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
   audit("application.email", () => queueApplicationEmail(d, "app", mail));
   audit("application.email", () => queueApplicationEmail(d, "app", mail));
   assert.equal(events("application.email").length, 1);
-  d.prepare(
-    "INSERT INTO proposals(id,kind,title,payload) VALUES('p','empleo','Privada','payload privado')",
-  ).run();
+  d.$client
+    .prepare(
+      "INSERT INTO proposals(id,kind,title,payload) VALUES('p','empleo','Privada','payload privado')",
+    )
+    .run();
   audit("proposal.approve", () =>
     reviewProposal("p", "approved", "nota privada", d),
   );
@@ -124,13 +128,13 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
       }),
     /revertir/,
   );
-  assert(d.prepare("SELECT id FROM jobs WHERE id=?").get(id));
+  assert(d.$client.prepare("SELECT id FROM jobs WHERE id=?").get(id));
   assert.equal(events("failed").length, 0);
-  d.exec(
+  d.$client.exec(
     "CREATE TEMP TRIGGER block_history BEFORE INSERT ON admin_audit WHEN NEW.action='rejected' BEGIN SELECT RAISE(ABORT,'fail'); END;",
   );
   assert.throws(() => audit("rejected", () => deleteJob(id, 2)), /fail/);
-  assert(d.prepare("SELECT id FROM jobs WHERE id=?").get(id));
+  assert(d.$client.prepare("SELECT id FROM jobs WHERE id=?").get(id));
   audit("job.delete", () => deleteJob(id, 2));
   const deleted = events("job.delete");
   assert.equal(deleted.length, 2);
@@ -139,7 +143,7 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
   const unlinked = deleted.find((r) => r.entity_type === "application")!;
   assert.equal(JSON.parse(String(unlinked.before_json)).job_id, id);
   assert.equal(JSON.parse(String(unlinked.after_json)).job_id, null);
-  const history = d.prepare("SELECT * FROM admin_audit").all();
+  const history = d.$client.prepare("SELECT * FROM admin_audit").all();
   assert.ok(
     history.every(
       (row) => row.actor === "operadora" && row.before_json !== row.after_json,

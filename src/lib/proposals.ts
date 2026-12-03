@@ -1,3 +1,9 @@
+import { and, count, eq, gt, isNotNull, lte, sql } from "drizzle-orm";
+import {
+  proposalConfirmationMail,
+  proposalSubmissionQueue,
+  proposals,
+} from "./schema";
 import {
   sqlOrder,
   tableSort,
@@ -13,7 +19,7 @@ import {
 import { z } from "zod";
 import { proposalLocations, remoteLocation } from "./proposal-locations";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "./database";
 import { applicationFieldError } from "./application-validation";
 import { db, setupProposalConfirmations, transaction } from "./db";
 
@@ -114,50 +120,71 @@ export function saveProposal(proposal: Proposal, now = Date.now()) {
     id = proposal.requestId;
   return transaction(database, () => {
     const reviewed = database
-      .prepare("SELECT payload FROM proposals WHERE id=?")
-      .get(id);
+      .select({ payload: proposals.payload })
+      .from(proposals)
+      .where(eq(proposals.id, id))
+      .get();
     if (reviewed)
       return reviewed.payload === payload ? "confirmed" : "conflict";
     const staged = database
-      .prepare("SELECT payload FROM proposal_submission_queue WHERE id=?")
-      .get(id);
+      .select({ payload: proposalSubmissionQueue.payload })
+      .from(proposalSubmissionQueue)
+      .where(eq(proposalSubmissionQueue.id, id))
+      .get();
     if (staged && staged.payload !== payload) return "conflict";
     if (
       staged &&
       database
-        .prepare(
-          "SELECT 1 FROM proposal_confirmation_mail WHERE proposal_id=? AND expires>?",
+        .select({ exists: sql<number>`1` })
+        .from(proposalConfirmationMail)
+        .where(
+          and(
+            eq(proposalConfirmationMail.proposal_id, id),
+            gt(proposalConfirmationMail.expires, now),
+          ),
         )
-        .get(id, now)
+        .get()
     )
       return "duplicate";
     const recipient = digest(proposal.contactEmail);
-    const recent = database
-      .prepare(
-        `SELECT count(*) AS n FROM proposal_confirmation_mail m JOIN proposal_submission_queue q ON q.id=m.proposal_id WHERE q.recipient_hash=? AND m.issued>?`,
-      )
-      .get(recipient, now - 3600000);
+    const recent = database.get(
+      sql`SELECT count(*) AS n FROM proposal_confirmation_mail m JOIN proposal_submission_queue q ON q.id=m.proposal_id WHERE q.recipient_hash=${recipient} AND m.issued>${now - 3600000}`,
+    );
     if (Number(recent?.n) >= 5) return "limited";
     if (!staged)
       database
-        .prepare("INSERT INTO proposal_submission_queue VALUES(?,?,?)")
-        .run(id, payload, recipient);
+        .insert(proposalSubmissionQueue)
+        .values({ id, payload, recipient_hash: recipient })
+        .run();
     const token = randomBytes(32).toString("hex");
     database
-      .prepare(
-        "INSERT INTO proposal_confirmation_mail(digest,proposal_id,issued,expires,secret) VALUES(?,?,?,?,?)",
-      )
-      .run(digest(token), id, now, now + day, token);
+      .insert(proposalConfirmationMail)
+      .values({
+        digest: digest(token),
+        proposal_id: id,
+        issued: now,
+        expires: now + day,
+        secret: token,
+      })
+      .run();
     return staged ? "renewed" : "created";
   });
 }
 function confirmationRow(token: string) {
   if (!/^[a-f0-9]{64}$/.test(token)) return undefined;
   return db()
-    .prepare(
-      "SELECT m.expires,m.consumed_at,m.proposal_id,q.payload FROM proposal_confirmation_mail m JOIN proposal_submission_queue q ON q.id=m.proposal_id WHERE digest=?",
+    .select({
+      expires: proposalConfirmationMail.expires,
+      consumed_at: proposalConfirmationMail.consumed_at,
+      payload: proposalSubmissionQueue.payload,
+    })
+    .from(proposalConfirmationMail)
+    .innerJoin(
+      proposalSubmissionQueue,
+      eq(proposalSubmissionQueue.id, proposalConfirmationMail.proposal_id),
     )
-    .get(digest(token));
+    .where(eq(proposalConfirmationMail.digest, digest(token)))
+    .get();
 }
 function tokenStatus(row: ReturnType<typeof confirmationRow>, now: number) {
   if (!row) return "invalid";
@@ -175,18 +202,27 @@ export function confirmProposal(token: string, now = Date.now()) {
       status = tokenStatus(row, now);
     if (!row) return "invalid";
     if (status !== "valid") return status;
-    const p = JSON.parse(String(row.payload)) as Proposal;
+    if (!row.payload) return "invalid";
+    const p = JSON.parse(row.payload) as Proposal;
     database
-      .prepare("INSERT INTO proposals(id,kind,title,payload) VALUES(?,?,?,?)")
-      .run(p.requestId, p.type, p.title, row.payload);
+      .insert(proposals)
+      .values({
+        id: p.requestId,
+        kind: p.type,
+        title: p.title,
+        payload: row.payload,
+      })
+      .run();
     database
-      .prepare(
-        "UPDATE proposal_confirmation_mail SET consumed_at=?,secret=NULL,lease=NULL WHERE digest=?",
-      )
-      .run(now, digest(token));
+      .update(proposalConfirmationMail)
+      .set({ consumed_at: now, secret: null, lease: null })
+      .where(eq(proposalConfirmationMail.digest, digest(token)))
+      .run();
     database
-      .prepare("UPDATE proposal_submission_queue SET payload=NULL WHERE id=?")
-      .run(p.requestId);
+      .update(proposalSubmissionQueue)
+      .set({ payload: null })
+      .where(eq(proposalSubmissionQueue.id, p.requestId))
+      .run();
     return "confirmed";
   });
 }
@@ -195,7 +231,7 @@ type Send = (
   id: string,
 ) => Promise<void>;
 export async function drainProposalMail(
-  database: DatabaseSync,
+  database: Database,
   send: Send,
   base: string,
   now = Date.now(),
@@ -203,23 +239,51 @@ export async function drainProposalMail(
 ) {
   setupProposalConfirmations(database);
   database
-    .prepare(
-      "UPDATE proposal_confirmation_mail SET secret=NULL,lease=NULL WHERE secret IS NOT NULL AND expires<=?",
+    .update(proposalConfirmationMail)
+    .set({ secret: null, lease: null })
+    .where(
+      and(
+        isNotNull(proposalConfirmationMail.secret),
+        lte(proposalConfirmationMail.expires, now),
+      ),
     )
-    .run(now);
+    .run();
   let sent = 0,
     failed = 0;
   for (let i = 0; i < limit; i++) {
     const lease = randomUUID();
-    const row = database
-      .prepare(
-        `UPDATE proposal_confirmation_mail SET available=?,attempts=attempts+1,lease=? WHERE digest=(SELECT digest FROM proposal_confirmation_mail WHERE secret IS NOT NULL AND expires>? AND available<=? ORDER BY issued,rowid LIMIT 1) RETURNING *`,
+    const next = database
+      .select({ digest: proposalConfirmationMail.digest })
+      .from(proposalConfirmationMail)
+      .where(
+        and(
+          isNotNull(proposalConfirmationMail.secret),
+          gt(proposalConfirmationMail.expires, now),
+          lte(proposalConfirmationMail.available, now),
+        ),
       )
-      .get(now + 120000, lease, now, now);
+      .orderBy(proposalConfirmationMail.issued, sql`rowid`)
+      .limit(1);
+    const row = database
+      .update(proposalConfirmationMail)
+      .set({
+        available: now + 120000,
+        attempts: sql`${proposalConfirmationMail.attempts} + 1`,
+        lease,
+      })
+      .where(eq(proposalConfirmationMail.digest, next))
+      .returning()
+      .get();
     if (!row) break;
+    const leaseFilter = and(
+      eq(proposalConfirmationMail.digest, row.digest),
+      eq(proposalConfirmationMail.lease, lease),
+    );
     const staged = database
-      .prepare("SELECT payload FROM proposal_submission_queue WHERE id=?")
-      .get(row.proposal_id);
+      .select({ payload: proposalSubmissionQueue.payload })
+      .from(proposalSubmissionQueue)
+      .where(eq(proposalSubmissionQueue.id, row.proposal_id))
+      .get();
     try {
       if (staged?.payload) {
         const p = JSON.parse(String(staged.payload)) as Proposal;
@@ -241,10 +305,10 @@ export async function drainProposalMail(
         sent++;
       }
       database
-        .prepare(
-          "UPDATE proposal_confirmation_mail SET secret=NULL,lease=NULL WHERE digest=? AND lease=?",
-        )
-        .run(row.digest, lease);
+        .update(proposalConfirmationMail)
+        .set({ secret: null, lease: null })
+        .where(leaseFilter)
+        .run();
     } catch {
       failed++;
       const wait = Math.min(
@@ -252,10 +316,10 @@ export async function drainProposalMail(
         30000 * 2 ** Math.min(Number(row.attempts) - 1, 7),
       );
       database
-        .prepare(
-          "UPDATE proposal_confirmation_mail SET lease=NULL,available=? WHERE digest=? AND lease=?",
-        )
-        .run(now + wait, row.digest, lease);
+        .update(proposalConfirmationMail)
+        .set({ lease: null, available: now + wait })
+        .where(leaseFilter)
+        .run();
     }
   }
   return { sent, failed };
@@ -267,20 +331,26 @@ export function reviewProposal(
   database = db(),
 ) {
   const updated = database
-    .prepare(
-      "UPDATE proposals SET status=?,review_note=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'",
-    )
-    .run(status, note, id);
+    .update(proposals)
+    .set({
+      status: status,
+      review_note: note,
+      reviewed_at: sql`CURRENT_TIMESTAMP`,
+    })
+    .where(and(eq(proposals.id, id), eq(proposals.status, "pending")))
+    .run();
   if (updated.changes) return "updated";
   const found = database
-    .prepare("SELECT status,review_note FROM proposals WHERE id=?")
-    .get(id);
+    .select({ status: proposals.status, review_note: proposals.review_note })
+    .from(proposals)
+    .where(eq(proposals.id, id))
+    .get();
   return found?.status === status && found.review_note === note
     ? "unchanged"
     : "conflict";
 }
 export function getProposal(id: string) {
-  const row = db().prepare("SELECT * FROM proposals WHERE id=?").get(id);
+  const row = db().select().from(proposals).where(eq(proposals.id, id)).get();
   return (
     row && {
       proposal: JSON.parse(String(row.payload)) as Proposal,
@@ -300,18 +370,36 @@ export function listProposals(
     size = 25;
   const total = Number(
     database
-      .prepare("SELECT COUNT(*) n FROM proposals WHERE status=?")
-      .get(status)?.n || 0,
+      .select({ n: count() })
+      .from(proposals)
+      .where(eq(proposals.status, status))
+      .get()?.n || 0,
   );
   const current = Math.min(
     Math.max(1, page),
     Math.max(1, Math.ceil(total / size)),
   );
   const rows = database
-    .prepare(
-      `SELECT id,kind,title,created_at FROM proposals WHERE status=? ORDER BY ${sqlOrder(proposalSortColumns, tableSort(query, proposalSortColumns, "fecha", "desc"), "rowid DESC")} LIMIT ? OFFSET ?`,
+    .select({
+      id: proposals.id,
+      kind: proposals.kind,
+      title: proposals.title,
+      created_at: proposals.created_at,
+    })
+    .from(proposals)
+    .where(eq(proposals.status, status))
+    .orderBy(
+      sql.raw(
+        sqlOrder(
+          proposalSortColumns,
+          tableSort(query, proposalSortColumns, "fecha", "desc"),
+          "rowid DESC",
+        ),
+      ),
     )
-    .all(status, size, (current - 1) * size);
+    .limit(size)
+    .offset((current - 1) * size)
+    .all();
   return {
     total,
     page: current,
@@ -327,7 +415,9 @@ export function listProposals(
 
 export function proposalSelection(status: ProposalStatus) {
   return db()
-    .prepare("SELECT id FROM proposals WHERE status=?")
-    .all(status)
+    .select({ id: proposals.id })
+    .from(proposals)
+    .where(eq(proposals.status, status))
+    .all()
     .map((row) => ({ id: String(row.id) }));
 }

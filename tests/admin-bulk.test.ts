@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import { applyAdminBatch } from "../src/lib/admin-bulk";
 
 function fixture() {
-  const db = new DatabaseSync(":memory:");
-  db.exec(`
+  const db = drizzle(":memory:");
+  db.$client.exec(`
     CREATE TABLE jobs (id TEXT PRIMARY KEY, title TEXT, status TEXT, publication TEXT, revision INTEGER);
-    CREATE TABLE job_publications (id INTEGER PRIMARY KEY, job_id TEXT, title TEXT);
+    CREATE TABLE job_publications (id INTEGER PRIMARY KEY, job_id TEXT, title TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE proposals (id TEXT PRIMARY KEY, status TEXT, review_note TEXT, reviewed_at TEXT);
     INSERT INTO jobs VALUES
       ('visible','Publicado','open','published',2), ('work','Borrador','open','draft',1),
@@ -51,7 +51,7 @@ test("publica y reabre sólo revisiones actuales, sin duplicar notificaciones en
     assert.equal(set("closed", 6, "restore"), 1);
     assert.equal(set("closed", 7, "open"), 1);
     assert.deepEqual(
-      db
+      db.$client
         .prepare("SELECT job_id FROM job_publications ORDER BY id")
         .all()
         .map((row) => row.job_id),
@@ -59,7 +59,7 @@ test("publica y reabre sólo revisiones actuales, sin duplicar notificaciones en
     );
     assert.deepEqual(
       {
-        ...db
+        ...db.$client
           .prepare(
             "SELECT revision,publication,status FROM jobs WHERE id='closed'",
           )
@@ -68,7 +68,7 @@ test("publica y reabre sólo revisiones actuales, sin duplicar notificaciones en
       { revision: 8, publication: "draft", status: "open" },
     );
   } finally {
-    db.close();
+    db.$client.close();
   }
 });
 
@@ -82,7 +82,9 @@ test("rechaza o aprueba sólo propuestas confirmadas y pendientes y conserva las
     assert.deepEqual(run("approve"), { changed: 0, skipped: 3 });
     assert.deepEqual(run("reject"), { changed: 0, skipped: 3 });
     assert.deepEqual(
-      { ...db.prepare("SELECT * FROM proposals WHERE id='done'").get() },
+      {
+        ...db.$client.prepare("SELECT * FROM proposals WHERE id='done'").get(),
+      },
       {
         id: "done",
         status: "rejected",
@@ -91,8 +93,9 @@ test("rechaza o aprueba sólo propuestas confirmadas y pendientes y conserva las
       },
     );
     assert.ok(
-      db.prepare("SELECT reviewed_at FROM proposals WHERE id='pending'").get()
-        ?.reviewed_at,
+      db.$client
+        .prepare("SELECT reviewed_at FROM proposals WHERE id='pending'")
+        .get()?.reviewed_at,
     );
     assert.equal(
       applyAdminBatch(db, {
@@ -103,7 +106,7 @@ test("rechaza o aprueba sólo propuestas confirmadas y pendientes y conserva las
       1,
     );
   } finally {
-    db.close();
+    db.$client.close();
   }
 });
 
@@ -125,7 +128,7 @@ test("valida todo el lote y revierte una falla durante la publicación", () => {
       { kind: "foo", action: "open", entries: [] },
     ])
       assert.ok(applyAdminBatch(db, input).error);
-    db.exec(`INSERT INTO jobs VALUES ('extra','Extra','open','draft',1);
+    db.$client.exec(`INSERT INTO jobs VALUES ('extra','Extra','open','draft',1);
       CREATE TRIGGER simulate_failure BEFORE INSERT ON job_publications WHEN NEW.job_id='extra'
       BEGIN SELECT RAISE(ABORT, 'error de prueba'); END`);
     assert.throws(
@@ -141,14 +144,15 @@ test("valida todo el lote y revierte una falla durante la publicación", () => {
       /error de prueba/,
     );
     assert.equal(
-      db.prepare("SELECT COUNT(*) n FROM job_publications").get()?.n,
+      db.$client.prepare("SELECT COUNT(*) n FROM job_publications").get()?.n,
       0,
     );
     assert.equal(
-      db.prepare("SELECT revision FROM jobs WHERE id='work'").get()?.revision,
+      db.$client.prepare("SELECT revision FROM jobs WHERE id='work'").get()
+        ?.revision,
       1,
     );
   } finally {
-    db.close();
+    db.$client.close();
   }
 });

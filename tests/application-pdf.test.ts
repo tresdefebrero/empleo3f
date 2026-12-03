@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import { PDFDocument, PDFName, PDFString, degrees } from "pdf-lib";
 import {
   createApplicationPdf,
@@ -9,9 +9,9 @@ import {
 } from "../src/services/application-pdf";
 
 test("individual and offer PDFs preserve original CV page sizes, safely export answers, and leave application state intact", async (t) => {
-  const database = new DatabaseSync(":memory:");
+  const database = drizzle(":memory:");
   try {
-    database.exec(`CREATE TABLE jobs(id TEXT PRIMARY KEY,title TEXT);
+    database.$client.exec(`CREATE TABLE jobs(id TEXT PRIMARY KEY,title TEXT);
       CREATE TABLE applications(id TEXT PRIMARY KEY,job_key TEXT,job_title TEXT,name TEXT,email TEXT,phone TEXT,created_at TEXT,reviewed_at TEXT,dismissed_at TEXT,answers TEXT,cv BLOB);
       INSERT INTO jobs VALUES('123','Técnico de producción'),('empty','Sin candidaturas');`);
     const cv = await PDFDocument.create();
@@ -26,7 +26,7 @@ test("individual and offer PDFs preserve original CV page sizes, safely export a
     });
     first.node.set(PDFName.of("AA"), cv.context.obj({ O: action }));
     const cvBytes = await cv.save();
-    const insert = database.prepare(
+    const insert = database.$client.prepare(
       "INSERT INTO applications VALUES(?,?,?,?,?,?,?,?,?,?,?)",
     );
     const answers = [
@@ -94,8 +94,9 @@ test("individual and offer PDFs preserve original CV page sizes, safely export a
     assert.ok(long.getPageCount() > 1);
     assert.deepEqual(
       Array.from(
-        database.prepare("SELECT cv FROM applications WHERE id='b'").get()!
-          .cv as Uint8Array,
+        database.$client
+          .prepare("SELECT cv FROM applications WHERE id='b'")
+          .get()!.cv as Uint8Array,
       ),
       Array.from(Buffer.from("%PDF-archivo incompleto")),
     );
@@ -144,10 +145,10 @@ test("individual and offer PDFs preserve original CV page sizes, safely export a
     assert.equal((await PDFDocument.load(empty)).getPageCount(), 1);
     assert.equal(await createOfferApplicationsPdf(database, "missing"), null);
     assert.equal(await createApplicationPdf(database, "missing"), null);
-    database.exec("DELETE FROM jobs WHERE id='123'");
+    database.$client.exec("DELETE FROM jobs WHERE id='123'");
     assert.ok(await createOfferApplicationsPdf(database, "123"));
     assert.equal(
-      database
+      database.$client
         .prepare(
           "SELECT COUNT(*) n FROM applications WHERE reviewed_at IS NULL",
         )
@@ -155,6 +156,6 @@ test("individual and offer PDFs preserve original CV page sizes, safely export a
       2,
     );
   } finally {
-    database.close();
+    database.$client.close();
   }
 });

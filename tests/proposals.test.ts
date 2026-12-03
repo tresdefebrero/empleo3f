@@ -20,7 +20,7 @@ import { POST } from "../src/app/api/propuestas/route";
 const dir = mkdtempSync(join(tmpdir(), "empleo-propuestas-"));
 process.env.EMPLEO_DATA_DIR = dir;
 after(() => {
-  db().close();
+  db().$client.close();
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -57,7 +57,7 @@ async function delivered(now = Date.now()) {
 test("Una propuesta por envío, privada durante y después de la revisión", async () => {
   const jobs = listJobs().length;
   const events = () =>
-    db().prepare("SELECT COUNT(*) n FROM job_publications").get()!.n;
+    db().$client.prepare("SELECT COUNT(*) n FROM job_publications").get()!.n;
   const before = events();
   const job = {
     type: "empleo",
@@ -100,7 +100,7 @@ test("Una propuesta por envío, privada durante y después de la revisión", asy
     assert.equal(inspectProposal(raw), "already_confirmed");
     assert.equal(
       db()
-        .prepare(
+        .$client.prepare(
           "SELECT 1 FROM proposal_confirmation_mail WHERE digest=? OR secret=?",
         )
         .get(raw, raw),
@@ -300,7 +300,9 @@ test("Mantiene las filas históricas y limita nuevas solicitudes al mismo destin
     requestId: id,
   };
   db()
-    .prepare("INSERT INTO proposals(id,kind,title,payload) VALUES(?,?,?,?)")
+    .$client.prepare(
+      "INSERT INTO proposals(id,kind,title,payload) VALUES(?,?,?,?)",
+    )
     .run(id, "empleo", historical.title, JSON.stringify(historical));
   assert.ok(getProposal(id));
   assert.equal(reviewProposal(id, "approved", "histórica"), "updated");
@@ -377,7 +379,9 @@ test("Sólo las ofertas nuevas requieren localidad del catálogo y conservan dir
   assert.equal((await send({ ...remote, address: undefined })).status, 200);
   const historicalId = randomUUID();
   db()
-    .prepare("INSERT INTO proposals(id,kind,title,payload) VALUES(?,?,?,?)")
+    .$client.prepare(
+      "INSERT INTO proposals(id,kind,title,payload) VALUES(?,?,?,?)",
+    )
     .run(
       historicalId,
       "empleo",

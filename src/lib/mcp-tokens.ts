@@ -1,3 +1,5 @@
+import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { mcpTokens } from "./schema";
 import { randomBytes, randomUUID } from "node:crypto";
 import { adminSessionKey } from "./admin-auth";
 import { auditMutation } from "./admin-audit";
@@ -8,7 +10,7 @@ const initialized = new WeakSet<ReturnType<typeof db>>();
 function storage() {
   const database = db();
   if (initialized.has(database)) return database;
-  database.exec(`CREATE TABLE IF NOT EXISTS mcp_tokens (
+  database.$client.exec(`CREATE TABLE IF NOT EXISTS mcp_tokens (
     id TEXT PRIMARY KEY, username TEXT NOT NULL, label TEXT NOT NULL, digest TEXT NOT NULL UNIQUE,
     created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, last_used_at INTEGER, revoked_at INTEGER
   ); CREATE INDEX IF NOT EXISTS mcp_tokens_owner ON mcp_tokens(username,created_at)`);
@@ -25,10 +27,18 @@ export type McpCredential = {
 };
 export function listMcpTokens(username: string) {
   return storage()
-    .prepare(
-      "SELECT id,label,created_at,expires_at,last_used_at,revoked_at FROM mcp_tokens WHERE username=? ORDER BY created_at DESC",
-    )
-    .all(username)
+    .select({
+      id: mcpTokens.id,
+      label: mcpTokens.label,
+      created_at: mcpTokens.created_at,
+      expires_at: mcpTokens.expires_at,
+      last_used_at: mcpTokens.last_used_at,
+      revoked_at: mcpTokens.revoked_at,
+    })
+    .from(mcpTokens)
+    .where(eq(mcpTokens.username, username))
+    .orderBy(desc(mcpTokens.created_at))
+    .all()
     .map((row) => ({ ...row })) as McpCredential[];
 }
 export function issueMcpToken(
@@ -46,17 +56,16 @@ export function issueMcpToken(
   const database = storage();
   auditMutation(database, username, "mcp.create", () => {
     database
-      .prepare(
-        "INSERT INTO mcp_tokens(id,username,label,digest,created_at,expires_at) VALUES (?,?,?,?,?,?)",
-      )
-      .run(
-        randomUUID(),
-        username,
-        label,
-        digest,
-        now,
-        now + tokenLifetimeDays * 86400000,
-      );
+      .insert(mcpTokens)
+      .values({
+        id: randomUUID(),
+        username: username,
+        label: label,
+        digest: digest,
+        created_at: now,
+        expires_at: now + tokenLifetimeDays * 86400000,
+      })
+      .run();
   });
   return token;
 }
@@ -69,10 +78,17 @@ export function revokeMcpToken(username: string, id: string, now = Date.now()) {
     () =>
       Number(
         database
-          .prepare(
-            "UPDATE mcp_tokens SET revoked_at=? WHERE username=? AND id=? AND revoked_at IS NULL AND expires_at>?",
+          .update(mcpTokens)
+          .set({ revoked_at: now })
+          .where(
+            and(
+              eq(mcpTokens.username, username),
+              eq(mcpTokens.id, id),
+              isNull(mcpTokens.revoked_at),
+              gt(mcpTokens.expires_at, now),
+            ),
           )
-          .run(now, username, id, now).changes,
+          .run().changes,
       ) === 1,
   );
 }
@@ -84,9 +100,17 @@ export function authenticateMcpToken(
   const digest = adminSessionKey(token);
   if (!digest) return null;
   const row = storage()
-    .prepare(
-      "UPDATE mcp_tokens SET last_used_at=? WHERE digest=? AND username=? AND revoked_at IS NULL AND expires_at>? RETURNING username",
+    .update(mcpTokens)
+    .set({ last_used_at: now })
+    .where(
+      and(
+        eq(mcpTokens.digest, digest),
+        eq(mcpTokens.username, process.env.ADMIN_USERNAME!),
+        isNull(mcpTokens.revoked_at),
+        gt(mcpTokens.expires_at, now),
+      ),
     )
-    .get(now, digest, process.env.ADMIN_USERNAME!, now);
+    .returning({ username: mcpTokens.username })
+    .get();
   return row ? { username: String(row.username) } : null;
 }

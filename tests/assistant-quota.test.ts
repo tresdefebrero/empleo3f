@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import { visitor } from "../src/services/identity";
 import { quotaStatus, reserveQuestion } from "../src/services/assistant-quota";
 
 test("each free-form spot expires exactly sixty seconds after it was used", () => {
-  const db = new DatabaseSync(":memory:");
+  const db = drizzle(":memory:");
   try {
     const start = 1_000_000;
     const a = visitor(db, undefined, start);
     // Old lifetime counters cannot establish usage in the new window.
-    db.prepare("UPDATE assistant_visitors SET used=3 WHERE token_hash=?").run(
-      a.id,
-    );
+    db.$client
+      .prepare("UPDATE assistant_visitors SET used=3 WHERE token_hash=?")
+      .run(a.id);
     for (const offset of [0, 10_000, 20_000])
       assert.ok(reserveQuestion(db, a.id, start + offset));
     assert.equal(reserveQuestion(db, a.id, start + 59_999), false);
@@ -33,10 +33,12 @@ test("each free-form spot expires exactly sixty seconds after it was used", () =
     const reset = visitor(db, a.token, start + 140_000);
     assert.equal(reset.retryAfterMs, 0);
     assert.equal(
-      db.prepare("SELECT count(*) AS n FROM assistant_query_times").get()?.n,
+      db.$client
+        .prepare("SELECT count(*) AS n FROM assistant_query_times")
+        .get()?.n,
       0,
     );
   } finally {
-    db.close();
+    db.$client.close();
   }
 });
