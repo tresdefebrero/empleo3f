@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## Sin publicar
+
+- El asistente usa Gemini para responder consultas libres con fuentes del portal y reutiliza respuestas para preguntas equivalentes cuando coinciden el catálogo y el contexto.
+- La documentación se organiza por portal, panel, integraciones, desarrollo y operación.
+
 ## 0.13.1 · 2026-12-03
 
 - El asistente responde a saludos, deriva pedidos de contacto y usa los últimos turnos del chat para interpretar preguntas de seguimiento.

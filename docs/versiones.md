@@ -15,9 +15,15 @@ Durante la serie `0.y.z`, agrupá los cambios incompatibles en una versión meno
 
 Empezá las ramas habituales desde `main` actualizado en un worktree de este repositorio. Para un hotfix, partí de la etiqueta efectivamente desplegada si difiere de `main`. Incorporá la corrección a `main` para conservarla en la próxima entrega.
 
+## Integrar cambios sin release
+
+Cuando el usuario autoriza incorporar una rama a `main`, integrá únicamente los cambios indicados. Si además pide subirlos al remoto, usá un push normal a `main`. Una integración local y su push admiten autorización individual. Si el remoto diverge, conservá ambos historiales y resolvé la divergencia antes de subir.
+
+Los cambios integrados quedan disponibles para preparar una entrega posterior. El último tag y la revisión activa del servidor siguen identificando lo publicado. Reservá pruebas, typecheck, lint, revisión de código, comprobaciones visuales, build, etiquetado, publicación en GitHub Releases y despliegue para un pedido explícito de `release` de los cambios actuales. Una autorización anterior corresponde sólo a la operación que indicaba.
+
 ## Preparar una entrega
 
-Activá este procedimiento sólo cuando el usuario pida explícitamente `release` para los cambios actuales. En el trabajo ordinario, leé y editá las fuentes necesarias. Reservá las pruebas, el typecheck, el lint, el build, las revisiones de código y las comprobaciones visuales para ese pedido. La misma condición rige para hacer push, crear etiquetas, publicar en GitHub y desplegar. Haber terminado la implementación o haber recibido autorización para una entrega anterior no habilita esos pasos.
+Ante un pedido explícito de `release`, determiná el SHA que se entregará y comparalo con la última etiqueta publicada. `main` puede incluir varias integraciones posteriores a esa etiqueta. Para la instalación y el retorno a una versión previa, seguí la [guía de operación](despliegue.md).
 
 1. Revisá las etiquetas con `git tag --list 'v*' --sort=-version:refname` y `git ls-remote --tags origin`. Compará los cambios con la última versión publicada. La primera entrega etiquetada es `v0.2.0`.
 2. Actualizá la versión raíz de `package.json`, la versión superior y la del paquete raíz en `package-lock.json`. Agregá al [historial de cambios](../CHANGELOG.md) una entrada fechada con las novedades para usuarios y operadores.

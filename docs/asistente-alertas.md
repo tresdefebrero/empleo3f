@@ -1,17 +1,6 @@
 # Asistente y alertas de empleo
 
-El asistente admite preguntas sugeridas y propias sin registro. Una cookie HttpOnly identifica el navegador. Admite tres consultas propias en cualquier ventana móvil de 60 segundos. Al vencer la más antigua vuelve a habilitarse el campo automáticamente. Las preguntas sugeridas siguen disponibles durante la espera. Cuando corresponde derivar una consulta, el chat ofrece los canales de WhatsApp y correo de la Oficina de Empleo.
-
-El chat usa hasta los tres turnos recientes de la misma pantalla para interpretar frases como «¿y en Caseros?» o «la segunda oferta». Usa referencias del catálogo público y no conserva el historial de conversación en la base. Las preguntas individuales se procesan como se describe a continuación.
-
-Desde Ayuda, el acceso al asistente abre la conversación en la misma pantalla. Enter envía la pregunta y Mayús + Enter agrega una línea. Si la consulta queda fuera de las ofertas o la navegación del portal, el asistente explica su alcance y ofrece contacto humano por WhatsApp.
-
-Configurá `GEMINI_API_KEY` exclusivamente en el servidor. `GEMINI_MODEL` permite cambiar el modelo de Google AI Studio y por defecto usa `gemini-3.5-flash-lite`. La pregunta y extractos de fichas públicas se envían al modelo. Las citas devueltas se cotejan contra las fichas y los enlaces se generan localmente. Sin clave, o si el proveedor falla, se buscan coincidencias en el catálogo local. SQLite conserva cada respuesta durante 30 días con una clave SHA-256 que combina la pregunta normalizada, el catálogo y el modelo o modo local. Los cambios de catálogo o de modelo activan una consulta nueva.
-
-## Entrega de correo
-
-El proceso web y el trabajador de correo deben compartir el mismo directorio persistente `EMPLEO_DATA_DIR`. Configurá `APP_BASE_URL` con el origen HTTPS público, `RESEND_API_KEY` y `MAIL_FROM` con el remitente verificado en Resend. Como alternativa, el trabajador admite el transporte local del sistema con `MAIL_TRANSPORT=sendmail`, `/usr/sbin/sendmail` y un remitente autorizado en `MAIL_FROM`. Usá las mismas variables de entorno en ambos procesos. El trabajador requiere Node 22.16 o posterior, la dependencia `tsx` instalada y el directorio del proyecto como directorio de trabajo.
-
-Ejecutá `npx tsx scripts/mail-worker.ts` bajo el supervisor del servicio. También admite `--once` para ejecutar un lote. Si las variables están en un archivo, cargalas explícitamente, por ejemplo con `node --env-file=.env.local --import tsx scripts/mail-worker.ts`. La cola persiste los envíos y reintenta entregas fallidas. Configurá una sola instancia del trabajador como proceso habitual. Las confirmaciones de suscripción vencen a las 24 horas. En **Administración → Suscripciones**, el equipo puede consultar los sectores de cada suscriptor y elegir la frecuencia global. El boletín diario se programa a las 9 y el semanal los lunes a las 9, hora de Buenos Aires. Se agrupan únicamente las ofertas nuevas, vigentes y de los sectores confirmados de cada persona. Si ninguna coincide, se omite el envío. Cada aviso incluye la baja. Los enlaces de correo muestran una pantalla que requiere pulsar un botón.
-
-Para pruebas locales, definí `MAIL_TRANSPORT=local` y `APP_BASE_URL=http://localhost:3000` con el puerto real del servidor. Iniciá el trabajador o ejecutalo una vez después del formulario. Guardará los mensajes únicamente en la tabla `local_mail` del SQLite del proyecto. Para ver el último correo de prueba, ejecutá `sqlite3 .data/empleo.sqlite "SELECT subject,body FROM local_mail ORDER BY rowid DESC LIMIT 1"` y adaptá la ruta si cambiaste `EMPLEO_DATA_DIR`. El cuerpo incluye el enlace de confirmación para completar el flujo en el navegador. El transporte local rechaza entregas en producción.
+- [Cómo responde el asistente](integraciones/asistente.md) explica Gemini, contexto, caché y límites.
+- [API del asistente](integraciones/asistente-api.md) documenta las solicitudes del chat.
+- [Alertas y suscripciones](integraciones/alertas.md) explica confirmaciones, programación y baja.
+- [Operación del servidor](despliegue.md) enlaza la configuración del trabajador de correo y los transportes.

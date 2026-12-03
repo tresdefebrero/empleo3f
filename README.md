@@ -4,23 +4,11 @@ Portal de empleo en español para consultar búsquedas, completar formularios pr
 
 ## Desarrollo local
 
-Requiere Node.js 22.16 o superior y npm. Instalá las dependencias con `npm ci`. Configurá el usuario administrativo y una contraseña aleatoria de al menos 16 caracteres en `.env.local` (ver `.env.example`). Ejecutá `npm run dev -- --hostname localhost --port 3413` y abrí http://localhost:3413. Para administrar ingresá a `/admin`. Conservá las credenciales y el directorio de datos fuera de Git.
-
-## Arquitectura
-
-Next.js App Router, TypeScript estricto, Tailwind, next-intl y validación de entradas con Zod. El sitio público usa el español como idioma predeterminado sin prefijo. El panel administrativo verifica la sesión en el servidor. SQLite usa disco persistente mediante `EMPLEO_DATA_DIR` y el catálogo inicial se importa una vez. Reiniciar la aplicación conserva las ediciones, las postulaciones y los CV. Los formularios oficiales, las cuentas de la Municipalidad y sus bases de postulantes son independientes de esta instalación.
-
-## Validación
-
-Ejecutá `npm run typecheck`, `npm test` y `npm run build`. Para revisar la compilación usá `npm run start -- --hostname localhost --port 3413`. Si distribuís la salida standalone, incluí `public`, `.next/static` y `src/content/jobs.json` y ejecutá el proceso desde la raíz de ese paquete. El servicio necesita acceso de escritura a su directorio privado de datos; para una instalación institucional configurá un origen HTTPS, los servicios de correo e IA y copias de seguridad del volumen.
+Requiere Node.js 22.16 o superior. La [guía de desarrollo](docs/desarrollo/guia-local.md) describe la configuración, los datos de ensayo y el arranque del portal. Para ubicar rutas y servicios, consultá la [arquitectura](docs/desarrollo/arquitectura.md).
 
 ## Identidad visual
 
 La referencia es la [identidad del municipio](https://www.tresdefebrero.gov.ar/) y su [marca institucional](https://www.tresdefebrero.gob.ar/wp-content/uploads/2026/01/Logo_3F_gold_premio.png). El portal utiliza el identificador 3F y los tonos azul y ámbar de la marca. La imagen del taller es una ilustración fotográfica generada para esta propuesta.
-
-## Correo de prueba y asistente
-
-En desarrollo, `MAIL_TRANSPORT=local` guarda los mensajes para probar los enlaces de confirmación y baja. Usá un correo ficticio y ejecutá `npm run mail:preview -- persona@example.org` en la máquina que aloja el portal. En un servicio con Resend, configurá `MAIL_FROM`, `RESEND_API_KEY` y `APP_BASE_URL` y mantené `npm run mail:worker` junto al servidor web. También se puede enviar por el MTA del servidor con `MAIL_TRANSPORT=sendmail` y `MAIL_FROM`. Para activar Gemini usá una clave de Google AI Studio propia del proyecto en `GEMINI_API_KEY`; el catálogo y las preguntas sugeridas también funcionan sin clave.
 
 ## Referencias de interfaz
 
@@ -28,14 +16,7 @@ La [Guía de Trámites de Tres de Febrero](https://guia.tresdefebrero.gov.ar/) o
 
 ## Documentación del proyecto
 
-| Documento | Cuándo consultarlo |
-| --- | --- |
-| [Integración MCP](docs/mcp.md) | Conectar un cliente al servidor de lectura, descubrir herramientas y consultar guías actualizadas. |
-| [Guía de funcionalidades](docs/funcionalidad.md) | Conocer el recorrido de vecinos, organizaciones y personal municipal, desde la búsqueda hasta la revisión de una propuesta. |
-| [Despliegue y operación](docs/despliegue.md) | Preparar el servidor, publicar una revisión, comprobar web y correo, recuperar datos o volver a una versión anterior. |
-| [Versiones, ramas y releases](docs/versiones.md) | Elegir la rama para una mejora o corrección, preparar el cambio de versión y etiquetar una entrega. |
-| [Historial de cambios](CHANGELOG.md) | Consultar los cambios incorporados en cada versión. |
-| [Instrucciones para agentes](AGENTS.md) | Ubicar el código, trabajar con datos de prueba y ejecutar los controles del repositorio. |
+El [índice de documentación](docs/README.md) reúne los recorridos del portal y del panel, el entorno local, el asistente, MCP y los procedimientos de operación. El [changelog](CHANGELOG.md) separa los cambios integrados de las versiones publicadas. Para colaborar, leé [AGENTS.md](AGENTS.md).
 
 ### Rastreo y dominio de publicación
 

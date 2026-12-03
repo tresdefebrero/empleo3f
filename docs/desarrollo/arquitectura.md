@@ -1,0 +1,31 @@
+# Arquitectura del portal
+
+Empleo 3F combina una aplicación Next.js App Router con un proceso Node.js que atiende las colas de correo. Ambos acceden a la misma base SQLite en disco persistente. El navegador muestra el catálogo, los formularios y el panel. La autorización de una operación y la escritura de los registros ocurren en el servidor. [Guía para levantar el entorno local](guia-local.md)
+
+## Dónde empezar un cambio
+
+| Área | Entrada | Responsabilidad |
+| --- | --- | --- |
+| Sitio público | [Páginas por idioma](../../src/app/%5Blocale%5D/) | Ofertas, ficha de puesto, formulario de postulación, alertas, propuestas, asistente y centro de ayuda. La interfaz pública se presenta en español sin prefijo en la URL. |
+| Panel | [Páginas administrativas](../../src/app/admin/) | Inicio de sesión, resumen, gestión y revisión de registros. Las rutas privadas se agrupan bajo `(panel)`. Cuando cambia un procedimiento, actualizá también las [guías de administración](../../src/lib/admin-guides.ts). |
+| Interfaz compartida | [Componentes](../../src/components/) y [mensajes](../../src/messages/es.json) | Estructura pública, buscadores, controles, formularios y textos. Los componentes cliente gestionan interacciones como seleccionar, filtrar o copiar. |
+| Entradas HTTP | [Route Handlers](../../src/app/api/) | Reciben formularios y consultas, comprueban las condiciones de acceso y llaman al modelo o al servicio pertinente. El panel también utiliza acciones de servidor dentro de su árbol de rutas. |
+| Persistencia y reglas | [Biblioteca del portal](../../src/lib/) | Inicialización y acceso a SQLite, validación de formularios y modelos, sesiones, estados de publicación e historial. |
+| Servicios de aplicación | [Servicios](../../src/services/) | Respuestas del asistente, suscripciones, correos e informes PDF. Los scripts de [operación local](../../scripts/) invocan esos servicios fuera del ciclo HTTP. |
+| Recursos distribuidos | [Recursos públicos](../../public/) y [catálogo inicial](../../src/content/jobs.json) | Imágenes, ejemplos ficticios de CV y ofertas que se importan al inicializar la base. Los CV recibidos por postulación permanecen en almacenamiento privado. |
+
+## Fronteras de proceso y datos
+
+**Navegador y servidor web.** Las páginas del catálogo consultan ofertas publicadas. Una persona puede abrir una ficha visible y completar sus pasos en el navegador. Al enviar el formulario, el servidor verifica nuevamente la oferta, el estado de su convocatoria, las respuestas y el archivo recibido. Así, cerrar una convocatoria mientras alguien tiene abierta la ficha surte efecto al enviar. La visibilidad de publicación y la vigencia de la convocatoria son campos independientes. [API de postulación](../../src/app/api/ofertas/%5Bid%5D/postular/route.ts) · [Modelo de ofertas](../../src/lib/job-model.ts)
+
+**Panel y recursos privados.** El layout privado y las acciones administrativas verifican la sesión en el servidor. Los archivos y los informes se entregan desde rutas privadas que también comprueban el acceso. El historial reúne las modificaciones efectivas y agrupa las filas afectadas por una misma operación, incluidas las acciones masivas. Para modificar este recorrido, empezá en la acción administrativa y seguí la llamada hasta la transacción que guarda el cambio. [Sesión](../../src/lib/admin-session.ts) · [Historial de cambios](../../src/lib/admin-audit.ts) · [Rutas privadas de archivos](../../src/app/api/admin/)
+
+**SQLite y volumen persistente.** La conexión en `src/lib/db.ts` abre `empleo.sqlite` bajo `EMPLEO_DATA_DIR`, habilita claves externas y usa WAL. La inicialización prepara el esquema y carga una vez el catálogo de origen. Las ediciones posteriores, los archivos recibidos, las sesiones y las colas viven en la base de la instalación. Un checkout de Git o una nueva compilación contiene el código y el catálogo inicial. Para recuperar los registros operativos se necesita una copia consistente de SQLite. [Acceso a la base](../../src/lib/db.ts) · [Copias y recuperación](../despliegue.md#copias-y-recuperación-de-sqlite)
+
+**Colas y correo.** Un recorrido que necesita correo guarda el trabajo pendiente en SQLite. El worker abre esa misma base y procesa confirmaciones, alertas y envíos de fichas mediante el transporte configurado. Puede seguir trabajando después de que termine la petición HTTP. En desarrollo, la entrega local queda en un buzón consultable desde la terminal. En producción, el estado de la cola y la aceptación por el transporte son observaciones distintas. [Entrada del worker](../../scripts/mail-worker.ts) · [Procesamiento de la cola](../../src/services/mail-worker.ts) · [Operación de correo](../asistente-alertas.md)
+
+**Asistente público e integración MCP.** El asistente del portal recibe preguntas por su propia ruta y usa los servicios de conversación y las fuentes del portal. Los clientes externos que usan MCP acceden con un token Bearer emitido desde el perfil administrativo. Pueden descubrir el contrato en `/api/mcp/docs` y leer ofertas publicadas y guías. La revocación del token impide consultas posteriores. [Ruta del asistente](../../src/app/api/asistente/route.ts) · [Registro de herramientas MCP](../../src/app/api/mcp/catalog.ts) · [Guía de integración MCP](../mcp.md)
+
+## Qué cambia al publicar
+
+La web y el worker se ejecutan con el código de la revisión desplegada y comparten un directorio de datos externo a esa revisión. En la instalación documentada, nginx sirve el dominio a través de Cloudflare y conecta con Next.js; systemd mantiene los dos procesos. Separar código y datos permite volver a una revisión compatible conservando las postulaciones recibidas. Para un cambio de esquema, revisá la compatibilidad del rollback y la copia previa de SQLite. [Procedimiento de despliegue y rollback](../despliegue.md)

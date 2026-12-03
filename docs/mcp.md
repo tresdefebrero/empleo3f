@@ -19,3 +19,7 @@ Cada publicación del software puede incorporar herramientas o actualizar guías
 - **403**. Una solicitud desde navegador debe llevar el origen autorizado del portal.
 - **400 o 406**. Compará las cabeceras, la revisión y el mensaje con los ejemplos del contrato.
 - **Error de herramienta**. Si la oferta perdió su estado de publicación, volvé a consultar el listado antes de leer la ficha.
+
+## Consultar las herramientas
+
+La [referencia del contrato MCP](integraciones/mcp-referencia.md) describe qué leer con cada herramienta, cómo usar la paginación y cómo rotar las credenciales.
