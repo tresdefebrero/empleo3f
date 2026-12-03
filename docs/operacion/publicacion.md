@@ -4,6 +4,8 @@ Abrí este procedimiento ante un pedido explícito de `release`. Identificá el 
 
 ## Transferir y activar
 
+Para activar una revisión que reúne el catálogo y las alertas en la portada, actualizá el control HTTPS de `/srv/empleo3f/activate-release` para exigir un 200 en `/`. El control anterior espera un 200 en `/ofertas`, que ahora devuelve un 308 hacia `/#ofertas`. La portada también devuelve un 200 en la revisión anterior, por lo que sirve para comprobar una reversión.
+
 El despliegue transfiere únicamente el árbol registrado en Git. Para actualizar la rama pública, hacé un push normal a `main`. Ante un rechazo por historial divergente, revisá la diferencia antes de continuar.
 
 ```sh
@@ -26,7 +28,7 @@ runuser -u empleo3f -- env HOME=/var/lib/empleo3f NEXT_TELEMETRY_DISABLED=1 APP_
 /srv/empleo3f/activate-release "$release"
 ```
 
-El activador instalado copia los recursos públicos, `.next/static` y el catálogo inicial a la distribución standalone, asigna el árbol a root, conecta la caché de imágenes persistente y cambia `/srv/empleo3f/current` de forma atómica. Reinicia los dos servicios y verifica `/ofertas` por HTTPS contra nginx en el origen. Si falla ese control, vuelve al enlace anterior. El worker usa el árbol completo de la revisión, incluidas sus dependencias y las fuentes de los informes PDF. El directorio privado de datos se conserva en cada cambio de versión.
+El activador instalado copia los recursos públicos, `.next/static` y el catálogo inicial a la distribución standalone, asigna el árbol a root, conecta la caché de imágenes persistente y cambia `/srv/empleo3f/current` de forma atómica. Reinicia los dos servicios y verifica la portada por HTTPS contra nginx en el origen. Si falla ese control, vuelve al enlace anterior. El worker usa el árbol completo de la revisión, incluidas sus dependencias y las fuentes de los informes PDF. El directorio privado de datos se conserva en cada cambio de versión.
 
 Verificá tanto el proceso como la ruta pública después de publicar. Comprobá que una petición anónima a `/admin/suscripciones` redirija a `/admin/login`. Para probar informes en el servidor, `node --import tsx --test tests/application-pdf.test.ts` usa una base en memoria. La prueba opcional de extracción de texto requiere Poppler. El comando `npm run seed:local` se reserva para el entorno local.
 
@@ -36,7 +38,9 @@ for unit in empleo3f-web empleo3f-mail; do
   systemctl show "$unit" -p ActiveState -p MainPID -p NRestarts
   readlink "/proc/$(systemctl show -p MainPID --value "$unit")/cwd"
 done
-curl -fsS -o /dev/null -w '%{http_code}\n' https://empleo3f.vacainteligente.com/ofertas
+curl -fsS -o /dev/null -w '%{http_code}\n' https://empleo3f.vacainteligente.com/
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://empleo3f.vacainteligente.com/ofertas
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://empleo3f.vacainteligente.com/alertas
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://empleo3f.vacainteligente.com/admin/suscripciones
 ```
 

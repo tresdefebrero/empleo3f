@@ -9,7 +9,6 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import { z } from "zod";
 import { adminApplicationPageSize } from "@/constants/pagination";
 import { apiTranslator } from "@/i18n/messages";
 import { auditMutation } from "@/lib/admin/admin-audit";
@@ -33,16 +32,13 @@ import {
   queueApplicationEmailResult,
   setupApplicationEmail,
 } from "@/services/applications/application-email";
-import {
-  applicantList,
-  applicationDetailInput,
-  dismissApplication,
-  emailApplication,
-  idInput,
-  page,
-  reviewApplication,
-  search,
-} from "@/schemas/mcp/admin";
+import { applicationDetailInput } from "@/schemas/mcp/applications/detail";
+import { dismissApplication } from "@/schemas/mcp/applications/dismissal";
+import { emailApplication } from "@/schemas/mcp/applications/email";
+import { applicantList } from "@/schemas/mcp/applications/offer-list";
+import { reviewApplication } from "@/schemas/mcp/applications/review";
+import { applicationSearch } from "@/schemas/mcp/applications/search";
+import { idInput } from "@/schemas/mcp/shared/record";
 import { requireRecord, McpOperationError, toolPdf } from "../admin-results";
 import { adminTool } from "../admin-tool";
 
@@ -52,14 +48,7 @@ export const applicationTools = [
   adminTool(
     "admin_search_applications",
     "Buscar postulaciones del panel por persona, contacto, oferta o estado.",
-    z
-      .object({
-        query: search,
-        page,
-        offerId: idInput.shape.id.optional(),
-        status: z.enum(["new", "reviewed", "dismissed"]).optional(),
-      })
-      .strict(),
+    applicationSearch,
     ({ query, page: requestedPage, offerId, status }) => {
       const database = db();
       const filter = and(

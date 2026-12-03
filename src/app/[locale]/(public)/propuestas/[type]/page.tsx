@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/Card";
-import { checks } from "../content";
+import { skillReviewChecks } from "@/constants/proposals/presentation";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
@@ -60,7 +60,7 @@ export default async function ProposalPage({ params }: { params: Params }) {
               {t("reviewTitle")}
             </Heading>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">
-              {checks.map((check) => (
+              {skillReviewChecks.map((check) => (
                 <li key={check}>{t(`checks.${check}`)}</li>
               ))}
             </ul>

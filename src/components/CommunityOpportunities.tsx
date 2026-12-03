@@ -1,13 +1,32 @@
-import { opportunities } from "./CommunityOpportunities.styles";
-
+import { Disclosure } from "@/components/ui/Disclosure";
 import { arrowForward } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
 import { Card } from "@/components/ui/Card";
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { ArrowRight, ChevronDown } from "@/assets/icons";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  ChevronDown,
+  HandHelping,
+} from "@/assets/icons";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/ui/PageContainer";
+
+const opportunities = [
+  {
+    type: "empleo",
+    icon: BriefcaseBusiness,
+    stripe: "border-t-aqua",
+    background: "bg-mint",
+  },
+  {
+    type: "habilidad",
+    icon: HandHelping,
+    stripe: "border-t-gold",
+    background: "bg-amber-50",
+  },
+] as const;
 
 export async function CommunityOpportunities() {
   const t = await getTranslations("community");
@@ -51,19 +70,24 @@ export async function CommunityOpportunities() {
           </Heading>
           <div className="border-t border-line">
             {(["apply", "cv", "alerts", "propose"] as const).map((key) => (
-              <details key={key} className="group border-b border-line">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold hover:text-blue [&::-webkit-details-marker]:hidden">
-                  {t(`faq.${key}.question`)}{" "}
-                  <ChevronDown
-                    size={19}
-                    aria-hidden
-                    className="shrink-0 group-open:rotate-180"
-                  />
-                </summary>
+              <Disclosure
+                key={key}
+                variant="community"
+                summary={
+                  <>
+                    {t(`faq.${key}.question`)}{" "}
+                    <ChevronDown
+                      size={19}
+                      aria-hidden
+                      className="shrink-0 group-open:rotate-180"
+                    />
+                  </>
+                }
+              >
                 <Paragraph variant="reading" className="max-w-prose pb-5 pr-7">
                   {t(`faq.${key}.answer`)}
                 </Paragraph>
-              </details>
+              </Disclosure>
             ))}
             <Link
               href="/ayuda"

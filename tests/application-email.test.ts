@@ -7,7 +7,7 @@ import {
   queueApplicationEmailResult,
   drainApplicationEmails,
 } from "../src/services/applications/application-email";
-import { emailRequest } from "../src/schemas/api/applications";
+import { emailRequest } from "../src/schemas/applications/email-request";
 import { formatMail } from "../src/services/mail/sendmail";
 
 test("El informe sólo se prepara para el destinatario elegido y los reintentos conservan un único envío", async () => {

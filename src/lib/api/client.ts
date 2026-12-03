@@ -1,6 +1,5 @@
-import { z } from "zod";
-
-const errorResponse = z.object({ error: z.string().min(1) });
+import type { z } from "zod";
+import { errorResponse } from "@/schemas/api/error-response";
 
 export class ApiResponseError extends Error {
   constructor(

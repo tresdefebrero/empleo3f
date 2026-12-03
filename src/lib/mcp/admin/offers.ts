@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auditMutation } from "@/lib/admin/admin-audit";
 import { applyAdminBatch } from "@/lib/admin/admin-bulk";
@@ -11,20 +10,19 @@ import {
   setJobPublication,
 } from "@/lib/data/db";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
-import {
-  idInput,
-  offerBatch,
-  offerInput,
-  revisedOffer,
-  search,
-} from "@/schemas/mcp/admin";
+import { offerBatch } from "@/schemas/mcp/offers/batch";
+import { offerCreate } from "@/schemas/mcp/offers/create";
+import { offerDelete } from "@/schemas/mcp/offers/delete";
+import { offerList } from "@/schemas/mcp/offers/list";
+import { offerPublicationChange } from "@/schemas/mcp/offers/publication";
+import { offerUpdate } from "@/schemas/mcp/offers/update";
+import { idInput } from "@/schemas/mcp/shared/record";
 import { requireRecord, McpOperationError } from "../admin-results";
 import { adminTool } from "../admin-tool";
 
 async function refreshOffers(id?: string) {
   await revalidateLocalized([
     "/",
-    "/ofertas",
     "/admin",
     "/admin/ofertas",
     "/admin/ofertas/archivo",
@@ -48,15 +46,7 @@ export const offerTools = [
   adminTool(
     "admin_list_offers",
     "Listar las ofertas del panel, incluidos los borradores y el archivo. Devuelve la revisión requerida para editarlas.",
-    z
-      .object({
-        query: search,
-        publication: z.enum(["draft", "published", "archived"]).optional(),
-        status: z.enum(["open", "closed", "unverified"]).optional(),
-        offset: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).default(0),
-        limit: z.number().int().min(1).max(100).default(25),
-      })
-      .strict(),
+    offerList,
     ({ query, publication, status, offset, limit }) => {
       const term = normalize(query);
       const rows = listAdminJobs().filter(
@@ -104,7 +94,7 @@ export const offerTools = [
   adminTool(
     "admin_create_offer",
     "Crear una oferta. Si se omite publication, se guarda como borrador.",
-    z.object({ offer: offerInput }).strict(),
+    offerCreate,
     async ({ offer }, admin) => {
       const saved = auditMutation(db(), admin.username, "job.create", () =>
         saveJobWithResult(undefined, {
@@ -120,7 +110,7 @@ export const offerTools = [
   adminTool(
     "admin_update_offer",
     "Guardar el contenido y el formulario de una oferta en su revisión vigente.",
-    revisedOffer.extend({ offer: offerInput }),
+    offerUpdate,
     async ({ id, revision, offer }, admin) => {
       const saved = auditMutation(db(), admin.username, "job.update", () =>
         saveJobWithResult(id, offer, revision),
@@ -133,9 +123,7 @@ export const offerTools = [
   adminTool(
     "admin_set_offer_publication",
     "Publicar, retirar, archivar o restaurar una oferta según su revisión vigente.",
-    revisedOffer.extend({
-      publication: z.enum(["draft", "published", "archived"]),
-    }),
+    offerPublicationChange,
     async ({ id, revision, publication }, admin) => {
       const action =
         publication === "archived"
@@ -156,7 +144,7 @@ export const offerTools = [
   adminTool(
     "admin_delete_offer",
     "Eliminar definitivamente una oferta con confirmación expresa y revisión vigente.",
-    revisedOffer.extend({ confirm: z.literal(true) }),
+    offerDelete,
     async ({ id, revision }, admin) => {
       auditMutation(db(), admin.username, "job.delete", () =>
         deleteJob(id, revision),

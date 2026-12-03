@@ -1,7 +1,7 @@
 import { Link } from "@/components/ui/Link";
 
 import { getTranslations } from "next-intl/server";
-import { sectionCopy } from "@/lib/seo/localized-metadata";
+import { offersHref } from "@/constants/home-sections";
 import { ChevronRight } from "@/assets/icons";
 import { absolute } from "@/lib/seo/seo";
 import type { Job } from "@/lib/offers/job-model";
@@ -9,8 +9,8 @@ import type { Job } from "@/lib/offers/job-model";
 type Crumb = { name: string; path: string };
 type Schema = Record<string, unknown>;
 export async function offersBreadcrumb(): Promise<Crumb> {
-  const { title } = await sectionCopy("/ofertas");
-  return { name: title, path: "/ofertas" };
+  const t = await getTranslations("nav");
+  return { name: t("jobs"), path: offersHref };
 }
 
 export async function PublicBreadcrumbs({
@@ -96,7 +96,7 @@ export async function PageSchema({
 }: {
   path: string;
   name: string;
-  type?: "WebPage" | "CollectionPage" | "FAQPage";
+  type?: "WebPage" | "FAQPage";
   questions?: [string, string][];
 }) {
   const t = await getTranslations("seo");

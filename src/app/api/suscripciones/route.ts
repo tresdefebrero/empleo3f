@@ -3,9 +3,12 @@ import { db } from "@/lib/data/db";
 import { crossSite, readJson } from "@/lib/api/request";
 import { retryAfter } from "@/lib/api/rate-limit";
 import { apiData, apiError } from "@/lib/api/response";
-import { subscriptionRequest, subscriptionReceipt } from "@/schemas/api/public";
+import {
+  subscriptionEnvelope,
+  subscriptionRequest,
+} from "@/schemas/subscriptions/request";
+import { subscriptionReceipt } from "@/schemas/subscriptions/receipt";
 import { subscribe } from "@/services/subscriptions/subscriptions";
-import { z } from "zod";
 
 export const runtime = "nodejs";
 const t = apiTranslator("subscription");
@@ -17,10 +20,7 @@ export async function POST(request: Request) {
   if (delay)
     return apiError(api("rateLimited"), 429, { "Retry-After": String(delay) });
 
-  const body = await readJson(
-    request,
-    z.object({ email: z.unknown(), categories: z.unknown() }).strict(),
-  );
+  const body = await readJson(request, subscriptionEnvelope);
   if (body.response) return body.response;
   const email = subscriptionRequest.shape.email.safeParse(body.data.email);
   if (!email.success) return apiError(t("invalidEmail"), 400);

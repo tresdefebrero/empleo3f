@@ -10,11 +10,11 @@ import {
   confirmProposal,
   inspectProposal,
   drainProposalMail,
-  proposalSchema,
   saveProposal,
   listProposals,
   reviewProposal,
 } from "../src/services/proposals/proposals";
+import { proposalSchema } from "../src/schemas/proposals/submission";
 import { POST } from "../src/app/api/propuestas/route";
 
 const dir = mkdtempSync(join(tmpdir(), "empleo-propuestas-"));

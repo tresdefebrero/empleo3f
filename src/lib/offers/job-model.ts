@@ -1,30 +1,9 @@
-import { fieldTypes, optionTypes } from "@/constants/application";
+import { optionTypes } from "@/constants/application";
 
 export { fieldTypes, MAX_CV } from "@/constants/application";
 import { applicationFieldError } from "@/lib/applications/application-validation";
-import { z } from "zod";
-
-export const fieldSchema = z
-  .object({
-    label: z.string().trim().min(1).max(200),
-    type: z.enum(fieldTypes),
-    required: z.boolean(),
-    options: z.array(z.string().trim().min(1).max(180)).max(40).optional(),
-  })
-  .superRefine((field, ctx) => {
-    if (optionTypes.has(field.type) && !field.options?.length) {
-      ctx.addIssue({
-        code: "custom",
-        params: { translationKey: "missingOptions" },
-      });
-    }
-    if (field.options && new Set(field.options).size !== field.options.length) {
-      ctx.addIssue({
-        code: "custom",
-        params: { translationKey: "uniqueOptions" },
-      });
-    }
-  });
+import type { OfferStatus } from "@/schemas/offers/status";
+export type { Publication } from "@/schemas/offers/publication";
 
 export type Job = {
   id: string;
@@ -32,7 +11,7 @@ export type Job = {
   description: string;
   location: string;
   source: string;
-  status: "open" | "closed" | "unverified";
+  status: OfferStatus;
   fields: {
     label: string;
     type: string;
@@ -54,32 +33,6 @@ export function officialUrl(value: unknown): string | null {
     return null;
   }
 }
-
-export type Publication = "published" | "draft" | "archived";
-
-export const jobSchema = z.object({
-  publication: z.enum(["draft", "published"]).optional(),
-  title: z.string().trim().min(1).max(180),
-  description: z.string().trim().min(1).max(20000),
-  location: z.string().trim().min(1).max(200),
-  source: z.string().trim().min(1).max(300),
-  sourceUrl: z
-    .string()
-    .trim()
-    .max(1500)
-    .refine((v) => !v || !!officialUrl(v), {
-      params: { translationKey: "invalidSourceUrl" },
-    })
-    .optional(),
-  status: z.enum(["open", "closed", "unverified"]),
-  fields: z
-    .array(fieldSchema)
-    .max(80)
-    .refine((fields) => fields.filter((f) => f.type === "file").length <= 1, {
-      params: { translationKey: "singleCv" },
-    }),
-});
-export type JobInput = z.infer<typeof jobSchema>;
 
 export function fieldBindings(fields: Job["fields"]): string[] {
   const used = new Set<string>();

@@ -1,6 +1,6 @@
 # Recibir novedades por correo
 
-1. En `/alertas` o en la portada, ingresá tu correo y pasá a la elección de sectores.
+1. En la sección de alertas de la portada (`/#suscripcion`), ingresá tu correo y pasá a la elección de sectores.
 2. Mantené todos los sectores para recibir cualquier rubro o elegí los que te interesan. Pulsá **Suscribirme**.
 3. Buscá el mensaje de verificación. El enlace dura 24 horas. Abrilo y confirmá en el portal para activar la suscripción.
 4. Para cambiar los sectores, repetí la solicitud con el mismo correo y confirmá la nueva selección. Hasta ese momento siguen vigentes tus preferencias anteriores. Para darte de baja, usá el enlace incluido en el boletín.

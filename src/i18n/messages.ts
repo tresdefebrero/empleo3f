@@ -10,6 +10,7 @@ export function apiTranslator<
     | "adminApplicationFeedback"
     | "api"
     | "mail"
+    | "cvPrompt"
     | "application"
     | "assistant"
     | "proposalForm"

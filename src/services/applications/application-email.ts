@@ -3,7 +3,7 @@ import { and, eq, isNull, lte, sql } from "drizzle-orm";
 import { applicationEmailQueue, applications } from "@/lib/data/schema";
 import { randomUUID } from "node:crypto";
 import type { Database } from "@/lib/data/database";
-import type { EmailRequest } from "@/schemas/api/applications";
+import type { EmailRequest } from "@/schemas/applications/email-request";
 import type { Message } from "@/services/mail/message";
 
 export function setupApplicationEmail(db: Database) {

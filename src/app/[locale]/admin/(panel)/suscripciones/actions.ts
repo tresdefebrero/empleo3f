@@ -3,6 +3,7 @@ import { auditMutation } from "@/lib/admin/admin-audit";
 
 import type { ToastNotice } from "@/hooks/feedback/useToast";
 import { getTranslations } from "next-intl/server";
+import { newsletterFrequency } from "@/schemas/subscriptions/frequency";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/lib/data/db";
@@ -17,9 +18,9 @@ export async function saveFrequency(
 ): Promise<ToastNotice> {
   const actor = await requireAdmin();
   const t = await getTranslations("adminSubscriptionFeedback");
-  const frequency = formData.get("frequency");
-  if (frequency !== "daily" && frequency !== "weekly")
-    return { tone: "error", message: t("selectFrequency") };
+  const parsed = newsletterFrequency.safeParse(formData.get("frequency"));
+  if (!parsed.success) return { tone: "error", message: t("selectFrequency") };
+  const frequency = parsed.data;
   setupMail(db());
   let changed;
   try {

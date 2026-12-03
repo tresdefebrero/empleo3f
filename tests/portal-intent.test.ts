@@ -28,7 +28,7 @@ test("Responde sobre el portal y las búsquedas sin confundir consultas específ
   ]) {
     assert.deepEqual(
       (await answer(q)).links.map((l) => l.href),
-      ["/#ofertas", "/ayuda/cv", "/alertas"],
+      ["/#ofertas", "/ayuda/cv", "/#suscripcion"],
       q,
     );
   }

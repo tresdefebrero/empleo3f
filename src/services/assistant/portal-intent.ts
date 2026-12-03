@@ -1,3 +1,4 @@
+import { offersHref, alertsHref } from "@/constants/home-sections";
 import {
   overviewEnglish,
   overviewSpanish,
@@ -29,7 +30,7 @@ export function portalIntent(query: string): Answer | undefined {
         : "En Empleo 3F podés buscar trabajo en Tres de Febrero, consultar los requisitos de cada puesto y postularte desde su ficha. También podés preparar tu CV y recibir avisos por correo.",
       links: [
         {
-          href: "/#ofertas",
+          href: offersHref,
           label: english ? "Browse job openings" : "Ver ofertas de empleo",
         },
         {
@@ -37,7 +38,7 @@ export function portalIntent(query: string): Answer | undefined {
           label: english ? "Prepare your CV" : "Preparar mi CV",
         },
         {
-          href: "/alertas",
+          href: alertsHref,
           label: english ? "Get job alerts" : "Recibir alertas",
         },
       ],
@@ -50,7 +51,7 @@ export function portalIntent(query: string): Answer | undefined {
         : "Consultá las ofertas de empleo en Tres de Febrero y abrí la ficha que te interese para ver los requisitos. Si me decís qué puesto buscás o en qué localidad te gustaría trabajar, puedo buscar coincidencias.",
       links: [
         {
-          href: "/#ofertas",
+          href: offersHref,
           label: searchEnglish
             ? "Browse job openings"
             : "Ver ofertas de empleo",

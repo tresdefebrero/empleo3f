@@ -25,3 +25,10 @@
     cursor: pointer;
   }
 }
+
+@utility keyboard-focus {
+  &:focus-visible {
+    outline: 3px solid #26829c;
+    outline-offset: 3px;
+  }
+}

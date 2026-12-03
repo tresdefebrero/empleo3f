@@ -4,10 +4,14 @@ import { jobSortColumns } from "@/constants/admin/sort";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
-import { SortHeader, SortInputs } from "@/app/[locale]/admin/SortHeader";
+import {
+  SortableTableHeader,
+  TableSortInputs,
+} from "@/components/ui/SortableTableHeader";
 import {
   compareTableValues,
   tableSort,
+  tableUrl,
   type SortQuery,
 } from "@/lib/admin/admin-sort";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
@@ -138,7 +142,7 @@ export async function JobsTable({
         label="Buscar oferta"
         placeholder="Puesto o localidad"
       >
-        {sort.orden && <SortInputs sort={sort} />}
+        {sort.orden && <TableSortInputs sort={sort} />}
         <SelectInput
           variant="filter"
           label="Estado de la convocatoria"
@@ -190,14 +194,13 @@ export async function JobsTable({
                 ["publicacion", "Publicación"],
                 ["postulaciones", "Postulaciones"],
               ].map(([column, label]) => (
-                <SortHeader
+                <SortableTableHeader
                   key={column}
                   column={column}
                   label={label}
                   sort={sort}
                   firstDirection={column === "postulaciones" ? "desc" : "asc"}
-                  base={base}
-                  filters={sortFilters}
+                  hrefForSort={(next) => tableUrl(base, sortFilters, next)}
                 />
               ))}
               <TableHeader className="whitespace-nowrap" scope="col">

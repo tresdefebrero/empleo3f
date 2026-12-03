@@ -1,7 +1,7 @@
 import { changes } from "@/constants/admin/bulk";
 
 import type { Database } from "@/lib/data/database";
-import { z } from "zod";
+import { adminBatchRequest } from "@/schemas/admin/batch-request";
 import {
   applyJobStateChange,
   transaction,
@@ -9,24 +9,6 @@ import {
 } from "@/lib/data/db";
 import { reviewProposal } from "@/services/proposals/proposals";
 
-const entry = z.object({
-  id: z.string().min(1),
-  revision: z.number().int().positive().optional(),
-});
-const batch = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("offers"),
-    action: z.enum(Object.keys(changes) as (keyof typeof changes)[]),
-    entries: z.array(entry.required()).min(1),
-  }),
-  z.object({
-    kind: z.literal("proposals"),
-    action: z.enum(["approve", "reject"]),
-    entries: z.array(entry).min(1),
-  }),
-]);
-
-export type BatchEntry = z.input<typeof entry>;
 type BatchCounts = { changed: number; skipped: number };
 export type BatchResult = BatchCounts & { error?: "invalidSelection" };
 
@@ -34,7 +16,7 @@ export function applyAdminBatch(
   database: Database,
   input: unknown,
 ): BatchResult {
-  const parsed = batch.safeParse(input);
+  const parsed = adminBatchRequest.safeParse(input);
   if (!parsed.success)
     return {
       changed: 0,

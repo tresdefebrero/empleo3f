@@ -1,4 +1,5 @@
 "use client";
+import { offersHref } from "@/constants/home-sections";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -151,7 +152,7 @@ export function ApplyCallout({ id, title, status }: Props) {
           href={
             open
               ? "/ofertas/" + encodeURIComponent(id) + "/postular"
-              : "/ofertas"
+              : offersHref
           }
           aria-label={open ? t("startApplicationFor", { title }) : undefined}
           variant="primary"

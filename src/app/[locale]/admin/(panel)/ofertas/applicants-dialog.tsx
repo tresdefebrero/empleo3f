@@ -4,7 +4,7 @@ import { apiMessage, decodeJson } from "@/lib/api/client";
 import {
   applicantsResponse,
   type ApplicantPage,
-} from "@/schemas/api/applications";
+} from "@/schemas/applications/list-response";
 import { applicantSortColumns } from "@/constants/admin/sort";
 
 import {
@@ -18,7 +18,7 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
-import { SortHeader } from "@/app/[locale]/admin/SortHeader";
+import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
 import { tableSort, type TableSort } from "@/lib/admin/admin-sort";
 
 import {
@@ -282,7 +282,7 @@ function ApplicantsDialog({
                       ["fecha", "Fecha"],
                       ["estado", "Estado"],
                     ].map(([column, label]) => (
-                      <SortHeader
+                      <SortableTableHeader
                         key={column}
                         column={column}
                         label={label}

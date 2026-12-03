@@ -2,7 +2,7 @@ import { APIError } from "better-auth/api";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/data/db";
 import { loginFailures } from "@/lib/data/schema";
-import type { LoginInput } from "@/schemas/auth/accounts";
+import type { LoginInput } from "@/schemas/auth/login";
 import { bootstrapAdmin } from "./bootstrap";
 import { getAuth } from "./config";
 import { recordBrowserSession } from "./session";

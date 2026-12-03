@@ -21,7 +21,10 @@ import {
   TableRow,
   TableEmptyRow,
 } from "@/components/ui/DataTable";
-import { SortHeader, SortInputs } from "@/app/[locale]/admin/SortHeader";
+import {
+  SortableTableHeader,
+  TableSortInputs,
+} from "@/components/ui/SortableTableHeader";
 
 export default async function History({
   searchParams,
@@ -52,7 +55,7 @@ export default async function History({
         label="Buscar por usuario o ID de registro"
         placeholder="Usuario o ID de registro"
       >
-        <SortInputs sort={sort} />
+        <TableSortInputs sort={sort} />
         <SelectInput
           name="accion"
           variant="filter"
@@ -83,9 +86,10 @@ export default async function History({
               ["accion", "Acción"],
               ["filas", "Filas modificadas"],
             ].map(([column, label]) => (
-              <SortHeader
+              <SortableTableHeader
                 key={column}
-                {...{ column, label, sort, base, filters }}
+                {...{ column, label, sort }}
+                hrefForSort={(next) => tableUrl(base, filters, next)}
               />
             ))}
             <TableHeader scope="col">Detalle</TableHeader>

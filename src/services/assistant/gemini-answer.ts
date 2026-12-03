@@ -1,3 +1,4 @@
+import { offersHref, alertsHref } from "@/constants/home-sections";
 import { instruction, schema } from "@/constants/assistant/gemini";
 import { suggestions } from "@/constants/assistant/questions";
 import { whatsapp } from "@/constants/office";
@@ -31,19 +32,19 @@ const guides: Source[] = [
   guide(
     "browse",
     "Empleo 3F reúne búsquedas laborales en Tres de Febrero. Podés consultar las ofertas por puesto, sector o localidad.",
-    "/#ofertas",
+    offersHref,
     "Ofertas de empleo",
   ),
   guide(
     "apply",
     "Para postularte, abrí la ficha de una oferta abierta, elegí Postularme, completá el formulario, adjuntá tu CV en PDF de hasta 4 MB y revisá los datos antes de enviarlos.",
-    "/#ofertas",
+    offersHref,
     "Ver ofertas abiertas",
   ),
   guide(
     "alerts",
     "Para recibir avisos por correo, elegí las categorías de empleo que te interesen y confirmá tu suscripción desde el mensaje de verificación.",
-    "/alertas",
+    alertsHref,
     "Alertas de empleo",
   ),
   guide(

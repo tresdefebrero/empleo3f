@@ -1,16 +1,16 @@
 import { Card } from "@/components/ui/Card";
-import { topics } from "../content";
+import { employmentGuideTopics } from "@/constants/proposals/presentation";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Lightbulb } from "@/assets/icons";
 
-export type HelpTopic = (typeof topics)[number];
+export type HelpTopic = (typeof employmentGuideTopics)[number];
 
 export function topicFromTarget(target: EventTarget | null) {
   if (!(target instanceof Element)) return;
   const value = target.closest<HTMLElement>("[data-help]")?.dataset.help;
-  return topics.find((topic) => topic === value);
+  return employmentGuideTopics.find((topic) => topic === value);
 }
 export function JobProposalHelp({ topic }: { topic: HelpTopic }) {
   const t = useTranslations("proposalHelp");

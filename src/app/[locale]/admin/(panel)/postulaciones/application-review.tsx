@@ -20,15 +20,10 @@ import {
   decodeJson,
   jsonBody,
 } from "@/lib/api/client";
-import {
-  applicationResponse,
-  reviewRequest,
-  reviewResponse,
-  type ApplicationDetail as Detail,
-  type ApplicationAnswer as Answer,
-  type Review,
-} from "@/schemas/api/applications";
-import { focus } from "@/components/ui/focus.styles";
+import { applicationResponse, type ApplicationDetail as Detail } from "@/schemas/applications/detail";
+import { reviewRequest } from "@/schemas/applications/review-request";
+import { reviewResponse, type Review } from "@/schemas/applications/review-response";
+import { type ApplicationAnswer as Answer } from "@/schemas/applications/answer";
 import { Check, ChevronDown, Download, X } from "@/assets/icons";
 import { useToast } from "@/hooks/feedback/useToast";
 
@@ -124,10 +119,7 @@ export function ApplicationReview({
             <Button
               variant="custom"
               type="button"
-              className={
-                focus +
-                " grid size-8 shrink-0 place-items-center rounded-full hover:bg-mint"
-              }
+              className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-mint"
               disabled={pending}
               onClick={() => void change(false)}
             >

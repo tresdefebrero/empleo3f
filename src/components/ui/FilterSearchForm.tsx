@@ -1,8 +1,6 @@
 "use client";
-import { Form } from "@/components/ui/FormLayout";
+import { Form, FormField } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
-
-import { filterFieldClass } from "./FormLayout.styles";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useRouter } from "@/i18n/navigation";
@@ -105,7 +103,7 @@ export function FilterSearchForm({
         }
       }}
     >
-      <div className={filterFieldClass}>
+      <FormField variant="filter">
         <Label variant="uppercase" htmlFor={id}>
           {label}
         </Label>
@@ -119,7 +117,7 @@ export function FilterSearchForm({
             search={search}
           />
         </div>
-      </div>
+      </FormField>
       {children}
     </Form>
   );

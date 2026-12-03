@@ -6,7 +6,10 @@ import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { and, count, isNull, isNotNull, sql } from "drizzle-orm";
 import { Button } from "@/components/ui/Controls";
-import { SortHeader, SortInputs } from "@/app/[locale]/admin/SortHeader";
+import {
+  SortableTableHeader,
+  TableSortInputs,
+} from "@/components/ui/SortableTableHeader";
 import {
   tableSort,
   tableUrl,
@@ -104,7 +107,7 @@ export default async function Applications({
         label="Buscar postulante"
         placeholder="Nombre o correo"
       >
-        <SortInputs sort={sort} />
+        <TableSortInputs sort={sort} />
         <SelectInput
           variant="filter"
           label="Oferta"
@@ -150,24 +153,22 @@ export default async function Applications({
               ["contacto", "Contacto"],
               ["fecha", "Fecha (UTC)"],
             ].map(([column, label]) => (
-              <SortHeader
+              <SortableTableHeader
                 key={column}
                 column={column}
                 label={label}
                 sort={sort}
-                base={base}
-                filters={sortFilters}
+                hrefForSort={(next) => tableUrl(base, sortFilters, next)}
               />
             ))}
             <TableHeader className="whitespace-nowrap" scope="col">
               Detalle
             </TableHeader>
-            <SortHeader
+            <SortableTableHeader
               column="revision"
               label="Revisión"
               sort={sort}
-              base={base}
-              filters={sortFilters}
+              hrefForSort={(next) => tableUrl(base, sortFilters, next)}
             />
           </TableRow>
         </TableHead>

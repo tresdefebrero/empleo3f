@@ -1,12 +1,10 @@
 import { readJson, crossSite } from "@/lib/api/request";
 import { retryAfter } from "@/lib/api/rate-limit";
 import { apiError, privateHeaders } from "@/lib/api/response";
-import {
-  assistantQuestion,
-  assistantReady,
-  assistantReply,
-  assistantQuota,
-} from "@/schemas/api/public";
+import { assistantQuestion } from "@/schemas/assistant/question";
+import { assistantReady } from "@/schemas/assistant/readiness";
+import { assistantReply } from "@/schemas/assistant/reply";
+import { assistantQuota } from "@/schemas/assistant/quota";
 import { apiTranslator } from "@/i18n/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { quotaStatus } from "@/services/assistant/assistant-quota";

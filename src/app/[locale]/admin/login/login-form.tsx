@@ -4,7 +4,6 @@ import { Label } from "@/components/ui/Label";
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
 
-import { focus } from "@/components/ui/focus.styles";
 
 import { useTranslations } from "next-intl";
 import { useState, useActionState } from "react";
@@ -58,7 +57,7 @@ export function LoginForm({
         />
         <Button
           variant="custom"
-          className={`absolute inset-y-0 right-px grid w-11 cursor-pointer place-items-center text-[#425164] ${focus}`}
+          className="absolute inset-y-0 right-px grid w-11 cursor-pointer place-items-center text-[#425164]"
           type="button"
           aria-label={t(visible ? "hidePassword" : "showPassword")}
           onClick={() => setVisible(!visible)}

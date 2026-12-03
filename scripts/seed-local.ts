@@ -3,8 +3,8 @@ import { applications, jobs, proposals } from "../src/lib/data/schema";
 import { realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { db, transaction } from "../src/lib/data/db";
-import { jobSchema } from "../src/lib/offers/job-model";
-import { proposalSchema } from "../src/services/proposals/proposals";
+import { jobSchema } from "../src/schemas/offers/input";
+import { proposalSchema } from "../src/schemas/proposals/submission";
 import {
   quickRequirements,
   screeningQuestions,

@@ -5,11 +5,8 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import {
-  applyAdminBatch,
-  type BatchEntry,
-  type BatchResult,
-} from "@/lib/admin/admin-bulk";
+import { applyAdminBatch, type BatchResult } from "@/lib/admin/admin-bulk";
+import type { BatchEntry } from "@/schemas/admin/batch-entry";
 import { db } from "@/lib/data/db";
 
 export async function bulkAdminAction(
@@ -34,7 +31,6 @@ export async function bulkAdminAction(
     await revalidateLocalized([
       "/admin",
       "/",
-      "/ofertas",
       "/admin/ofertas",
       "/admin/ofertas/archivo",
       "/admin/postulaciones",

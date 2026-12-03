@@ -1,3 +1,4 @@
+import { offersHref } from "@/constants/home-sections";
 import { Card } from "@/components/ui/Card";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -70,7 +71,7 @@ export default async function ApplicationPage({
               {job.status === "closed" ? t("closed") : t("unverified")}
             </Heading>
             <Paragraph>{t("unavailable")}</Paragraph>
-            <Link className="mt-3 inline-block underline" href="/#ofertas">
+            <Link className="mt-3 inline-block underline" href={offersHref}>
               {t("seeOther")}
             </Link>
           </Card>

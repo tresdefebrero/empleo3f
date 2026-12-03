@@ -1,4 +1,6 @@
 import { tokenLifetimeDays } from "@/constants/mcp";
+import type { McpScope } from "@/schemas/mcp/credential-form";
+import type { McpAdminIdentity } from "@/schemas/mcp/identity";
 import { and, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { mcpTokens } from "@/lib/data/schema";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -35,7 +37,8 @@ function storage() {
   return database;
 }
 
-export type McpScope = "read" | "admin";
+export type { McpScope } from "@/schemas/mcp/credential-form";
+export type { McpAdminIdentity } from "@/schemas/mcp/identity";
 export type McpCredential = {
   id: string;
   label: string;
@@ -46,10 +49,6 @@ export type McpCredential = {
   revoked_at: number | null;
 };
 type TokenIdentity = { tokenId: string; username: string; expiresAt: number };
-export type McpAdminIdentity = TokenIdentity & {
-  scope: "admin";
-  userId: string;
-};
 export type McpIdentity =
   | (TokenIdentity & { scope: "read" })
   | McpAdminIdentity;

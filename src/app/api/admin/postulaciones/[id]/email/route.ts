@@ -4,11 +4,9 @@ import { readJson } from "@/lib/api/request";
 import { apiData, apiError } from "@/lib/api/response";
 import { apiTranslator } from "@/i18n/messages";
 import { db } from "@/lib/data/db";
-import {
-  emailRequest,
-  emailResponse,
-  idParams,
-} from "@/schemas/api/applications";
+import { emailRequest } from "@/schemas/applications/email-request";
+import { emailResponse } from "@/schemas/applications/email-response";
+import { idParams } from "@/schemas/shared/record-params";
 import {
   queueApplicationEmailResult,
   setupApplicationEmail,

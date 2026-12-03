@@ -1,4 +1,4 @@
-import { sortControlClass } from "./DataTable.styles";
+import type { SortDirection, TableSort } from "@/lib/tables/sort";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "@/assets/icons";
 
 import { useTranslations } from "next-intl";
@@ -6,23 +6,33 @@ import { Button } from "./Controls";
 import { TableHeader } from "./DataTable";
 import { Link } from "./Link";
 
-type Direction = "asc" | "desc";
+const sortControlClass =
+  "inline-flex items-center gap-1 py-1 text-left font-semibold underline-offset-4 hover:underline focus-visible:outline-2";
 
 type SortableTableHeaderProps = {
+  column: string;
   label: string;
-  direction?: Direction;
-  nextDirection: Direction;
+  sort: TableSort;
+  firstDirection?: SortDirection;
 } & (
-  | { href: string; navigation?: "next" | "localized"; onSort?: never }
-  | { onSort: () => void; href?: never; navigation?: never }
+  | { hrefForSort: (next: TableSort) => string; onSort?: never }
+  | { onSort: (next: TableSort) => void; hrefForSort?: never }
 );
 
 export function SortableTableHeader({
+  column,
   label,
-  direction,
-  nextDirection,
-  ...props
+  sort,
+  firstDirection = "asc",
+  ...navigation
 }: SortableTableHeaderProps) {
+  const direction = sort.orden === column ? sort.dir : undefined;
+  const nextDirection = direction
+    ? direction === "asc"
+      ? "desc"
+      : "asc"
+    : firstDirection;
+  const next = { orden: column, dir: nextDirection };
   const t = useTranslations("table");
   const Icon =
     direction === "asc"
@@ -48,20 +58,19 @@ export function SortableTableHeader({
 
   return (
     <TableHeader scope="col" aria-sort={ariaSort}>
-      {props.onSort ? (
+      {navigation.onSort ? (
         <Button
           variant="custom"
           type="button"
           className={sortControlClass}
           aria-label={ariaLabel}
-          onClick={props.onSort}
+          onClick={() => navigation.onSort?.(next)}
         >
           {content}
         </Button>
       ) : (
         <Link
-          navigation={props.navigation}
-          href={props.href}
+          href={navigation.hrefForSort(next)}
           scroll={false}
           className={sortControlClass}
           aria-label={ariaLabel}
@@ -70,5 +79,14 @@ export function SortableTableHeader({
         </Link>
       )}
     </TableHeader>
+  );
+}
+
+export function TableSortInputs({ sort }: { sort: TableSort }) {
+  return (
+    <>
+      <input type="hidden" name="orden" value={sort.orden} />
+      <input type="hidden" name="dir" value={sort.dir} />
+    </>
   );
 }

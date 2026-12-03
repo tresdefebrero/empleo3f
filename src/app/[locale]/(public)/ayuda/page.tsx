@@ -1,4 +1,4 @@
-import { destinations } from "./HelpDirectory.styles";
+import { helpGuides } from "@/constants/help/guides";
 import { whatsapp } from "@/constants/office";
 
 import { Link } from "@/components/ui/Link";
@@ -86,9 +86,9 @@ export default async function Help({
         </PageContainer>
       </header>
       <HelpDirectory
-        guides={modules.map((guide, i) => ({
+        guides={helpGuides.map((guide, index) => ({
+          ...modules[index],
           ...guide,
-          href: destinations[i],
         }))}
         questions={faqs}
         terms={t.raw("glossary")}

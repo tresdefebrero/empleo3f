@@ -1,8 +1,6 @@
 import { argentinaDate } from "@/constants/date-formats";
 
-import { z } from "zod";
-
-const emailAddress = z.string().email().max(254);
+import { emailAddress } from "@/schemas/shared/email-address";
 
 export function birthDateMax(): string {
   return argentinaDate.format(new Date());

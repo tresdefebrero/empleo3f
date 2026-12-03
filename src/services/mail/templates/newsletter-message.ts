@@ -1,3 +1,4 @@
+import { offersHref } from "@/constants/home-sections";
 import { apiTranslator } from "@/i18n/messages";
 import { escapeHtml as escaped } from "./html";
 import { officeAddress } from "@/constants/office";
@@ -29,7 +30,7 @@ export function newsletterMessage({
   if (!example && !unsubscribeToken)
     throw new Error("Falta el enlace de baja.");
   const origin = new URL(base).origin;
-  const overview = new URL("/#ofertas", origin).href;
+  const overview = new URL(offersHref, origin).href;
   const unsubscribe = unsubscribeToken
     ? new URL(
         "/alertas/baja?" + new URLSearchParams({ token: unsubscribeToken }),

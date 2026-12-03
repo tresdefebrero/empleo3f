@@ -1,6 +1,6 @@
 "use client";
 import { Form } from "@/components/ui/FormLayout";
-import { states } from "../content";
+import { confirmationStates } from "@/constants/proposals/presentation";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
@@ -19,7 +19,8 @@ export function Confirmation({
 }) {
   const [state, action, pending] = useActionState(submitConfirmation, initial);
   const t = useTranslations("proposalConfirmation");
-  const status = states.find((value) => value === state) ?? "invalid";
+  const status =
+    confirmationStates.find((value) => value === state) ?? "invalid";
   return (
     <section aria-live="polite">
       <Heading as="h1" className="mb-4 text-3xl font-semibold text-navy">

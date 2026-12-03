@@ -5,7 +5,8 @@ export {
   applicantSortColumns,
   subscriberSortColumns,
 } from "@/constants/admin/sort";
-export type TableSort = { orden: string; dir: "asc" | "desc" };
+import type { TableSort } from "@/lib/tables/sort";
+export type { TableSort } from "@/lib/tables/sort";
 export type SortQuery = { orden?: unknown; dir?: unknown };
 
 export function tableSort(

@@ -7,7 +7,8 @@ import {
   issueMcpToken,
   revokeMcpToken,
 } from "@/lib/mcp/mcp-tokens";
-import { credentialForm, credentialId } from "@/schemas/mcp/credentials";
+import { credentialForm } from "@/schemas/mcp/credential-form";
+import { credentialId } from "@/schemas/mcp/credential-id";
 
 export async function createCredential(form: FormData) {
   const owner = await requireAdminIdentity();

@@ -2,7 +2,7 @@ import { MAX_MULTIPART, MAX_CV } from "@/constants/application";
 
 export { MAX_MULTIPART } from "@/constants/application";
 import { applicationFieldError } from "./application-validation";
-import { z } from "zod";
+import { applicantContact } from "@/schemas/applications/contact";
 import { parseAnswers, type Job } from "@/lib/offers/job-model";
 
 export class FormError extends Error {
@@ -47,13 +47,8 @@ export async function readApplicantForm(request: Request): Promise<FormData> {
   }
 }
 
-const contact = z.object({
-  name: z.string().trim().min(1).max(160),
-  email: z.string().trim().email().max(254),
-  phone: z.string().trim().max(80),
-});
 export async function parseApplicant(job: Job, form: FormData) {
-  const result = contact.safeParse({
+  const result = applicantContact.safeParse({
     name: form.get("name"),
     email: form.get("email"),
     phone: form.get("phone") || "",

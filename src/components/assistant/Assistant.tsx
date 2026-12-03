@@ -1,11 +1,9 @@
 "use client";
 import { decodeJson, fetchJson, jsonBody } from "@/lib/api/client";
-import {
-  assistantQuestion,
-  assistantQuota,
-  assistantReady,
-  assistantReply,
-} from "@/schemas/api/public";
+import { assistantQuestion } from "@/schemas/assistant/question";
+import { assistantQuota } from "@/schemas/assistant/quota";
+import { assistantReady } from "@/schemas/assistant/readiness";
+import { assistantReply } from "@/schemas/assistant/reply";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { officeEmail, whatsapp } from "@/constants/office";

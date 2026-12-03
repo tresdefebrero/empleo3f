@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { appMeta } from "@/lib/data/schema";
 import { db, transaction } from "@/lib/data/db";
-import { passwordSchema, usernameSchema } from "@/schemas/auth/accounts";
+import { passwordSchema } from "@/schemas/auth/password";
+import { usernameSchema } from "@/schemas/auth/username";
 import { authSchema } from "./schema";
 
 const marker = "better_auth_bootstrap";

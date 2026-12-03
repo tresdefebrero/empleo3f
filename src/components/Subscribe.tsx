@@ -1,6 +1,8 @@
 "use client";
+import { homeSections } from "@/constants/home-sections";
 import { apiMessage, fetchJson, jsonBody } from "@/lib/api/client";
-import { subscriptionReceipt, subscriptionRequest } from "@/schemas/api/public";
+import { subscriptionReceipt } from "@/schemas/subscriptions/receipt";
+import { subscriptionRequest } from "@/schemas/subscriptions/request";
 import { Form } from "@/components/ui/FormLayout";
 import { Card } from "@/components/ui/Card";
 import { Label } from "@/components/ui/Label";
@@ -9,14 +11,13 @@ import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input } from "@/components/ui/Controls";
 
 import { sectorNames } from "@/constants/job-sectors";
-import { ArrowLeft, ArrowRight, Mail } from "@/assets/icons";
+import { ArrowLeft, ArrowRight } from "@/assets/icons";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { PageContainer } from "@/components/ui/PageContainer";
 
-export default function Subscribe({ inline = false }: { inline?: boolean }) {
+export default function Subscribe() {
   const t = useTranslations("subscription");
-  const section = useTranslations("seo.sections.alerts");
   const emailId = useId();
   const [step, setStep] = useState<"email" | "categories" | "sent">("email");
   const [email, setEmail] = useState("");
@@ -99,48 +100,24 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
     <PageContainer
       as="section"
       constrained={false}
-      variant={inline ? "page" : "feature"}
-      id={inline ? "suscripcion" : undefined}
-      className={inline ? "bg-aqua py-7 text-navy sm:py-10" : undefined}
+      id={homeSections.alerts}
+      className="bg-aqua py-7 text-navy sm:py-10"
     >
-      <PageContainer
-        constrained={inline}
-        className={
-          inline ? "grid items-start gap-5 lg:grid-cols-2 lg:gap-12" : undefined
-        }
-      >
+      <PageContainer className="grid items-start gap-5 lg:grid-cols-2 lg:gap-12">
         <header>
-          {!inline && <Mail size={30} className="mb-[0.7rem]" aria-hidden />}
           <Heading
-            as={inline ? "h2" : "h1"}
-            variant={inline ? "inherit" : "feature"}
-            className={
-              inline
-                ? "text-2xl font-bold tracking-tight sm:text-3xl"
-                : undefined
-            }
+            as="h2"
+            className="text-2xl font-bold tracking-tight sm:text-3xl"
           >
-            {inline ? t("inlineTitle") : section("title")}
+            {t("title")}
           </Heading>
-          <Paragraph
-            variant={inline ? "inherit" : "intro"}
-            className={inline ? "mt-2 max-w-[44ch] text-sm" : undefined}
-          >
+          <Paragraph className="mt-2 max-w-[44ch] text-sm">
             {t("intro")}
           </Paragraph>
         </header>
         {step === "sent" ? (
-          <Card
-            as="div"
-            variant={inline ? "plain" : "feature"}
-            className={inline ? "min-w-0" : undefined}
-          >
-            <Heading
-              as={inline ? "h3" : "h2"}
-              tabIndex={-1}
-              ref={headingRef}
-              variant="dialog"
-            >
+          <Card as="div" variant="plain" className="min-w-0">
+            <Heading as="h3" tabIndex={-1} ref={headingRef} variant="dialog">
               {t("received")}
             </Heading>
             <Paragraph variant="supporting" className="mt-2">
@@ -163,8 +140,8 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
           <Form
             onSubmit={submit}
             aria-busy={busy}
-            variant={inline ? "plain" : "feature"}
-            className={inline ? "min-w-0" : undefined}
+            variant="plain"
+            className="min-w-0"
           >
             <Paragraph className="mb-2 text-xs font-semibold tracking-wide">
               {t("step", { step: step === "email" ? 1 : 2, total: 2 })}
@@ -173,27 +150,16 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
               <>
                 <Label
                   htmlFor={emailId}
-                  variant={inline ? "plain" : "uppercase"}
-                  className={
-                    inline ? "mb-2 block text-sm font-semibold" : undefined
-                  }
+                  className="mb-2 block text-sm font-semibold"
                 >
                   {t("email")}
                 </Label>
-                <div
-                  className={
-                    inline ? "flex flex-col gap-2 sm:flex-row sm:gap-0" : ""
-                  }
-                >
+                <div className="flex flex-col gap-2 sm:flex-row sm:gap-0">
                   <Input
-                    variant={inline ? "custom" : "standard"}
+                    variant="custom"
                     ref={emailRef}
                     id={emailId}
-                    className={
-                      inline
-                        ? "min-h-11 min-w-0 flex-1 rounded-sm border border-[#889da8] bg-white px-3 text-base text-ink sm:rounded-r-none"
-                        : "mt-2"
-                    }
+                    className="min-h-11 min-w-0 flex-1 rounded-sm border border-[#889da8] bg-white px-3 text-base text-ink sm:rounded-r-none"
                     placeholder={t("emailExample")}
                     type="email"
                     required
@@ -202,32 +168,22 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                   />
-                  {inline && (
-                    <Button
-                      variant="filled"
-                      type="submit"
-                      className="sm:rounded-l-none"
-                    >
-                      {t("next")} <ArrowRight size={17} aria-hidden />
-                    </Button>
-                  )}
-                </div>
-                <Paragraph
-                  variant={inline ? "inherit" : "featureCopy"}
-                  className={inline ? "mt-2 text-xs leading-normal" : undefined}
-                >
-                  {t("nextHint")}
-                </Paragraph>
-                {!inline && (
-                  <Button type="submit">
+                  <Button
+                    variant="filled"
+                    type="submit"
+                    className="sm:rounded-l-none"
+                  >
                     {t("next")} <ArrowRight size={17} aria-hidden />
                   </Button>
-                )}
+                </div>
+                <Paragraph className="mt-2 text-xs leading-normal">
+                  {t("nextHint")}
+                </Paragraph>
               </>
             ) : (
               <>
                 <Heading
-                  as={inline ? "h3" : "h2"}
+                  as="h3"
                   ref={headingRef}
                   tabIndex={-1}
                   variant="dialog"
@@ -282,24 +238,16 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    variant={inline ? "custom" : "secondary"}
+                    variant="custom"
                     type="button"
-                    className={
-                      inline
-                        ? "inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold underline"
-                        : undefined
-                    }
+                    className="inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold underline"
                     disabled={busy}
                     onClick={() => changeStep("email")}
                   >
                     <ArrowLeft size={16} aria-hidden />
                     {t("back")}
                   </Button>
-                  <Button
-                    variant={inline ? "filled" : "primary"}
-                    type="submit"
-                    disabled={busy}
-                  >
+                  <Button variant="filled" type="submit" disabled={busy}>
                     {busy ? t("sending") : t("submit")}{" "}
                     <ArrowRight size={16} aria-hidden />
                   </Button>

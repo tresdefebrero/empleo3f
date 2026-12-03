@@ -28,7 +28,7 @@ import {
   parseApplicant,
   readApplicantForm,
 } from "../src/lib/applications/application";
-import type { JobInput } from "../src/lib/offers/job-model";
+import type { JobInput } from "../src/schemas/offers/input";
 
 const temp = mkdtempSync(join(tmpdir(), "empleo-app-test-"));
 const previous = process.cwd();

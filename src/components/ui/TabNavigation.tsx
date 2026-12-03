@@ -1,7 +1,19 @@
 import type { ReactNode } from "react";
 import { Link } from "./Link";
-import { focus } from "./focus.styles";
-import { navigation } from "./Tabs.styles";
+
+const navigation = {
+  text: {
+    list: "flex flex-wrap gap-4",
+    active: "font-bold",
+    inactive: "text-blue underline underline-offset-[3px]",
+  },
+  segmented: {
+    list: "inline-flex gap-1 rounded-lg border border-line bg-white p-1",
+    active: "rounded-md bg-navy px-3 py-1.5 text-sm font-semibold text-white",
+    inactive:
+      "rounded-md px-3 py-1.5 text-sm font-semibold text-navy hover:bg-mint",
+  },
+};
 
 export function TabNavigation({
   label,
@@ -33,7 +45,8 @@ export function TabNavigation({
           href={href}
           aria-current={value === current ? "page" : undefined}
           className={
-            (value === current ? styles.active : styles.inactive) + " " + focus
+            (value === current ? styles.active : styles.inactive) +
+            " keyboard-focus"
           }
         >
           {itemLabel}

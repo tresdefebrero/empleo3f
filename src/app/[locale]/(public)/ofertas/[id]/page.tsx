@@ -1,3 +1,4 @@
+import { offersHref } from "@/constants/home-sections";
 import { StatusLabel } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -129,7 +130,7 @@ export default async function JobPage({
         className="border-b border-slate-200 bg-slate-50 print:hidden"
       >
         <PageContainer className="print:w-full flex min-h-12 items-center gap-3 text-xs sm:gap-5 sm:text-sm [&_a]:inline-flex [&_a]:items-center [&_a]:gap-2 [&_a:hover]:underline">
-          <Link href="/#ofertas">
+          <Link href={offersHref}>
             <ArrowLeft size={17} />
             {t("back")}
           </Link>

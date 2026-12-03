@@ -2,7 +2,7 @@ import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { TabNavigation } from "@/components/ui/TabNavigation";
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { SortHeader } from "@/app/[locale]/admin/SortHeader";
+import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
 import { proposalSortColumns } from "@/constants/admin/sort";
 import { statusLabels, typeLabels } from "@/constants/proposals";
 import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
@@ -75,13 +75,14 @@ export default async function ProposalList({
                   ["tipo", "Tipo"],
                   ["fecha", "Recepción (UTC)"],
                 ].map(([column, label]) => (
-                  <SortHeader
+                  <SortableTableHeader
                     key={column}
                     column={column}
                     label={label}
                     sort={sort}
-                    base={base}
-                    filters={{ estado: status }}
+                    hrefForSort={(next) =>
+                      tableUrl(base, { estado: status }, next)
+                    }
                   />
                 ))}
               </TableRow>

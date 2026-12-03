@@ -34,7 +34,7 @@ export async function socialCardData(
       section: t(`pages.${section}.section`),
       title: t(`pages.${section}.title`),
       description: t(`pages.${section}.description`),
-      photo: section === "home" || section === "offers",
+      photo: section === "home",
     };
   }
   if (path.length !== 2 || path[0] !== "ofertas" || !path[1]) return;

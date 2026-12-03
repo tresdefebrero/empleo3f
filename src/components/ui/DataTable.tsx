@@ -1,11 +1,16 @@
 import type { ComponentProps, ReactNode } from "react";
-import {
-  dataTableClass,
-  tableCaptionClass,
-  tableCellClass,
-  tableFrameClass,
-  tableHeadClass,
-} from "./DataTable.styles";
+
+const tableFrameClass =
+  "max-w-full overflow-x-auto rounded-[0.4rem] border border-[#bdcec7] bg-white keyboard-focus";
+
+const dataTableClass =
+  "w-full border-collapse text-left text-[0.93rem] max-[600px]:min-w-[37rem] [&>tbody>tr:hover]:bg-mint [&>tbody>tr:focus-within]:bg-mint motion-safe:[&>tbody>tr]:transition-colors";
+
+const tableCellClass =
+  "border-b border-line px-[0.85rem] py-[0.7rem] align-top";
+const tableHeadClass = "bg-navy text-white";
+const tableCaptionClass =
+  "caption-top bg-paper px-4 py-[0.65rem] text-left font-[650]";
 
 export function DataTable({
   label,

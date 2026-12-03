@@ -1,4 +1,4 @@
-import { idParams } from "@/schemas/api/applications";
+import { idParams } from "@/schemas/shared/record-params";
 import type { NextRequest } from "next/server";
 import { downloadAccess } from "./admin-download";
 import { db } from "@/lib/data/db";

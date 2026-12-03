@@ -1,6 +1,6 @@
 # Buscar una oferta de trabajo
 
-Entrá en la portada o en `/ofertas`. Si alguien te pasó una referencia, escribila en el buscador. Si recién empezás, probá con el nombre del puesto, por ejemplo «chofer».
+Entrá en la sección de ofertas de la portada (`/#ofertas`). Los enlaces existentes a `/ofertas` te llevan a esa sección. Si alguien te pasó una referencia, escribila en el buscador. Si recién empezás, probá con el nombre del puesto, por ejemplo «chofer».
 
 1. Seleccioná sector y localidad si querés acotar la lista. Usá las tarjetas para recorrer los puestos o cambiá a la vista de lista para comparar filas.
 2. Revisá ubicación, jornada y tipo de empleo cuando figuren. Abrí la ficha para leer las condiciones completas y comprobar si la convocatoria está abierta.

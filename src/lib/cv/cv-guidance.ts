@@ -1,12 +1,22 @@
-import { tasks } from "@/constants/cv";
+import type { CvGoal } from "@/constants/cv/guide";
 
-export type CvGoal = keyof typeof tasks;
+type PromptKey =
+  | `task.${CvGoal}`
+  | "job"
+  | "experience"
+  | "studies"
+  | "interests"
+  | "missingJob"
+  | "accuracy"
+  | "relevance"
+  | "structure";
 
 export function titleFromQuery(value?: string | string[]) {
   return (Array.isArray(value) ? value[0] : value)?.trim().slice(0, 180) || "";
 }
 
 export function cvPrompt(
+  t: (key: PromptKey) => string,
   goal: CvGoal,
   job: string,
   experience: string,
@@ -14,21 +24,20 @@ export function cvPrompt(
   interests: string,
 ) {
   const facts = [
-    ["Puesto que me interesa", job],
-    ["Experiencias y tareas", experience],
-    ["Estudios y cursos", studies],
-    ["Intereses y hobbies", interests],
+    [t("job"), job],
+    [t("experience"), experience],
+    [t("studies"), studies],
+    [t("interests"), interests],
   ].flatMap(([name, value]) =>
     value.trim() ? [name + ": " + value.trim()] : [],
   );
   return [
-    tasks[goal],
+    t(`task.${goal}`),
     facts.join("\n"),
-    !job.trim() &&
-      "Preguntame a qué tipo de trabajo quiero postularme antes de elegir qué destacar.",
-    "Usá sólo información que yo confirme. Si faltan datos, haceme hasta tres preguntas concretas. Conservá el estado real de mis estudios y evitá inventar fechas, conocimientos, títulos o resultados.",
-    "Adaptá el vocabulario, el tono y el orden de las secciones a las tareas del puesto. Destacá primero los conocimientos más relevantes. Mencioná un hobby sólo si ayuda a mostrar una habilidad concreta para ese trabajo.",
-    "Escribí con lenguaje claro y frases breves. Ordená las experiencias de la más reciente a la más antigua. Para cada tarea relevante, ayudame a explicar qué hice, con qué herramienta y qué resultado pude comprobar. Dejá marcadores para que agregue mis datos de contacto en mi propia copia.",
+    !job.trim() && t("missingJob"),
+    t("accuracy"),
+    t("relevance"),
+    t("structure"),
   ]
     .filter(Boolean)
     .join("\n\n");

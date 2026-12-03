@@ -1,6 +1,7 @@
 "use client";
+import { offersHref } from "@/constants/home-sections";
 import { apiMessage, fetchJson } from "@/lib/api/client";
-import { applicationReceipt } from "@/schemas/api/applications";
+import { applicationReceipt } from "@/schemas/applications/receipt";
 import { Label } from "@/components/ui/Label";
 import { Form } from "@/components/ui/FormLayout";
 import { MAX_CV, applicationSteps as steps } from "@/constants/application";
@@ -312,7 +313,7 @@ export function ApplyForm({
         <Paragraph>
           {t("receivedFor", { title: job.title, id: job.id })}
         </Paragraph>
-        <Link href="/#ofertas" className="mt-4 inline-block underline">
+        <Link href={offersHref} className="mt-4 inline-block underline">
           {t("backToOffers")}
         </Link>
       </section>

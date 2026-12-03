@@ -1,6 +1,6 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { authenticateMcpToken } from "@/lib/mcp/mcp-tokens";
-import { mcpAdminIdentity } from "@/schemas/mcp/admin";
+import { mcpAdminIdentity } from "@/schemas/mcp/identity";
 import { createPortalMcp } from "./catalog";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

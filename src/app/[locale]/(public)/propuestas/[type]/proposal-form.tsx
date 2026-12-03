@@ -1,7 +1,7 @@
 "use client";
 import { apiMessage, fetchJson, jsonBody } from "@/lib/api/client";
-import { proposalSchema } from "@/schemas/api/proposals";
-import { proposalReceipt } from "@/schemas/api/public";
+import { proposalSchema } from "@/schemas/proposals/submission";
+import { proposalReceipt } from "@/schemas/proposals/receipt";
 import { Card } from "@/components/ui/Card";
 import { Label } from "@/components/ui/Label";
 import { Form } from "@/components/ui/FormLayout";

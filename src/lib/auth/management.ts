@@ -1,6 +1,7 @@
 import { getAuth } from "./config";
 import { adminAccess } from "./session";
-import { accountSchema, setRoleSchema } from "@/schemas/auth/accounts";
+import { accountSchema } from "@/schemas/auth/account";
+import { setRoleSchema } from "@/schemas/auth/role-change";
 
 async function requireManagement(headers: Headers) {
   const access = await adminAccess(headers);

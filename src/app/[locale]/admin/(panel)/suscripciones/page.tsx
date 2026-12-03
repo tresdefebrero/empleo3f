@@ -6,7 +6,10 @@ import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
-import { SortHeader, SortInputs } from "@/app/[locale]/admin/SortHeader";
+import {
+  SortableTableHeader,
+  TableSortInputs,
+} from "@/components/ui/SortableTableHeader";
 import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 
@@ -71,7 +74,7 @@ export default async function Subscriptions({
         label="Buscar correo electrónico"
         placeholder="Correo electrónico"
       >
-        <SortInputs sort={sort} />
+        <TableSortInputs sort={sort} />
         <SelectInput
           variant="filter"
           label="Estado"
@@ -102,13 +105,12 @@ export default async function Subscriptions({
               ["activos", "Sectores activos"],
               ["pendientes", "Sectores pendientes de confirmación"],
             ].map(([column, label]) => (
-              <SortHeader
+              <SortableTableHeader
                 key={column}
                 column={column}
                 label={label}
                 sort={sort}
-                base={base}
-                filters={sortFilters}
+                hrefForSort={(next) => tableUrl(base, sortFilters, next)}
               />
             ))}
           </TableRow>

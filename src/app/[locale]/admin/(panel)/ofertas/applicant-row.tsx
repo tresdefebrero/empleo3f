@@ -11,13 +11,11 @@ import { Button, Input } from "@/components/ui/Controls";
 import { ApplicationReview } from "../postulaciones/application-review";
 import { useTranslations } from "next-intl";
 import { apiMessage, decodeJson, jsonBody } from "@/lib/api/client";
-import {
-  dismissalRequest,
-  dismissalResponse,
-  emailRequest,
-  emailResponse,
-  type Applicant,
-} from "@/schemas/api/applications";
+import { dismissalRequest } from "@/schemas/applications/dismissal-request";
+import { dismissalResponse } from "@/schemas/applications/dismissal-response";
+import { emailRequest } from "@/schemas/applications/email-request";
+import { emailResponse } from "@/schemas/applications/email-response";
+import { type Applicant } from "@/schemas/applications/applicant";
 import { useToast } from "@/hooks/feedback/useToast";
 import { useId, useRef, useState, type Ref, type FormEvent } from "react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";

@@ -1,5 +1,4 @@
 import { DirectoryJobCard } from "@/components/DirectoryJobCard";
-import { sector } from "@/components/directory-sector";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { listJobs } from "@/lib/data/db";
 import { directoryFacts } from "@/lib/offers/directory-facts";
@@ -24,7 +23,6 @@ export function RelatedOffers({ job }: { job: Job }) {
             >
               <DirectoryJobCard
                 list={false}
-                sector={sector(candidate)}
                 job={{
                   id: candidate.id,
                   title: candidate.title,

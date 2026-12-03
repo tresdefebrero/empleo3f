@@ -15,10 +15,9 @@ import { connectDatabase, type Database } from "./database";
 import { mkdirSync, readFileSync, chmodSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { randomUUID } from "node:crypto";
+import { jobSchema, type JobInput } from "@/schemas/offers/input";
 import {
-  jobSchema,
   officialUrl,
-  type JobInput,
   type Job,
   type Publication,
 } from "@/lib/offers/job-model";
@@ -535,7 +534,8 @@ export function listJobApplications(
             id: applications.id,
             position:
               sql<number>`row_number() OVER (ORDER BY ${sql.raw(order)})`
-                .mapWith(Number).as("position"),
+                .mapWith(Number)
+                .as("position"),
           })
           .from(applications)
           .where(eq(applications.job_id, jobId))

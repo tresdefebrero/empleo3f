@@ -1,8 +1,17 @@
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
+import { type JobSector } from "@/constants/job-sectors";
+import { sectorName } from "@/lib/offers/job-sectors";
 import {
   ArrowUpRight,
+  Boxes,
+  HeartPulse,
+  Shapes,
+  Store,
+  Truck,
+  Utensils,
+  Wrench,
   BriefcaseBusiness,
   Clock3,
   MapPin,
@@ -18,7 +27,40 @@ type DirectoryCardJob = {
   jobType: string;
 };
 
-type Sector = { name: string; icon: LucideIcon; palette: string };
+const sectorStyles = {
+  Industria: {
+    icon: Boxes,
+    palette: "[--sector-ink:#009c98] [--sector-accent:#f5c954]",
+  },
+  Logística: {
+    icon: Truck,
+    palette: "[--sector-ink:#487ca6] [--sector-accent:#f0a33a]",
+  },
+  "Técnica y oficios": {
+    icon: Wrench,
+    palette: "[--sector-ink:#b75275] [--sector-accent:#f9ba50]",
+  },
+  Administración: {
+    icon: BriefcaseBusiness,
+    palette: "[--sector-ink:#735bab] [--sector-accent:#78c4c8]",
+  },
+  Comercio: {
+    icon: Store,
+    palette: "[--sector-ink:#c2601e] [--sector-accent:#6fbace]",
+  },
+  "Salud y educación": {
+    icon: HeartPulse,
+    palette: "[--sector-ink:#009a88] [--sector-accent:#e99cb0]",
+  },
+  Gastronomía: {
+    icon: Utensils,
+    palette: "[--sector-ink:#b45547] [--sector-accent:#f2b954]",
+  },
+  "Otras áreas": {
+    icon: Shapes,
+    palette: "[--sector-ink:#688634] [--sector-accent:#9bc9df]",
+  },
+} satisfies Record<JobSector, { icon: LucideIcon; palette: string }>;
 
 function JobFact({
   icon: Icon,
@@ -45,15 +87,14 @@ function JobFact({
 
 export function DirectoryJobCard({
   job,
-  sector,
   list,
 }: {
   job: DirectoryCardJob;
-  sector: Sector;
   list: boolean;
 }) {
   const t = useTranslations("offer");
-  const Icon = sector.icon;
+  const sector = sectorName(job.title);
+  const { icon: Icon, palette } = sectorStyles[sector];
   const compact = list
     ? " grid grid-cols-1 gap-2 border-b border-b-line border-l-[7px] border-l-[color:var(--sector-ink)] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_7rem] sm:items-center sm:gap-x-5"
     : " flex flex-col border-b-[7px] border-b-[color:var(--sector-ink)]";
@@ -63,7 +104,7 @@ export function DirectoryJobCard({
         href={"/ofertas/" + encodeURIComponent(job.id)}
         aria-label={t("viewWithReference", { title: job.title, id: job.id })}
         className={
-          sector.palette +
+          palette +
           " group h-full min-w-0 border border-line bg-white p-4 text-ink no-underline shadow-[0_2px_8px_#0f273621] hover:shadow-[0_4px_15px_#0f27362e] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue motion-safe:transition-shadow xl:p-5" +
           compact
         }
@@ -74,7 +115,7 @@ export function DirectoryJobCard({
               <span className="relative isolate inline-flex size-8 items-center text-[color:var(--sector-ink)] before:absolute before:top-0 before:right-0 before:-z-10 before:size-5 before:rounded-full before:bg-[var(--sector-accent)]">
                 <Icon aria-hidden size={24} />
               </span>
-              {sector.name}
+              {sector}
             </span>
             <span className="text-[0.69rem] text-slate-600 [overflow-wrap:anywhere]">
               {t("referenceShort", { id: job.id })}

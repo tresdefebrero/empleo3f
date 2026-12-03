@@ -7,13 +7,11 @@ import { readJson } from "@/lib/api/request";
 import { apiData, apiError } from "@/lib/api/response";
 import { downloadAccess } from "@/lib/admin/admin-download";
 import { apiTranslator } from "@/i18n/messages";
-import {
-  applicationResponse,
-  idParams,
-  reviewQuery,
-  reviewRequest,
-  reviewResponse,
-} from "@/schemas/api/applications";
+import { applicationResponse } from "@/schemas/applications/detail";
+import { idParams } from "@/schemas/shared/record-params";
+import { reviewQuery } from "@/schemas/applications/review-query";
+import { reviewRequest } from "@/schemas/applications/review-request";
+import { reviewResponse } from "@/schemas/applications/review-response";
 
 type Context = { params: Promise<{ id: string }> };
 export const dynamic = "force-dynamic";

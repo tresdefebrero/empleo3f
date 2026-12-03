@@ -10,7 +10,7 @@ import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { OfferMutationError } from "@/lib/offers/offer-mutation-error";
 import type { ZodIssue } from "zod";
 import { signInWithPassword, signOutBrowser } from "@/lib/auth/login";
-import { loginSchema } from "@/schemas/auth/accounts";
+import { loginSchema } from "@/schemas/auth/login";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { validateOfferDetails } from "@/lib/offers/offer-details";
 import {
@@ -20,7 +20,7 @@ import {
   saveJobWithResult,
   setJobPublication,
 } from "@/lib/data/db";
-import { jobSchema } from "@/lib/offers/job-model";
+import { jobSchema } from "@/schemas/offers/input";
 
 export async function signIn(_previous: string, form: FormData) {
   const input = loginSchema.safeParse({
@@ -45,7 +45,6 @@ async function refreshOffers(id: string) {
   const key = encodeURIComponent(id);
   await revalidateLocalized([
     "/",
-    "/ofertas",
     "/ofertas/" + key,
     "/ofertas/" + key + "/postular",
     "/admin",

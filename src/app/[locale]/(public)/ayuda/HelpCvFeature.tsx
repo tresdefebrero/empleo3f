@@ -1,7 +1,6 @@
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
-import { focus } from "@/components/ui/focus.styles";
 import { ArrowRight } from "@/assets/icons";
 
 import { CvArtPanel } from "./CvArtPanel";
@@ -22,13 +21,7 @@ export async function HelpCvFeature() {
         <Paragraph className="my-4 max-w-lg leading-relaxed">
           {t("featuredIntro")}
         </Paragraph>
-        <Link
-          className={
-            "inline-flex min-h-11 items-center gap-3 rounded-full bg-white px-5 py-2 font-semibold text-navy hover:bg-mint " +
-            focus
-          }
-          href="/ayuda/cv"
-        >
+        <Link variant="whitePill" className="gap-3" href="/ayuda/cv">
           {t("featuredLink")} <ArrowRight aria-hidden size={18} />
         </Link>
       </div>

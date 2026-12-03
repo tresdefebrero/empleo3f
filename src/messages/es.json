@@ -85,6 +85,7 @@
     "helpLink": "Ver todas las preguntas y guías"
   },
   "help": {
+    "cvSearchKeywords": "Cómo armar tu CV currículum curriculum vitae primer empleo sin experiencia generador crear preparar descargar PDF",
     "title": "Ayuda del portal",
     "intro": "Encontrá los pasos para buscar trabajo, recibir alertas o acercar una propuesta a la Oficina de Empleo.",
     "guides": "Guías paso a paso",
@@ -249,14 +250,6 @@
         "title": "Ofertas de trabajo en Tres de Febrero",
         "description": "Buscá empleo por puesto y localidad, postulate y recibí alertas de la Oficina de Empleo de Tres de Febrero."
       },
-      "offers": {
-        "title": "Ofertas de empleo",
-        "description": "Explorá las búsquedas laborales de Tres de Febrero. Consultá tareas, requisitos y horarios para elegir dónde postularte."
-      },
-      "alerts": {
-        "title": "Alertas de empleo",
-        "description": "Elegí los sectores que te interesan y recibí por correo las nuevas búsquedas laborales."
-      },
       "assistant": {
         "title": "Asistente de empleo",
         "description": "Consultá por ofertas, requisitos, postulaciones y atención de la Oficina de Empleo de Tres de Febrero."
@@ -342,11 +335,6 @@
         "title": "Encontrá trabajo en Tres de Febrero",
         "description": "Ofertas de empleo, orientación y servicios para la comunidad."
       },
-      "offers": {
-        "section": "Portal de empleo",
-        "title": "Ofertas de empleo",
-        "description": "Buscá por puesto, sector o localidad y consultá cómo postularte."
-      },
       "help": {
         "section": "Orientación laboral",
         "title": "Ayuda para buscar empleo",
@@ -361,11 +349,6 @@
         "section": "Orientación laboral",
         "title": "Asistente de empleo",
         "description": "Consultá qué ofertas están disponibles y cómo presentar tu postulación."
-      },
-      "alerts": {
-        "section": "Portal de empleo",
-        "title": "Alertas de empleo",
-        "description": "Recibí por correo nuevas ofertas de los sectores que te interesan."
       },
       "jobProposal": {
         "section": "Propuestas de la comunidad",
@@ -392,7 +375,7 @@
     "label": "Ruta de navegación"
   },
   "subscription": {
-    "inlineTitle": "Recibí alertas de empleo",
+    "title": "Recibí alertas de empleo",
     "intro": "Recibí un boletín con las nuevas búsquedas de los sectores que te interesan.",
     "received": "Solicitud recibida",
     "otherEmail": "Usar otro correo",
@@ -578,6 +561,69 @@
     "unspecified": "Sin definir"
   },
   "cvGuide": {
+    "title": "¿Una ayuda para armar tu CV con IA?",
+    "intro": "En dos pasos podés preparar una instrucción para copiar y pegar en el asistente que elijas.",
+    "progress": "Avance del generador",
+    "stepAnnouncement": "Paso {step} de 2.",
+    "resultAnnouncement": "Resultado.",
+    "steps": {
+      "goal": {
+        "short": "Objetivo",
+        "title": "Elegí tu objetivo y el puesto"
+      },
+      "background": {
+        "short": "Trayectoria",
+        "title": "Contá algo de tu trayectoria"
+      },
+      "result": {
+        "short": "Resultado",
+        "title": "Tu instrucción está lista"
+      }
+    },
+    "privacy": "La instrucción se arma en este navegador. Omití DNI, domicilio, teléfono y correo. Vos decidís qué copiar y con quién compartirlo.",
+    "goalQuestion": "¿Qué querés hacer?",
+    "example": "Ejemplo.",
+    "optionalField": "{field} (opcional)",
+    "newTab": "(abre en otra pestaña)",
+    "goals": {
+      "crear": {
+        "title": "Armar mi primer CV",
+        "hint": "Podés empezar con lo que hiciste en la escuela, por tu cuenta o en tu barrio.",
+        "example": "Ayudame a describir mi primer proyecto."
+      },
+      "adaptar": {
+        "title": "Adaptar un CV al puesto",
+        "hint": "Usá el nombre del puesto del aviso para destacar las tareas que tengan relación.",
+        "example": "¿Qué tareas de mi experiencia puedo destacar para este puesto?"
+      },
+      "revisar": {
+        "title": "Revisar un CV existente",
+        "hint": "Podés pedir mejoras en el orden o la redacción de las experiencias que ya incluiste.",
+        "example": "¿Qué parte de mi CV podría explicar mejor?"
+      }
+    },
+    "job": {
+      "title": "Puesto que te interesa",
+      "hint": "Podés poner un puesto del portal o el tipo de trabajo que buscás. Si todavía no lo sabés, dejalo vacío.",
+      "example": "Auxiliar de depósito."
+    },
+    "background": {
+      "experience": {
+        "title": "Experiencias y tareas",
+        "example": "En el almacén familiar armé pedidos y anoté las entregas en una planilla.",
+        "hint": "Pensá en una tarea concreta y cómo la hacías. También cuentan changas, proyectos y voluntariados."
+      },
+      "studies": {
+        "title": "Estudios y cursos",
+        "example": "Secundario completo. Estoy cursando electricidad domiciliaria en un centro de formación profesional.",
+        "hint": "Indicá el nombre de la formación y si está completa, en curso o interrumpida."
+      },
+      "interests": {
+        "title": "Intereses y hobbies",
+        "example": "Arreglo bicicletas y aprendí a cambiar frenos y ajustar cadenas.",
+        "hint": "Elegí un interés que muestre una habilidad relacionada con el puesto."
+      }
+    },
     "back": "Atrás",
     "next": "Continuar",
     "generate": "Generar instrucción",
@@ -589,6 +635,21 @@
     "copiedHint": "Instrucción copiada. Ya podés pegarla en tu chat.",
     "manualCopy": "Seleccionamos la instrucción. Usá la opción Copiar de tu dispositivo.",
     "reviewHint": "Abrí un chat nuevo y pegá tu instrucción. Antes de usar la respuesta en tu CV, comprobá que las tareas, fechas y estudios sean correctos."
+  },
+  "cvPrompt": {
+    "task": {
+      "crear": "Ayudame a armar un primer borrador de mi CV en español de Argentina. Si todavía no tuve empleo formal, incluí proyectos, prácticas, changas o voluntariados que yo mencione.",
+      "adaptar": "Ayudame a adaptar mi CV en español de Argentina al puesto indicado. Si falta el texto de la oferta o mi CV actual, pedime una versión sin datos de contacto. Señalá qué experiencias conviene destacar y proponé una redacción concreta para cada una.",
+      "revisar": "Revisá mi CV en español de Argentina. Pedime su texto sin datos de contacto. Devolveme tres mejoras prioritarias con una propuesta de redacción y explicá cómo ayudan a entender mi perfil."
+    },
+    "job": "Puesto que me interesa",
+    "experience": "Experiencias y tareas",
+    "studies": "Estudios y cursos",
+    "interests": "Intereses y hobbies",
+    "missingJob": "Preguntame a qué tipo de trabajo quiero postularme antes de elegir qué destacar.",
+    "accuracy": "Usá sólo información que yo confirme. Si faltan datos, haceme hasta tres preguntas concretas. Conservá el estado real de mis estudios y evitá inventar fechas, conocimientos, títulos o resultados.",
+    "relevance": "Adaptá el vocabulario, el tono y el orden de las secciones a las tareas del puesto. Destacá primero los conocimientos más relevantes. Mencioná un hobby sólo si ayuda a mostrar una habilidad concreta para ese trabajo.",
+    "structure": "Escribí con lenguaje claro y frases breves. Ordená las experiencias de la más reciente a la más antigua. Para cada tarea relevante, ayudame a explicar qué hice, con qué herramienta y qué resultado pude comprobar. Dejá marcadores para que agregue mis datos de contacto en mi propia copia."
   },
   "cv": {
     "help": "Centro de ayuda",
@@ -702,6 +763,24 @@
     }
   },
   "cvWorkbook": {
+    "profiles": {
+      "carla": {
+        "role": "Cuidadora domiciliaria",
+        "summary": "Cómo presentar el acompañamiento a personas mayores, la organización de rutinas y la comunicación con las familias."
+      },
+      "roberto": {
+        "role": "Ayudante de cocina",
+        "summary": "Cómo describir la preparación de ingredientes, el armado de viandas y la experiencia en un puesto familiar."
+      },
+      "lucia": {
+        "role": "Administrativa de operaciones y compras",
+        "summary": "Cómo mostrar el seguimiento de pedidos y cotizaciones, el uso de Excel y una tecnicatura en curso."
+      },
+      "tomas": {
+        "role": "Operario de producción y depósito",
+        "summary": "Cómo detallar el control de mercadería, el embalaje y la disponibilidad para turnos rotativos."
+      }
+    },
     "heading": "Qué incluir en tu CV",
     "intro": "Abrí un documento en blanco y armá estas cuatro partes. Elegí la experiencia más útil para la persona que va a leer tu postulación.",
     "examples": "Cuatro ejemplos para descargar",

@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { auditMutation } from "@/lib/admin/admin-audit";
 import { applyAdminBatch } from "@/lib/admin/admin-bulk";
 import { db } from "@/lib/data/db";
@@ -8,7 +7,10 @@ import {
   listProposals,
   reviewProposal,
 } from "@/services/proposals/proposals";
-import { idInput, page, proposalBatch } from "@/schemas/mcp/admin";
+import { proposalBatch } from "@/schemas/mcp/proposals/batch";
+import { proposalList } from "@/schemas/mcp/proposals/list";
+import { reviewProposalInput } from "@/schemas/mcp/proposals/review";
+import { idInput } from "@/schemas/mcp/shared/record";
 import { requireRecord, McpOperationError } from "../admin-results";
 import { adminTool } from "../admin-tool";
 
@@ -16,12 +18,7 @@ export const proposalTools = [
   adminTool(
     "admin_list_proposals",
     "Consultar las propuestas confirmadas por estado.",
-    z
-      .object({
-        status: z.enum(["pending", "approved", "rejected"]).default("pending"),
-        page,
-      })
-      .strict(),
+    proposalList,
     ({ status, page }) => listProposals(status, page),
   ),
   adminTool(
@@ -33,10 +30,7 @@ export const proposalTools = [
   adminTool(
     "admin_review_proposal",
     "Aprobar o rechazar una propuesta pendiente con una nota interna opcional.",
-    idInput.extend({
-      decision: z.enum(["approved", "rejected"]),
-      note: z.string().trim().max(2000).default(""),
-    }),
+    reviewProposalInput,
     async ({ id, decision, note }, admin) => {
       const result = auditMutation(
         db(),

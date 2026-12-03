@@ -1,4 +1,4 @@
-import { idParams } from "@/schemas/api/applications";
+import { idParams } from "@/schemas/shared/record-params";
 
 import { readApplicationCv } from "@/lib/applications/application-inspection";
 import type { NextRequest } from "next/server";

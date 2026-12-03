@@ -3,6 +3,9 @@ import { revision, base, uriFields, usage } from "@/constants/mcp";
 export { revision } from "@/constants/mcp";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { publicOfferList } from "@/schemas/mcp/public/offer-list";
+import { publicRecord } from "@/schemas/mcp/public/record";
+import { noInput } from "@/schemas/mcp/shared/no-input";
 import { getJob, listJobs } from "@/lib/data/db";
 import { adminGuides } from "@/lib/admin/admin-guides";
 import { adminTools } from "@/lib/mcp/admin/catalog";
@@ -97,20 +100,18 @@ function entry<S extends z.ZodObject>(
     },
   };
 }
-const idInput = z.object({ id: z.string().min(1).max(200) }).strict();
-
 const catalog = [
   entry(
     "mcp_guide",
     "Consultar la guía de conexión, ejemplos de llamadas y resolución de errores del servidor MCP.",
-    z.object({}).strict(),
+    noInput,
     "mcp/guia",
     () => usage,
   ),
   entry(
     "portal_guide",
     "Consultar la guía pública del portal, las preguntas frecuentes y el glosario.",
-    z.object({}).strict(),
+    noInput,
     "ayuda",
     () => ({
       url: absolute("/ayuda"),
@@ -131,14 +132,7 @@ const catalog = [
   entry(
     "list_offers",
     "Listar ofertas publicadas por referencia, puesto o localidad. La respuesta indica el total y el siguiente desplazamiento.",
-    z
-      .object({
-        query: z.string().trim().max(180).optional(),
-        status: z.enum(["open", "closed", "unverified"]).optional(),
-        offset: z.number().int().min(0).default(0),
-        limit: z.number().int().min(1).max(100).default(25),
-      })
-      .strict(),
+    publicOfferList,
     "ofertas",
     (args) => {
       const term = normalize(args.query ?? "");
@@ -162,7 +156,7 @@ const catalog = [
   entry(
     "get_offer",
     "Leer la descripción y el estado vigentes de una oferta publicada.",
-    idInput,
+    publicRecord,
     "ofertas/{id}",
     ({ id }) => {
       const job = getJob(id);
@@ -175,7 +169,7 @@ const catalog = [
   entry(
     "list_admin_guides",
     "Ver el índice de guías para el equipo de la Oficina de Empleo.",
-    z.object({}).strict(),
+    noInput,
     "administracion/guias",
     () =>
       adminGuides.map(({ slug, title, summary }) => ({
@@ -187,7 +181,7 @@ const catalog = [
   entry(
     "get_admin_guide",
     "Leer los pasos de una guía administrativa por su identificador.",
-    idInput,
+    publicRecord,
     "administracion/guias/{id}",
     ({ id }) => adminGuides.find((guide) => guide.slug === id) ?? absence(),
     () => adminGuides.map((guide) => guide.slug),

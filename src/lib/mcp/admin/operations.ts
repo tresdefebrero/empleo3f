@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { auditMutation } from "@/lib/admin/admin-audit";
 import { adminDashboard } from "@/lib/admin/admin-dashboard";
 import { listAdminSubscribers } from "@/lib/admin/admin-subscribers";
@@ -10,34 +9,28 @@ import {
   setNewsletterFrequency,
   setupMail,
 } from "@/services/subscriptions/subscriptions";
-import { confirmRecord, idInput, page, search } from "@/schemas/mcp/admin";
+import { dashboardRange } from "@/schemas/mcp/dashboard/range";
+import { auditHistoryQuery } from "@/schemas/mcp/history/query";
+import { confirmRecord } from "@/schemas/mcp/shared/confirm-record";
+import { noInput } from "@/schemas/mcp/shared/no-input";
+import { idInput } from "@/schemas/mcp/shared/record";
+import { newsletterFrequencyChange } from "@/schemas/mcp/subscriptions/frequency";
+import { subscriptionList } from "@/schemas/mcp/subscriptions/list";
 import { requireRecord } from "../admin-results";
 import { adminTool } from "../admin-tool";
 import { listMcpTokens, revokeMcpToken } from "../mcp-tokens";
-
-const noInput = z.object({}).strict();
 
 export const operationTools = [
   adminTool(
     "admin_get_dashboard",
     "Consultar el resumen de actividad para 7, 30 o 90 días.",
-    z
-      .object({
-        days: z.union([z.literal(7), z.literal(30), z.literal(90)]).default(30),
-      })
-      .strict(),
+    dashboardRange,
     ({ days }) => adminDashboard(db(), days),
   ),
   adminTool(
     "admin_list_subscriptions",
     "Consultar suscripciones y sus preferencias activas o pendientes.",
-    z
-      .object({
-        page,
-        query: search,
-        status: z.enum(["verificadas", "pendientes", "cambios"]).optional(),
-      })
-      .strict(),
+    subscriptionList,
     ({ query, status, page }) =>
       listAdminSubscribers(db(), query, status ?? "", page),
   ),
@@ -54,7 +47,7 @@ export const operationTools = [
   adminTool(
     "admin_set_newsletter_frequency",
     "Cambiar la frecuencia general de las alertas verificadas.",
-    z.object({ frequency: z.enum(["daily", "weekly"]) }).strict(),
+    newsletterFrequencyChange,
     async ({ frequency }, admin) => {
       const database = db();
       setupMail(database);
@@ -72,13 +65,7 @@ export const operationTools = [
   adminTool(
     "admin_list_audit_history",
     "Buscar operaciones del historial por acción, registro o cuenta.",
-    z
-      .object({
-        page,
-        query: search,
-        action: z.string().trim().max(100).default(""),
-      })
-      .strict(),
+    auditHistoryQuery,
     ({ query, action, page }) =>
       historyList(db(), action, query, page, { orden: "fecha", dir: "desc" }),
   ),

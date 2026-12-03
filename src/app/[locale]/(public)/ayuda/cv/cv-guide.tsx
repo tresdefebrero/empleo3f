@@ -2,13 +2,13 @@
 import { Form } from "@/components/ui/FormLayout";
 import { Label, Legend } from "@/components/ui/Label";
 import {
-  goals,
-  background,
-  providers,
-  headings,
-  type ContextArt,
-  contextColors,
-} from "./cv-guide.content";
+  cvAssistantProviders,
+  cvGoals,
+  cvGuideSteps,
+  cvProfileFields,
+  type CvGoal,
+} from "@/constants/cv/guide";
+import { CvFieldHint, type CvFieldHintVariant } from "./CvFieldHint";
 
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -26,18 +26,18 @@ import {
 } from "@/assets/icons";
 
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
-import { cvPrompt, type CvGoal } from "@/lib/cv/cv-guidance";
+import { cvPrompt } from "@/lib/cv/cv-guidance";
 
 function StepProgress({ step }: { step: number }) {
-  const names = ["Objetivo", "Trayectoria", "Resultado"];
+  const t = useTranslations("cvGuide");
   return (
     <ol
-      aria-label="Avance del generador"
+      aria-label={t("progress")}
       className="mb-6 grid grid-cols-3 gap-2 sm:gap-4"
     >
-      {names.map((name, index) => (
+      {cvGuideSteps.map((key, index) => (
         <li
-          key={name}
+          key={key}
           aria-current={index === step ? "step" : undefined}
           className={
             "flex items-center gap-1.5 border-b-[3px] pb-2 text-xs sm:gap-2 sm:text-sm " +
@@ -67,7 +67,7 @@ function StepProgress({ step }: { step: number }) {
               index + 1
             )}
           </span>
-          {name}
+          {t(`steps.${key}.short`)}
         </li>
       ))}
     </ol>
@@ -88,7 +88,7 @@ function FieldRow({
   id: string;
   hint: string;
   example: string;
-  art: ContextArt;
+  art: CvFieldHintVariant;
   active: string;
   onActive: (id: string) => void;
   row: number;
@@ -104,29 +104,20 @@ function FieldRow({
       >
         {children}
       </div>
-      <aside
+      <CvFieldHint
         id={id}
         hidden={active !== id}
-        className={
-          "mt-2 self-start rounded-lg border-l-4 px-4 py-3 text-sm leading-relaxed text-navy motion-safe:animate-portal-enter md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:p-5 " +
-          contextColors[art]
-        }
-      >
-        <HelpIllustration
-          kind={art}
-          className="float-right mb-1 ml-3 !w-12 md:float-none md:mb-3 md:ml-0 md:!w-20"
-        />
-        <Paragraph>{hint}</Paragraph>
-        <Paragraph className="mt-2">
-          <strong>Ejemplo.</strong> {example}
-        </Paragraph>
-      </aside>
+        variant={art}
+        hint={hint}
+        example={example}
+      />
     </div>
   );
 }
 
 export function CvGuide({ initialJob }: { initialJob: string }) {
   const t = useTranslations("cvGuide");
+  const promptCopy = useTranslations("cvPrompt");
   const [step, setStep] = useState(0),
     [active, setActive] = useState("cv-ayuda-objetivo"),
     [goal, setGoal] = useState<CvGoal>("crear"),
@@ -143,6 +134,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
     output = useRef<HTMLTextAreaElement>(null),
     navigated = useRef(false);
   const prompt = cvPrompt(
+    promptCopy,
     goal,
     job,
     profile.experience,
@@ -196,11 +188,10 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             id="generador-cv-title"
             variant="subsectionResponsive"
           >
-            ¿Una ayuda para armar tu CV con IA?
+            {t("title")}
           </Heading>
           <Paragraph className="mt-2 max-w-prose leading-relaxed">
-            En dos pasos podés preparar una instrucción para copiar y pegar en
-            el asistente que elijas.
+            {t("intro")}
           </Paragraph>
         </div>
         <HelpIllustration kind="cv" className="!w-16 sm:!w-28" />
@@ -216,9 +207,11 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             className="mb-4 scroll-mt-5"
           >
             <span className="sr-only">
-              {step < 2 ? "Paso " + (step + 1) + " de 2. " : "Resultado. "}
+              {step < 2
+                ? t("stepAnnouncement", { step: step + 1 })
+                : t("resultAnnouncement")}{" "}
             </span>
-            {headings[step]}
+            {t(`steps.${cvGuideSteps[step]}.title`)}
           </Heading>
           {step < 2 ? (
             <Form
@@ -228,9 +221,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
               }}
             >
               <Paragraph variant="detailRelaxed" className="mb-5 max-w-prose">
-                La instrucción se arma en este navegador. Omití DNI, domicilio,
-                teléfono y correo. Vos decidís qué copiar y con quién
-                compartirlo.
+                {t("privacy")}
               </Paragraph>
               <div className="grid gap-y-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-x-7">
                 {step === 0 ? (
@@ -241,19 +232,13 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                       row={0}
                       art="cv"
                       id="cv-ayuda-objetivo"
-                      hint={goals.find((g) => g[0] === goal)![2]}
-                      example={
-                        goal === "crear"
-                          ? "Ayudame a describir mi primer proyecto."
-                          : goal === "adaptar"
-                            ? "¿Qué tareas de mi experiencia puedo destacar para este puesto?"
-                            : "¿Qué parte de mi CV podría explicar mejor?"
-                      }
+                      hint={t(`goals.${goal}.hint`)}
+                      example={t(`goals.${goal}.example`)}
                     >
                       <fieldset aria-describedby="cv-ayuda-objetivo">
-                        <Legend variant="uppercase">¿Qué querés hacer?</Legend>
+                        <Legend variant="uppercase">{t("goalQuestion")}</Legend>
                         <div className="mt-2 grid gap-1">
-                          {goals.map(([key, text]) => (
+                          {cvGoals.map((key) => (
                             <Label
                               key={key}
                               className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-line px-3 py-2 has-checked:border-blue has-checked:bg-mint/60 motion-safe:transition-colors"
@@ -264,7 +249,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                                 checked={goal === key}
                                 onChange={() => setGoal(key)}
                               />
-                              {text}
+                              {t(`goals.${key}.title`)}
                             </Label>
                           ))}
                         </div>
@@ -276,11 +261,11 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                       row={1}
                       art="search"
                       id="cv-ayuda-puesto"
-                      hint="Podés poner un puesto del portal o el tipo de trabajo que buscás. Si todavía no lo sabés, dejalo vacío."
-                      example="Auxiliar de depósito."
+                      hint={t("job.hint")}
+                      example={t("job.example")}
                     >
                       <Label variant="uppercase" htmlFor="cv-puesto">
-                        Puesto que te interesa (opcional)
+                        {t("optionalField", { field: t("job.title") })}
                       </Label>
                       <Input
                         id="cv-puesto"
@@ -293,7 +278,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     </FieldRow>
                   </>
                 ) : (
-                  background.map((f, index) => (
+                  cvProfileFields.map((f, index) => (
                     <FieldRow
                       active={active}
                       onActive={setActive}
@@ -301,11 +286,13 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                       key={f.key}
                       art={f.art}
                       id={"ayuda-cv-" + f.key}
-                      hint={f.hint}
-                      example={f.example}
+                      hint={t(`background.${f.key}.hint`)}
+                      example={t(`background.${f.key}.example`)}
                     >
                       <Label variant="uppercase" htmlFor={"cv-" + f.key}>
-                        {f.title} (opcional)
+                        {t("optionalField", {
+                          field: t(`background.${f.key}.title`),
+                        })}
                       </Label>
                       <Textarea
                         id={"cv-" + f.key}
@@ -398,7 +385,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                   {t("reviewHint")}
                 </Paragraph>
                 <div className="mt-2 flex flex-wrap gap-x-5">
-                  {providers.map(([name, href]) => (
+                  {cvAssistantProviders.map(({ name, href }) => (
                     <Link
                       navigation="native"
                       key={name}
@@ -410,7 +397,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     >
                       {name}
                       <ExternalLink aria-hidden size={14} />
-                      <span className="sr-only"> (abre en otra pestaña)</span>
+                      <span className="sr-only"> {t("newTab")}</span>
                     </Link>
                   ))}
                 </div>

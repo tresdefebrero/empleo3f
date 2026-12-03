@@ -1,3 +1,5 @@
+import { alertsHref } from "@/constants/home-sections";
+import { directorySearchSchema } from "@/schemas/offers/directory-search";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
@@ -16,7 +18,12 @@ export async function generateMetadata({
   return sectionMetadata("/", (await params).locale);
 }
 export const dynamic = "force-dynamic";
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const filters = directorySearchSchema.parse(await searchParams);
   const t = await getTranslations("home");
   return (
     <main>
@@ -41,7 +48,7 @@ export default async function Home() {
             </Paragraph>
             <Link
               className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"
-              href="#suscripcion"
+              href={alertsHref}
             >
               <Bell size={16} /> {t("subscribe")} <ArrowUpRight size={15} />
             </Link>
@@ -58,7 +65,7 @@ export default async function Home() {
           </figure>
         </PageContainer>
       </div>
-      <JobDirectory />
+      <JobDirectory filters={filters} />
     </main>
   );
 }

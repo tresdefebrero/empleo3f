@@ -1,7 +1,5 @@
 export const publicPages = {
   "/": "home",
-  "/ofertas": "offers",
-  "/alertas": "alerts",
   "/asistente": "assistant",
   "/ayuda": "help",
   "/ayuda/cv": "cv",

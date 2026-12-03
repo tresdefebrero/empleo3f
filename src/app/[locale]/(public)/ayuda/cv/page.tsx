@@ -2,7 +2,6 @@ import { arrowDown } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
-import { focus } from "@/components/ui/focus.styles";
 import { ArrowDown, ArrowLeft } from "@/assets/icons";
 import { PageSchema, PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 
@@ -55,10 +54,8 @@ export default async function CvPage({
               <Link
                 navigation="native"
                 href="#generador-cv"
-                className={
-                  "group inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2 font-semibold text-navy hover:bg-mint " +
-                  focus
-                }
+                variant="whitePill"
+                className="group gap-2"
               >
                 {t("generate")}{" "}
                 <ArrowDown size={16} aria-hidden className={arrowDown} />

@@ -1,7 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { iconButton } from "./BulkSelection.styles";
 import {
   BulkSelectionContext,
   type SelectionEntry,
@@ -89,10 +88,9 @@ export function BulkSelection<Entry extends SelectionEntry>({
             {actions.map(({ value, label, icon }) => (
               <ActionTooltip key={value} label={label}>
                 <Button
-                  variant="custom"
+                  variant="tableAction"
                   type="button"
                   disabled={busy}
-                  className={iconButton}
                   onClick={() => setIntent({ value, label })}
                 >
                   {icon}

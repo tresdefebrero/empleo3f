@@ -4,8 +4,8 @@ import { crossSite, readJson } from "@/lib/api/request";
 import { retryAfter } from "@/lib/api/rate-limit";
 import { apiData, apiError } from "@/lib/api/response";
 import { saveProposal } from "@/services/proposals/proposals";
-import { proposalSchema } from "@/schemas/api/proposals";
-import { proposalReceipt } from "@/schemas/api/public";
+import { proposalSchema } from "@/schemas/proposals/submission";
+import { proposalReceipt } from "@/schemas/proposals/receipt";
 
 export const runtime = "nodejs";
 const t = apiTranslator("proposalForm");

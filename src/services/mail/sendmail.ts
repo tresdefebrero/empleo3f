@@ -1,13 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
-import { z } from "zod";
+import { mailbox } from "@/schemas/mail/mailbox";
 import type { Message } from "@/services/mail/message";
-
-const mailbox = z
-  .string()
-  .email()
-  .max(254)
-  .regex(/^[^-\s][^\r\n]*$/);
 
 function base64(data: string | Uint8Array) {
   return (

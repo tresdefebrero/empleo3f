@@ -1,7 +1,8 @@
 import { apiData, apiError } from "@/lib/api/response";
 import { crossSite } from "@/lib/api/request";
 import { retryAfter } from "@/lib/api/rate-limit";
-import { applicationReceipt, idParams } from "@/schemas/api/applications";
+import { applicationReceipt } from "@/schemas/applications/receipt";
+import { idParams } from "@/schemas/shared/record-params";
 import { apiTranslator } from "@/i18n/messages";
 import { jobDetails, saveApplication } from "@/lib/data/db";
 import {

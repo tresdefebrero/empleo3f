@@ -1,5 +1,4 @@
 "use client";
-import { iconButton } from "./listing-tools.styles";
 
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
@@ -42,19 +41,15 @@ export function ListingTools({
   }
   return (
     <section aria-labelledby="compartir-oferta" className="print:hidden">
-      <Heading
-        as="h2"
-        id="compartir-oferta"
-        className="mb-2 text-xs font-bold tracking-wide uppercase"
-      >
-        Compartir
+      <Heading as="h2" id="compartir-oferta" variant="eyebrow" className="mb-2">
+        {t("shareTitle")}
       </Heading>
       <div className="-ml-2 flex flex-wrap gap-1">
         {url && (
           <>
             <Link
               navigation="native"
-              className={iconButton}
+              variant="share"
               aria-label={t("whatsapp")}
               title={t("whatsapp")}
               href={"https://wa.me/?text=" + encodeURIComponent(message)}
@@ -65,7 +60,7 @@ export function ListingTools({
             </Link>
             <Link
               navigation="native"
-              className={iconButton}
+              variant="share"
               aria-label={t("shareEmail")}
               title={t("shareEmail")}
               href={
@@ -81,7 +76,7 @@ export function ListingTools({
         )}
         <Link
           navigation="native"
-          className={iconButton}
+          variant="share"
           href={
             "/social/ofertas/" +
             encodeURIComponent(id) +
@@ -94,8 +89,7 @@ export function ListingTools({
           <Instagram aria-hidden />
         </Link>
         <Button
-          variant="custom"
-          className={iconButton}
+          variant="share"
           type="button"
           aria-label={t("download")}
           title={t("download")}
@@ -104,8 +98,7 @@ export function ListingTools({
           <Download aria-hidden />
         </Button>
         <Button
-          variant="custom"
-          className={iconButton}
+          variant="share"
           type="button"
           aria-label={t("print")}
           title={t("print")}

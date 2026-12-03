@@ -24,7 +24,7 @@ Esta guía deja el portal disponible en `http://localhost:3413`, con un panel ad
 npm run dev -- --hostname localhost --port 3413
 ```
 
-Abrí [Ofertas](http://localhost:3413/ofertas). Al atender la primera lectura, la aplicación crea `.data/empleo.sqlite`, prepara sus tablas e importa el catálogo inicial. Volvé a usar el mismo directorio de datos para conservar las ediciones y las postulaciones al reiniciar. Cada worktree puede tener su propia `.data`. [Inicialización de SQLite](../../src/lib/data/db.ts)
+Abrí [Ofertas](http://localhost:3413/#ofertas). Al atender la primera lectura, la aplicación crea `.data/empleo.sqlite`, prepara sus tablas e importa el catálogo inicial. Volvé a usar el mismo directorio de datos para conservar las ediciones y las postulaciones al reiniciar. Cada worktree puede tener su propia `.data`. [Inicialización de SQLite](../../src/lib/data/db.ts)
 
 Entrá a [Administración](http://localhost:3413/admin) con las credenciales de ese entorno. Para ubicar el código de una pantalla, consultá el [mapa de arquitectura](arquitectura.md).
 
@@ -38,11 +38,11 @@ npm run seed:local
 
 La carga agrega 100 ofertas, 100 postulaciones vinculadas y 100 propuestas con distintos estados y fechas. Sus identificadores son estables: si repetís el comando, el recuento indica cuántas filas faltaban. Las postulaciones de ejemplo incluyen un PDF sintético. La carga conserva los registros existentes y no encola correos. [Implementación de la carga](../../scripts/seed-local.ts)
 
-El script comprueba que el origen sea HTTP de loopback, que el transporte sea local y que la base corresponda al archivo real `.data/empleo.sqlite` del worktree. Si aparece un error de archivo inexistente, abrí primero la página de ofertas. Si el entorno apunta a otra base, podés seguir trabajando con esa instalación y preparar los ejemplos en un worktree separado.
+El script comprueba que el origen sea HTTP de loopback, que el transporte sea local y que la base corresponda al archivo real `.data/empleo.sqlite` del worktree. Si aparece un error de archivo inexistente, abrí primero la portada. Si el entorno apunta a otra base, podés seguir trabajando con esa instalación y preparar los ejemplos en un worktree separado.
 
 ## Seguir una confirmación por correo
 
-1. Con `MAIL_TRANSPORT=local`, abrí [Alertas](http://localhost:3413/alertas) e iniciá una suscripción con un destinatario ficticio, por ejemplo `persona@example.org`.
+1. Con `MAIL_TRANSPORT=local`, abrí [Alertas](http://localhost:3413/#suscripcion) e iniciá una suscripción con un destinatario ficticio, por ejemplo `persona@example.org`.
 2. En otra terminal del mismo worktree, ejecutá `npm run mail:preview -- persona@example.org`. La vista previa procesa la cola local y muestra hasta los tres mensajes más recientes de esa dirección.
 3. Abrí el enlace de confirmación mostrado en tu terminal. El origen debe coincidir con tu servidor local. Estos enlaces permiten completar una acción: tratá la salida como privada y omitila de commits y capturas públicas. [Vista previa del buzón](../../scripts/preview-mail.ts)
 

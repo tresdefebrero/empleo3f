@@ -8,13 +8,11 @@ import {
   setApplicationDismissed,
 } from "@/lib/data/db";
 import { apiTranslator } from "@/i18n/messages";
-import {
-  applicantsQuery,
-  applicantsResponse,
-  dismissalRequest,
-  dismissalResponse,
-  idParams,
-} from "@/schemas/api/applications";
+import { applicantsQuery } from "@/schemas/applications/list-request";
+import { applicantsResponse } from "@/schemas/applications/list-response";
+import { dismissalRequest } from "@/schemas/applications/dismissal-request";
+import { dismissalResponse } from "@/schemas/applications/dismissal-response";
+import { idParams } from "@/schemas/shared/record-params";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

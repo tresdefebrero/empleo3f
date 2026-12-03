@@ -1,5 +1,6 @@
 "use server";
 import { getLocale } from "next-intl/server";
+import { proposalReview } from "@/schemas/proposals/review-request";
 import { auditMutation } from "@/lib/admin/admin-audit";
 import { withNotice } from "@/lib/admin/admin-notices";
 import { requireAdmin } from "@/lib/auth/admin-session";
@@ -10,17 +11,17 @@ import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 
 export async function decide(form: FormData) {
   const actor = await requireAdmin();
-  const id = String(form.get("id") || ""),
-    decision = form.get("decision"),
-    note = String(form.get("note") || "").trim();
-  if (
-    (decision !== "approved" && decision !== "rejected") ||
-    note.length > 2000
-  )
+  const id = String(form.get("id") || "");
+  const parsed = proposalReview.safeParse({
+    decision: form.get("decision"),
+    note: String(form.get("note") || ""),
+  });
+  if (!parsed.success)
     return redirect({
       href: withNotice("/admin/propuestas", "invalidProposal"),
       locale: await getLocale(),
     });
+  const { decision, note } = parsed.data;
   const path = "/admin/propuestas/" + encodeURIComponent(id);
   let result;
   try {

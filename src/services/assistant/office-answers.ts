@@ -1,3 +1,4 @@
+import { offersHref } from "@/constants/home-sections";
 import {
   municipalityEmail,
   officeEmail,
@@ -31,7 +32,7 @@ function wording(english: boolean) {
     value: phone,
   };
   const listings = {
-    href: "/#ofertas",
+    href: offersHref,
     label: tr("Ver ofertas abiertas", "Browse current openings"),
   };
   const official = {

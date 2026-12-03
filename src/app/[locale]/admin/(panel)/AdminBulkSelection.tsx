@@ -6,7 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { bulkAdminAction } from "../bulk-actions";
-import type { BatchEntry } from "@/lib/admin/admin-bulk";
+import type { BatchEntry } from "@/schemas/admin/batch-entry";
 
 const changedMessages = {
   publish: "changedPublish",

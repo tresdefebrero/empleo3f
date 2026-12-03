@@ -1,4 +1,3 @@
-import { paginationClass } from "./DataTable.styles";
 import { ChevronLeft, ChevronRight } from "@/assets/icons";
 
 import { useTranslations } from "next-intl";
@@ -65,7 +64,10 @@ export function TablePagination({
   }
 
   return (
-    <nav aria-label={label} className={paginationClass + " " + className}>
+    <nav
+      aria-label={label}
+      className={"flex flex-wrap items-center gap-4 " + className}
+    >
       {control(-1)}
       {showCount && <span>{t("page", { page, pages })}</span>}
       {control(1)}

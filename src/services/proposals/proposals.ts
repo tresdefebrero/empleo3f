@@ -12,8 +12,7 @@ import {
 } from "@/lib/data/schema";
 import { sqlOrder, tableSort, type SortQuery } from "@/lib/admin/admin-sort";
 
-import { proposalSchema, type Proposal } from "@/schemas/api/proposals";
-export { proposalSchema, type Proposal } from "@/schemas/api/proposals";
+import type { Proposal } from "@/schemas/proposals/submission";
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Database } from "@/lib/data/database";

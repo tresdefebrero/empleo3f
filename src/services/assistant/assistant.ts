@@ -1,3 +1,4 @@
+import { alertsHref } from "@/constants/home-sections";
 import {
   official,
   cacheDays,
@@ -42,7 +43,7 @@ function suggested(index: number, jobs: Job[]): Answer {
   if (index === 2)
     return {
       text: "Ingresá tu correo en Alertas de empleo, elegí las categorías que te interesen y confirmá desde el mensaje que recibas. Podés elegir todas.",
-      links: [{ href: "/alertas", label: "Crear mi alerta" }],
+      links: [{ href: alertsHref, label: "Crear mi alerta" }],
     };
   const open = jobs.filter((j) => j.status === "open");
   const counts = new Map<string, number>();
@@ -179,7 +180,7 @@ export async function ask(
   const provider = useGemini ? geminiModel() : "local";
   const cacheKey = digest(
     JSON.stringify([
-      13,
+      14,
       provider,
       index >= 0 ? normalized : cacheQuestion(question),
       jobs,

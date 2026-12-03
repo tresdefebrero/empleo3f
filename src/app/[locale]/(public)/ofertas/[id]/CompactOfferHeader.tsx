@@ -1,4 +1,5 @@
 "use client";
+import { offersHref } from "@/constants/home-sections";
 import { StatusLabel } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { useTranslations } from "next-intl";
@@ -36,7 +37,7 @@ export function CompactOfferHeader({ id, title, status }: Props) {
     >
       <PageContainer className="flex h-full min-w-0 items-center gap-2 sm:gap-3">
         <Link
-          href="/#ofertas"
+          href={offersHref}
           aria-label={t("backToOffers")}
           className="-ml-1 inline-flex h-11 shrink-0 items-center justify-center gap-1 rounded px-2 text-sm font-semibold hover:bg-mint focus-visible:outline-2"
         >

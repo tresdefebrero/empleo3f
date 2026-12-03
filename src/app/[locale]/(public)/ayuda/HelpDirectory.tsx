@@ -1,8 +1,8 @@
 "use client";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
-import { sections, guideStyles, cvStyle } from "./HelpDirectory.styles";
-import { focus } from "@/components/ui/focus.styles";
+import { helpSections, type HelpGuideKind } from "@/constants/help/guides";
+import { Disclosure } from "@/components/ui/Disclosure";
 
 import { disclosureChevron, openChevron } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
@@ -21,8 +21,14 @@ import { SearchInput } from "@/components/ui/search";
 import { openAssistantInPlace } from "@/components/assistant-launch";
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 
-type Section = (typeof sections)[number];
-type Guide = { title: string; action: string; steps: string[]; href: string };
+type Section = (typeof helpSections)[number];
+type Guide = {
+  kind: HelpGuideKind;
+  title: string;
+  action: string;
+  steps: string[];
+  href: string;
+};
 type Entry = [string, string];
 type Props = { guides: Guide[]; questions: Entry[]; terms: Entry[] };
 
@@ -33,66 +39,80 @@ function filterHelp(
   query: string,
   { guides, questions, terms }: Props,
   cvGuide: Guide,
+  cvKeywords: string,
 ) {
   const words = fold(query.trim()).split(/\s+/).filter(Boolean);
   function matches(text: string) {
     const searchable = fold(text);
     return words.every((word) => searchable.includes(word));
   }
-  const guidesFound = guides
-    .map((guide, index) => ({
-      guide,
-      style: guideStyles[index % guideStyles.length],
-    }))
-    .filter(({ guide }) =>
-      matches([guide.title, guide.action, ...guide.steps].join(" ")),
-    );
+  const guidesFound = guides.filter((guide) =>
+    matches([guide.title, guide.action, ...guide.steps].join(" ")),
+  );
   return {
     guias:
-      words.length &&
-      matches(
-        "Cómo armar tu CV currículum curriculum vitae primer empleo sin experiencia generador crear preparar descargar PDF",
-      )
-        ? [{ guide: cvGuide, style: cvStyle }, ...guidesFound]
+      words.length && matches([cvGuide.title, cvKeywords].join(" "))
+        ? [cvGuide, ...guidesFound]
         : guidesFound,
     preguntas: questions.filter((entry) => matches(entry.join(" "))),
     glosario: terms.filter((entry) => matches(entry.join(" "))),
   };
 }
 
-function GuideCard({
-  guide,
-  style,
-}: {
-  guide: Guide;
-  style: (typeof guideStyles)[number];
-}) {
-  return (
-    <details
-      className={
-        "group relative min-w-0 self-start border border-line border-b-[6px] bg-white shadow-[0_3px_12px_#17334c12] open:shadow-md " +
-        style.stripe
-      }
-    >
-      <summary
+const guideStripes = {
+  search: "border-b-[#66afab]",
+  apply: "border-b-[#edaf54]",
+  alerts: "border-b-[#7ab4d0]",
+  offer: "border-b-[#e58d78]",
+  skill: "border-b-[#aaa0c3]",
+  assistant: "border-b-[#8fae72]",
+  cv: "border-b-[#66afab]",
+} satisfies Record<HelpGuideKind, string>;
+
+function GuideCard({ guide }: { guide: Guide }) {
+  if (guide.kind === "cv") {
+    return (
+      <Link
+        href={guide.href}
         className={
-          focus +
-          " grid min-h-30 cursor-pointer list-none grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3 p-5 pb-6 hover:bg-paper sm:grid-cols-[4rem_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden"
+          "group flex min-h-30 items-center gap-3 border border-line border-b-[6px] bg-white p-5 text-navy shadow-sm hover:bg-paper keyboard-focus " +
+          guideStripes.cv
         }
       >
-        <HelpIllustration kind={style.kind} className="w-full" />
-        <Heading
-          as="h3"
-          className="text-base leading-tight font-bold text-navy sm:text-lg"
-        >
-          {guide.title}
-        </Heading>
-        <ChevronDown
-          size={18}
-          aria-hidden
-          className={"shrink-0 text-navy " + disclosureChevron}
-        />
-      </summary>
+        <HelpIllustration kind="cv" className="w-14 shrink-0" />
+        <span>
+          <strong className="block">{guide.title}</strong>
+          <span className="mt-1 block text-sm text-blue underline">
+            {guide.action}
+          </span>
+        </span>
+        <ArrowRight size={16} aria-hidden className="ml-auto shrink-0" />
+      </Link>
+    );
+  }
+
+  const launchesAssistant = guide.kind === "assistant";
+  return (
+    <Disclosure
+      variant="guide"
+      className={guideStripes[guide.kind]}
+      summary={
+        <>
+          <HelpIllustration kind={guide.kind} className="w-full" />
+          <Heading
+            as="h3"
+            className="text-base leading-tight font-bold text-navy sm:text-lg"
+          >
+            {guide.title}
+          </Heading>
+          <ChevronDown
+            size={18}
+            aria-hidden
+            className={"shrink-0 text-navy " + disclosureChevron}
+          />
+        </>
+      }
+    >
       <div className="border-t border-line px-5 pt-4 pb-6">
         <ol className="space-y-2 list-decimal pl-5 text-sm leading-relaxed text-ink marker:font-bold marker:text-navy">
           {guide.steps.map((step) => (
@@ -101,23 +121,17 @@ function GuideCard({
         </ol>
         <Link
           href={guide.href}
-          onClick={
-            style.kind === "assistant" ? openAssistantInPlace : undefined
-          }
-          aria-haspopup={style.kind === "assistant" ? "dialog" : undefined}
-          aria-controls={
-            style.kind === "assistant" ? "asistente-flotante" : undefined
-          }
-          className={
-            focus +
-            " mt-4 inline-flex min-h-10 items-center gap-2 bg-navy px-4 py-2 text-sm font-semibold text-white hover:underline"
-          }
+          variant="guideAction"
+          onClick={launchesAssistant ? openAssistantInPlace : undefined}
+          aria-haspopup={launchesAssistant ? "dialog" : undefined}
+          aria-controls={launchesAssistant ? "asistente-flotante" : undefined}
+          className="mt-4"
         >
           {guide.action}
           <ArrowRight size={16} aria-hidden />
         </Link>
       </div>
-    </details>
+    </Disclosure>
   );
 }
 
@@ -126,13 +140,15 @@ export function HelpDirectory(props: Props) {
   const [query, setQuery] = useState("");
   const t = useTranslations("help");
   const cvTitle = useTranslations("seo.sections.cv");
+  const cvKeywords = t("cvSearchKeywords");
   const cvGuide: Guide = {
+    kind: "cv",
     title: cvTitle("title"),
     action: t("cvGuideAction"),
     href: "/ayuda/cv",
     steps: [],
   };
-  const results = filterHelp(query, props, cvGuide);
+  const results = filterHelp(query, props, cvGuide, cvKeywords);
   const input = useRef<HTMLInputElement>(null);
   const searching = Boolean(query.trim());
 
@@ -147,16 +163,16 @@ export function HelpDirectory(props: Props) {
   const search = useDebouncedSearch("", (text) => {
     setQuery(text);
     if (!text.trim()) return;
-    const found = filterHelp(text, props, cvGuide);
+    const found = filterHelp(text, props, cvGuide, cvKeywords);
     if (!found[section].length) {
-      const next = sections.find((s) => found[s].length);
+      const next = helpSections.find((s) => found[s].length);
       if (next) select(next, "replaceState");
     }
   });
   useEffect(() => {
     function restore() {
       const hash = window.location.hash.slice(1);
-      const tab = sections.find((s) => s === hash);
+      const tab = helpSections.find((s) => s === hash);
       if (tab) setSection(tab);
       else if (!hash) setSection("guias");
     }
@@ -173,8 +189,11 @@ export function HelpDirectory(props: Props) {
     input.current?.focus();
   }
   const count = results[section].length;
-  const total = sections.reduce((sum, item) => sum + results[item].length, 0);
-  const tabs = sections.map((id) => ({
+  const total = helpSections.reduce(
+    (sum, item) => sum + results[item].length,
+    0,
+  );
+  const tabs = helpSections.map((id) => ({
     value: id,
     triggerId: id,
     panelId: "panel-" + id,
@@ -218,10 +237,7 @@ export function HelpDirectory(props: Props) {
                   inputRef={input}
                   id="buscar-ayuda"
                   autoComplete="off"
-                  className={
-                    focus +
-                    " h-12 w-full border border-navy/25 bg-white pr-11 pl-10 text-base text-ink placeholder:text-slate-600 [&::-webkit-search-cancel-button]:hidden"
-                  }
+                  className="h-12 w-full border border-navy/25 bg-white pr-11 pl-10 text-base text-ink placeholder:text-slate-600 [&::-webkit-search-cancel-button]:hidden"
                   clearLabel={t("clearSearch")}
                   search={search}
                   placeholder={t("searchPlaceholder")}
@@ -270,68 +286,37 @@ export function HelpDirectory(props: Props) {
                     variant="custom"
                     type="button"
                     onClick={clear}
-                    className={
-                      focus + " mt-2 min-h-10 font-semibold text-blue underline"
-                    }
+                    className="mt-2 min-h-10 font-semibold text-blue underline"
                   >
                     {t("reset")}
                   </Button>
                 </div>
               ) : tab.value === "guias" ? (
                 <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {results.guias.map(({ guide, style }) =>
-                    style.kind === "cv" ? (
-                      <Link
-                        key={guide.href}
-                        href={guide.href}
-                        className={
-                          focus +
-                          " group flex min-h-30 items-center gap-3 border border-line border-b-[6px] border-b-[#66afab] bg-white p-5 text-navy shadow-sm hover:bg-paper"
-                        }
-                      >
-                        <HelpIllustration kind="cv" className="w-14 shrink-0" />
-                        <span>
-                          <strong className="block">{guide.title}</strong>
-                          <span className="mt-1 block text-sm text-blue underline">
-                            {guide.action}
-                          </span>
-                        </span>
-                        <ArrowRight
-                          size={16}
-                          aria-hidden
-                          className="ml-auto shrink-0"
-                        />
-                      </Link>
-                    ) : (
-                      <GuideCard
-                        key={guide.title}
-                        guide={guide}
-                        style={style}
-                      />
-                    ),
-                  )}
+                  {results.guias.map((guide) => (
+                    <GuideCard key={guide.kind} guide={guide} />
+                  ))}
                 </div>
               ) : tab.value === "preguntas" ? (
                 <div className="max-w-4xl divide-y divide-line border-y border-line">
                   {results.preguntas.map(([q, a]) => (
-                    <details key={q} className="group">
-                      <summary
-                        className={
-                          focus +
-                          " flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden"
-                        }
-                      >
-                        {q}
-                        <ChevronDown
-                          size={18}
-                          aria-hidden
-                          className={"shrink-0 " + openChevron}
-                        />
-                      </summary>
+                    <Disclosure
+                      key={q}
+                      summary={
+                        <>
+                          {q}
+                          <ChevronDown
+                            size={18}
+                            aria-hidden
+                            className={"shrink-0 " + openChevron}
+                          />
+                        </>
+                      }
+                    >
                       <Paragraph className="max-w-prose pb-4 leading-relaxed text-ink">
                         {a}
                       </Paragraph>
-                    </details>
+                    </Disclosure>
                   ))}
                 </div>
               ) : (

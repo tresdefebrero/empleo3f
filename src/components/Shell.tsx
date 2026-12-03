@@ -1,6 +1,6 @@
 "use client";
+import { alertsHref, offersHref } from "@/constants/home-sections";
 import { officeDirections, officeEmail, whatsapp } from "@/constants/office";
-import { footerLinks, contactButton } from "./Shell.styles";
 
 import { arrowForward } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
@@ -14,10 +14,33 @@ import {
   MapPin,
   ArrowRight,
   MessageCircle,
+  Bell,
+  BriefcaseBusiness,
 } from "@/assets/icons";
 import { usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { PageContainer } from "@/components/ui/PageContainer";
+const footerLinks = [
+  {
+    key: "jobs",
+    href: offersHref,
+    icon: BriefcaseBusiness,
+    stripe: "border-l-[#58b8b3]",
+  },
+  {
+    key: "alerts",
+    href: alertsHref,
+    icon: Bell,
+    stripe: "border-l-[#e9ad45]",
+  },
+  {
+    key: "assistant",
+    href: "/asistente",
+    icon: MessageCircle,
+    stripe: "border-l-[#ae91cb]",
+  },
+];
+
 export function Header() {
   const pathname = usePathname(),
     t = useTranslations("nav");
@@ -49,12 +72,14 @@ export function Header() {
             aria-label={t("primary")}
             className="flex items-center self-stretch"
           >
-            {[
-              ["/", "home"],
-              ["/ofertas", "jobs"],
-              ["/alertas", "alerts"],
-              ["/ayuda", "help"],
-            ].map(([href, key]) => (
+            {(
+              [
+                ["/", "home"],
+                [offersHref, "jobs", "/ofertas"],
+                [alertsHref, "alerts", "/alertas"],
+                ["/ayuda", "help", "/ayuda"],
+              ] as const
+            ).map(([href, key, section]) => (
               <Link
                 className="inline-flex items-center border-b-[3px] border-transparent px-1 text-[11px] min-[375px]:px-1.5 font-extrabold text-[#292929] uppercase hover:text-blue aria-[current]:border-[#418dff] aria-[current]:text-[#246cd3] sm:px-4 sm:text-sm lg:text-base"
                 key={href}
@@ -62,7 +87,7 @@ export function Header() {
                 aria-current={
                   href === pathname
                     ? "page"
-                    : href !== "/" && pathname.startsWith(href + "/")
+                    : section && pathname.startsWith(section + "/")
                       ? "location"
                       : undefined
                 }
@@ -130,7 +155,7 @@ export function Footer() {
             <div className="flex gap-3">
               <Link
                 navigation="native"
-                className={contactButton}
+                variant="contactIcon"
                 href={whatsapp}
                 target="_blank"
                 rel="noreferrer"
@@ -149,7 +174,7 @@ export function Footer() {
               </Link>
               <Link
                 navigation="native"
-                className={contactButton}
+                variant="contactIcon"
                 href={"mailto:" + officeEmail}
                 aria-label={t("email")}
                 title={t("email")}

@@ -4,7 +4,7 @@ import { admin, username } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { sessionSeconds } from "@/constants/admin/session";
 import { db } from "@/lib/data/db";
-import { usernameSchema } from "@/schemas/auth/accounts";
+import { usernameSchema } from "@/schemas/auth/username";
 import { authSchema } from "./schema";
 
 function createAuth({ secret, baseURL }: { secret: string; baseURL: string }) {

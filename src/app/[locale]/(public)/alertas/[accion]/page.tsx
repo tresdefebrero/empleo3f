@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Controls";
 import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 import { notFound } from "next/navigation";
 
-import { sectionCopy } from "@/lib/seo/localized-metadata";
+import { alertsHref } from "@/constants/home-sections";
 
 export async function generateMetadata({
   params,
@@ -39,7 +39,7 @@ export default async function ManageAlert({
   const preview = accion === "baja" && ejemplo === "1" && !token;
   const [t, alerts] = await Promise.all([
     getTranslations({ locale, namespace: "manageAlerts" }),
-    sectionCopy("/alertas", locale),
+    getTranslations({ locale, namespace: "nav" }),
   ]);
   const status = alertStatuses.find((known) => known === estado);
   const message = status ? t(`status.${status}`) : undefined;
@@ -50,7 +50,7 @@ export default async function ManageAlert({
       <PublicBreadcrumbs
         schema={false}
         items={[
-          { name: alerts.title, path: "/alertas" },
+          { name: alerts("alerts"), path: alertsHref },
           { name: actionLabel, path: "/alertas/" + accion },
         ]}
       />
@@ -77,7 +77,7 @@ export default async function ManageAlert({
         </Form>
       )}
       <Link
-        href="/alertas"
+        href={alertsHref}
         className="mt-6 inline-block text-sm font-semibold text-navy underline"
       >
         {t("back")}

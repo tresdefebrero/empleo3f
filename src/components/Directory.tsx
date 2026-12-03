@@ -1,8 +1,9 @@
 "use client";
+import { homeSections } from "@/constants/home-sections";
+import type { DirectorySearch } from "@/schemas/offers/directory-search";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { directoryPageSize } from "@/constants/pagination";
-import { grid, chip } from "./Directory.styles";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
@@ -13,11 +14,14 @@ import { useTranslations } from "next-intl";
 
 import { PageContainer } from "@/components/ui/PageContainer";
 import { Tabs, TabPanel } from "@/components/ui/Tabs";
-import { sector } from "./directory-sector";
+import { sectorName } from "@/lib/offers/job-sectors";
 import { DirectoryJobCard } from "./DirectoryJobCard";
 import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
 import { SearchInput } from "./ui/search";
 import { SelectInput } from "./ui/ApplicationInputs";
+
+const grid =
+  "grid grid-cols-4 gap-[clamp(0.8rem,1.6vw,1.3rem)] max-[1000px]:grid-cols-3 max-[760px]:grid-cols-2 max-[500px]:grid-cols-1";
 
 type CardJob = {
   id: string;
@@ -38,10 +42,15 @@ function searchLocations(job: CardJob) {
   if (/^remot[oa]$/i.test(job.jobType)) places.push("Remoto");
   return places;
 }
-export default function Directory({ jobs }: { jobs: CardJob[] }) {
+export default function Directory({
+  jobs,
+  filters,
+}: {
+  jobs: CardJob[];
+  filters: DirectorySearch;
+}) {
   const t = useTranslations("home");
-  const [query, setQuery] = useState("");
-  const [location, setLocation] = useState("");
+  const [query, setQuery] = useState(filters.q);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [order, setOrder] = useState("reference");
   const layout = view === "grid" ? grid : "grid grid-cols-1 gap-3";
@@ -52,31 +61,45 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
       ),
     [jobs],
   );
-  const [area, setArea] = useState("");
+  const [location, setLocation] = useState(
+    () =>
+      places.find(
+        (place) => normalize(place) === normalize(filters.location),
+      ) ?? "",
+  );
   const [mode, setMode] = useState<"all" | "grouped">("all");
   const [limit, setLimit] = useState(directoryPageSize);
-  const search = useDebouncedSearch("", (value) => {
+  const search = useDebouncedSearch(filters.q, (value) => {
     setQuery(value);
     setLimit(directoryPageSize);
   });
   const results = useRef<HTMLDivElement>(null);
   const allSectors = useMemo(
     () =>
-      [...new Set(jobs.map((job) => sector(job).name))].sort((a, b) =>
+      [...new Set(jobs.map((job) => sectorName(job.title)))].sort((a, b) =>
         a.localeCompare(b, "es"),
       ),
     [jobs],
+  );
+  const [area, setArea] = useState(
+    () =>
+      allSectors.find(
+        (name) => normalize(name) === normalize(filters.sector),
+      ) ?? "",
   );
   const matches = useMemo(() => {
     const term = normalize(query.trim());
     const filtered = jobs.filter(
       (job) =>
-        (!area || sector(job).name === area) &&
+        (!area || sectorName(job.title) === area) &&
         (!location || searchLocations(job).includes(location)) &&
         normalize(
-          [job.id, job.title, ...searchLocations(job), sector(job).name].join(
-            " ",
-          ),
+          [
+            job.id,
+            job.title,
+            ...searchLocations(job),
+            sectorName(job.title),
+          ].join(" "),
         ).includes(term),
     );
     if (order === "title")
@@ -116,7 +139,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
   ] as const;
   return (
     <section
-      id="ofertas"
+      id={homeSections.offers}
       className="scroll-mt-4 bg-paper text-[#101a21] [&_:is(button,input,a):focus-visible]:outline-3 [&_:is(button,input,a):focus-visible]:outline-[#1278ae] [&_:is(button,input,a):focus-visible]:outline-offset-2"
     >
       <div className="bg-mint">
@@ -185,9 +208,8 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             aria-label={t("filterBySector")}
           >
             <Button
-              variant="custom"
+              variant="filterChip"
               type="button"
-              className={chip}
               aria-pressed={!area}
               onClick={() => chooseArea("")}
             >
@@ -195,10 +217,9 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             </Button>
             {allSectors.map((s) => (
               <Button
-                variant="custom"
+                variant="filterChip"
                 key={s}
                 type="button"
-                className={chip}
                 aria-pressed={area === s}
                 onClick={() => chooseArea(area === s ? "" : s)}
               >
@@ -290,7 +311,6 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
                       <DirectoryJobCard
                         key={job.id}
                         job={job}
-                        sector={sector(job)}
                         list={view === "list"}
                       />
                     ))}
@@ -298,7 +318,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
                 ) : (
                   allSectors.map((s) => {
                     const group = visible.filter(
-                      (job) => sector(job).name === s,
+                      (job) => sectorName(job.title) === s,
                     );
                     return (
                       group.length > 0 && (
@@ -314,7 +334,6 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
                               <DirectoryJobCard
                                 key={job.id}
                                 job={job}
-                                sector={sector(job)}
                                 list={view === "list"}
                               />
                             ))}
