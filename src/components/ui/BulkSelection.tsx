@@ -6,7 +6,7 @@ import { BulkSelectionProvider } from "@/providers/tables/BulkSelectionProvider"
 import { createBulkSelectionStore } from "@/stores/tables/bulk-selection";
 import type { BulkCellProps, BulkSelectionProps, SelectionEntry } from "@/types/ui/bulk-selection";
 import { ActionTooltip } from "./ActionTooltip";
-import { SelectInput } from "./ApplicationInputs";
+import { SelectInput } from "./SelectInput";
 import { Button, ChoiceInput } from "./Controls";
 import { TableCell, TableHeader } from "./DataTable";
 import { Paragraph } from "./Typography";

@@ -6,8 +6,8 @@ import { getTranslations } from "next-intl/server";
 import { newsletterFrequency } from "@/schemas/subscriptions/frequency";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { db } from "@/services/database/connection";
-import { setNewsletterFrequency } from "@/services/subscriptions/subscriptions";
+import { db } from "@/database/connection";
+import { setNewsletterFrequency } from "@/services/subscriptions/schedule";
 
 export async function saveFrequency(
   _previous: ToastNotice | null,

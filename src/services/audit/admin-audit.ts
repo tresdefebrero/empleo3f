@@ -2,15 +2,9 @@ import type { Database } from "@/types/database/connection";
 import { definitions } from "@/constants/admin/audit";
 
 import { eq } from "drizzle-orm";
-import { sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { auditContext, createAuditContext } from "@/database/audit-context";
 import { createHash, randomUUID } from "node:crypto";
-import { transaction } from "@/services/database/transaction";
-
-const auditContext = sqliteTable("audit_context", {
-  group_id: text().primaryKey(),
-  actor: text(),
-  action: text(),
-});
+import { transaction } from "@/database/transaction";
 
 const registeredFunctions = new WeakSet<Database["$client"]>();
 
@@ -74,9 +68,7 @@ function activateTriggers(database: Database) {
     registeredFunctions.add(database.$client);
   }
   // Audit actors and triggers are scoped to the current SQLite connection.
-  database.$client.exec(
-    "CREATE TEMP TABLE IF NOT EXISTS audit_context(group_id TEXT PRIMARY KEY,actor TEXT,action TEXT)",
-  );
+  createAuditContext(database);
   for (const { table, kind, fields } of definitions) {
     const snapshot = (row: "OLD" | "NEW") =>
       "json_object(" +

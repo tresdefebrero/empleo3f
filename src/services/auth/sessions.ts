@@ -2,7 +2,7 @@ import type { AdminIdentity } from "@/types/auth/session";
 import { and, desc, eq, gt, isNull, lt, or } from "drizzle-orm";
 import { authSchema } from "@/services/auth/auth-tables";
 import { deviceLabel, sessionContext } from "@/lib/auth/session-context";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 
 export function touchBrowserSession(sessionId: string, now = new Date()) {
   const table = authSchema.session;

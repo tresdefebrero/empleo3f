@@ -1,6 +1,6 @@
 {
   "name": "empleo-3f",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "private": true,
   "engines": {
     "node": ">=22.16.0"

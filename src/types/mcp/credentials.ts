@@ -1,4 +1,4 @@
-import type { authUsers } from "@/services/auth/schema/user";
+import type { authUsers } from "@/database/schema/auth/user";
 import type { McpAdminIdentity, McpScope } from "@/types/mcp/contracts";
 
 export type McpCredential = {

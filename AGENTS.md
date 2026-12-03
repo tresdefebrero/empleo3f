@@ -26,14 +26,24 @@
 
 - Poné los esquemas Zod en `src/schemas/<módulo>/`, con un archivo por contrato reutilizable y un nombre que indique qué valida. Importalos directamente en rutas, acciones, servicios y clientes. Validá entradas y respuestas en los límites de ejecución e inferí los tipos de TypeScript del esquema cuando describan el mismo contrato.
 - Guardá los tipos de dominio, contratos de API, propiedades de componentes y estados en `src/types/<módulo>/`. Usá `import type` e inferí los tipos de los contratos Zod sin duplicar sus campos.
-- Agrupá por funcionalidad los módulos de `src/lib/` y la lógica de negocio e integraciones de `src/services/`. Reservá `src/utils/` para helpers pequeños y sin estado. Usá `src/lib/api/` para las funciones HTTP compartidas. Creá directorios cuando tengan módulos concretos.
-- Ubicá cada tabla o vista de Drizzle en su propio archivo bajo `src/services/<módulo>/schema/`, junto a los servicios de la entidad. Compartí la conexión y el migrador de `src/services/database/`. Generá cambios con `npm run db:generate` y guardá las migraciones y los snapshots en `drizzle/`. Aplicá el esquema con `npm run db:migrate` y cargá el catálogo con `npm run db:seed`. Mantené el acceso a datos en los servicios del módulo.
+- Reservá `src/lib/<módulo>/` para bibliotecas reutilizables con una responsabilidad clara, como HTTP, SEO o navegación. Poné en `src/utils/` los helpers pequeños y sin estado que compartan varias funcionalidades. Usá `src/services/<módulo>/` para reglas de negocio, consultas y escrituras por entidad, y adaptadores a servicios como Better Auth, Gemini, MCP y correo.
+- La infraestructura de persistencia vive en `src/database/`. Ubicá cada tabla o vista de Drizzle en su propio archivo bajo `src/database/schema/<módulo>/`. Usá la conexión y el migrador compartidos desde los servicios. Generá cambios con `npm run db:generate` y guardá las migraciones y los snapshots en `drizzle/`. Aplicá el esquema con `npm run db:migrate` y cargá el catálogo con `npm run db:seed`.
 - Conservá los permisos de acceso y las condiciones originales de las ofertas. Usá los constructores de Drizzle para la persistencia y SQL parametrizado a través de Drizzle cuando haga falta sintaxis específica de SQLite. Reservá las primitivas nativas de SQLite para abrir y configurar la conexión, registrar funciones e instalar disparadores temporales de esa conexión.
 - Verificá la sesión y el rol de Better Auth antes de acceder a datos administrativos. En MCP exigí una credencial de Administración vigente y comprobá el rol de su titular para las herramientas privadas. Conservá el permiso de Lectura de las credenciales anteriores. Organizá las plantillas de correo en `src/services/mail/templates/` y resolvé sus mensajes con next-intl.
 
 <!-- BEGIN:nextjs-agent-rules -->
-Ante una duda concreta de Next.js, consultá sólo la guía correspondiente a la versión instalada.
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 <!-- BEGIN:nextjs-agent-upgrade -->
-Las sugerencias de actualización de Next.js requieren un pedido de actualización del usuario.
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
 <!-- END:nextjs-agent-upgrade -->

@@ -1,6 +1,6 @@
 import type { Job } from "@/types/offers/offer";
-import { jobs } from "@/services/offers/schema/offer";
-import { officialUrl } from "@/lib/offers/job-model";
+import { jobs } from "@/database/schema/offers/offer";
+import { webUrl } from "@/utils/url/web-url";
 
 export function jobFromRow(row: typeof jobs.$inferSelect): Job {
   return {
@@ -8,7 +8,7 @@ export function jobFromRow(row: typeof jobs.$inferSelect): Job {
     title: row.title,
     description: row.description,
     location: row.location,
-    source: officialUrl(row.source) ? "Oficina de Empleo" : row.source,
+    source: webUrl(row.source) ? "Oficina de Empleo" : row.source,
     status: row.status,
     fields: JSON.parse(row.fields),
   };

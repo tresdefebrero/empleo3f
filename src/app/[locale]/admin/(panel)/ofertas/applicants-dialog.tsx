@@ -12,8 +12,10 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { useApplicantsDialog, useCloseApplicantsDialog } from "@/hooks/applications/useApplicantsDialog";
+import { useModalDialog } from "@/hooks/dialog/useModalDialog";
 import { useApplicantPage } from "@/hooks/applications/useApplicantPage";
 import { ApplicantsStoreProvider } from "@/providers/applications/ApplicantsStoreProvider";
 import type {
@@ -24,6 +26,7 @@ import type {
 import { Download, UsersRound } from "@/assets/icons";
 import { ApplicantRow } from "./applicant-row";
 import {
+  TableBody,
   DataTable,
   TableHeader,
   TableHead,
@@ -33,19 +36,14 @@ import {
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
 export function ApplicantCount({ job, count }: OpenApplicantsButtonProps) {
+  const t = useTranslations("adminApplications");
   const open = useApplicantsDialog((state) => state.open);
   return (
     <Button
       variant="compact"
       type="button"
       aria-haspopup="dialog"
-      aria-label={
-        count +
-        " " +
-        (count === 1 ? "postulación" : "postulaciones") +
-        " para " +
-        job.title
-      }
+      aria-label={t("countForOffer", { count, offer: job.title })}
       onClick={() => open(job)}
     >
       <UsersRound size={16} aria-hidden />
@@ -54,8 +52,9 @@ export function ApplicantCount({ job, count }: OpenApplicantsButtonProps) {
   );
 }
 export function ApplicantsProvider({ initial, children }: ApplicantsProviderProps) {
+  const key = initial ? JSON.stringify([initial.job.id, initial.applicationId]) : "closed";
   return (
-    <ApplicantsStoreProvider initial={initial}>
+    <ApplicantsStoreProvider key={key} initial={initial}>
       {children}
       <CurrentApplicantsDialog />
     </ApplicantsStoreProvider>
@@ -66,22 +65,20 @@ function CurrentApplicantsDialog() {
   const target = useApplicantsDialog((state) => state.target);
   const close = useCloseApplicantsDialog();
   return target && (
-    <ApplicantsDialog key={target.job.id} target={target} onClose={close} />
+    <ApplicantsDialog key={JSON.stringify([target.job.id, target.applicationId])} target={target} onClose={close} />
   );
 }
 
 function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
+  const t = useTranslations("adminApplications");
+  const titleId = useId();
   const { job } = target;
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useModalDialog();
   const selected = useRef<HTMLTableRowElement>(null);
   const {
     endpoint, data, error, sort, focusedApplication, changeSort, move,
     retry, updateReviewedAt, refresh,
   } = useApplicantPage(target);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el?.open) el?.showModal();
-  }, []);
   useEffect(() => {
     if (data && focusedApplication)
       selected.current?.scrollIntoView({ block: "nearest" });
@@ -91,7 +88,7 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
     <Dialog
       variant="table"
       ref={ref}
-      aria-labelledby="applicants-title"
+      aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -109,15 +106,15 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
     >
       <DialogHeader className="gap-2!">
         <div className="min-w-0">
-          <Heading as="h2" id="applicants-title" variant="card">
-            Postulaciones
+          <Heading as="h2" id={titleId} variant="card">
+            {t("title")}
           </Heading>
           <Paragraph className="mt-1 text-sm [overflow-wrap:anywhere]">
             {job.title}
           </Paragraph>
         </div>
         <DialogClose
-          label="Cerrar postulaciones"
+          label={t("offer.close")}
           className="hover:bg-white"
           onClick={() => ref.current?.close()}
         />
@@ -132,20 +129,19 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
               className="mt-3"
               onClick={retry}
             >
-              {focusedApplication ? "Ver postulaciones de esta oferta" : "Reintentar"}
+              {t(focusedApplication ? "offer.showAll" : "offer.retry")}
             </Button>
           </div>
         ) : !data ? (
-          <Paragraph role="status">Cargando postulaciones…</Paragraph>
+          <Paragraph role="status">{t("offer.loading")}</Paragraph>
         ) : (
           <>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <Paragraph role="status" variant="emphasis">
-                {data.total}{" "}
-                {data.total === 1 ? "postulación" : "postulaciones"}
+                {t("count", { count: data.total })}
               </Paragraph>
               {data.total > 0 && (
-                <ActionTooltip label="Descargar todas en PDF">
+                <ActionTooltip label={t("offer.downloadAll")}>
                   <Link
                     navigation="native"
                     href={
@@ -163,17 +159,17 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
             </div>
             {data.items.length === 0 ? (
               <Paragraph className="py-5 text-sm">
-                Esta oferta todavía no recibió postulaciones.
+                {t("offer.empty")}
               </Paragraph>
             ) : (
-              <DataTable label="Postulaciones de la oferta">
+              <DataTable label={t("offer.table")}>
                 <TableHead>
                   <TableRow>
                     {[
-                      ["postulante", "Postulante"],
-                      ["contacto", "Contacto"],
-                      ["fecha", "Fecha"],
-                      ["estado", "Estado"],
+                      ["postulante", t("columns.applicant")],
+                      ["contacto", t("columns.contact")],
+                      ["fecha", t("columns.date")],
+                      ["estado", t("columns.status")],
                     ].map(([column, label]) => (
                       <SortableTableHeader
                         key={column}
@@ -183,10 +179,10 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
                         onSort={changeSort}
                       />
                     ))}
-                    <TableHeader scope="col">Acciones</TableHeader>
+                    <TableHeader scope="col">{t("columns.actions")}</TableHeader>
                   </TableRow>
                 </TableHead>
-                <tbody>
+                <TableBody>
                   {data.items.map((application) => (
                     <ApplicantRow
                       key={application.id}
@@ -207,7 +203,7 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
                       onChanged={refresh}
                     />
                   ))}
-                </tbody>
+                </TableBody>
               </DataTable>
             )}
           </>
@@ -217,7 +213,7 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
         <TablePagination
           page={data.page}
           pages={data.pages}
-          label="Páginas de postulantes de la oferta"
+          label={t("offer.pages")}
           onPageChange={move}
           className="shrink-0 justify-between gap-1! border-t border-line bg-paper p-3 text-sm"
         />

@@ -2,8 +2,6 @@ import type { Chunk, OfferPart, OfferParts } from "@/types/offers/details";
 import type { Job } from "@/types/offers/offer";
 import { offerHeadings, headingKinds, otherLocality, offerLocations } from "@/constants/offers";
 
-export { offerHeadings, otherLocality, offerLocations, inclusionStatements } from "@/constants/offers";
-
 const keys = Object.keys(offerHeadings) as OfferPart[];
 const empty = (): OfferParts => ({
   overview: "",

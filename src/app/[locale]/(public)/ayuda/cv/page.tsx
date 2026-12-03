@@ -3,7 +3,8 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { ArrowDown, ArrowLeft } from "@/assets/icons";
-import { PageSchema, PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
+import { PublicBreadcrumbs } from "@/components/site/PublicBreadcrumbs";
+import { PageSchema } from "@/components/seo/StructuredData";
 
 import { PageContainer } from "@/components/ui/PageContainer";
 

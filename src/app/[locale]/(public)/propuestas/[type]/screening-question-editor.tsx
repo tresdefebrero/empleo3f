@@ -1,4 +1,5 @@
-import { Label } from "@/components/ui/Label";
+import { Fieldset } from "@/components/ui/FormLayout";
+import { Label, Legend } from "@/components/ui/Label";
 import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
@@ -33,13 +34,13 @@ export function ScreeningQuestionEditor() {
     setQuestions((previous) => previous.filter((value) => value !== id));
   }
   return (
-    <fieldset
+    <Fieldset
       data-help="screeningQuestions"
       className="rounded-lg border border-line p-4"
     >
-      <legend className="px-1 text-sm font-semibold text-navy">
+      <Legend className="px-1 text-sm font-semibold text-navy">
         {t("legend")} <span className="font-normal">{t("optional")}</span>
-      </legend>
+      </Legend>
       <Paragraph variant="muted">
         {t("hint", { max: maxScreeningQuestions })}
       </Paragraph>
@@ -90,6 +91,6 @@ export function ScreeningQuestionEditor() {
         <Plus size={16} aria-hidden />
         {t("add")}
       </Button>
-    </fieldset>
+    </Fieldset>
   );
 }

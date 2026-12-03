@@ -1,6 +1,7 @@
+import type { ApplicationAnswer } from "@/types/applications/contracts";
 import type { AdminIdentity } from "@/types/auth/session";
 
-export type InspectionAnswer = { label: string; answer: string | string[] };
+export type InspectionAnswer = ApplicationAnswer;
 
 export type ReviewAccess =
   | AdminIdentity

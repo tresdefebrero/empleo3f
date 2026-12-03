@@ -5,7 +5,7 @@ import {
   compareTableValues,
   tableSort,
   tableUrl,
-} from "../src/lib/admin/admin-sort";
+} from "../src/utils/tables/sort";
 
 test("ordena recuentos numéricamente y conserva los filtros al ordenar o paginar", () => {
   const counts = [12, 2, 10, 0];

@@ -3,7 +3,7 @@ import { auditMutation } from "@/services/audit/admin-audit";
 import { authorizeAdmin } from "@/lib/api/admin";
 import { readJson } from "@/lib/api/request";
 import { apiData, apiError } from "@/lib/api/response";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { listJobApplications } from "@/services/applications/queries";
 import { setApplicationDismissed } from "@/services/applications/writes";
 import { apiTranslator } from "@/i18n/messages";

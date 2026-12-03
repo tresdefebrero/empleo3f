@@ -7,8 +7,7 @@ export type PaginationProps = {
 } & (
   | {
       href: (page: number) => string;
-      navigation?: "next" | "localized";
       onPageChange?: never;
     }
-  | { onPageChange: (page: number) => void; href?: never; navigation?: never }
+  | { onPageChange: (page: number) => void; href?: never }
 );

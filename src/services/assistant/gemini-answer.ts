@@ -6,7 +6,7 @@ import { instruction, schema } from "@/constants/assistant/gemini";
 import { suggestions } from "@/constants/assistant/questions";
 import { whatsapp } from "@/constants/office";
 
-import { priorFromChat } from "@/lib/assistant/assistant-context";
+import { priorFromChat } from "@/services/assistant/context";
 import { catalogIntent, fold } from "./catalog-intent";
 import { officeAnswer } from "./office-answers";
 

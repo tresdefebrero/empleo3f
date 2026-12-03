@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { faqGuideSlugs } from "@/constants/admin/knowledge";
+import { adminGuides } from "../src/lib/admin/admin-guides";
 import {
-  adminGuides,
-  adminFaq,
-  searchAdminGuides,
   matchesGuideText,
-} from "../src/lib/admin/admin-guides";
+  searchAdminGuides,
+} from "../src/lib/admin/admin-guide-search";
 
 test("las guías privadas cubren todo el panel y las FAQ enlazan a pasos reales", () => {
   assert.equal(
@@ -24,8 +24,8 @@ test("las guías privadas cubren todo el panel y las FAQ enlazan a pasos reales"
     "/admin/perfil",
   ])
     assert(adminGuides.some((g) => g.href === path));
-  for (const faq of adminFaq)
-    assert(adminGuides.some((g) => g.slug === faq.slug && g.steps.length));
+  for (const slug of faqGuideSlugs)
+    assert(adminGuides.some((g) => g.slug === slug && g.steps.length));
 });
 test("el buscador local encuentra sesiones, MCP y CV y no inventa instrucciones", () => {
   for (const [q, slug] of [
@@ -34,7 +34,7 @@ test("el buscador local encuentra sesiones, MCP y CV y no inventa instrucciones"
     ["¿Cómo cierro mi sesión?", "sesiones"],
     ["descargar CV", "revisar-postulacion"],
   ])
-    assert.equal(searchAdminGuides(q)[0]?.slug, slug, q);
-  assert.equal(searchAdminGuides("el pronóstico del tiempo").length, 0);
+    assert.equal(searchAdminGuides(q, adminGuides)[0]?.slug, slug, q);
+  assert.equal(searchAdminGuides("el pronóstico del tiempo", adminGuides).length, 0);
   assert(matchesGuideText("revision", "Revisión de una propuesta"));
 });

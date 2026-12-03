@@ -1,4 +1,4 @@
-import { Form } from "@/components/ui/FormLayout";
+import { HiddenInput, Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
@@ -7,7 +7,7 @@ import { Button, Textarea } from "@/components/ui/Controls";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { statusLabels, typeLabels } from "@/constants/proposals";
-import { getProposal } from "@/services/proposals/proposals";
+import { getProposal } from "@/services/proposals/review";
 
 import { decide } from "../actions";
 
@@ -84,7 +84,7 @@ export default async function ProposalDetail({
           <Heading as="h2" variant="dialog">
             Revisar propuesta
           </Heading>
-          <input type="hidden" name="id" value={p.requestId} />
+          <HiddenInput name="id" value={p.requestId} />
           <Label variant="uppercase">
             Nota interna (opcional)
             <Textarea rows={3} name="note" maxLength={2000} />

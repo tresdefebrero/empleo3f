@@ -1,3 +1,4 @@
+import { foldText } from "@/utils/text/fold";
 import type { AssistantAnswer as Answer } from "@/types/assistant/contracts";
 import type { Job } from "@/types/offers/offer";
 import {
@@ -12,10 +13,7 @@ import {
 import { sectorName } from "@/lib/offers/job-sectors";
 
 export const fold = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
+  foldText(text)
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 

@@ -2,7 +2,7 @@
 
 import { applicantSortColumns } from "@/constants/admin/sort";
 import { apiMessage, decodeJson } from "@/lib/api/client";
-import { tableSort } from "@/lib/admin/admin-sort";
+import { tableSort } from "@/utils/tables/sort";
 import type { TableSort } from "@/types/tables/sort";
 import { applicantsResponse } from "@/schemas/applications/list-response";
 import type { ApplicantPage } from "@/types/applications/contracts";

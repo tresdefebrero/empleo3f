@@ -2,12 +2,12 @@ import type { InspectionAnswer as Answer, ReviewAccess } from "@/types/applicati
 import type { AdminIdentity } from "@/types/auth/session";
 import type { Database } from "@/types/database/connection";
 import { and, eq, exists, sql } from "drizzle-orm";
-import { authCvReceipts } from "@/services/applications/schema/auth-cv-receipt";
-import { authSessions } from "@/services/auth/schema/session";
-import { db } from "@/services/database/connection";
-import { applications } from "@/services/applications/schema/application";
-import { transaction } from "@/services/database/transaction";
-import { mcpCvReceipts } from "@/services/mcp/schema/cv-receipt";
+import { authCvReceipts } from "@/database/schema/applications/auth-cv-receipt";
+import { authSessions } from "@/database/schema/auth/session";
+import { db } from "@/database/connection";
+import { applications } from "@/database/schema/applications/application";
+import { transaction } from "@/database/transaction";
+import { mcpCvReceipts } from "@/database/schema/mcp/cv-receipt";
 import { auditMutation } from "@/services/audit/admin-audit";
 
 function summary(answers: Answer[]) {

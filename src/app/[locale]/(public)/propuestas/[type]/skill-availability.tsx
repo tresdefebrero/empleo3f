@@ -1,4 +1,5 @@
-import { Label } from "@/components/ui/Label";
+import { Fieldset } from "@/components/ui/FormLayout";
+import { Label, Legend } from "@/components/ui/Label";
 import { timeSlots, workSchedules } from "@/constants/proposals";
 
 import { Paragraph } from "@/components/ui/Typography";
@@ -10,7 +11,7 @@ export function SkillAvailability() {
   const t = useTranslations("availability");
   const [hasChoice, setHasChoice] = useState(false);
   return (
-    <fieldset
+    <Fieldset
       className="space-y-4"
       onChange={(event) => {
         setHasChoice(
@@ -20,14 +21,14 @@ export function SkillAvailability() {
         );
       }}
     >
-      <legend className="text-sm font-semibold text-navy">
+      <Legend className="text-sm font-semibold text-navy">
         {t("heading")}
-      </legend>
+      </Legend>
       <Paragraph variant="muted">{t("hint")}</Paragraph>
-      <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-navy">
+      <Fieldset>
+        <Legend className="mb-2 text-sm font-semibold text-navy">
           {t("schedule")}
-        </legend>
+        </Legend>
         <div className="flex flex-wrap gap-2">
           {[
             ...workSchedules.map((value) => ({ value, label: value })),
@@ -39,11 +40,11 @@ export function SkillAvailability() {
             </Label>
           ))}
         </div>
-      </fieldset>
-      <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-navy">
+      </Fieldset>
+      <Fieldset>
+        <Legend className="mb-2 text-sm font-semibold text-navy">
           {t("timeSlots")}
-        </legend>
+        </Legend>
         <div className="flex flex-wrap gap-2">
           {timeSlots.map((slot) => (
             <Label variant="option" key={slot}>
@@ -52,7 +53,7 @@ export function SkillAvailability() {
             </Label>
           ))}
         </div>
-      </fieldset>
+      </Fieldset>
       <Label variant="field">
         {t("frequency")}
         <Input
@@ -64,6 +65,6 @@ export function SkillAvailability() {
           className="mt-1.5"
         />
       </Label>
-    </fieldset>
+    </Fieldset>
   );
 }

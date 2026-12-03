@@ -1,4 +1,5 @@
-import { emailAddress } from "@/schemas/shared/email-address";
+import { emailAddress, trimmedEmailAddress } from "@/schemas/shared/email-address";
 
-export const mailboxPattern = /^[^-\s][^\r\n]*$/;
+const mailboxPattern = /^[^-\s][^\r\n]*$/;
 export const mailbox = emailAddress.regex(mailboxPattern);
+export const trimmedMailbox = trimmedEmailAddress.regex(mailboxPattern);

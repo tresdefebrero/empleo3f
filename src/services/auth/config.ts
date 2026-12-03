@@ -3,7 +3,7 @@ import { betterAuth } from "better-auth/minimal";
 import { admin, username } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { sessionSeconds } from "@/constants/admin/session";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { usernameSchema } from "@/schemas/auth/username";
 import { authSchema } from "./auth-tables";
 

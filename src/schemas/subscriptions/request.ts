@@ -1,14 +1,10 @@
 import { z } from "zod";
+import { normalizedEmailAddress } from "@/schemas/shared/email-address";
 import { sectorNames } from "@/constants/job-sectors";
 
 export const subscriptionRequest = z
   .object({
-    email: z
-      .string()
-      .trim()
-      .email()
-      .max(254)
-      .transform((value) => value.toLowerCase()),
+    email: normalizedEmailAddress,
     categories: z
       .array(
         z

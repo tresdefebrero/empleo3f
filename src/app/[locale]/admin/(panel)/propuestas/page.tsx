@@ -7,10 +7,11 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
 import { proposalSortColumns } from "@/constants/admin/sort";
 import { statusLabels, typeLabels } from "@/constants/proposals";
-import { tableSort, tableUrl } from "@/lib/admin/admin-sort";
+import { tableSort, tableUrl } from "@/utils/tables/sort";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
 import { AdminBulkSelection } from "../AdminBulkSelection";
 import {
+  TableBody,
   DataTable,
   TableCell,
   TableHeader,
@@ -20,7 +21,7 @@ import {
 } from "@/components/ui/DataTable";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { listProposals, proposalSelection } from "@/services/proposals/proposals";
+import { listProposals, proposalSelection } from "@/services/proposals/review";
 
 export default async function ProposalList({
   searchParams,
@@ -85,7 +86,7 @@ export default async function ProposalList({
                 ))}
               </TableRow>
             </TableHead>
-            <tbody>
+            <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   <BulkCell id={row.id} label={row.title} />
@@ -98,7 +99,7 @@ export default async function ProposalList({
                   <TableCell>{row.created}</TableCell>
                 </TableRow>
               ))}
-            </tbody>
+            </TableBody>
           </DataTable>
         ) : (
           <Paragraph>Todavía no hay propuestas en este estado.</Paragraph>

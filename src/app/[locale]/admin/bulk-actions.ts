@@ -7,8 +7,8 @@ import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
 import { getTranslations } from "next-intl/server";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { applyAdminBatch } from "@/lib/admin/admin-bulk";
-import { db } from "@/services/database/connection";
+import { applyAdminBatch } from "@/services/admin/bulk";
+import { db } from "@/database/connection";
 
 export async function bulkAdminAction(
   kind: "offers" | "proposals",

@@ -2,7 +2,7 @@ import type { Job } from "@/types/offers/offer";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { migrateDatabase } from "@/services/database/migrate";
+import { migrateDatabase } from "@/database/migrate";
 import { ask } from "../src/services/assistant/assistant";
 import { suggestions } from "@/constants/assistant/questions";
 import { visitor } from "../src/services/assistant/identity";

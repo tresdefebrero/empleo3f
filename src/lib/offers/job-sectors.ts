@@ -1,8 +1,6 @@
 import type { JobSector } from "@/types/offers/sector";
 import { patterns } from "@/constants/job-sectors";
 
-export { sectorNames } from "@/constants/job-sectors";
-
 export function sectorName(title: string): JobSector {
   const normalized = title
     .normalize("NFD")

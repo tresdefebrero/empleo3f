@@ -4,12 +4,12 @@ import type { Job, JobStateChange } from "@/types/offers/offer";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { and, eq, sql } from "drizzle-orm";
-import { db } from "@/services/database/connection";
-import { jobPublications } from "@/services/offers/schema/publication";
-import { jobs } from "@/services/offers/schema/offer";
-import { transaction } from "@/services/database/transaction";
-import { officialUrl } from "@/lib/offers/job-model";
-import { OfferMutationError } from "@/lib/offers/offer-mutation-error";
+import { db } from "@/database/connection";
+import { jobPublications } from "@/database/schema/offers/publication";
+import { jobs } from "@/database/schema/offers/offer";
+import { transaction } from "@/database/transaction";
+import { webUrl } from "@/utils/url/web-url";
+import { OfferMutationError } from "@/services/offers/mutation-error";
 import { jobSchema } from "@/schemas/offers/input";
 import { jobFromRow } from "./record";
 
@@ -24,7 +24,7 @@ export function insertJob(database: Database, id: string, data: JobInput) {
       source: data.source,
       status: data.status,
       fields: JSON.stringify(data.fields),
-      source_url: data.sourceUrl || officialUrl(data.source),
+      source_url: data.sourceUrl || webUrl(data.source),
       publication: data.publication ?? "published",
     })
     .run();
@@ -65,7 +65,7 @@ export function saveJobWithResult(
       publication = data.publication ?? (prior.publication as Publication);
       previousPublication = prior.publication as Publication;
       const previous = jobFromRow(prior);
-      const sourceUrl = data.sourceUrl || officialUrl(data.source);
+      const sourceUrl = data.sourceUrl || webUrl(data.source);
       if (
         prior.title === data.title &&
         prior.description === data.description &&

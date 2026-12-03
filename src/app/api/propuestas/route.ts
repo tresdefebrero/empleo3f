@@ -3,7 +3,7 @@ import { apiTranslator } from "@/i18n/messages";
 import { crossSite, readJson } from "@/lib/api/request";
 import { retryAfter } from "@/services/rate-limits/requests";
 import { apiData, apiError } from "@/lib/api/response";
-import { saveProposal } from "@/services/proposals/proposals";
+import { saveProposal } from "@/services/proposals/submission";
 import { proposalSchema } from "@/schemas/proposals/submission";
 import { proposalReceipt } from "@/schemas/proposals/receipt";
 

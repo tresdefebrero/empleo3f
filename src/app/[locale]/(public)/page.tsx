@@ -2,14 +2,18 @@ import { alertsHref } from "@/constants/home-sections";
 import { directorySearchSchema } from "@/schemas/offers/directory-search";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
+import { PublicBreadcrumbs } from "@/components/site/PublicBreadcrumbs";
+import { PageSchema } from "@/components/seo/StructuredData";
 import { sectionMetadata } from "@/lib/seo/localized-metadata";
 import Image from "next/image";
 import { MapPin, Bell, ArrowUpRight } from "@/assets/icons";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/ui/PageContainer";
-import { JobDirectory } from "@/components/JobDirectory";
+import { JobDirectory } from "@/components/offers/JobDirectory";
+import { CommunityOpportunities } from "./_components/CommunityOpportunities";
+import Subscribe from "./_components/Subscribe";
+
 export async function generateMetadata({
   params,
 }: {
@@ -65,6 +69,8 @@ export default async function Home({
         </PageContainer>
       </div>
       <JobDirectory filters={filters} />
+      <Subscribe />
+      <CommunityOpportunities />
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import type { FormFieldProps, FormProps, FormVariant } from "@/types/ui/form-layout";
+import type { FormFieldProps, FormProps, FormVariant, HiddenInputProps } from "@/types/ui/form-layout";
 import type { ComponentProps } from "react";
 
 import { cardVariants } from "./Card";
@@ -39,4 +39,12 @@ export function FormField({
     .filter(Boolean)
     .join(" ");
   return <div {...props} className={classes || undefined} />;
+}
+
+export function Fieldset(props: ComponentProps<"fieldset">) {
+  return <fieldset {...props} />;
+}
+
+export function HiddenInput(props: HiddenInputProps) {
+  return <input {...props} type="hidden" />;
 }

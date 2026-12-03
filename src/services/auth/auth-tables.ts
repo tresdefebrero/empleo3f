@@ -1,7 +1,7 @@
-import { authUsers } from "./schema/user";
-import { authSessions } from "./schema/session";
-import { authAccounts } from "./schema/account";
-import { authVerifications } from "./schema/verification";
+import { authUsers } from "@/database/schema/auth/user";
+import { authSessions } from "@/database/schema/auth/session";
+import { authAccounts } from "@/database/schema/auth/account";
+import { authVerifications } from "@/database/schema/auth/verification";
 
 export const authSchema = {
   user: authUsers,

@@ -4,9 +4,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { count, eq, isNull } from "drizzle-orm";
-import { adminAccess } from "../src/lib/auth/session";
-import { applications } from "@/services/applications/schema/application";
-import { jobs } from "@/services/offers/schema/offer";
+import { adminAccess } from "../src/services/auth/admin-access";
+import { applications } from "@/database/schema/applications/application";
+import { jobs } from "@/database/schema/offers/offer";
 import {
   readApplicationCv,
   setApplicationReview,

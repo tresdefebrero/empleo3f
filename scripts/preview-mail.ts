@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
-import { localMail } from "@/services/mail/schema/local-message";
-import { db } from "@/services/database/connection";
+import { localMail } from "@/database/schema/mail/local-message";
+import { db } from "@/database/connection";
 import { deliverQueuedMail } from "../src/services/mail/mail-worker";
 
 async function showMailbox() {

@@ -1,3 +1,4 @@
+import { foldText } from "@/utils/text/fold";
 import type { Candidate } from "@/types/offers/directory";
 import type { Job } from "@/types/offers/offer";
 import { directoryFacts } from "./directory-facts";
@@ -12,10 +13,7 @@ function location(job: Candidate) {
           location: job.location,
           description: job.description,
         }).location;
-  return place
-    .normalize("NFD")
-    .replace(/\p{M}+/gu, "")
-    .toLocaleLowerCase("es")
+  return foldText(place, "es")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }

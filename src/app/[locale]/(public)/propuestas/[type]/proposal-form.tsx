@@ -4,8 +4,8 @@ import { apiMessage, fetchJson, jsonBody } from "@/lib/api/client";
 import { proposalSchema } from "@/schemas/proposals/submission";
 import { proposalReceipt } from "@/schemas/proposals/receipt";
 import { Card } from "@/components/ui/Card";
-import { Label } from "@/components/ui/Label";
-import { Form } from "@/components/ui/FormLayout";
+import { Label, Legend } from "@/components/ui/Label";
+import { Fieldset, Form } from "@/components/ui/FormLayout";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -28,9 +28,9 @@ import { CheckCircle2 } from "@/assets/icons";
 import { SkillAvailability } from "./skill-availability";
 import { ScreeningQuestionEditor } from "./screening-question-editor";
 import { JobProposalHelp, topicFromTarget } from "./job-proposal-help";
-import { applicationFieldError } from "@/lib/applications/application-validation";
+import { applicationFieldError } from "@/lib/forms/field-validation";
 
-import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { SelectInput } from "@/components/ui/SelectInput";
 
 function JobLocationFields() {
   const t = useTranslations("proposalForm");
@@ -132,10 +132,10 @@ function ChoiceGroup({
 }) {
   const t = useTranslations("proposalForm");
   return (
-    <fieldset data-help={name}>
-      <legend className="mb-2 text-sm font-semibold text-navy">
+    <Fieldset data-help={name}>
+      <Legend className="mb-2 text-sm font-semibold text-navy">
         {legend} <span className="font-normal">{t("optional")}</span>
-      </legend>
+      </Legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
           <Label
@@ -147,7 +147,7 @@ function ChoiceGroup({
           </Label>
         ))}
       </div>
-    </fieldset>
+    </Fieldset>
   );
 }
 function Toggle({ name, label }: { name: string; label: string }) {
@@ -313,10 +313,10 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         <Paragraph variant="detail" className="mb-4">
           {t("privacy")}
         </Paragraph>
-        <fieldset disabled={sending} className="space-y-4">
-          <legend className="text-xl font-semibold text-navy">
+        <Fieldset disabled={sending} className="space-y-4">
+          <Legend className="text-xl font-semibold text-navy">
             {isJob ? t("jobDetails") : t("proposalDetails")}
-          </legend>
+          </Legend>
           <TextField
             name="title"
             label={isJob ? t("jobTitle") : t("skillTitle")}
@@ -368,31 +368,31 @@ export function ProposalForm({ type }: { type: ProposalType }) {
                 maxLength={5000}
               />
               <ScreeningQuestionEditor />
-              <fieldset
+              <Fieldset
                 data-help="inclusion"
                 className="grid gap-2 rounded-lg bg-mint px-4 pb-4"
               >
-                <legend className="px-1 text-sm font-semibold text-navy">
+                <Legend className="px-1 text-sm font-semibold text-navy">
                   {t("inclusion")}
-                </legend>
+                </Legend>
                 <Toggle name="cudOutreach" label={t("cudOutreach")} />
                 <Toggle
                   name="offersAdjustments"
                   label={t("offersAdjustments")}
                 />
-              </fieldset>
+              </Fieldset>
             </>
           ) : (
             <SkillAvailability />
           )}
-        </fieldset>
-        <fieldset
+        </Fieldset>
+        <Fieldset
           disabled={sending}
           className="mt-7 space-y-4 border-t border-line pt-3"
         >
-          <legend className="pr-3 text-xl font-semibold text-navy">
+          <Legend className="pr-3 text-xl font-semibold text-navy">
             {t("contact")}
-          </legend>
+          </Legend>
           <TextField
             name="contactName"
             label={t("contactName")}
@@ -413,7 +413,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
             hint={t("contactPhoneHint")}
             maxLength={80}
           />
-        </fieldset>
+        </Fieldset>
 
         <Paragraph
           variant="supporting"

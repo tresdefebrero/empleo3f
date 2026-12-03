@@ -1,6 +1,6 @@
 import { base } from "@/constants/mcp";
 import { apiTranslator } from "@/i18n/messages";
-import { OfferMutationError } from "@/lib/offers/offer-mutation-error";
+import { OfferMutationError } from "@/services/offers/mutation-error";
 
 export class McpOperationError extends Error {}
 

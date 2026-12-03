@@ -2,7 +2,7 @@ import { idParams } from "@/schemas/shared/record-params";
 
 import { readApplicationCv } from "@/services/applications/inspection";
 import type { NextRequest } from "next/server";
-import { downloadAccess } from "@/lib/admin/admin-download";
+import { downloadAccess } from "@/lib/api/admin-download";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(

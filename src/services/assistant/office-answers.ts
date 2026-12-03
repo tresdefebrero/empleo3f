@@ -1,3 +1,4 @@
+import { foldText } from "@/utils/text/fold";
 import type { AssistantAnswer as Answer } from "@/types/assistant/contracts";
 import { offersHref } from "@/constants/home-sections";
 import {
@@ -47,10 +48,7 @@ function wording(english: boolean) {
 
 // Office guidance is distinct from the location, shifts or hiring requirements of a specific vacancy.
 export function officeAnswer(question: string): Answer | undefined {
-  const q = question
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
+  const q = foldText(question)
     .replace(/[^\p{L}\p{N}@]+/gu, " ")
     .trim();
   const english =

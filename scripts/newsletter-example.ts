@@ -1,13 +1,10 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import { jobs as jobsTable } from "@/services/offers/schema/offer";
+import { jobs as jobsTable } from "@/database/schema/offers/offer";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { db } from "@/services/database/connection";
-import {
-  appBase,
-  mailDelivery,
-  readNewsletterFrequency,
-} from "../src/services/subscriptions/subscriptions";
+import { db } from "@/database/connection";
+import { mailBaseUrl, mailDelivery } from "@/services/mail/delivery";
+import { readNewsletterFrequency } from "@/services/subscriptions/schedule";
 import { newsletterMessage } from "../src/services/mail/templates/newsletter-message";
 
 async function main() {
@@ -36,7 +33,7 @@ async function main() {
   const message = newsletterMessage({
     to,
     frequency: readNewsletterFrequency(database),
-    base: appBase(),
+    base: mailBaseUrl(),
     jobs,
     example: true,
   });

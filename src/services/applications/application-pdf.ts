@@ -3,8 +3,8 @@ import type { Database } from "@/types/database/connection";
 import { navy, teal, ink, muted, margin } from "@/constants/pdf";
 
 import { desc, eq, sql } from "drizzle-orm";
-import { applications } from "@/services/applications/schema/application";
-import { jobs } from "@/services/offers/schema/offer";
+import { applications } from "@/database/schema/applications/application";
+import { jobs } from "@/database/schema/offers/offer";
 import { join } from "node:path";
 import PDFKit from "pdfkit";
 import { PDFDocument, PDFName } from "pdf-lib";

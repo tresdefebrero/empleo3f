@@ -4,18 +4,12 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { prepareTestDatabase } from "./fixtures/database";
 import { listJobs } from "../src/services/offers/queries";
-import {
-  getProposal,
-  confirmProposal,
-  inspectProposal,
-  drainProposalMail,
-  saveProposal,
-  listProposals,
-  reviewProposal,
-} from "../src/services/proposals/proposals";
+import { getProposal, listProposals, reviewProposal } from "@/services/proposals/review";
+import { confirmProposal, inspectProposal, saveProposal } from "@/services/proposals/submission";
+import { drainProposalMail } from "@/services/proposals/confirmation-outbox";
 import { proposalSchema } from "../src/schemas/proposals/submission";
 import { POST } from "../src/app/api/propuestas/route";
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { officialUrl } from "@/lib/offers/job-model";
+import { webUrl } from "@/utils/url/web-url";
 import { fieldSchema } from "./application-field";
 import { offerPublication } from "./publication";
 import { offerStatus } from "./status";
@@ -14,7 +14,7 @@ export const jobSchema = z.object({
     .string()
     .trim()
     .max(1500)
-    .refine((v) => !v || !!officialUrl(v), {
+    .refine((v) => !v || !!webUrl(v), {
       params: { translationKey: "invalidSourceUrl" },
     })
     .optional(),

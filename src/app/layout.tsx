@@ -2,7 +2,7 @@ import { Link } from "@/components/ui/Link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { AlternateHostNotice } from "@/components/AlternateHostNotice";
+import { AlternateHostNotice } from "@/components/site/AlternateHostNotice";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { allowsIndexing, publicOrigin } from "@/lib/seo/seo";
 import localFont from "next/font/local";

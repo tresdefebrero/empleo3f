@@ -1,10 +1,10 @@
 import type { Database } from "@/types/database/connection";
 import { eq } from "drizzle-orm";
 import catalog from "@/content/jobs.json";
-import { appMeta } from "@/services/database/schema/metadata";
-import { jobs } from "./schema/offer";
-import { jobPublications } from "./schema/publication";
-import { transaction } from "@/services/database/transaction";
+import { appMeta } from "@/database/schema/metadata/metadata";
+import { jobs } from "@/database/schema/offers/offer";
+import { jobPublications } from "@/database/schema/offers/publication";
+import { transaction } from "@/database/transaction";
 import { seedCatalogSchema } from "@/schemas/offers/seed-catalog";
 import { insertJob } from "./writes";
 

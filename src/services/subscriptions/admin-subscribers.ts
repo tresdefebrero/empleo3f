@@ -5,9 +5,11 @@ import { subscriberSortColumns } from "@/constants/admin/sort";
 
 import { and, count, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import { subscriberPreferences } from "@/services/subscriptions/schema/preferences";
-import { subscribers } from "@/services/subscriptions/schema/subscriber";
-import { sqlOrder, tableSort } from "@/lib/admin/admin-sort";
+import { subscriberPreferences } from "@/database/schema/subscriptions/preferences";
+import { subscribers } from "@/database/schema/subscriptions/subscriber";
+import { sqlOrder } from "@/lib/tables/sql-order";
+import { tableSort } from "@/utils/tables/sort";
+import { pageBounds } from "@/utils/tables/pagination";
 
 function sectors(value: unknown): string[] {
   const result: unknown = JSON.parse(String(value ?? "[]"));
@@ -40,10 +42,10 @@ export function listAdminSubscribers(
     .from(subscriber)
     .where(where)
     .get()!;
-  const pages = Math.max(1, Math.ceil(total / subscriberPageSize));
-  const page = Math.max(
-    1,
-    Math.min(Number.isSafeInteger(requestedPage) ? requestedPage : 1, pages),
+  const { page, pages, offset } = pageBounds(
+    total,
+    Number.isSafeInteger(requestedPage) ? requestedPage : 1,
+    subscriberPageSize,
   );
   const order = sqlOrder(
     subscriberSortColumns,
@@ -65,7 +67,7 @@ export function listAdminSubscribers(
     .where(where)
     .orderBy(sql.raw(order))
     .limit(subscriberPageSize)
-    .offset((page - 1) * subscriberPageSize)
+    .offset(offset)
     .all();
   const rows = records.map((row) => ({
     id: row.id,

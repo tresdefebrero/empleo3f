@@ -2,12 +2,9 @@ import { auditMutation } from "@/services/audit/admin-audit";
 import { adminDashboard } from "@/services/admin/dashboard";
 import { listAdminSubscribers } from "@/services/subscriptions/admin-subscribers";
 import { historyDetail, historyList } from "@/services/audit/audit-history";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
-import {
-  readNewsletterFrequency,
-  setNewsletterFrequency,
-} from "@/services/subscriptions/subscriptions";
+import { readNewsletterFrequency, setNewsletterFrequency } from "@/services/subscriptions/schedule";
 import { dashboardRange } from "@/schemas/mcp/dashboard/range";
 import { auditEntry } from "@/schemas/mcp/history/entry";
 import { auditHistoryQuery } from "@/schemas/mcp/history/query";

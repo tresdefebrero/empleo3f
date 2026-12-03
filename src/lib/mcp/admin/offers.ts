@@ -1,7 +1,8 @@
+import { foldText } from "@/utils/text/fold";
 import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
 import { auditMutation } from "@/services/audit/admin-audit";
-import { applyAdminBatch } from "@/lib/admin/admin-bulk";
-import { db } from "@/services/database/connection";
+import { applyAdminBatch } from "@/services/admin/bulk";
+import { db } from "@/database/connection";
 import {
   deleteJob,
   saveJobWithResult,
@@ -38,7 +39,7 @@ async function refreshOffers(id?: string) {
 }
 
 function normalize(value: string) {
-  return value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es");
+  return foldText(value, "es");
 }
 
 export const offerTools = [

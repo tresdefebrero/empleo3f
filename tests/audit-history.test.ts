@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { migrateDatabase } from "@/services/database/migrate";
+import { migrateDatabase } from "@/database/migrate";
 import { historyDetail, historyList } from "../src/services/audit/audit-history";
 
 test("El historial agrupa cambios y omite lecturas heredadas del listado, búsqueda, filtros y detalle", () => {

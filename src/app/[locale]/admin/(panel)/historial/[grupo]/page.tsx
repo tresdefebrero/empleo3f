@@ -1,3 +1,4 @@
+import { Disclosure } from "@/components/ui/Disclosure";
 import { Card } from "@/components/ui/Card";
 import { fields, entityNames } from "@/constants/admin/history";
 
@@ -7,13 +8,14 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import {
   actionName,
   auditDate,
   historyDetail,
 } from "@/services/audit/audit-history";
 import {
+  TableBody,
   DataTable,
   TableCell,
   TableHeader,
@@ -132,7 +134,7 @@ export default async function Detail({
                       ))}
                     </TableRow>
                   </TableHead>
-                  <tbody>
+                  <TableBody>
                     {keys.map((k) => (
                       <TableRow key={k}>
                         <TableHeader scope="row">{fields[k] ?? k}</TableHeader>
@@ -146,7 +148,7 @@ export default async function Detail({
                         ))}
                       </TableRow>
                     ))}
-                  </tbody>
+                  </TableBody>
                 </DataTable>
               ) : (
                 <Paragraph variant="muted">
@@ -154,10 +156,7 @@ export default async function Detail({
                 </Paragraph>
               )}
               {(row.before || row.after) && (
-                <details className="mt-4">
-                  <summary className="cursor-pointer font-semibold text-navy">
-                    Ver todos los campos registrados
-                  </summary>
+                <Disclosure variant="text" className="mt-4" summary="Ver todos los campos registrados">
                   <div className="mt-3 grid gap-4 md:grid-cols-2">
                     {[row.before, row.after].map((snap, i) => (
                       <div key={i}>
@@ -182,7 +181,7 @@ export default async function Detail({
                       </div>
                     ))}
                   </div>
-                </details>
+                </Disclosure>
               )}
             </Card>
           );

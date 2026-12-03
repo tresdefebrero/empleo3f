@@ -6,11 +6,9 @@ import { idParams } from "@/schemas/shared/record-params";
 import { apiTranslator } from "@/i18n/messages";
 import { jobDetails } from "@/services/offers/queries";
 import { saveApplication } from "@/services/applications/writes";
-import {
-  FormError,
-  parseApplicant,
-  readApplicantForm,
-} from "@/lib/applications/application";
+import { readApplicantForm } from "@/lib/api/applicant-form";
+import { parseApplicant } from "@/services/applications/applicant";
+import { FormError } from "@/services/applications/form-error";
 export const runtime = "nodejs";
 export async function POST(
   request: Request,

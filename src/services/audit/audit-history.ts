@@ -20,17 +20,9 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
-import { adminChanges } from "@/services/audit/schema/changes";
-import { sqlOrder } from "@/lib/admin/admin-sort";
-
-function pageBounds(total: number, requested: number) {
-  const pages = Math.max(1, Math.ceil(total / auditPageSize));
-  const page = Math.min(
-    pages,
-    Math.max(1, Number.isSafeInteger(requested) ? requested : 1),
-  );
-  return { total, page, pages, offset: (page - 1) * auditPageSize };
-}
+import { adminChanges } from "@/database/schema/audit/changes";
+import { sqlOrder } from "@/lib/tables/sql-order";
+import { pageBounds } from "@/utils/tables/pagination";
 
 export const actionName = (key: string) => auditActions[key] ?? key;
 
@@ -76,7 +68,11 @@ export function historyList(
     .from(adminChanges)
     .where(where)
     .get()!;
-  const bounds = pageBounds(total, requested);
+  const bounds = pageBounds(
+    total,
+    Number.isSafeInteger(requested) ? requested : 1,
+    auditPageSize,
+  );
   const rows = database
     .select({
       group_id: adminChanges.group_id,
@@ -121,7 +117,11 @@ export function historyDetail(
     .where(eq(adminChanges.group_id, group))
     .get()!;
   if (!summary.n) return null;
-  const bounds = pageBounds(summary.n, requested);
+  const bounds = pageBounds(
+    summary.n,
+    Number.isSafeInteger(requested) ? requested : 1,
+    auditPageSize,
+  );
   const rows = database
     .select({
       id: adminChanges.id,

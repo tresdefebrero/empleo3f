@@ -1,3 +1,4 @@
+import { foldText } from "@/utils/text/fold";
 import type { McpAdminIdentity } from "@/types/mcp/contracts";
 import { revision, base, uriFields, usage } from "@/constants/mcp";
 
@@ -18,7 +19,7 @@ const absence = () => {
   throw new Error("No se encontró el recurso solicitado.");
 };
 const normalize = (text: string) =>
-  text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es");
+  foldText(text, "es");
 const offerSummary = (job: NonNullable<ReturnType<typeof getJob>>) => ({
   id: job.id,
   title: job.title,

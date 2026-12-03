@@ -1,8 +1,8 @@
 import type { LoginInput } from "@/types/auth/contracts";
 import { APIError } from "better-auth/api";
 import { eq, sql } from "drizzle-orm";
-import { db } from "@/services/database/connection";
-import { loginFailures } from "@/services/auth/schema/login-failure";
+import { db } from "@/database/connection";
+import { loginFailures } from "@/database/schema/auth/login-failure";
 import { bootstrapAdmin } from "./bootstrap";
 import { getAuth } from "./config";
 import { recordBrowserSession } from "./sessions";

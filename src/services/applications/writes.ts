@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
-import { db } from "@/services/database/connection";
-import { applications } from "@/services/applications/schema/application";
-import { jobs } from "@/services/offers/schema/offer";
-import { transaction } from "@/services/database/transaction";
+import { db } from "@/database/connection";
+import { applications } from "@/database/schema/applications/application";
+import { jobs } from "@/database/schema/offers/offer";
+import { transaction } from "@/database/transaction";
 
 export function saveApplication(
   id: string,

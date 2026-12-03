@@ -3,6 +3,7 @@ import { shortArgentinaDateTime } from "@/constants/date-formats";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import {
+  TableBody,
   DataTable,
   TableCell,
   TableHeader,
@@ -59,7 +60,7 @@ export default async function SessionsTable() {
             ))}
           </TableRow>
         </TableHead>
-        <tbody>
+        <TableBody>
           {inventory.sessions.map((s, i) => (
             <TableRow key={i}>
               <TableHeader scope="row">
@@ -83,7 +84,7 @@ export default async function SessionsTable() {
               <TableCell>{s.location || "Sin informar"}</TableCell>
             </TableRow>
           ))}
-        </tbody>
+        </TableBody>
       </DataTable>
     </section>
   );

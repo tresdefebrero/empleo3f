@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.16.1 · 2026-12-03
+
+- La conexión y los esquemas de Drizzle viven en un módulo de base de datos independiente. Se separaron las operaciones de suscripciones, propuestas y correo, y se documentaron las responsabilidades de servicios, bibliotecas y utilidades.
+- El portal y el panel reutilizan los cuerpos de tabla, grupos de formulario y desplegables del kit. El selector y el calendario tienen módulos propios y mejor manejo de teclas.
+- El filtro de Postulaciones vuelve a cargar las ofertas eliminadas con registros históricos. La ficha de revisión y sus avisos usan el catálogo en español y se comparten entre las vistas del panel.
+- Los enlaces directos a Ofertas y Alertas conservan el desplazamiento si la sección se renderiza después de la carga inicial.
+- Las auditorías de estructura e interfaz documentan los hallazgos, las correcciones y las comprobaciones en el navegador.
+
 ## 0.16.0 · 2026-12-03
 
 - Los tipos de dominio, contratos de API y propiedades de la interfaz se organizan por módulo. Los contratos de entrada y salida siguen validándose con Zod.

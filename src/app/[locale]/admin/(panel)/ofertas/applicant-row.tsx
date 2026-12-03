@@ -1,5 +1,5 @@
 "use client";
-import type { Applicant } from "@/types/applications/contracts";
+import type { ApplicantEmailProps, ApplicantRowProps } from "@/types/applications/applicant-actions";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { mediumArgentinaDateTime } from "@/constants/date-formats";
@@ -9,15 +9,11 @@ import { Paragraph } from "@/components/ui/Typography";
 import { TableCell, TableHeader, TableRow } from "@/components/ui/DataTable";
 import { Button, Input } from "@/components/ui/Controls";
 
-import { ApplicationReview } from "../postulaciones/application-review";
+import { ApplicationReview } from "@/components/applications/ApplicationReview";
 import { useTranslations } from "next-intl";
-import { apiMessage, decodeJson, jsonBody } from "@/lib/api/client";
-import { dismissalRequest } from "@/schemas/applications/dismissal-request";
-import { dismissalResponse } from "@/schemas/applications/dismissal-response";
-import { emailRequest } from "@/schemas/applications/email-request";
-import { emailResponse } from "@/schemas/applications/email-response";
-import { useToast } from "@/hooks/feedback/useToast";
-import { useId, useRef, useState, type Ref, type FormEvent } from "react";
+import { useApplicantEmail } from "@/hooks/applications/useApplicantEmail";
+import { useApplicantRowActions } from "@/hooks/applications/useApplicantRowActions";
+import { useId, useState } from "react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
 import { Download, LinkIcon, Mail, RotateCcw, UserMinus } from "@/assets/icons";
@@ -32,56 +28,9 @@ function displayDate(raw: string) {
     ? raw
     : mediumArgentinaDateTime.format(date);
 }
-function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
-  const t = useTranslations("adminApplicationFeedback");
-  const notify = useToast();
-  const [to, setTo] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState("");
-  const [error, setError] = useState("");
-  const request = useRef({ to: "", requestId: "" });
-  const pending = useRef(false);
-
-  async function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending.current || result) return;
-    const recipient = to.trim();
-    pending.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      if (request.current.to !== recipient)
-        request.current = { to: recipient, requestId: crypto.randomUUID() };
-      const res = await fetch(
-        "/api/admin/postulaciones/" + encodeURIComponent(id) + "/email",
-        {
-          method: "POST",
-          ...jsonBody(emailRequest.parse(request.current)),
-        },
-      );
-      const body = await decodeJson(res, emailResponse, t("emailFailed"));
-      const feedback =
-        body.status === "sent"
-          ? "emailSent"
-          : body.changed === false
-            ? "emailAlreadyQueued"
-            : "emailQueued";
-      const message = t(feedback, { recipient });
-      setResult(message);
-      notify({
-        tone:
-          body.changed === false || body.status === "sent" ? "info" : "success",
-        message,
-      });
-    } catch (err) {
-      const message = apiMessage(err, t("emailUnconfirmed"));
-      setError(message);
-      notify({ tone: "error", message });
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
-  }
+function ApplicantEmail({ id, formId }: ApplicantEmailProps) {
+  const copy = useTranslations("adminApplications");
+  const { to, busy, result, error, send, changeRecipient } = useApplicantEmail(id);
   return (
     <Form
       id={formId}
@@ -89,7 +38,7 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
       className="mt-2 grid gap-2 rounded-lg border border-line bg-paper p-3"
     >
       <Label className="text-sm font-semibold">
-        Correo del destinatario
+        {copy("row.recipient")}
         <Input
           variant="rounded"
           type="email"
@@ -98,23 +47,19 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
           required
           disabled={busy}
           maxLength={254}
-          onChange={(e) => {
-            setTo(e.target.value);
-            setResult("");
-            setError("");
-          }}
+          onChange={(e) => changeRecipient(e.target.value)}
         />
       </Label>
       <Paragraph className="text-xs leading-relaxed text-slate-700">
-        El correo incluirá la ficha de la postulación y el CV en PDF.
+        {copy("row.emailIncludes")}
       </Paragraph>
       <Button
-        variant="custom"
+        variant="filled"
         type="submit"
         disabled={busy || !!result}
-        className="min-h-10 justify-self-start rounded bg-navy px-3 text-sm font-semibold text-white disabled:opacity-60"
+        className="justify-self-start"
       >
-        {busy ? "Enviando…" : "Enviar correo"}
+        {copy(busy ? "row.sending" : "row.sendEmail")}
       </Button>
       {result && (
         <Paragraph role="status" className="text-sm text-navy">
@@ -137,79 +82,19 @@ export function ApplicantRow({
   rowRef,
   onChanged,
   onReviewed,
-}: {
-  application: Applicant;
-  endpoint: string;
-  shareRoute: string;
-  highlight: boolean;
-  rowRef?: Ref<HTMLTableRowElement>;
-  onChanged: (dismissed: boolean) => void;
-  onReviewed: (date: string | null) => void;
-}) {
-  const t = useTranslations("adminApplicationFeedback");
-  const notify = useToast();
+}: ApplicantRowProps) {
+  const copy = useTranslations("adminApplications");
   const [emailOpen, setEmailOpen] = useState(false);
   const formId = useId();
   const { id, name, email, phone, createdAt, dismissed } = application;
-  const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState("");
-  const [share, setShare] = useState("");
-  const [error, setError] = useState("");
-  const pending = useRef(false);
-  async function change() {
-    if (pending.current) return;
-    pending.current = true;
-    setBusy(true);
-    setError("");
-    setFeedback("");
-    try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        ...jsonBody(
-          dismissalRequest.parse({ applicationId: id, dismissed: !dismissed }),
-        ),
-      });
-      const body = await decodeJson(
-        res,
-        dismissalResponse,
-        t("applicationUpdateFailed"),
-      );
-      onChanged(body.dismissed);
-      const key =
-        body.changed === false
-          ? body.dismissed
-            ? "alreadyDismissed"
-            : "alreadyActive"
-          : body.dismissed
-            ? "dismissed"
-            : "restored";
-      const message = t(key, { name });
-      notify({
-        tone: body.changed === false ? "info" : "success",
-        message,
-      });
-    } catch (error) {
-      const message = apiMessage(error, t("applicationUpdateFailed"));
-      setError(message);
-      notify({ tone: "error", message });
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
-  }
-  async function copyLink() {
-    const href = new URL(shareRoute, window.location.origin).href;
-    setFeedback("");
-    setError("");
-    try {
-      await navigator.clipboard.writeText(href);
-      setShare("");
-      setFeedback(t("linkCopied"));
-    } catch {
-      setShare(href);
-      setFeedback(t("manualLinkCopy"));
-    }
-  }
+  const { busy, feedback, share, error, change, copyLink } = useApplicantRowActions({
+    id,
+    name,
+    dismissed,
+    endpoint,
+    shareRoute,
+    onChanged,
+  });
   return (
     <>
       <TableRow
@@ -221,9 +106,9 @@ export function ApplicantRow({
           {name}
         </TableHeader>
         <TableCell className="[overflow-wrap:anywhere]">
-          {email || "Sin informar"}
+          {email || copy("unknown")}
           <br />
-          {phone || "Sin informar"}
+          {phone || copy("unknown")}
         </TableCell>
         <TableCell>
           <time dateTime={createdAt}>{displayDate(createdAt)}</time>
@@ -240,7 +125,7 @@ export function ApplicantRow({
         </TableCell>
         <TableCell>
           <div className="flex gap-1">
-            <ActionTooltip label={dismissed ? "Restaurar" : "Descartar"}>
+            <ActionTooltip label={copy(dismissed ? "row.restore" : "row.dismiss")}>
               <Button
                 variant="square"
                 type="button"
@@ -254,12 +139,12 @@ export function ApplicantRow({
                 )}
               </Button>
             </ActionTooltip>
-            <ActionTooltip label="Copiar enlace">
+            <ActionTooltip label={copy("row.copyLink")}>
               <Button variant="square" type="button" onClick={copyLink}>
                 <LinkIcon size={16} aria-hidden />
               </Button>
             </ActionTooltip>
-            <ActionTooltip label="Descargar PDF">
+            <ActionTooltip label={copy("row.downloadPdf")}>
               <Link
                 navigation="native"
                 variant="square"
@@ -271,7 +156,7 @@ export function ApplicantRow({
                 <Download size={16} aria-hidden />
               </Link>
             </ActionTooltip>
-            <ActionTooltip label="Enviar por correo">
+            <ActionTooltip label={copy("row.shareByEmail")}>
               <Button
                 variant="square"
                 type="button"
@@ -297,7 +182,7 @@ export function ApplicantRow({
           )}
           {share && (
             <Label className="mt-2 block text-sm">
-              Enlace de la postulación
+              {copy("row.shareLink")}
               <Input
                 variant="rounded"
                 readOnly

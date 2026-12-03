@@ -1,4 +1,4 @@
-import { openDatabase } from "@/services/database/connection";
+import { openDatabase } from "@/database/connection";
 import { seedCatalog } from "../src/services/offers/seed-catalog";
 
 const database = openDatabase();

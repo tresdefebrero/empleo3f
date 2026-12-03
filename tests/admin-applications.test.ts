@@ -5,10 +5,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MAX_MULTIPART } from "@/constants/application";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { signInWithPassword } from "@/services/auth/login";
-import { loginFailures } from "@/services/auth/schema/login-failure";
-import { authSessions } from "@/services/auth/schema/session";
+import { loginFailures } from "@/database/schema/auth/login-failure";
+import { authSessions } from "@/database/schema/auth/session";
 import { configureTestAuth } from "./fixtures/auth";
 import { prepareTestDatabase } from "./fixtures/database";
 import {
@@ -26,10 +26,9 @@ import {
   deleteJob,
 } from "../src/services/offers/writes";
 import { saveApplication } from "../src/services/applications/writes";
-import {
-  parseApplicant,
-  readApplicantForm,
-} from "../src/lib/applications/application";
+import { listAdminApplications } from "@/services/applications/queries";
+import { readApplicantForm } from "../src/lib/api/applicant-form";
+import { parseApplicant } from "../src/services/applications/applicant";
 
 const temp = mkdtempSync(join(tmpdir(), "empleo-app-test-"));
 const sample: JobInput = {
@@ -227,7 +226,7 @@ test("los errores reiterados de login tienen una ventana de espera y no crean se
 });
 
 test("valida correo, teléfono y fechas del formulario antes de guardar", async () => {
-  const { parseAnswers } = await import("../src/lib/offers/job-model");
+  const { parseAnswers } = await import("../src/services/applications/answers");
   const fields = [
     { label: "Fecha de nacimiento", type: "date", required: true },
     { label: "Email", type: "text", required: true },
@@ -313,4 +312,28 @@ test("Borrador, publicación, archivo y restauración respetan visibilidad, revi
       .get(id)?.n,
     1,
   );
+});
+
+test("el filtro del panel conserva las ofertas eliminadas con postulaciones", () => {
+  const title = "Oferta eliminada de prueba";
+  const id = saveJob(undefined, { ...sample, title });
+  saveApplication(id, 1, {
+    name: "Postulante de prueba",
+    email: "filtro@example.test",
+    phone: "",
+    answers: [],
+    cv: new Uint8Array(),
+  });
+  deleteJob(id, 1);
+
+  const result = listAdminApplications({
+    q: "",
+    oferta: id,
+    estado: "",
+    pagina: "1",
+    sort: { orden: "fecha", dir: "desc" },
+  });
+  assert.equal(result.total, 1);
+  assert.equal(result.results[0]?.job_title, title);
+  assert.ok(result.options.some((option) => option.key === id && option.title === title + " (eliminada)"));
 });

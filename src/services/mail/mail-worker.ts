@@ -1,20 +1,17 @@
 import type { Database } from "@/types/database/connection";
 import { createApplicationPdf } from "@/services/applications/application-pdf";
 import { drainApplicationEmails } from "@/services/applications/application-email";
-import { drainProposalMail } from "@/services/proposals/proposals";
-import {
-  appBase,
-  drain,
-  mailDelivery,
-} from "@/services/subscriptions/subscriptions";
+import { drainProposalMail } from "@/services/proposals/confirmation-outbox";
+import { mailBaseUrl, mailDelivery } from "@/services/mail/delivery";
+import { drainSubscriptionMail } from "@/services/subscriptions/outbox";
 
 export async function deliverQueuedMail(database: Database) {
   const deliver = mailDelivery(database);
-  const alerts = await drain(database, deliver);
+  const alerts = await drainSubscriptionMail(database, deliver);
   const proposals = await drainProposalMail(
     database,
     deliver,
-    appBase(),
+    mailBaseUrl(),
     Date.now(),
     50,
   );

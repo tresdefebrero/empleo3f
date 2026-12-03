@@ -11,11 +11,12 @@ import {
   SortableTableHeader,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
-import { tableSort, tableUrl } from "@/lib/admin/admin-sort";
-import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { tableSort, tableUrl } from "@/utils/tables/sort";
+import { SelectInput } from "@/components/ui/SelectInput";
 
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import {
+  TableBody,
   DataTable,
   TableCell,
   TableHeader,
@@ -27,8 +28,8 @@ import {
 
 import { listAdminSubscribers } from "@/services/subscriptions/admin-subscribers";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { db } from "@/services/database/connection";
-import { readNewsletterFrequency } from "@/services/subscriptions/subscriptions";
+import { db } from "@/database/connection";
+import { readNewsletterFrequency } from "@/services/subscriptions/schedule";
 import { FrequencySettings } from "./frequency-form";
 
 const sectorText = (sectors: string[]) =>
@@ -116,7 +117,7 @@ export default async function Subscriptions({
             ))}
           </TableRow>
         </TableHead>
-        <tbody>
+        <TableBody>
           {rows.map((row) => (
             <TableRow key={row.id}>
               <TableHeader
@@ -158,7 +159,7 @@ export default async function Subscriptions({
                 : "Todavía no hay suscripciones."}
             </TableEmptyRow>
           )}
-        </tbody>
+        </TableBody>
       </DataTable>
       {pages > 1 && (
         <TablePagination

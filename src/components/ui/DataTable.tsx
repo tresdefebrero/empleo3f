@@ -42,6 +42,10 @@ export function TableHead({
   );
 }
 
+export function TableBody(props: ComponentProps<"tbody">) {
+  return <tbody {...props} />;
+}
+
 export function TableRow(props: ComponentProps<"tr">) {
   return <tr {...props} />;
 }

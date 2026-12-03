@@ -1,5 +1,5 @@
 "use client";
-import { Form } from "@/components/ui/FormLayout";
+import { HiddenInput, Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
@@ -24,8 +24,8 @@ export function LoginForm({
     <Form action={action} className="grid min-w-0 gap-[0.4rem]">
       {oferta && postulacion && (
         <>
-          <input type="hidden" name="oferta" value={oferta} />
-          <input type="hidden" name="postulacion" value={postulacion} />
+          <HiddenInput name="oferta" value={oferta} />
+          <HiddenInput name="postulacion" value={postulacion} />
         </>
       )}
       <Label variant="uppercase" htmlFor="admin-user">

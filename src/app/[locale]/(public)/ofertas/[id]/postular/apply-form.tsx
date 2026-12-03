@@ -1,38 +1,23 @@
 "use client";
-import type { ApplicationField } from "@/types/applications/application-sections";
-import type { Row } from "@/types/applications/form";
-import type { Job } from "@/types/offers/offer";
+import type { ApplyFormProps, ApplyQuestionProps } from "@/types/applications/form";
 import { offersHref } from "@/constants/home-sections";
-import { apiMessage, fetchJson } from "@/lib/api/client";
-import { applicationReceipt } from "@/schemas/applications/receipt";
-import { Label } from "@/components/ui/Label";
-import { Form } from "@/components/ui/FormLayout";
-import { MAX_CV, applicationSteps as steps } from "@/constants/application";
+import { Label, Legend } from "@/components/ui/Label";
+import { Fieldset, Form, HiddenInput } from "@/components/ui/FormLayout";
+import { Card } from "@/components/ui/Card";
+import { applicationSteps as steps } from "@/constants/application";
 
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-
 import { ExternalLink } from "@/assets/icons";
-import { CalendarInput, SelectInput } from "@/components/ui/ApplicationInputs";
-import {
-  applicationFieldError,
-  birthDateMax,
-} from "@/lib/applications/application-validation";
-import { parseAnswers } from "@/lib/offers/job-model";
+import { CalendarInput } from "@/components/ui/CalendarInput";
+import { SelectInput } from "@/components/ui/SelectInput";
+import { birthDateMax } from "@/lib/forms/field-validation";
+import { useApplicationForm } from "@/hooks/applications/useApplicationForm";
 
-import { applicationSections } from "@/lib/applications/application-sections";
-
-function Question({
-  field,
-  jobTitle,
-}: {
-  field: ApplicationField;
-  jobTitle: string;
-}) {
+function Question({ field, jobTitle }: ApplyQuestionProps) {
   const t = useTranslations("application");
   const { name, type, required, options } = field;
   const text = field.label + (required ? " *" : " " + t("optional"));
@@ -66,13 +51,13 @@ function Question({
     );
   if (type === "radio" || type === "multiselect" || type === "checkbox") {
     return (
-      <fieldset
+      <Fieldset
         className="min-w-0 rounded border border-line px-4 py-2"
         data-required-group={required ? name : undefined}
       >
-        <legend className="px-2 text-xs font-semibold tracking-wide uppercase">
+        <Legend className="px-2 text-xs font-semibold tracking-wide uppercase">
           {text}
-        </legend>
+        </Legend>
         {options?.map((option) => (
           <Label variant="choiceRow" key={option}>
             <ChoiceInput
@@ -84,7 +69,7 @@ function Question({
             {option}
           </Label>
         ))}
-      </fieldset>
+      </Fieldset>
     );
   }
   if (type === "file")
@@ -113,13 +98,13 @@ function Question({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Guía para armar tu CV{" "}
+              {t("cvGuideLink")}{" "}
               <ExternalLink
                 size={14}
                 aria-hidden
                 className="inline align-baseline"
               />
-              <span className="sr-only"> (se abre en otra pestaña)</span>
+              <span className="sr-only"> {t("opensInNewTab")}</span>
             </Link>
           </Paragraph>
         )}
@@ -160,143 +145,14 @@ function Question({
   );
 }
 
-export function ApplyForm({
-  job,
-  revision,
-}: {
-  job: Pick<Job, "id" | "title" | "fields">;
-  revision: number;
-}) {
+export function ApplyForm({ job, revision }: ApplyFormProps) {
   const t = useTranslations("application");
-  const groups = applicationSections(job.fields);
-  const [step, setStep] = useState(0),
-    [error, setError] = useState(""),
-    [rows, setRows] = useState<Row[]>([]),
-    [sending, setSending] = useState(false),
-    [done, setDone] = useState(false);
-  const working = useRef(false),
-    heading = useRef<HTMLHeadingElement>(null),
-    visited = useRef(false);
-  useEffect(() => {
-    if (visited.current) heading.current?.focus();
-  }, [step, done]);
-  function move(to: number) {
-    visited.current = true;
-    setError("");
-    setStep(to);
-  }
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (working.current) return;
-    const form = event.currentTarget,
-      data = new FormData(form);
-    setError("");
-    if (step < 2) {
-      const panel = form.querySelector<HTMLElement>(
-        '[data-step="' + step + '"]',
-      )!;
-      for (const element of panel.querySelectorAll<
-        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-      >("input,select,textarea")) {
-        if (!element.reportValidity()) return;
-        if (
-          element.required &&
-          element instanceof HTMLInputElement &&
-          ["text", "tel", "email"].includes(element.type) &&
-          !element.value.trim()
-        ) {
-          setError("Completá los campos obligatorios.");
-          element.focus();
-          return;
-        }
-      }
-      for (const field of groups[step]) {
-        const { type } = field;
-        if (!["date", "email", "tel"].includes(type)) continue;
-        const message = applicationFieldError(
-          type,
-          field.label,
-          String(data.get(field.name) || ""),
-        );
-        if (message) {
-          setError(message);
-          panel
-            .querySelector<HTMLElement>('[name="' + field.name + '"]')
-            ?.focus();
-          return;
-        }
-      }
-      for (const group of panel.querySelectorAll<HTMLElement>(
-        "[data-required-group]",
-      )) {
-        if (!data.getAll(group.dataset.requiredGroup!).length) {
-          setError(
-            "Elegí al menos una opción en «" +
-              group.querySelector("legend")?.textContent +
-              "».",
-          );
-          group.querySelector("input")?.focus();
-          return;
-        }
-      }
-      if (step === 1) {
-        const cv = data.get("cv");
-        if (!(cv instanceof File) || !cv.size || cv.size > MAX_CV) {
-          setError("Adjuntá un CV en PDF de hasta 4 MB.");
-          return;
-        }
-        working.current = true;
-        setSending(true);
-        try {
-          const start = await cv.slice(0, 5).text(),
-            end = await cv.slice(-2048).text();
-          if (start !== "%PDF-" || !end.includes("%%EOF")) {
-            setError("El archivo debe ser un PDF válido.");
-            return;
-          }
-          parseAnswers(job.fields, data);
-          setRows(
-            groups.flat().map((f) => ({
-              label: f.label,
-              value:
-                data
-                  .getAll(f.name)
-                  .map((v) => (typeof v === "string" ? v : v.name))
-                  .filter(Boolean)
-                  .join(" · ") || "Sin completar",
-            })),
-          );
-        } catch (e) {
-          setError(e instanceof Error ? e.message : "Revisá las respuestas.");
-          return;
-        } finally {
-          working.current = false;
-          setSending(false);
-        }
-      }
-      move(step + 1);
-      return;
-    }
-    working.current = true;
-    setSending(true);
-    try {
-      await fetchJson(
-        "/api/ofertas/" + encodeURIComponent(job.id) + "/postular",
-        { method: "POST", body: data },
-        applicationReceipt,
-        t("sendError"),
-      );
-      setDone(true);
-    } catch (error) {
-      setError(apiMessage(error, t("networkError")));
-    } finally {
-      working.current = false;
-      setSending(false);
-    }
-  }
+  const { done, error, groups, heading, move, rows, sending, step, submit } =
+    useApplicationForm(job);
   if (done)
     return (
-      <section
+      <Card
+        variant="plain"
         className="max-w-3xl rounded-lg border border-teal-200 bg-white p-6 sm:p-9"
         role="status"
       >
@@ -315,10 +171,10 @@ export function ApplyForm({
         <Link href={offersHref} className="mt-4 inline-block underline">
           {t("backToOffers")}
         </Link>
-      </section>
+      </Card>
     );
   return (
-    <section className="max-w-3xl rounded-lg border border-[#bad7ca] bg-white p-5 shadow-sm sm:p-9 print:hidden">
+    <Card variant="plain" className="max-w-3xl rounded-lg border border-[#bad7ca] bg-white p-5 shadow-sm sm:p-9 print:hidden">
       <ol
         aria-label={t("steps")}
         className="mb-6 grid grid-cols-3 gap-2 border-b border-line pb-4"
@@ -361,7 +217,7 @@ export function ApplyForm({
         <Paragraph variant="detail" className="mb-4">
           {t("privacy")}
         </Paragraph>
-        <input type="hidden" name="revision" value={revision} />
+        <HiddenInput name="revision" value={revision} />
         {groups.map((group, i) => (
           <div
             key={i}
@@ -413,6 +269,6 @@ export function ApplyForm({
           </Button>
         </div>
       </Form>
-    </section>
+    </Card>
   );
 }

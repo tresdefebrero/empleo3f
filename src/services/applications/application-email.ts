@@ -3,8 +3,8 @@ import type { Database } from "@/types/database/connection";
 import type { Message } from "@/types/mail/message";
 import { applicationEmail } from "@/services/mail/templates/application";
 import { and, eq, isNull, lte, sql } from "drizzle-orm";
-import { applicationEmailQueue } from "@/services/applications/schema/email-queue";
-import { applications } from "@/services/applications/schema/application";
+import { applicationEmailQueue } from "@/database/schema/applications/email-queue";
+import { applications } from "@/database/schema/applications/application";
 import { randomUUID } from "node:crypto";
 
 export function queueApplicationEmail(

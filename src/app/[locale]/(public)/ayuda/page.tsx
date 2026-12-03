@@ -5,7 +5,8 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { MessagesSquare } from "@/assets/icons";
-import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
+import { PublicBreadcrumbs } from "@/components/site/PublicBreadcrumbs";
+import { PageSchema } from "@/components/seo/StructuredData";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { sectionMetadata } from "@/lib/seo/localized-metadata";
 

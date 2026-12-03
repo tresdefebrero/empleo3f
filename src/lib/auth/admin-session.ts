@@ -1,7 +1,7 @@
 import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
-import { adminAccess } from "@/lib/auth/session";
+import { adminAccess } from "@/services/auth/admin-access";
 
 export async function requireAdminIdentity() {
   const { admin } = await adminAccess(await headers());

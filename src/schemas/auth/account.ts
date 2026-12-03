@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { emailAddress } from "@/schemas/shared/email-address";
 import { usernameSchema } from "./username";
 import { passwordSchema } from "./password";
 import { roleSchema } from "./role";
@@ -6,7 +7,7 @@ import { roleSchema } from "./role";
 export const accountSchema = z
   .object({
     username: usernameSchema,
-    email: z.email().max(254),
+    email: emailAddress,
     name: z.string().trim().min(1).max(120),
     password: passwordSchema,
     role: roleSchema.default("user"),

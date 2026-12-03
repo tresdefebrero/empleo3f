@@ -1,3 +1,4 @@
+import { Disclosure } from "@/components/ui/Disclosure";
 import { Card } from "@/components/ui/Card";
 
 import { Link } from "@/components/ui/Link";
@@ -12,7 +13,7 @@ import {
   Plus,
   Search,
 } from "@/assets/icons";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { adminDashboard } from "@/services/admin/dashboard";
 
@@ -168,10 +169,7 @@ export default async function AdminHome({
               <Paragraph variant="helper" className="mt-2">
                 Máximo diario: {peak}
               </Paragraph>
-              <details className="mt-4 text-sm">
-                <summary className="cursor-pointer font-semibold text-navy">
-                  Ver desglose por día
-                </summary>
+              <Disclosure variant="text" className="mt-4 text-sm" summary="Ver desglose por día">
                 <dl className="mt-2 grid max-h-48 grid-cols-[1fr_auto] gap-x-3 overflow-auto">
                   {data.daily.map((d) => (
                     <div key={d.date} className="contents">
@@ -180,7 +178,7 @@ export default async function AdminHome({
                     </div>
                   ))}
                 </dl>
-              </details>
+              </Disclosure>
             </>
           ) : (
             <Paragraph variant="muted" className="my-8">

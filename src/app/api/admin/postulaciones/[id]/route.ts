@@ -6,7 +6,7 @@ import {
 import { authorizeAdmin } from "@/lib/api/admin";
 import { readJson } from "@/lib/api/request";
 import { apiData, apiError } from "@/lib/api/response";
-import { downloadAccess } from "@/lib/admin/admin-download";
+import { downloadAccess } from "@/lib/api/admin-download";
 import { apiTranslator } from "@/i18n/messages";
 import { applicationResponse } from "@/schemas/applications/detail";
 import { idParams } from "@/schemas/shared/record-params";

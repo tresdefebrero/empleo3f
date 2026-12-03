@@ -11,9 +11,10 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 
 const Assistant = dynamic(() => import("./Assistant"), {
-  loading: () => (
-    <Paragraph className="p-4 text-sm">Cargando asistente…</Paragraph>
-  ),
+  loading: function AssistantLoading() {
+    const t = useTranslations("bubble");
+    return <Paragraph className="p-4 text-sm">{t("loading")}</Paragraph>;
+  },
 });
 
 export function AssistantBubble() {
@@ -41,7 +42,7 @@ export function AssistantBubble() {
         className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2 sm:right-7 sm:bottom-6 print:hidden"
       >
         {hint && (
-          <div className="flex items-center motion-safe:animate-portal-enter rounded-full border border-aqua bg-white pl-4 text-xs font-semibold text-navy shadow-md sm:text-sm">
+          <div className="hidden items-center rounded-full border border-aqua bg-white pl-4 text-sm font-semibold text-navy shadow-md motion-safe:animate-portal-enter sm:flex">
             <Button
               variant="custom"
               type="button"

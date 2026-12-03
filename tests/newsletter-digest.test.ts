@@ -2,15 +2,10 @@ import type { Message } from "@/types/mail/message";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { migrateDatabase } from "@/services/database/migrate";
-import {
-  subscribe,
-  unsubscribe,
-  confirm,
-  drain,
-  readNewsletterFrequency,
-  setNewsletterFrequency,
-} from "../src/services/subscriptions/subscriptions";
+import { migrateDatabase } from "@/database/migrate";
+import { subscribe, unsubscribe, confirmSubscription } from "@/services/subscriptions/subscriber";
+import { drainSubscriptionMail } from "@/services/subscriptions/outbox";
+import { readNewsletterFrequency, setNewsletterFrequency } from "@/services/subscriptions/schedule";
 
 const day = 86400000;
 const monday = Date.parse("2026-12-07T09:00:00-03:00");
@@ -21,7 +16,7 @@ function fixture() {
   const send = async (m: Message) => {
     messages.push(m);
   };
-  const run = (now: number) => drain(db, send, now);
+  const run = (now: number) => drainSubscriptionMail(db, send, now);
   const publish = (
     id: string,
     title: string,
@@ -57,9 +52,9 @@ function fixture() {
       (m) => m.to === email && m.subject.startsWith("Confirmá"),
     )!;
     const token = mail.text.match(/token=([a-f0-9]{64})/)![1];
-    assert.equal(confirm(db, "incorrecto", now), false);
-    assert(confirm(db, token, now));
-    assert(!confirm(db, token, now));
+    assert.equal(confirmSubscription(db, "incorrecto", now), false);
+    assert(confirmSubscription(db, token, now));
+    assert(!confirmSubscription(db, token, now));
   };
   const digests = (email: string) =>
     messages.filter((m) => m.to === email && m.subject.includes("Boletín"));
@@ -107,7 +102,7 @@ test("El boletín diario agrupa por sector a las 09 argentinas; excluye anterior
     (m) => m.to === email && m.subject.startsWith("Confirmá"),
   )!;
   assert(
-    confirm(
+    confirmSubscription(
       db,
       verification.text.match(/token=([a-f0-9]{64})/)![1],
       monday + day,
@@ -170,7 +165,7 @@ test("Los reintentos conservan idempotencia y revalidan publicaciones y bajas", 
   publish("1", "Chofer", monday - 5000);
   publish("2", "Recepción", monday - 1000);
   let key = "";
-  const failure = await drain(
+  const failure = await drainSubscriptionMail(
     db,
     async (_m, id) => {
       key = id;
@@ -180,7 +175,7 @@ test("Los reintentos conservan idempotencia y revalidan publicaciones y bajas", 
   );
   assert.equal(failure.failed, 1);
   db.$client.exec("UPDATE jobs SET publication='archived' WHERE id='1'");
-  await drain(
+  await drainSubscriptionMail(
     db,
     async (m, id) => {
       assert.equal(id, key);
@@ -197,7 +192,7 @@ test("Los reintentos conservan idempotencia y revalidan publicaciones y bajas", 
   await run(monday + day);
   assert.equal(digests(email)[1].text.match(/Chofer republicado/g)?.length, 1);
   publish("3", "Recepción nueva", monday + day + 1000);
-  await drain(
+  await drainSubscriptionMail(
     db,
     async () => {
       throw Error("Temporal");

@@ -1,3 +1,9 @@
 import { z } from "zod";
 
-export const emailAddress = z.string().email().max(254);
+const maxEmailLength = 254;
+
+export const emailAddress = z.string().email().max(maxEmailLength);
+export const trimmedEmailAddress = z.string().trim().email().max(maxEmailLength);
+export const normalizedEmailAddress = trimmedEmailAddress.transform((email) =>
+  email.toLowerCase(),
+);

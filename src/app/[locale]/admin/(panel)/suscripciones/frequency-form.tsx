@@ -1,7 +1,7 @@
 "use client";
 import type { NewsletterFrequencyFormProps as Props } from "@/types/subscriptions/newsletter";
-import { Form } from "@/components/ui/FormLayout";
-import { Label } from "@/components/ui/Label";
+import { Fieldset, Form } from "@/components/ui/FormLayout";
+import { Legend, Label } from "@/components/ui/Label";
 import { Dialog, DialogClose } from "@/components/ui/Dialog";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
@@ -63,10 +63,10 @@ function FrequencyForm({ current }: Props) {
   );
   return (
     <Form action={action} className="grid gap-2">
-      <fieldset disabled={pending} aria-describedby="frecuencia-hora">
-        <legend className="text-lg font-semibold">
+      <Fieldset disabled={pending} aria-describedby="frecuencia-hora">
+        <Legend className="text-lg font-semibold">
           Frecuencia de las alertas
-        </legend>
+        </Legend>
         <Paragraph id="frecuencia-hora" variant="detail" className="mt-1">
           Esta frecuencia se aplica a todas las suscripciones verificadas. Los
           horarios corresponden a Argentina.
@@ -104,7 +104,7 @@ function FrequencyForm({ current }: Props) {
             </Label>
           ))}
         </div>
-      </fieldset>
+      </Fieldset>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? "Guardando…" : "Guardar frecuencia"}

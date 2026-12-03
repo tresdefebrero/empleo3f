@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
-import { applications } from "@/services/applications/schema/application";
-import { jobs } from "@/services/offers/schema/offer";
-import { proposals } from "@/services/proposals/schema/proposal";
+import { applications } from "@/database/schema/applications/application";
+import { jobs } from "@/database/schema/offers/offer";
+import { proposals } from "@/database/schema/proposals/proposal";
 import { existsSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { databasePath, db } from "@/services/database/connection";
-import { transaction } from "@/services/database/transaction";
+import { databasePath, db } from "@/database/connection";
+import { transaction } from "@/database/transaction";
 import { jobSchema } from "../src/schemas/offers/input";
 import { proposalSchema } from "../src/schemas/proposals/submission";
 import {

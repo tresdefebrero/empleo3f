@@ -18,11 +18,13 @@ import {
   adminApplicationPageSize,
   applicationPageSize,
 } from "@/constants/pagination";
-import { sqlOrder, tableSort } from "@/lib/admin/admin-sort";
-import { db } from "@/services/database/connection";
-import { applications } from "@/services/applications/schema/application";
-import { jobs } from "@/services/offers/schema/offer";
-import { transaction } from "@/services/database/transaction";
+import { sqlOrder } from "@/lib/tables/sql-order";
+import { tableSort } from "@/utils/tables/sort";
+import { pageBounds } from "@/utils/tables/pagination";
+import { db } from "@/database/connection";
+import { applications } from "@/database/schema/applications/application";
+import { jobs } from "@/database/schema/offers/offer";
+import { transaction } from "@/database/transaction";
 
 export function listJobApplications(
   jobId: string,
@@ -54,14 +56,12 @@ export function listJobApplications(
           .where(eq(applications.job_id, jobId))
           .get()?.n || 0,
       );
-      const pages = Math.max(1, Math.ceil(total / applicationPageSize));
-      let page = Math.min(
-        pages,
-        Math.max(
-          1,
-          Number.isFinite(requestedPage) ? Math.trunc(requestedPage) : 1,
-        ),
+      const { page: initialPage, pages } = pageBounds(
+        total,
+        Number.isFinite(requestedPage) ? Math.trunc(requestedPage) : 1,
+        applicationPageSize,
       );
+      let page = initialPage;
       if (applicationId) {
         const ranks = database
           .select({
@@ -144,8 +144,11 @@ export function listAdminApplications({
   const total =
     database.select({ n: count() }).from(applications).where(filter).get()?.n ??
     0;
-  const pages = Math.max(1, Math.ceil(total / adminApplicationPageSize));
-  const page = Math.min(pages, Math.max(1, Math.floor(Number(pagina) || 1)));
+  const { page, pages, offset } = pageBounds(
+    total,
+    Math.floor(Number(pagina) || 1),
+    adminApplicationPageSize,
+  );
   const results = database
     .select({
       id: applications.id,
@@ -161,7 +164,7 @@ export function listAdminApplications({
     .where(filter)
     .orderBy(sql.raw(sqlOrder(applicationSortColumns, sort, "rowid DESC")))
     .limit(adminApplicationPageSize)
-    .offset((page - 1) * adminApplicationPageSize)
+    .offset(offset)
     .all();
   const options = database
     .select({ key: jobs.id, title: jobs.title })
@@ -170,7 +173,7 @@ export function listAdminApplications({
       database
         .select({
           key: applications.job_key,
-          title: sql<string>`max(${applications.job_title}) || ' (eliminada)'`,
+          title: sql<string>`max(${applications.job_title}) || ' (eliminada)'`.as("title"),
         })
         .from(applications)
         .where(isNull(applications.job_id))

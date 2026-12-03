@@ -5,7 +5,7 @@ import {
   readApplicationCv,
   setApplicationReview,
 } from "@/services/applications/inspection";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import {
   listJobApplications,
   searchAdminApplications,

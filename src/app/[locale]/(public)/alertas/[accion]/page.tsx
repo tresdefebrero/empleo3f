@@ -6,7 +6,7 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Controls";
-import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
+import { PublicBreadcrumbs } from "@/components/site/PublicBreadcrumbs";
 import { notFound } from "next/navigation";
 
 import { alertsHref } from "@/constants/home-sections";

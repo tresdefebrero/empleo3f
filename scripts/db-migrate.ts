@@ -1,5 +1,5 @@
-import { databasePath, openDatabase } from "@/services/database/connection";
-import { migrateDatabase } from "@/services/database/migrate";
+import { databasePath, openDatabase } from "@/database/connection";
+import { migrateDatabase } from "@/database/migrate";
 
 const database = openDatabase();
 try {

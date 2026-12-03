@@ -1,4 +1,5 @@
 "use client";
+import { foldText } from "@/utils/text/fold";
 import type { HelpDirectoryGuide as Guide, HelpDirectoryProps as Props, HelpDirectorySection as Section } from "@/types/help/directory";
 import type { HelpGuideKind } from "@/types/help/guides";
 import { Form } from "@/components/ui/FormLayout";
@@ -24,7 +25,7 @@ import { openAssistantInPlace } from "@/components/assistant-launch";
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 
 const fold = (text: string) =>
-  text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es-AR");
+  foldText(text, "es-AR");
 
 function filterHelp(
   query: string,

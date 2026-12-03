@@ -1,5 +1,5 @@
-import { db } from "@/services/database/connection";
-import { migrateDatabase } from "@/services/database/migrate";
+import { db } from "@/database/connection";
+import { migrateDatabase } from "@/database/migrate";
 import { seedCatalog } from "@/services/offers/seed-catalog";
 
 export function prepareTestDatabase(source?: unknown) {

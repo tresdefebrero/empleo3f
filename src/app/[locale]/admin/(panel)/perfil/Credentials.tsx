@@ -2,7 +2,7 @@
 import type { McpScope } from "@/types/mcp/contracts";
 import type { McpCredential } from "@/types/mcp/credentials";
 import { Form } from "@/components/ui/FormLayout";
-import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { SelectInput } from "@/components/ui/SelectInput";
 import { Card } from "@/components/ui/Card";
 import { Label, StatusLabel } from "@/components/ui/Label";
 import { shortArgentinaDateTime } from "@/constants/date-formats";
@@ -14,6 +14,7 @@ import { useFormStatus } from "react-dom";
 import { useState, useTransition } from "react";
 import { Copy, KeyRound, Unplug } from "@/assets/icons";
 import {
+  TableBody,
   DataTable,
   TableCell,
   TableHeader,
@@ -162,7 +163,7 @@ export function Credentials({
               ))}
             </TableRow>
           </TableHead>
-          <tbody>
+          <TableBody>
             {items.map((item) => {
               const state = item.revoked_at
                 ? "revokedState"
@@ -230,7 +231,7 @@ export function Credentials({
                 </TableRow>
               );
             })}
-          </tbody>
+          </TableBody>
         </DataTable>
       ) : (
         <Paragraph variant="muted">{t("empty")}</Paragraph>

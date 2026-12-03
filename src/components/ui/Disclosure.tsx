@@ -1,6 +1,16 @@
 import type { DisclosureProps, DisclosureVariant } from "@/types/ui/disclosure";
 
 const variants = {
+  plain: { container: "", summary: "cursor-pointer keyboard-focus" },
+  text: {
+    container: "",
+    summary: "cursor-pointer font-semibold text-navy keyboard-focus",
+  },
+  picker: {
+    container: "rounded-lg border border-line bg-white px-3",
+    summary:
+      "flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium text-navy keyboard-focus",
+  },
   question: {
     container: "",
     summary:
@@ -21,6 +31,7 @@ const variants = {
 
 export function Disclosure({
   summary,
+  summaryClassName,
   variant = "question",
   className,
   children,
@@ -30,9 +41,13 @@ export function Disclosure({
     .filter(Boolean)
     .join(" ");
 
+  const summaryClasses = [variants[variant].summary, summaryClassName]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <details {...props} className={classes}>
-      <summary className={variants[variant].summary}>{summary}</summary>
+      <summary className={summaryClasses}>{summary}</summary>
       {children}
     </details>
   );

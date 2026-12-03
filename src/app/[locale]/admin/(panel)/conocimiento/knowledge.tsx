@@ -1,4 +1,5 @@
 "use client";
+import { Disclosure } from "@/components/ui/Disclosure";
 import type { Tab } from "@/types/admin/knowledge";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
@@ -195,10 +196,13 @@ export function AdminKnowledge() {
               {tab === "preguntas" && (
                 <div className="divide-y divide-line">
                   {faqs.map((f) => (
-                    <details key={f.q} className="bg-white p-4">
-                      <summary className="cursor-pointer font-semibold">
-                        {f.q}
-                      </summary>
+                    <Disclosure
+                      key={f.q}
+                      variant="plain"
+                      className="bg-white p-4"
+                      summaryClassName="font-semibold"
+                      summary={f.q}
+                    >
                       <Paragraph className="my-3">{f.a}</Paragraph>
                       <Link
                         navigation="native"
@@ -212,7 +216,7 @@ export function AdminKnowledge() {
                       >
                         {t("viewGuide")}
                       </Link>
-                    </details>
+                    </Disclosure>
                   ))}
                 </div>
               )}

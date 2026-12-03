@@ -1,4 +1,5 @@
 "use client";
+import { Disclosure } from "@/components/ui/Disclosure";
 import type { Publication } from "@/types/offers/contracts";
 import { Label } from "@/components/ui/Label";
 import { Paragraph } from "@/components/ui/Typography";
@@ -8,7 +9,7 @@ import { useErrorNotice } from "@/hooks/feedback/useErrorNotice";
 import { useActionState } from "react";
 import { Archive, ArchiveRestore, EyeOff } from "@/assets/icons";
 
-import { Form } from "@/components/ui/FormLayout";
+import { HiddenInput, Form } from "@/components/ui/FormLayout";
 import { changePublication, removeJob } from "../../actions";
 
 export function PublicationActions({
@@ -26,11 +27,11 @@ export function PublicationActions({
   );
   return (
     <Form action={action} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="revision" value={revision} />
+      <HiddenInput name="id" value={id} />
+      <HiddenInput name="revision" value={revision} />
       {publication === "archived" ? (
         <>
-          <input type="hidden" name="from" value="archive" />
+          <HiddenInput name="from" value="archive" />
           <Button
             variant="secondary"
             name="publication"
@@ -85,13 +86,15 @@ export function DeleteOffer({
     "",
   );
   return (
-    <details className="mt-8 border-t border-line pt-4 text-sm">
-      <summary className="w-fit cursor-pointer text-slate-700 underline">
-        Eliminar definitivamente esta oferta
-      </summary>
+    <Disclosure
+      variant="plain"
+      className="mt-8 border-t border-line pt-4 text-sm"
+      summaryClassName="w-fit text-slate-700 underline"
+      summary="Eliminar definitivamente esta oferta"
+    >
       <Form action={action} className="mt-3 grid justify-items-start gap-3">
-        <input type="hidden" name="id" value={id} />
-        <input type="hidden" name="revision" value={revision} />
+        <HiddenInput name="id" value={id} />
+        <HiddenInput name="revision" value={revision} />
         <Label variant="choice">
           <ChoiceInput required name="confirmar" value="si" />
           Confirmo la eliminación definitiva de la oferta. Las postulaciones
@@ -110,6 +113,6 @@ export function DeleteOffer({
           </Paragraph>
         )}
       </Form>
-    </details>
+    </Disclosure>
   );
 }

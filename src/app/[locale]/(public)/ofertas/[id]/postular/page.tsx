@@ -3,10 +3,7 @@ import { Card } from "@/components/ui/Card";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
-import {
-  PublicBreadcrumbs,
-  offersBreadcrumb,
-} from "@/components/PublicBreadcrumbs";
+import { PublicBreadcrumbs, offersBreadcrumb } from "@/components/site/PublicBreadcrumbs";
 
 import { notFound } from "next/navigation";
 import { jobDetails } from "@/services/offers/queries";

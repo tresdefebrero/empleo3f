@@ -8,12 +8,13 @@ import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { actionName, auditDate, historyList } from "@/services/audit/audit-history";
-import { tableSort, tableUrl } from "@/lib/admin/admin-sort";
+import { tableSort, tableUrl } from "@/utils/tables/sort";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
-import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { SelectInput } from "@/components/ui/SelectInput";
 import {
+  TableBody,
   DataTable,
   TableCell,
   TableHeader,
@@ -96,7 +97,7 @@ export default async function History({
             <TableHeader scope="col">Detalle</TableHeader>
           </TableRow>
         </TableHead>
-        <tbody>
+        <TableBody>
           {rows.map((row) => (
             <TableRow key={row.id}>
               <TableCell>{auditDate(row.fecha)}</TableCell>
@@ -118,7 +119,7 @@ export default async function History({
               No hay acciones registradas para esta consulta.
             </TableEmptyRow>
           )}
-        </tbody>
+        </TableBody>
       </DataTable>
       <TablePagination
         page={page}

@@ -9,13 +9,13 @@ import { redirect } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
-import { OfferMutationError } from "@/lib/offers/offer-mutation-error";
+import { OfferMutationError } from "@/services/offers/mutation-error";
 import type { ZodIssue } from "zod";
 import { signInWithPassword, signOutBrowser } from "@/services/auth/login";
 import { loginSchema } from "@/schemas/auth/login";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { validateOfferDetails } from "@/lib/offers/offer-details";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import {
   deleteJob,
   saveJobWithResult,

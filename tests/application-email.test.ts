@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { migrateDatabase } from "@/services/database/migrate";
+import { migrateDatabase } from "@/database/migrate";
 import {
   queueApplicationEmail,
   queueApplicationEmailResult,

@@ -1,11 +1,13 @@
 "use client";
+import { Disclosure } from "@/components/ui/Disclosure";
+import { HiddenInput, Fieldset } from "@/components/ui/FormLayout";
 import type { TermProps } from "@/types/offers/editor";
-import { Label } from "@/components/ui/Label";
+import { Legend, Label } from "@/components/ui/Label";
 
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput, Textarea } from "@/components/ui/Controls";
 
-import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { SelectInput } from "@/components/ui/SelectInput";
 import { useState } from "react";
 
 import {
@@ -34,7 +36,7 @@ export function SingleTerm({
   }
   return (
     <div className="grid gap-2">
-      <input type="hidden" name={"offer_" + name} value={value} />
+      <HiddenInput name={"offer_" + name} value={value} />
       <SelectInput
         label={title}
         value={selected}
@@ -97,23 +99,27 @@ export function PresetTerms({
     </div>
   );
   return (
-    <fieldset className="grid min-w-0 gap-2">
-      <legend className="mb-2 text-sm font-semibold text-navy">{title}</legend>
-      <input type="hidden" name={"offer_" + name} value={value} />
+    <Fieldset className="grid min-w-0 gap-2">
+      <Legend className="mb-2 text-sm font-semibold text-navy">{title}</Legend>
+      <HiddenInput name={"offer_" + name} value={value} />
       {dropdown ? (
-        <details className="rounded-lg border border-line bg-white px-3">
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium text-navy">
-            <span>
-              {selected.length
-                ? selected.join(", ")
-                : customText
-                  ? "Turno personalizado"
-                  : "Elegir turnos"}
-            </span>
-            <span aria-hidden>▾</span>
-          </summary>
+        <Disclosure
+          variant="picker"
+          summary={
+            <>
+              <span>
+                {selected.length
+                  ? selected.join(", ")
+                  : customText
+                    ? "Turno personalizado"
+                    : "Elegir turnos"}
+              </span>
+              <span aria-hidden>▾</span>
+            </>
+          }
+        >
           <div className="pb-3">{checks}</div>
-        </details>
+        </Disclosure>
       ) : (
         checks
       )}
@@ -160,6 +166,6 @@ export function PresetTerms({
           {dropdown ? "Agregar otro turno u horario" : "Agregar texto propio"}
         </Button>
       )}
-    </fieldset>
+    </Fieldset>
   );
 }

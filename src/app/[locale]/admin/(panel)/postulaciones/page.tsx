@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { SortQuery } from "@/types/tables/sort";
 import { applicationSortColumns } from "@/constants/admin/sort";
 
@@ -9,10 +10,11 @@ import {
   SortableTableHeader,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
-import { tableSort, tableUrl } from "@/lib/admin/admin-sort";
-import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { tableSort, tableUrl } from "@/utils/tables/sort";
+import { SelectInput } from "@/components/ui/SelectInput";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import {
+  TableBody,
   DataTable,
   TableCell,
   TableHeader,
@@ -24,7 +26,7 @@ import {
 
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { listAdminApplications } from "@/services/applications/queries";
-import { ApplicationReview } from "./application-review";
+import { ApplicationReview } from "@/components/applications/ApplicationReview";
 
 export default async function Applications({
   searchParams,
@@ -39,6 +41,7 @@ export default async function Applications({
   >;
 }) {
   await requireAdmin();
+  const t = await getTranslations("adminApplications");
   const raw = await searchParams;
   const q = typeof raw.q === "string" ? raw.q : "",
     oferta = typeof raw.oferta === "string" ? raw.oferta : "",
@@ -60,22 +63,22 @@ export default async function Applications({
   return (
     <>
       <Heading as="h1" variant="page">
-        Postulaciones
+        {t("title")}
       </Heading>
       <FilterSearchForm
         action="/admin/postulaciones"
         initialQuery={q}
-        label="Buscar postulante"
-        placeholder="Nombre o correo"
+        label={t("list.findApplicant")}
+        placeholder={t("list.searchPlaceholder")}
       >
         <TableSortInputs sort={sort} />
         <SelectInput
           variant="filter"
-          label="Oferta"
+          label={t("columns.offer")}
           name="oferta"
           defaultValue={oferta}
           options={[
-            { value: "", label: "Todas" },
+            { value: "", label: t("list.all") },
             ...options.map((o) => ({
               value: String(o.key),
               label: String(o.title),
@@ -84,35 +87,35 @@ export default async function Applications({
         />
         <SelectInput
           variant="filter"
-          label="Estado"
+          label={t("columns.status")}
           name="estado"
           defaultValue={estado}
           options={[
-            { value: "", label: "Todas" },
-            { value: "nuevas", label: "Nuevas" },
-            { value: "descartadas", label: "Descartadas" },
+            { value: "", label: t("list.all") },
+            { value: "nuevas", label: t("list.new") },
+            { value: "descartadas", label: t("list.dismissed") },
           ]}
         />
-        <Button>Buscar</Button>
+        <Button>{t("list.submitSearch")}</Button>
         <Link
           variant="inline"
           className="py-[0.6rem]"
           href="/admin/postulaciones"
         >
-          Limpiar
+          {t("list.resetFilters")}
         </Link>
       </FilterSearchForm>
-      <DataTable label="Tabla de postulantes">
+      <DataTable label={t("list.table")}>
         <TableCaption>
-          {total} {total === 1 ? "postulación" : "postulaciones"}
+          {t("count", { count: total })}
         </TableCaption>
         <TableHead>
           <TableRow>
             {[
-              ["postulante", "Postulante"],
-              ["oferta", "Oferta"],
-              ["contacto", "Contacto"],
-              ["fecha", "Fecha (UTC)"],
+              ["postulante", t("columns.applicant")],
+              ["oferta", t("columns.offer")],
+              ["contacto", t("columns.contact")],
+              ["fecha", t("columns.dateUtc")],
             ].map(([column, label]) => (
               <SortableTableHeader
                 key={column}
@@ -123,17 +126,17 @@ export default async function Applications({
               />
             ))}
             <TableHeader className="whitespace-nowrap" scope="col">
-              Detalle
+              {t("columns.detail")}
             </TableHeader>
             <SortableTableHeader
               column="revision"
-              label="Revisión"
+              label={t("columns.review")}
               sort={sort}
               hrefForSort={(next) => tableUrl(base, sortFilters, next)}
             />
           </TableRow>
         </TableHead>
-        <tbody>
+        <TableBody>
           {results.map((row) => (
             <TableRow key={String(row.id)}>
               <TableHeader className="font-semibold" scope="row">
@@ -160,16 +163,16 @@ export default async function Applications({
           ))}
           {total === 0 && (
             <TableEmptyRow columns={6}>
-              No se encontraron postulaciones para esta búsqueda.
+              {t("list.empty")}
             </TableEmptyRow>
           )}
-        </tbody>
+        </TableBody>
       </DataTable>
       {pages > 1 && (
         <TablePagination
           page={page}
           pages={pages}
-          label="Páginas de postulaciones"
+          label={t("list.pages")}
           href={pageHref}
           className="mt-4"
         />

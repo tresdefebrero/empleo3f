@@ -10,12 +10,13 @@ import {
   SortableTableHeader,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
-import { compareTableValues, tableSort, tableUrl } from "@/lib/admin/admin-sort";
+import { compareTableValues, tableSort, tableUrl } from "@/utils/tables/sort";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
 import { AdminBulkSelection } from "../AdminBulkSelection";
-import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { SelectInput } from "@/components/ui/SelectInput";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import {
+  TableBody,
   DataTable,
   TableCell,
   TableHeader,
@@ -198,7 +199,7 @@ export async function JobsTable({
               </TableHeader>
             </TableRow>
           </TableHead>
-          <tbody>
+          <TableBody>
             {jobs.map((job) => (
               <TableRow key={job.id}>
                 <BulkCell id={job.id} label={job.title} />
@@ -242,7 +243,7 @@ export async function JobsTable({
                   : "No se encontraron ofertas para esta búsqueda."}
               </TableEmptyRow>
             )}
-          </tbody>
+          </TableBody>
         </DataTable>
       </AdminBulkSelection>
     </ApplicantsProvider>

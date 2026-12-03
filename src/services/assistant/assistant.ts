@@ -10,10 +10,10 @@ import {
 import { suggestions } from "@/constants/assistant/questions";
 
 import { eq, sql } from "drizzle-orm";
-import { assistantAnswers } from "@/services/assistant/schema/answer";
+import { assistantAnswers } from "@/database/schema/assistant/answer";
 import { reserveQuestion, quotaStatus } from "./assistant-quota";
 import { createHash } from "node:crypto";
-import { canShareAssistantText } from "@/lib/assistant/assistant-context";
+import { canShareAssistantText } from "@/services/assistant/context";
 import { directoryFacts } from "@/lib/offers/directory-facts";
 import { sectorName } from "@/lib/offers/job-sectors";
 import { catalogIntent, fold, uncertain } from "./catalog-intent";

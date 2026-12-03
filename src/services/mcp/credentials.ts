@@ -3,15 +3,13 @@ import type { McpAdminIdentity, McpScope } from "@/types/mcp/contracts";
 import type { McpCredential, McpIdentity, TokenOwner } from "@/types/mcp/credentials";
 import { tokenLifetimeDays } from "@/constants/mcp";
 import { and, desc, eq, gt, isNull, or } from "drizzle-orm";
-import { mcpTokens } from "@/services/mcp/schema/token";
+import { mcpTokens } from "@/database/schema/mcp/token";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { authSchema } from "@/services/auth/auth-tables";
 import { auditMutation } from "@/services/audit/admin-audit";
-import { db } from "@/services/database/connection";
-import { mcpAdminGrants } from "@/services/mcp/schema/admin-grant";
-import { mcpCvReceipts } from "@/services/mcp/schema/cv-receipt";
-
-export { tokenLifetimeDays } from "@/constants/mcp";
+import { db } from "@/database/connection";
+import { mcpAdminGrants } from "@/database/schema/mcp/admin-grant";
+import { mcpCvReceipts } from "@/database/schema/mcp/cv-receipt";
 
 export function listMcpTokens(username: string): McpCredential[] {
   return db()

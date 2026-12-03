@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
-import { appMeta } from "@/services/database/schema/metadata";
-import { db } from "@/services/database/connection";
-import { transaction } from "@/services/database/transaction";
+import { appMeta } from "@/database/schema/metadata/metadata";
+import { db } from "@/database/connection";
+import { transaction } from "@/database/transaction";
 import { passwordSchema } from "@/schemas/auth/password";
 import { usernameSchema } from "@/schemas/auth/username";
 import { authSchema } from "./auth-tables";

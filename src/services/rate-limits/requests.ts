@@ -2,8 +2,8 @@ import type { Bucket } from "@/types/api/rate-limit";
 import { lt, lte, sql } from "drizzle-orm";
 import { createHmac } from "node:crypto";
 import { sessionContext } from "@/lib/auth/session-context";
-import { db } from "@/services/database/connection";
-import { apiRateLimits } from "@/services/rate-limits/schema/rate-limit";
+import { db } from "@/database/connection";
+import { apiRateLimits } from "@/database/schema/rate-limits/rate-limit";
 
 const limits = {
   assistantSession: {

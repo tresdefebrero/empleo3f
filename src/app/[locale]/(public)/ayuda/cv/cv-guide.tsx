@@ -1,7 +1,7 @@
 "use client";
 import type { CvFieldHintVariant } from "@/types/cv/field-hint";
 import type { CvGoal } from "@/types/cv/guide";
-import { Form } from "@/components/ui/FormLayout";
+import { Fieldset, Form } from "@/components/ui/FormLayout";
 import { Label, Legend } from "@/components/ui/Label";
 import { cvAssistantProviders, cvGoals, cvGuideSteps, cvProfileFields } from "@/constants/cv/guide";
 import { CvFieldHint } from "./CvFieldHint";
@@ -231,7 +231,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                       hint={t(`goals.${goal}.hint`)}
                       example={t(`goals.${goal}.example`)}
                     >
-                      <fieldset aria-describedby="cv-ayuda-objetivo">
+                      <Fieldset aria-describedby="cv-ayuda-objetivo">
                         <Legend variant="uppercase">{t("goalQuestion")}</Legend>
                         <div className="mt-2 grid gap-1">
                           {cvGoals.map((key) => (
@@ -249,7 +249,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                             </Label>
                           ))}
                         </div>
-                      </fieldset>
+                      </Fieldset>
                     </FieldRow>
                     <FieldRow
                       active={active}

@@ -1,8 +1,9 @@
 "use client";
+import { HiddenInput, Fieldset } from "@/components/ui/FormLayout";
 import type { OfferPart } from "@/types/offers/details";
 import type { Job } from "@/types/offers/offer";
 import { useTranslations } from "next-intl";
-import { Label } from "@/components/ui/Label";
+import { Legend, Label } from "@/components/ui/Label";
 import {
   narrativeFields,
   hints,
@@ -22,7 +23,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { SingleTerm, PresetTerms } from "./offer-term-inputs";
 
-import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { SelectInput } from "@/components/ui/SelectInput";
 import {
   detailsContentError,
   hasOfferTerm,
@@ -71,8 +72,8 @@ export function OfferDetails({ job }: { job?: Job }) {
     (!job?.description || !Object.values(parts).some((value) => value.trim()));
   return (
     <div className="grid min-w-0 gap-5">
-      <input type="hidden" name="detailsFormat" value="sections" />
-      <input type="hidden" name="description" value={description} />
+      <HiddenInput name="detailsFormat" value="sections" />
+      <HiddenInput name="description" value={description} />
       <Label variant="uppercase">
         Título del puesto
         <Input
@@ -129,10 +130,10 @@ export function OfferDetails({ job }: { job?: Job }) {
           { value: "closed", label: "Cerrada" },
         ]}
       />
-      <fieldset className="grid min-w-0 gap-4 rounded-lg border border-line p-4">
-        <legend className="px-1 font-semibold text-navy">
+      <Fieldset className="grid min-w-0 gap-4 rounded-lg border border-line p-4">
+        <Legend className="px-1 font-semibold text-navy">
           Contenido de la oferta
-        </legend>
+        </Legend>
         <Paragraph variant="muted">
           Completá la descripción o las tareas del puesto. Agregá los demás
           detalles que correspondan a la búsqueda.
@@ -215,11 +216,11 @@ export function OfferDetails({ job }: { job?: Job }) {
             onChange={(e) => update("conditions")(e.target.value)}
           />
         </Label>
-        <fieldset className="grid gap-3 rounded-lg bg-mint p-4">
-          <legend className="px-1 text-sm font-semibold text-navy">
+        <Fieldset className="grid gap-3 rounded-lg bg-mint p-4">
+          <Legend className="px-1 text-sm font-semibold text-navy">
             {offerHeadings.inclusion}
-          </legend>
-          <input name="offer_inclusion" type="hidden" value={parts.inclusion} />
+          </Legend>
+          <HiddenInput name="offer_inclusion" value={parts.inclusion} />
           {(
             [
               [
@@ -247,13 +248,13 @@ export function OfferDetails({ job }: { job?: Job }) {
               />
             </Label>
           ))}
-        </fieldset>
+        </Fieldset>
         {description.length > 20000 && (
           <Paragraph role="alert" variant="error">
             {t("descriptionLength")}
           </Paragraph>
         )}
-      </fieldset>
+      </Fieldset>
     </div>
   );
 }

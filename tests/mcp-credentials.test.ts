@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { prepareTestDatabase } from "./fixtures/database";
 import { tokenLifetimeDays } from "@/constants/mcp";
 import {

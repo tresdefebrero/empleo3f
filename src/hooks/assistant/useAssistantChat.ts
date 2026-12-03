@@ -2,7 +2,7 @@
 
 import { suggestions } from "@/constants/assistant/questions";
 import { decodeJson, fetchJson, jsonBody } from "@/lib/api/client";
-import { priorFromChat } from "@/lib/assistant/assistant-context";
+import { priorFromChat } from "@/services/assistant/context";
 import { AssistantChatContext } from "@/providers/assistant/assistant-context";
 import { assistantQuestion } from "@/schemas/assistant/question";
 import { assistantQuota } from "@/schemas/assistant/quota";

@@ -1,5 +1,4 @@
 import type { Link as LocalizedLink } from "@/i18n/navigation";
-import type NextLink from "next/link";
 import type { ComponentProps } from "react";
 
 export type LinkVariant =
@@ -19,7 +18,6 @@ export type LinkVariant =
 
 export type LinkProps = (
   | ({ navigation?: "localized" } & ComponentProps<typeof LocalizedLink>)
-  | ({ navigation: "next" } & ComponentProps<typeof NextLink>)
   | ({ navigation: "native" } & ComponentProps<"a">)
 ) & {
   variant?: LinkVariant;

@@ -1,4 +1,4 @@
-import { adminAccess } from "../src/lib/auth/session";
+import { adminAccess } from "../src/services/auth/admin-access";
 import { configureTestAuth } from "./fixtures/auth";
 import {
   readApplicationCv,
@@ -13,10 +13,10 @@ import { auditMutation } from "../src/services/audit/admin-audit";
 import { prepareTestDatabase } from "./fixtures/database";
 import { saveJob, deleteJob } from "../src/services/offers/writes";
 import { setApplicationDismissed } from "../src/services/applications/writes";
-import { applyAdminBatch } from "../src/lib/admin/admin-bulk";
+import { applyAdminBatch } from "../src/services/admin/bulk";
 import { queueApplicationEmail } from "../src/services/applications/application-email";
-import { setNewsletterFrequency } from "../src/services/subscriptions/subscriptions";
-import { reviewProposal } from "../src/services/proposals/proposals";
+import { setNewsletterFrequency } from "@/services/subscriptions/schedule";
+import { reviewProposal } from "@/services/proposals/review";
 
 test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin duplicados ni datos de postulantes", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "empleo-audit-"));

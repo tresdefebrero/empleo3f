@@ -4,8 +4,8 @@ import { proposalReview } from "@/schemas/proposals/review-request";
 import { auditMutation } from "@/services/audit/admin-audit";
 import { withNotice } from "@/lib/admin/admin-notices";
 import { requireAdmin } from "@/lib/auth/admin-session";
-import { db } from "@/services/database/connection";
-import { reviewProposal } from "@/services/proposals/proposals";
+import { db } from "@/database/connection";
+import { reviewProposal } from "@/services/proposals/review";
 import { redirect } from "@/i18n/navigation";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 

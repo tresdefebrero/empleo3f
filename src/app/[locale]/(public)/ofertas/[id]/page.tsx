@@ -4,11 +4,8 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { directoryFacts } from "@/lib/offers/directory-facts";
-import {
-  PublicBreadcrumbs,
-  JobSchema,
-  offersBreadcrumb,
-} from "@/components/PublicBreadcrumbs";
+import { PublicBreadcrumbs, offersBreadcrumb } from "@/components/site/PublicBreadcrumbs";
+import { JobSchema } from "@/components/seo/StructuredData";
 import { pageMetadata } from "@/lib/seo/localized-metadata";
 
 import { notFound } from "next/navigation";

@@ -5,3 +5,5 @@ export type FormVariant = "plain" | "grid" | "filters" | "feature" | "surface" |
 export type FormProps = ComponentProps<"form"> & { variant?: FormVariant };
 
 export type FormFieldProps = ComponentProps<"div"> & { variant?: "plain" | "filter" };
+
+export type HiddenInputProps = Omit<ComponentProps<"input">, "type">;

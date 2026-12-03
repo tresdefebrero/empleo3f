@@ -1,9 +1,9 @@
 import { Card } from "@/components/ui/Card";
 import { Link } from "@/components/ui/Link";
 import { getTranslations } from "next-intl/server";
-import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
+import { PublicBreadcrumbs } from "@/components/site/PublicBreadcrumbs";
 
-import { inspectProposal } from "@/services/proposals/proposals";
+import { inspectProposal } from "@/services/proposals/submission";
 import { Confirmation } from "./confirmation";
 
 export async function generateMetadata({

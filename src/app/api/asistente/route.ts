@@ -8,13 +8,13 @@ import { assistantQuota } from "@/schemas/assistant/quota";
 import { apiTranslator } from "@/i18n/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { quotaStatus } from "@/services/assistant/assistant-quota";
-import { readPrior } from "@/lib/assistant/assistant-context";
+import { readPrior } from "@/services/assistant/context";
 import { ask } from "@/services/assistant/assistant";
 import { visitorSeconds } from "@/constants/assistant/quota";
 import { whatsapp } from "@/constants/office";
 import { visitor } from "@/services/assistant/identity";
 
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { listJobs } from "@/services/offers/queries";
 export const runtime = "nodejs";
 function response(

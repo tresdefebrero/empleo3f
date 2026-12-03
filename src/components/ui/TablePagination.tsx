@@ -39,11 +39,7 @@ export function TablePagination({
     }
     if (disabled) return null;
     return (
-      <Link
-        navigation={props.navigation}
-        variant="inline"
-        href={props.href(target)}
-      >
+      <Link variant="inline" href={props.href(target)}>
         {text}
       </Link>
     );

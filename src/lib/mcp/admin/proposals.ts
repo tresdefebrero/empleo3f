@@ -1,12 +1,8 @@
 import { auditMutation } from "@/services/audit/admin-audit";
-import { applyAdminBatch } from "@/lib/admin/admin-bulk";
-import { db } from "@/services/database/connection";
+import { applyAdminBatch } from "@/services/admin/bulk";
+import { db } from "@/database/connection";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
-import {
-  getProposal,
-  listProposals,
-  reviewProposal,
-} from "@/services/proposals/proposals";
+import { getProposal, listProposals, reviewProposal } from "@/services/proposals/review";
 import { proposalBatch } from "@/schemas/mcp/proposals/batch";
 import { proposalList } from "@/schemas/mcp/proposals/list";
 import { reviewProposalInput } from "@/schemas/mcp/proposals/review";

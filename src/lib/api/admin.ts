@@ -1,5 +1,5 @@
 import { apiTranslator } from "@/i18n/messages";
-import { adminAccess } from "@/lib/auth/session";
+import { adminAccess } from "@/services/auth/admin-access";
 import { isSameOriginRequest } from "@/lib/api/request-origin";
 import { apiError } from "./response";
 

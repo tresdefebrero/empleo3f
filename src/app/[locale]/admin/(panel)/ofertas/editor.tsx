@@ -10,9 +10,9 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 
 import { useErrorNotice } from "@/hooks/feedback/useErrorNotice";
-import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { SelectInput } from "@/components/ui/SelectInput";
 
-import { Form } from "@/components/ui/FormLayout";
+import { HiddenInput, Fieldset, Form } from "@/components/ui/FormLayout";
 import { useState, useActionState, useRef } from "react";
 import { writeJob } from "../../actions";
 import { OfferDetails } from "./offer-details";
@@ -98,10 +98,10 @@ export function Editor({
           {" "}
           {step === 1 ? "Ficha del puesto" : "Formulario de postulación"}
         </Heading>
-        <input type="hidden" name="id" value={job?.id || ""} />
-        <input type="hidden" name="revision" value={revision || ""} />
-        <input type="hidden" name="fields" value={JSON.stringify(serialized)} />
-        <fieldset
+        <HiddenInput name="id" value={job?.id || ""} />
+        <HiddenInput name="revision" value={revision || ""} />
+        <HiddenInput name="fields" value={JSON.stringify(serialized)} />
+        <Fieldset
           ref={details}
           hidden={step !== 1}
           className={step === 1 ? "grid min-w-0 gap-5" : "hidden"}
@@ -110,10 +110,10 @@ export function Editor({
           <Button type="button" onClick={() => move(2)}>
             Continuar al formulario
           </Button>
-        </fieldset>
+        </Fieldset>
         {step === 2 && (
           <>
-            <fieldset className="min-w-0 rounded-[0.4rem] border border-[#bdcec7] p-4">
+            <Fieldset className="min-w-0 rounded-[0.4rem] border border-[#bdcec7] p-4">
               <Legend variant="uppercase" className="px-[0.4rem]">
                 Preguntas adicionales
               </Legend>
@@ -212,7 +212,7 @@ export function Editor({
               >
                 Agregar pregunta
               </Button>
-            </fieldset>
+            </Fieldset>
             <Heading as="h3" variant="card">
               Vista previa para postulantes
             </Heading>

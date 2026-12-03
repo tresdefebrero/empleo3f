@@ -1,5 +1,5 @@
 import { apiTranslator } from "@/i18n/messages";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { crossSite, readJson } from "@/lib/api/request";
 import { retryAfter } from "@/services/rate-limits/requests";
 import { apiData, apiError } from "@/lib/api/response";
@@ -8,7 +8,7 @@ import {
   subscriptionRequest,
 } from "@/schemas/subscriptions/request";
 import { subscriptionReceipt } from "@/schemas/subscriptions/receipt";
-import { subscribe } from "@/services/subscriptions/subscriptions";
+import { subscribe } from "@/services/subscriptions/subscriber";
 
 export const runtime = "nodejs";
 const t = apiTranslator("subscription");

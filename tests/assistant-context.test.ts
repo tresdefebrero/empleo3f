@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   priorFromChat,
   readPrior,
-} from "../src/lib/assistant/assistant-context";
+} from "../src/services/assistant/context";
 
 test("context contains only recent questions and exact public offer links", () => {
   const turns = [

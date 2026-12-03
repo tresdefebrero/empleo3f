@@ -3,7 +3,7 @@ import { authorizeAdmin } from "@/lib/api/admin";
 import { readJson } from "@/lib/api/request";
 import { apiData, apiError } from "@/lib/api/response";
 import { apiTranslator } from "@/i18n/messages";
-import { db } from "@/services/database/connection";
+import { db } from "@/database/connection";
 import { emailRequest } from "@/schemas/applications/email-request";
 import { emailResponse } from "@/schemas/applications/email-response";
 import { idParams } from "@/schemas/shared/record-params";

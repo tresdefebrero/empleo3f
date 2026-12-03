@@ -4,7 +4,8 @@ import { skillReviewChecks } from "@/constants/proposals/presentation";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
-import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
+import { PublicBreadcrumbs } from "@/components/site/PublicBreadcrumbs";
+import { PageSchema } from "@/components/seo/StructuredData";
 import { sectionCopy, sectionMetadata } from "@/lib/seo/localized-metadata";
 import { notFound } from "next/navigation";
 import { Lightbulb } from "@/assets/icons";
