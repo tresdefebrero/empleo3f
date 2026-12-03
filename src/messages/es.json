@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "jobs": "Ofertas",
+    "assistant": "Asistente",
+    "alerts": "Alertas",
+    "skip": "Saltar al contenido",
+    "home": "Inicio"
+  },
+  "home": {
+    "headline": "Trabajo cerca de casa.",
+    "intro": "Explorá las búsquedas de empleo de Tres de Febrero y encontrá tu próxima oportunidad.",
+    "directory": "Ofertas de empleo",
+    "search": "Buscar por puesto, localidad o número",
+    "filter": "Sector",
+    "all": "Todos los sectores",
+    "more": "Ver más ofertas",
+    "empty": "No encontramos ofertas con esos filtros.",
+    "reset": "Limpiar filtros"
+  },
+  "bubble": {
+    "greeting": "¡Hey! ¿Necesitás ayuda?",
+    "invitation": "¡Buscá conmigo!",
+    "open": "Abrir asistente de empleo",
+    "close": "Cerrar asistente",
+    "hideHint": "Ocultar mensaje",
+    "title": "Asistente de empleo"
+  }
+}

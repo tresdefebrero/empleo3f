@@ -1,0 +1,40 @@
+import { link } from "@/components/municipal-styles";
+import { LoginForm } from "./login-form";
+import { authenticated } from "@/lib/admin-session";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+export const dynamic = "force-dynamic";
+
+export default async function LoginPage() {
+  if (await authenticated()) redirect("/admin");
+  return (
+    <main className="grid min-h-svh place-items-center bg-[linear-gradient(100deg,rgba(19,39,58,0.56),rgba(20,45,54,0.29)),url('/equipo.webp')] bg-cover bg-position-[center_48%] bg-no-repeat p-[clamp(1rem,5vw,5rem)]">
+      <section
+        className="w-full max-w-[27.5rem] overflow-hidden rounded-[0.65rem] border border-[#b3d6c8] bg-white text-navy shadow-[0_12px_52px_rgba(9,34,47,0.23)]"
+        aria-labelledby="login-title"
+      >
+        <div className="p-[clamp(1.5rem,5vw,3.3rem)]">
+          <h1
+            className="text-[clamp(1.7rem,4.5vw,2.24rem)] leading-[1.22] tracking-[-0.045em]"
+            id="login-title"
+          >
+            Ingresá a <strong className="font-[750]">Empleo 3F</strong>
+          </h1>
+          <p className="mt-[0.55rem] mb-[1.9rem] text-[0.9rem] leading-[1.55] text-[#4c5660]">
+            Acceso de administración
+          </p>
+          <LoginForm />
+        </div>
+        <footer className="bg-[#f0f1f2] px-[clamp(1.5rem,5vw,3.3rem)] py-[1.1rem] text-center">
+          <Link
+            className={`${link} inline-flex min-h-[34px] items-center gap-[0.4rem] text-[0.87rem] font-semibold`}
+            href="/"
+          >
+            <ArrowLeft size={16} aria-hidden /> Volver al portal de empleo
+          </Link>
+        </footer>
+      </section>
+    </main>
+  );
+}

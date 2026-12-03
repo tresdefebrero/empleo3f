@@ -1,0 +1,206 @@
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  login,
+  isSessionValid,
+  revokeSession,
+  sessionSeconds,
+} from "../src/lib/admin-auth";
+import {
+  db,
+  listJobs,
+  saveJob,
+  jobDetails,
+  deleteJob,
+  saveApplication,
+} from "../src/lib/db";
+import {
+  parseApplicant,
+  readApplicantForm,
+  MAX_MULTIPART,
+} from "../src/lib/application";
+import type { JobInput } from "../src/lib/job-model";
+
+const temp = mkdtempSync(join(tmpdir(), "empleo-app-test-"));
+const previous = process.cwd();
+const sample: JobInput = {
+  title: "Mecánica",
+  description: "Trabajo de prueba",
+  location: "Caseros",
+  source: "Portal de prueba",
+  status: "open",
+  fields: [
+    {
+      label: "Turnos",
+      type: "multiselect",
+      required: true,
+      options: ["Día", "Noche"],
+    },
+  ],
+};
+before(() => {
+  process.chdir(temp);
+  mkdirSync("src/content", { recursive: true });
+  writeFileSync(
+    "src/content/jobs.json",
+    JSON.stringify([{ ...sample, status: "unverified", id: "seed" }]),
+  );
+  process.env.EMPLEO_DATA_DIR = join(temp, "private");
+  process.env.ADMIN_USERNAME = "equipo";
+  process.env.ADMIN_PASSWORD = "clave-de-prueba-aleatoria-para-suite";
+});
+after(() => {
+  db().close();
+  process.chdir(previous);
+  rmSync(temp, { recursive: true, force: true });
+});
+
+test("una semilla se conserva y las transiciones a abierta generan exactamente un evento", () => {
+  assert.equal(listJobs()[0].id, "seed");
+  const key = saveJob(undefined, { ...sample, status: "unverified" });
+  assert.equal(
+    db().prepare("SELECT COUNT(*) AS n FROM job_publications").get()?.n,
+    0,
+  );
+  saveJob(key, sample, 1);
+  saveJob(key, { ...sample, title: "Mecánica de taller" }, 2);
+  assert.throws(() => saveJob(key, sample, 1), /cambió/);
+  assert.equal(
+    db()
+      .prepare("SELECT COUNT(*) AS n FROM job_publications WHERE job_id=?")
+      .get(key)?.n,
+    1,
+  );
+  saveJob(key, { ...sample, status: "closed" }, 3);
+  saveJob(key, sample, 4);
+  assert.equal(
+    db()
+      .prepare("SELECT COUNT(*) AS n FROM job_publications WHERE job_id=?")
+      .get(key)?.n,
+    2,
+  );
+  assert.throws(() => deleteJob(key, 4), /cambió/);
+  deleteJob(key, 5);
+  assert.equal(jobDetails(key), undefined);
+});
+
+test("credenciales, vencimiento, cierre y rotación de sesión", () => {
+  const time = Date.now();
+  assert.equal(login("equipo", "clave incorrecta", time), null);
+  assert.equal(isSessionValid("garbage"), false);
+  const token = login("equipo", process.env.ADMIN_PASSWORD!, time)!;
+  assert.ok(token);
+  assert.ok(isSessionValid(token, time));
+  assert.equal(isSessionValid(token, time + sessionSeconds * 1000), false);
+  assert.equal(
+    db().prepare("SELECT 1 FROM admin_sessions WHERE token_hash=?").get(token),
+    undefined,
+  );
+  process.env.ADMIN_PASSWORD += "x";
+  assert.equal(isSessionValid(token, time), false);
+  const next = login("equipo", process.env.ADMIN_PASSWORD!, time)!;
+  revokeSession(next);
+  assert.equal(isSessionValid(next, time), false);
+});
+
+test("se validan campos de selección y PDF; los reintentos conservan una sola postulación y el CV queda fuera de la ficha", async () => {
+  const id = saveJob(undefined, sample);
+  const job = jobDetails(id)!.job;
+  const data = new FormData();
+  data.set("name", "Ada");
+  data.set("email", "Ada@empleo.example");
+  data.set(
+    "cv",
+    new File(["%PDF-1.7\nregistro\n%%EOF"], "prueba.pdf", {
+      type: "application/pdf",
+    }),
+  );
+  await assert.rejects(() => parseApplicant(job, data), /Turnos/);
+  data.set("field_0", "Inexistente");
+  await assert.rejects(() => parseApplicant(job, data), /Turnos/);
+  data.set("field_0", "Día");
+  data.append("field_0", "Noche");
+  const candidate = await parseApplicant(job, data);
+  assert.deepEqual(candidate.answers[0].answer, ["Día", "Noche"]);
+  saveApplication(id, 1, candidate);
+  saveApplication(id, 1, candidate);
+  assert.equal(
+    db()
+      .prepare("SELECT COUNT(*) AS n FROM applications WHERE job_key=?")
+      .get(id)?.n,
+    1,
+  );
+  assert.equal("cv" in jobDetails(id)!.job, false);
+  data.set("cv", new File(["not a pdf"], "fake.pdf"));
+  await assert.rejects(() => parseApplicant(job, data), /PDF válido/);
+  saveJob(id, { ...sample, status: "closed" }, 1);
+  assert.throws(() => saveApplication(id, 1, candidate), /cambió/);
+  deleteJob(id, 2);
+  assert.equal(
+    db().prepare("SELECT job_id FROM applications WHERE job_key=?").get(id)
+      ?.job_id,
+    null,
+  );
+});
+
+test("la recepción limita el cuerpo antes de cargar todos los bytes en memoria", async () => {
+  await assert.rejects(
+    () =>
+      readApplicantForm(
+        new Request("http://localhost/", { method: "POST", body: "x" }),
+      ),
+    /formato/,
+  );
+  const req = new Request("http://localhost/", {
+    method: "POST",
+    body: "x",
+    headers: {
+      "content-type": "multipart/form-data; boundary=x",
+      "content-length": String(MAX_MULTIPART + 1),
+    },
+  });
+  await assert.rejects(() => readApplicantForm(req), /máximo/);
+});
+
+test("el formulario de origen usa un solo juego de datos de contacto y carga de CV", async () => {
+  const job = {
+    ...sample,
+    id: "caseros",
+    fields: [
+      { label: "Correo electrónico", type: "email", required: true },
+      { label: "Apellido y nombre", type: "text", required: true },
+      { label: "Número de teléfono", type: "text", required: true },
+      {
+        label: "Días disponibles",
+        type: "checkbox",
+        required: true,
+        options: ["Lunes", "Martes"],
+      },
+      { label: "Adjuntá tu CV", type: "file", required: true },
+    ],
+  };
+  const data = new FormData();
+  data.set("name", "Ana de Prueba");
+  data.set("email", "ana@example.test");
+  data.set("phone", "+54 11");
+  data.append("field_3", "Lunes");
+  data.append("field_3", "Martes");
+  data.set("cv", new File(["%PDF-1.7\n%%EOF"], "cv.pdf"));
+  const candidate = await parseApplicant(job, data);
+  assert.deepEqual(
+    candidate.answers.map((x) => x.answer),
+    ["ana@example.test", "Ana de Prueba", "+54 11", ["Lunes", "Martes"]],
+  );
+  assert.equal(candidate.name, "Ana de Prueba");
+});
+
+test("los errores reiterados de login tienen una ventana de espera y no crean sesiones", () => {
+  const time = Date.now() + 3600_000;
+  for (let i = 0; i < 12; i++)
+    assert.equal(login("equipo", "incorrecta", time), null);
+  assert.equal(login("equipo", process.env.ADMIN_PASSWORD!, time + 1), null);
+  assert.ok(login("equipo", process.env.ADMIN_PASSWORD!, time + 5 * 60 * 1000));
+});

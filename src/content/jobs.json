@@ -1,0 +1,4390 @@
+[
+  {
+    "id": "1513",
+    "title": "Operario/a de Producción y Depósito",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSejyP4dgHyNEXfQ_4RT6IBQpc-eDhZpJptgwPnskzirjXQ6cg/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSejyP4dgHyNEXfQ_4RT6IBQpc-eDhZpJptgwPnskzirjXQ6cg/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir 1 vacante de Operario/a en una empresa de producción.\n\nCondiciones de la búsqueda:\n• Edad: Indistinta.\n• Género: Indistinto.\n• Estudios: No se requieren estudios formales específicos.\n• Jornada laboral: Lunes a viernes de 6:00 a 15:00 hs.\n• Contratación: Por tiempo indeterminado.\n• Incorporación: Inmediata.\n\nPrincipales tareas:\n• Producción: corte, plegado, ensamblado, empaquetado y encajado.\n• Depósito y logística interna: recepción y control de mercadería, armado de pedidos y despacho/entrega.\n• Utilización de herramientas manuales y colaboración en tareas generales de producción.\n\nNo es requisito contar con experiencia previa. Se valorarán perfiles con experiencia en fábricas, líneas de producción o depósitos, manejo de maquinarias industriales y conocimientos básicos de mantenimiento general. También serán valoradas las personas con experiencia en coordinación de equipos, supervisión o liderazgo de líneas de producción.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntar archivo",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1512",
+    "title": "Operario de Logística",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSfzFwhMTRcisHR574HR5xTZa9DAmCg0roD0p-KkTmKwsXNUXg/viewform",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfzFwhMTRcisHR574HR5xTZa9DAmCg0roD0p-KkTmKwsXNUXg/viewform",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir 1 vacante de Operario/a de Logística.\n\nCondiciones de la búsqueda:\n• Género: Indistinto.\n• Edad: 25 a 40\n• Estudios: Secundario completo, preferentemente.\n• Jornada laboral: Turno tarde de 14:00 a 22:00 hs o turno noche de 22:00 a 05:00 hs.\n• Modalidad: Presencial.\n• Requisito excluyente: No haber tenido empleo registrado durante los últimos seis meses.\n\nPrincipales tareas: recepción, almacenamiento, preparación y despacho de mercadería; manipulación, palletizado y estiba; cumplimiento de procedimientos operativos y normas de Seguridad e Higiene.\n\nSe valorará experiencia en logística, depósitos, centros de distribución o empresas de retail, así como conocimientos en manejo de mercadería y equipos como zorras y transpaletas.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1511",
+    "title": "Técnico/a de Mantenimiento",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSelvcwftbfJTkoJ3zgiLk6xOiJe5-qkVueAHLzO4p0oC4yL7Q/viewform",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSelvcwftbfJTkoJ3zgiLk6xOiJe5-qkVueAHLzO4p0oC4yL7Q/viewform",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir 1 vacante de Técnico/a de Mantenimiento.\n\nCondiciones de la búsqueda:\n• Edad preferente: 25 a 40 años (no excluyente).\n• Género: Indistinto.\n• Estudios mínimos: Secundario completo.\n• Jornada laboral: Lunes a viernes de 7:00 a 16:00 hs.\n• Modalidad: Presencial.\n• Lugar de trabajo: CABA, con disponibilidad para trasladarse entre sucursales.\n\nPrincipales tareas: mantenimiento preventivo y correctivo de instalaciones de sucursales y oficinas; trabajos de electricidad, termomecánica, plomería, pintura y albañilería; atención de urgencias edilicias y utilización de herramientas manuales y eléctricas.\n\nSe valorará formación técnica en electromecánica, electricidad, electrónica o carreras afines. También podrán postularse personas sin título técnico que cuenten con experiencia comprobable en mantenimiento general.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "CABA",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1510",
+    "title": "Auxiliar de Depósito con Carnet de Conducir",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSczeA227VVfv9m9zSL-iwHrmJUxb88sWOAiGqnWTFJMIpuVqw/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSczeA227VVfv9m9zSL-iwHrmJUxb88sWOAiGqnWTFJMIpuVqw/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Auxiliar de Depósito con Carnet de Conducir en una empresa de la zona.\n\nCondiciones de la búsqueda:\n• Edad: Sin límite establecido.\n• Género: Masculino.\n• Estudios mínimos: No se especifican estudios formales requeridos.\n• Requisito excluyente: Licencia de conducir vigente, categoría B1 o superior.\n• Jornada laboral: Lunes a viernes, de 08:00 a 17:00 hs.\n• Experiencia: Preferentemente al menos 1 año en puestos similares, no excluyente.\n\nPrincipales tareas del puesto:\n• Recepción, control y verificación de equipos y paquetes.\n• Registro de ingresos y egresos en el sistema de gestión.\n• Organización, limpieza y mantenimiento del depósito.\n• Traslado de paquetes en camioneta o utilitario de la empresa hacia correos y proveedores.\n• Control de remitos, guías de despacho y documentación de envíos y recepciones.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1509",
+    "title": "Administrativo/a de Operaciones y Compras",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSd9zBEfz4DjWIrCP1_IRwV-TjOOJDSnshidPdukxu-dnwI9Ng/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSd9zBEfz4DjWIrCP1_IRwV-TjOOJDSnshidPdukxu-dnwI9Ng/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir el puesto de Administrativo/a de Operaciones y Compras en una empresa de servicios de sistemas auxiliares para equipos pesados, que desarrolla actividades en obras y proyectos.\n\nCondiciones de la búsqueda:\n• Edad: Desde 22 años.\n• Género: Indistinto.\n• Estudios: Estudiantes de Ingeniería Industrial, Ingeniería Mecánica o carreras afines.\n• Lugar de trabajo: Villa Adelina.\n• Jornada laboral: Lunes a viernes, de 08:00 a 16:30 hs.\n• Modalidad: Híbrida.\n\nPrincipales tareas del puesto:\n• Gestión y emisión de pedidos de compras productivas.\n• Seguimiento y activación de órdenes de compra.\n• Coordinación y contacto con proveedores.\n• Soporte administrativo al área de Operaciones.\n• Interacción con el área de Calidad para verificar requerimientos técnicos.\n• Elaboración de especificaciones técnicas, documentación e informes de gestión.\n• Coordinación con distintas áreas para cumplir los plazos operativos.\n• Colaboración en la mejora de procesos administrativos.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "Villa Adelina",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1508",
+    "title": "Asistente comercio exterior",
+    "source": "https://forms.gle/BGmF4g3WUBGuAxFa9",
+    "sourceUrl": "https://forms.gle/BGmF4g3WUBGuAxFa9",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir varios puestos de Asistente comercio exterior.  El puesto es para desempeñarse en la zona Caseros, de Lunes a Viernes de 9:00 a 16:00 h.\n\nSi cumplís con los requisitos y estás interesado/a en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\n\nRequisitos: \n\n- Zona: Caseros\n- Edad:  25 hasta 50\n- Género: indistinto\n- Estudios mínimos requeridos: Universitarios en curso en area de Comex +  conocimientos en Ingles (excluyente)\n-  Experiencia requerida: 2 años\n\n\n\nTareas a desempeñar en el puesto:\n\n-Mantener una comunicación fluida con los proveedores de China, contemplando la diferencia horaria para dar respuesta a los requerimientos de información.\n\n- Solicitar cotizaciones y gestionar órdenes de compra.\n- Realizar el seguimiento de los pedidos, plazos de producción y entrega de mercadería.\n- Coordinar los embarques y realizar el seguimiento de las operaciones de importación.\n- Coordinar la logística y recepción de mercadería en depósito.\n- Solicitar y controlar la documentación comercial: facturas, packing list y documentación de embarque.\n- Gestionar la documentación vinculada a los certificados de seguridad eléctrica.\n- Recopilar y proporcionar al despachante de aduana la documentación necesaria para cada operación.\n- Mantener actualizada la información sobre el estado de las importaciones.",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Correo electrónico",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de Residencia",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardin",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "Fecha de Nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "select",
+        "required": true,
+        "options": [
+          "SÍ",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1507",
+    "title": "Administrativa/o de compras",
+    "source": "https://forms.gle/3GF1KreUSEeGn5rs9",
+    "sourceUrl": "https://forms.gle/3GF1KreUSEeGn5rs9",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir el puesto de Administrativa.\n\nCondiciones de la búsqueda:\n• Edad: 30 a 50 años.\n• Género: Indistinto.\n• Estudios mínimos: Secundario completo.\n• Jornada laboral: Lunes a viernes de 07:00 a 17:00 hs.\n• Experiencia requerida: 5 años en tareas administrativas.\n• Conocimientos requeridos: Manejo de herramientas de Microsoft Office.\n\nPrincipales tareas del puesto:\n• Comunicación y seguimiento de proveedores.\n• Consulta semanal de posibles variaciones en los precios de productos e insumos.\n• Recepción y carga de facturas en el sistema o registros administrativos.\n• Gestión y seguimiento de pagos a proveedores.\n• Asistencia al área de ventas.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1506",
+    "title": "Vendedor preventista",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSf55EcSXP3SMNxL6Oi04DuAufp-PKyyhgG3ZPwxYxplkmgeBw/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSf55EcSXP3SMNxL6Oi04DuAufp-PKyyhgG3ZPwxYxplkmgeBw/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Vendedor de Equipos contra Incendios, orientado al desarrollo de nuevos clientes y atención comercial de empresas, industrias y cuarteles de bomberos.\n\nCondiciones de la búsqueda:\n• Vacantes: 1.\n• Edad: 30 a 50 años.\n• Género: Indistinto.\n• Estudios mínimos: Secundario completo. Se valorará especialmente secundario técnico.\n• Tipo de contratación: Permanente, sujeto a desempeño.\n• Jornada laboral: Lunes a viernes, de 07:00 a 17:00 hs.\n• Experiencia requerida: 5 años en tareas comerciales o ventas.\n• Otros requisitos: Manejo de herramientas Office y registro de conducir vigente.\n\nPrincipales tareas del puesto:\n• Desarrollo y captación de nuevos clientes.\n• Comercialización de equipos y productos contra incendios.\n• Contacto y atención de clientes, especialmente cuarteles de bomberos e industrias.\n• Seguimiento de oportunidades comerciales y mantenimiento de la cartera de clientes.\n• Asesoramiento sobre productos y soluciones de protección contra incendios.\n\nSe valorará especialmente contar con conocimientos o experiencia vinculados al ámbito de bomberos, seguridad contra incendios o seguridad industrial. Haber sido bombero o formar parte de un cuerpo de bomberos será considerado un diferencial importante.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1504",
+    "title": "Electricista Industrial",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLScHA4aR5616mwtdrwykOSyIpueH-KlxIza30TvolnvvREwqUA/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLScHA4aR5616mwtdrwykOSyIpueH-KlxIza30TvolnvvREwqUA/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir una vacante de Electricista Industrial en una empresa de la zona.\n\nLa búsqueda está orientada a personas con experiencia comprobable en electricidad industrial, especialmente en trabajos con plaquetas, motorizaciones y componentes eléctricos.\n\nCondiciones de la búsqueda:\n• Vacantes: 1\n• Edad: 35 a 45 años.\n• Género: Masculino.\n• Estudios mínimos: No se requiere nivel educativo específico.\n• Contratación: Período inicial de prueba de 3 meses, con posibilidad de continuidad laboral.\n• Jornada laboral: Lunes a viernes, de 7:30 a 16:30 hs.\n• Requisito excluyente: Contar con licencia de conducir vigente.\n• Experiencia: Previa y demostrable en electricidad industrial.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1503",
+    "title": "Herrero",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSdKdGXsdUvh9Af2CaU3co7xXyxf3yuvFaQ1ImEYRprDtmXGGg/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdKdGXsdUvh9Af2CaU3co7xXyxf3yuvFaQ1ImEYRprDtmXGGg/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir una vacante de Herrero en una empresa de la zona.\n\nLa búsqueda está orientada a personas con experiencia comprobable en trabajos de herrería, especialmente en soldadura, interpretación de planos y armado de piezas metálicas.\n\nCondiciones de la búsqueda:\n• Vacantes: 1.\n• Edad: 35 a 45 años.\n• Género: Masculino.\n• Estudios mínimos: No se requiere nivel educativo específico.\n• Contratación: Período inicial de prueba de 3 meses, con posibilidad de continuidad laboral.\n• Jornada laboral: Lunes a viernes, de 7:30 a 16:30 hs.\n• Incorporación: Inmediata.\n• Requisito excluyente: Contar con licencia de conducir vigente.\n• Experiencia: Previa y demostrable en trabajos de herrería.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1498",
+    "title": "Cocinero/a",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLScWJ1AISy8mNXSQ9xDz4Dw2540uD-yvnr8N3CxymWixlrVzOA/viewform",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLScWJ1AISy8mNXSQ9xDz4Dw2540uD-yvnr8N3CxymWixlrVzOA/viewform",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir el puesto de Cocinero/a en un espacio gastronómico y cultural. en Ciudad Jardín.\n\nCondiciones de la búsqueda:\n• Edad: 21 a 55 años.\n• Género: Indistinto.\n• Estudios mínimos: Secundario completo.\n• Formación valorada: Cursos de cocina.\n• Jornada laboral: Miércoles a domingo, de 19:00 a 01:30 hs. Los viernes y sábados se contemplan dos horarios posibles: de 19:00 a 01:30 hs o de 21:00 a 03:30 hs.\n• Experiencia: Preferentemente en cocinas de bares, restaurantes o espacios gastronómicos y culturales.\n\nLa información proporcionada será utilizada exclusivamente para evaluar tu perfil en relación con esta búsqueda laboral.",
+    "location": "Ciudad Jardín",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1494",
+    "title": "Bartender",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSe0lB8rHTF4j-e9yEcJCNyalIauCLL0C3Rt-RkYw0VEv0Z8nQ/viewform",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSe0lB8rHTF4j-e9yEcJCNyalIauCLL0C3Rt-RkYw0VEv0Z8nQ/viewform",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir el puesto de Bartender en Ciudad Jardín.\n\nEl puesto es para trabajar en un espacio gastronómico y cultural, con incorporación estimada para fines de noviembre o principios de diciembre.\n\nCondiciones y requisitos principales:\n• Edad: Entre 21 y 55 años.\n• Género: Indistinto.\n• Estudios mínimos: Secundario completo.\n• Formación específica: Curso de bartender.\n• Jornada: Miércoles a domingo, de 19:00 a 01:30 hs. Los viernes y sábados se contemplan dos horarios posibles: de 19:00 a 01:30 hs o de 21:00 a 03:30 hs.\n\nSe valorará la experiencia previa en bares, restaurantes o espacios culturales, especialmente en preparación de tragos, conocimiento de bebidas y atención al público. También serán valorados los cursos de sommelier y el manejo de sistemas de pedidos y pagos electrónicos.\n\nSi cumplís con los requisitos y estás interesado/a en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "Ciudad Jardín",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1492",
+    "title": "Técnico Mecánico – Armado de Equipos Reductores",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSf7au9YRHDWs4aDlbeEyDLppAteseRyhAxvvSFu3eDspvohEg/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSf7au9YRHDWs4aDlbeEyDLppAteseRyhAxvvSFu3eDspvohEg/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir el puesto de Técnico Mecánico para Armado de Equipos Reductores.\n\nEl puesto se desarrollará de manera presencial en una empresa especializada en soluciones de transmisión de potencia y equipos reductores, ubicada en Santos Lugares.\n\nLa búsqueda está orientada a personas con formación técnica y experiencia en armado, montaje y ajuste de conjuntos mecánicos, especialmente en entornos industriales.\n\nRequisitos excluyentes:\n• Género: Hombre\n• Edad: 25 a 45.\n• Título de Técnico Mecánico, Electromecánico o afín.\n• Experiencia en armado, montaje y ajuste de conjuntos mecánicos.\n• Interpretación de planos mecánicos y despieces.\n• Conocimientos de engranajes, ejes, rodamientos, retenes y acoplamientos.\n• Manejo de herramientas manuales e instrumentos de medición.\n• Conocimientos de ajustes, tolerancias y alineación de componentes.\n\nSe valorará especialmente la experiencia en armado o reparación de reductores, cajas de engranajes y transmisiones industriales, así como conocimientos de mantenimiento mecánico y diagnóstico de fallas.",
+    "location": "Santos Lugares",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu cv",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1491",
+    "title": "Operario de Depósito y Preparación de Pedidos",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSfxTIEv9gkHejmHzRp1RCOa5HC-07hz-Eg4UToCASaPdLu_-w/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfxTIEv9gkHejmHzRp1RCOa5HC-07hz-Eg4UToCASaPdLu_-w/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Operario de Depósito y Preparación de Pedidos en una empresa de Transmisiones, ubicada en Santos Lugares.\n\nEl puesto es presencial y de tiempo completo.\n\nRequisitos principales (excluyentes):\n• Género: Masculino.\n• Edad: 25 a 45 años.\n• Experiencia en tareas de depósito, picking, preparación de pedidos o logística interna.\n• Capacidad para identificar piezas, componentes y materiales mediante códigos, referencias o descripciones.\n• Experiencia en control de cantidades y preparación de pedidos.\n• Prolijidad en la manipulación y embalaje de productos.\n• Responsabilidad en el mantenimiento del orden y la limpieza del espacio de trabajo.\n\nSe valorará:\n• Experiencia en empresas industriales, metalúrgicas o metalmecánicas.\n• Conocimientos de componentes mecánicos y productos industriales.\n• Manejo de sistemas de gestión de stock.\n• Experiencia en recepción, almacenamiento y control de mercadería.\n\nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "Santos Lugares",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1490",
+    "title": "Técnico Electrónico",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSeabvZvoAgJ-mKhTjBlyfBd0rJhmAXHAz5NSfc71c_PDLki8A/viewform",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeabvZvoAgJ-mKhTjBlyfBd0rJhmAXHAz5NSfc71c_PDLki8A/viewform",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir el puesto de Técnico Electrónico para dar soporte Técnico Industrial en una empresa ubicada en Santos Lugares.\n\nEl puesto es presencial y de tiempo completo, con incorporación a una empresa especializada en soluciones de transmisión mecánica, equipos reductores y sistemas de accionamiento industrial.\n\nRequisitos principales (excluyentes):\n• Género: Masculino.\n• Edad: Preferentemente 25 a 45 años.\n• Formación técnica en Electrónica, Electromecánica, Electricidad o especialidad afín.\n• Conocimientos de electricidad industrial y electrónica aplicada.\n• Conocimientos de motores eléctricos industriales, especialmente trifásicos.\n• Interpretación de esquemas eléctricos y diagramas de conexión.\n• Conocimientos de conexión, configuración y parametrización de variadores de frecuencia.\n• Manejo de instrumentos de medición, como multímetro y pinza amperométrica.\n• Capacidad para realizar mediciones eléctricas, diagnosticar fallas y resolver problemas técnicos.\n• Conocimientos de seguridad eléctrica.\n\nSe valorará:\n• Experiencia en programación y puesta en marcha de variadores de frecuencia.\n• Conocimientos de PLC, automatización industrial y tableros eléctricos.\n• Experiencia en mantenimiento eléctrico, pruebas de motores y asistencia técnica.\n\nSi cumplís con los requisitos y estás interesado/a en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "Santos Lugares",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1489",
+    "title": "Administrativo/a Contable",
+    "source": "https://forms.gle/wyAaAa22kCpRxnK99",
+    "sourceUrl": "https://forms.gle/wyAaAa22kCpRxnK99",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Administrativo/a Contable en la zona de Ciudadela. \n\n\nRequisito: \n- Rango de edad: Sin limite\n- Género: Indistinto\n- Estudios mínimos requeridos: Estudiantes de Contador/Administración avanzados o graduados.\n- Jornada laboral: Lunes a viernes de 9:00 a 18:00hs\n- Experiencia requerida: 1 año\n\nTareas a desempeñar en el puesto: \nGestión Contable General\nImputación, registro y conciliación de asientos contables diarios.\nConciliaciones bancarias. Registro de resúmenes de tarjetas de crédito y tickets.\nAsistencia en el cierre contable mensual y anual, e integración con balance general.\nPreparación de información para la liquidación de impuestos (IVA, Ingresos Brutos, Ganancias, Retenciones y Percepciones).\nControl y archivo de documentación respaldatoria (facturas, comprobantes, retenciones).\nGestión Operativa y Tesorería:\nControl y carga de facturas de proveedores en sistema de gestión.\nApoyo y programación en el armado de pagos a proveedores nacionales.\nExcel y sistemas de gestión.",
+    "location": "Ciudadela",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Correo electrónico",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "¿Cuenta con Certificado único de discapacidad?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Localidad de Residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardin",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      },
+      {
+        "label": "1. ¿Cuál es tu máximo nivel educativo alcanzado?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Primario incompleto",
+          "Primario completo",
+          "Secundario incompleto",
+          "Secundario completo",
+          "Terciario incompleto",
+          "Terciario completo",
+          "Universitario incompleto",
+          "Universitario completo"
+        ]
+      },
+      {
+        "label": "2. ¿Tenés estudios o formación relacionados con Ciencias Económicas?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Si",
+          "No"
+        ]
+      },
+      {
+        "label": "3. ¿Cuántos años de experiencia tenés en tareas administrativas contables?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Menos de 1 año",
+          "Entre 1 y 2 años",
+          "Entre 2 y 5 años",
+          "Más de 5 años"
+        ]
+      },
+      {
+        "label": "4. ¿En cuáles de las siguientes tareas tenés experiencia?",
+        "type": "multiselect",
+        "required": true,
+        "options": [
+          "Imputación, registro y conciliación de asientos contables diarios.",
+          "Conciliaciones bancarias. Registro de resúmenes de tarjetas de crédito y tickets.",
+          "Asistencia en el cierre contable mensual y anual, e integración con balance general.",
+          "Preparación de información para la liquidación de impuestos (IVA, Ingresos Brutos, Ganancias, Retenciones y Percepciones).",
+          "Control y archivo de documentación respaldatoria (facturas, comprobantes, retenciones).",
+          "Control y carga de facturas de proveedores en sistema de gestión",
+          "Apoyo y programación en el armado de pagos a proveedores nacionales.",
+          "Excel y sistemas de gestión"
+        ]
+      },
+      {
+        "label": "5. Describí brevemente tu experiencia laboral, indicando los puestos que ocupaste y las tareas administrativas o contables que realizabas.",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": true
+  },
+  {
+    "id": "1488",
+    "title": "Administrativa Contable",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLScZ2vTroDjcJbQtQhmJEs2R-0Bxv5acvvCO8WM9idOlXh3JqQ/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLScZ2vTroDjcJbQtQhmJEs2R-0Bxv5acvvCO8WM9idOlXh3JqQ/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatas para cubrir el puesto de Administrativa en la zona de Villa Raffo.\n\nHay 1 vacante disponible.\n\nRequisitos principales:\n• Edad: 21 a 40 años.\n• Género: Femenino.\n• Se valorará estudios relacionados con Ciencias Económicas.\n• Experiencia mínima de 2 años en tareas administrativas contables.\n• Manejo avanzado de Excel.\n\nLa jornada laboral será de martes a viernes de 12 a 20 hs. y sábados de 10 a 16 hs.\n\nLas principales tareas del puesto incluyen conciliaciones bancarias, imputaciones contables, análisis de cuentas y atención al público.\n\nSi cumplís con los requisitos y estás interesada en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "Villa Raffo",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1487",
+    "title": "Operario de producción",
+    "source": "https://forms.gle/gXDsrN9WJuGUF4R57",
+    "sourceUrl": "https://forms.gle/gXDsrN9WJuGUF4R57",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Operario de Producción. El puesto es para desempeñarse de manera presencial, con una jornada laboral de  Lunes a Viernes Turno Mañana 7:00 a 15:00 - Tarde/noche 15:00 a 23:00 hs\n\n\nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \n\n\nRequisitos: \n- Rango de edad: 18-45\n- Género: Masculino \n- Estudios mínimos requeridos: secundario completo deseable \n- Tareas a desempeñar en el puesto: picking, packing, carga y descarga \n- Experiencia requerida: 1 año",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de Nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martin Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martin",
+          "Saenz Paña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Si",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta CV en formato PDF",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file. Max 10 GB."
+      },
+      {
+        "label": "¿Cuál es el nivel educativo más alto alcanzado?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Primario incompleto",
+          "Primario completo",
+          "Secundario incompleto",
+          "Secundario completo",
+          "Universitario/Terciario en curso",
+          "Universitario/Terciario completo"
+        ]
+      },
+      {
+        "label": "¿Cuántos años de experiencia en el rubro tiene?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Menos de 1 año",
+          "Entre 1 y 2 años",
+          "Entre 2 y 5 años",
+          "Más de 5 años",
+          "Sin experiencia"
+        ]
+      },
+      {
+        "label": "¿Cuáles de estas tareas tiene experiencia?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Picking",
+          "Packing",
+          "Carga y descarga"
+        ]
+      },
+      {
+        "label": "Describí brevemente tu experiencia",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "label": "¿Por qué considera que es un buen candidato para este puesto?",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": true
+  },
+  {
+    "id": "1486",
+    "title": "Clarkista",
+    "source": "https://forms.gle/twVTaLXLFPj7Usin9",
+    "sourceUrl": "https://forms.gle/twVTaLXLFPj7Usin9",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Clarkista en la zona de Caseros con una jornada laboral de lunes a viernes y sábados de por medio de 6:00 a 18:00h.\n\n\n\nRequisitos: \n- Rango de edad: 18 - 50\n- Género: masculino\n- Estudios: Secundario (Puede adeudar materias)\n- Experiencia requerida: 1 año.\nPreferentemente en industrias papeleras, especialmente en el movimiento y traslado de bobinas de papel (no excluyente).\n\n\nTareas: \n- Manejo de autoelevador para el traslado de mercadería, materias primas y bobinas.\n- Carga y descarga de camiones.\n- Organización y almacenamiento de materiales en depósito.\n- Preparación de pedidos y colaboración en tareas de expedición.",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Correo electrónico",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de Nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardin",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD? (Certificado único de discapacidad)",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Si",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV en formato PDF",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      },
+      {
+        "label": "1. ¿Cuál es tu máximo nivel educativo alcanzado?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Primario incompleto",
+          "Primario completo",
+          "Secundario incompleto",
+          "Secundario completo",
+          "Terciario incompleto",
+          "Terciario completo",
+          "Universitario incompleto",
+          "Universitario completo"
+        ]
+      },
+      {
+        "label": "¿Tenés experiencia laboral en manejo de clark?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Si",
+          "No"
+        ]
+      },
+      {
+        "label": "¿En cuáles de las siguientes tareas tenés experiencia?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Manejo de autoelevador",
+          "Carga y descarga de camiones",
+          "Organización y almacenamiento de materiales en depósito",
+          "Preparación de pedidos y colaboración en tareas de expedición",
+          "No tengo experiencia en estas tareas"
+        ]
+      },
+      {
+        "label": "Si tenés experiencia laboral, describí brevemente las tareas que realizaste.",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "label": "Agregá información que consideres relevante para tu postulación.",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": true
+  },
+  {
+    "id": "1485",
+    "title": "Encargados/as y Vendedores/as de Salón",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSesc_ghRphCOR-WISmxid3I3dSrGzGpL0t8rrD1DxvYpmgr7A/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSesc_ghRphCOR-WISmxid3I3dSrGzGpL0t8rrD1DxvYpmgr7A/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir puestos de Encargados/as y Vendedores/as de Salón en un shopping de zona oeste.\n\nLa incorporación está prevista para inicios de diciembre, con 5 vacantes disponibles. La jornada laboral será de 48 horas semanales, con un franco semanal y horarios rotativos según el funcionamiento del shopping. \n\nRequisitos principales:\n• Edad: 20 a 35 años.\n• Género: Indistinto.\n• Estudios: Secundario completo.\n• Experiencia mínima de 1 año en atención al cliente, manejo de caja y control de stock.\n• Se valorará el manejo de sistemas de facturación (no excluyente).\n\nSi cumplís con los requisitos y estás interesado/a en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "Zona oeste",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1484",
+    "title": "Operario de depósito",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLScPs2t5j95TmFxAz9wMfSVsdDcDMWzN7d8SKc-j-T42TSmcdg/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLScPs2t5j95TmFxAz9wMfSVsdDcDMWzN7d8SKc-j-T42TSmcdg/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Operario de Depósito en una empresa metalúrgica ubicada en San Martín.\n\nLa incorporación es inmediata y hay 2 vacantes disponibles.\n\nRequisitos principales:\n• Edad: 19 a 26 años.\n• Género: Masculino.\n• Estudios: Secundario completo.\n• Disponibilidad: Lunes a viernes de 10 a 19 hs.\n• No se requiere experiencia previa.\n\nLas tareas incluyen envasado, embalaje, acomodado y organización de mercadería, además de otras tareas generales de depósito.\n\nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "San Martín",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1483",
+    "title": "Operario de maquinaria",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSfaj5zPTbxOguNVKVfHaf7GpobeLTesxwMut15mMc8JwMeIzQ/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfaj5zPTbxOguNVKVfHaf7GpobeLTesxwMut15mMc8JwMeIzQ/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Operario de Maquinaria en una empresa metalúrgica de lunes a viernes de 08:00 a 17:00 HS en San Martin.\n\nLa incorporación es inmediata y hay 1 vacante disponible.\n\nRequisitos principales:\n• Edad: 19 a 26 años.\n• Género: Masculino.\n• Estudios: Secundario completo.\n• No se requiere experiencia previa.\n\nLas tareas podrán incluir operación de maquinaria industrial, como CNC o balancín, y tareas generales de producción. Se valorará la predisposición para aprender y realizar distintas tareas dentro del área de trabajo.\n\nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1482",
+    "title": "Chofer",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSdW1-dGM3W3lW7-NZa2TSU1qt9Gr0mnrz6vgqpNcXw1Q2yX_A/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdW1-dGM3W3lW7-NZa2TSU1qt9Gr0mnrz6vgqpNcXw1Q2yX_A/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Chofer.\n\nEl puesto es para desempeñarse de lunes a viernes, de 6:30 a 15:30 hs., con incorporación estimada para mediados de noviembre o diciembre, en la localidad de Caseros.\n\nRequisitos principales:\n• Género masculino.\n• Edad: Desde los 35 años.\n• Carnet habilitante vigente para cargas generales y especiales; Licencia C1.\n• Experiencia mínima de 2 años en manejo de camiones.\n• Experiencia en gestión de residuos especiales, reciclables o no especiales.\n\nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1475",
+    "title": "Enfermero/a",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSeVT8vnAQhUT61QuQXNsuEMJ5cGWqIl0jkBk93Kkq2EmF6O4A/viewform?usp=header",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeVT8vnAQhUT61QuQXNsuEMJ5cGWqIl0jkBk93Kkq2EmF6O4A/viewform?usp=header",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir el puesto de Enfermero/a.\n\nEl puesto es para desempeñarse en una institución de cuidado de personas mayores, con jornadas laborales de turnos rotativos (mañana, tarde o noche), en la localidad de Ciudadela. \n\nRequisitos principales:\n• Edad: 25 a 45 años.\n• Género: Indistinto.\n• Título de Enfermería y matrícula habilitante.\n• Experiencia previa en tareas de enfermería con personas mayores (1 año).\n\nSi cumplís con los requisitos y estás interesado/a en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "Ciudadela",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu cv.",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1467",
+    "title": "Mecánico integral",
+    "source": "https://forms.gle/CrG2L8E6wzL1D2V96",
+    "sourceUrl": "https://forms.gle/CrG2L8E6wzL1D2V96",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos/as para cubrir el puesto de Mecánico integral.\n\n\n\n\nEl puesto es para desempeñarse en la zona de Versalles (CABA), de lunes a viernes de 8 a 18 y sábado de 8 a 12\n\n\n\n\nSi cumplís con los requisitos y estás interesado/a en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\n\n\n\n\nRequisitos principales:\n\n\n\n\n\n\nEdad: mayor de 25 años.\n\n\n\nGénero: Masculino.\nRequiere contar con experiencia en taller mecánico como supervisor.\n\n\n\nSe valorará manejo de herramientas informáticas.",
+    "location": "Versalles (CABA)",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1461",
+    "title": "Profesor de Educación Física",
+    "source": "https://forms.gle/DhFKa98WtrC4qvbr9",
+    "sourceUrl": "https://forms.gle/DhFKa98WtrC4qvbr9",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Profesor de Educación Física para un gimnasio.\n\nEl puesto se desarrollará en la zona de Villa Raffo. La jornada laboral será dentro del horario de 17 a 23hs, con días a definir. \n\n\n\n\n\n\n\nRequisitos principales:\n\nFormación: Profesor de Educación Física graduado o estudiante avanzado (3.er año en adelante).\nEdad: Entre 23 y 55 años.\nGénero: Masculino.\nHorario: 17 a 23hs.\nIncorporación: Inmediata.",
+    "location": "Villa Raffo",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1458",
+    "title": "Chofer de reparto",
+    "source": "https://forms.gle/AmXv8GDDtYqx3zH28",
+    "sourceUrl": "https://forms.gle/AmXv8GDDtYqx3zH28",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de chofer de reparto. El puesto es para desempeñarse por la zona de CABA y GBA, con jornada laboral full time. \nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \n\n\nRequisitos: \nNivel educativo: Secundario completo.\nEdad: hasta 40 años.\nZona de reparto: CABA y GBA.\nJornada: Full time.\nExperiencia: 1 año.\nGénero: Masculino.\nLicencia de Conducir: C3.\nConocimiento de calles, accesos y principales recorridos de CABA y GBA.\nResponsabilidad, puntualidad y compromiso con el cuidado del vehículo y la mercadería.\nExperiencia: \nRealizar el reparto de mercadería a clientes y puntos de entrega en CABA y GBA.\nConducir y mantener en buenas condiciones el vehículo asignado.\nControlar la mercadería y la documentación correspondiente a cada entrega.\nGestionar remitos y constancias de recepción.\nCumplir las hojas de ruta y los horarios establecidos.\nInformar cualquier inconveniente, demora o diferencia detectada durante el reparto.\nMantener un trato cordial y profesional con clientes y proveedores.",
+    "location": "CABA y GBA",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1456",
+    "title": "Encargado de caja",
+    "source": "https://forms.gle/XeqxBovhVqPgC7TK8",
+    "sourceUrl": "https://forms.gle/XeqxBovhVqPgC7TK8",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Encargado de caja para predio deportivo. \n\n\nEl puesto se desarrollará en la zona de Martín Coronado, de Miércoles a sábados de 16:00 a 00:00hs por la zona de Martín Coronado.\n\n\nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación. \n\n\nRequisitos:\nRango de edad: 18 a 65 años.\nGénero: Indistinto.\nEstudios mínimos requeridos: Secundario completo.\nTareas a desempeñar en el puesto: Cobrar, cocinar, limpieza, gestión de proveedores. Responsable de Compras, manejo de proveedores, recibir pedidos, stock y armado del depósito.\nExperiencia: Minimo 1 año.",
+    "location": "Martín Coronado",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1451",
+    "title": "Bioquímico Auxiliar",
+    "source": "https://forms.gle/XPScUCwR7REotUtr8",
+    "sourceUrl": "https://forms.gle/XPScUCwR7REotUtr8",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Bioquímico Auxiliar. \n\n\nEl puesto se desarrollará en la zona de Caseros, de lunes a sábados de 7 a 16 hs.\n\n\nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación. \n\n\nRequisitos:\nRango de edad: Indistinto \nGénero: Indistinto\nEstudios mínimos requeridos (aclarar especialidad/título): Bioquímico con matricula habilitante\nTareas a desempeñar en el puesto: Procesamiento de muestras, validación de resultados y bacteriología",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1450",
+    "title": "Técnico de laboratorio",
+    "source": "https://forms.gle/vFW7b5iJLN9FXYhF9",
+    "sourceUrl": "https://forms.gle/vFW7b5iJLN9FXYhF9",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Técnico de laboratorio.\n\n\nEl puesto se desarrollará en la zona de Caseros, de lunes a sábados 7 a 16 hs. \n\n\nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\nRequisitos:\nRango de edad: Indistinto \nGénero: Indistinto\nEstudios mínimos requeridos (aclarar especialidad/título): Técnico de laboratorio o Auxiliar de laboratorio. \nTareas a desempeñar en el puesto: Extracciones y procesamientos de muestras.",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1446",
+    "title": "Mecánico Automotriz",
+    "source": "https://docs.google.com/forms/d/e/1FAIpQLSdRkmIFMPj5E_C8tHH12ferBi7CeqtqSf8dQVmvWJhhh6ma7Q/viewform",
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdRkmIFMPj5E_C8tHH12ferBi7CeqtqSf8dQVmvWJhhh6ma7Q/viewform",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir un puesto de Mecánico Automotriz. \n\n\n\n\nEl puesto se desarrollará en la zona de Hurlingham,  de lunes a viernes de 7:00 a 17:00 hs.\n\n\n\n\nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\n\n\n\n\nRequisitos principales:\n\nPuesto: Mecánico Automotriz.\n\nEdad: 25 a 50 años.\n\nGénero: Masculino.\n\nEstudios: Primario completo.\n\nExperiencia: Mínimo 2 años en mecánica automotriz.",
+    "location": "Hurlingham",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1444",
+    "title": "Supervisor/a de Maestranza",
+    "source": "https://forms.gle/fxu8drjL57Hqypvt7",
+    "sourceUrl": "https://forms.gle/fxu8drjL57Hqypvt7",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir un puesto de Supervisor/a de Maestranza.\n\n\n\n\nLa incorporación es inmediata, con contratación por tiempo indeterminado. \n\nEl puesto se desarrollará en la zona de San Martín, de lunes a viernes de 7:30 a 15:30 hs. y sábados de 7:30 a 11:30 hs\n\n\n\n\nLa persona seleccionada tendrá como principal función supervisar y controlar las tareas de maestranza en los distintos servicios, tanto en abonos mensuales como en servicios temporales.\n\n\n\n\nSi cumplís con los requisitos y estás interesado/a en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\n\n\n\n\nRequisitos principales:\n\nPuesto: Supervisor/a de Maestranza.\n\nEdad: 25 años en adelante.\n\nGénero: Indistinto.\n\nEstudios: Secundario completo.\n\nConocimientos valorados: experiencia previa en supervisión, coordinación de personal de limpieza/maestranza y manejo de Word y Excel.",
+    "location": "San Martín",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 GB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1441",
+    "title": "Mantenimiento de Piscinas",
+    "source": "https://forms.gle/MwDFz1qMHKSYk9yJA",
+    "sourceUrl": "https://forms.gle/MwDFz1qMHKSYk9yJA",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir 2 puestos de Mantenimiento de Piscinas / Operario de Servicios de Piscinas y afines.\n\nEl puesto se desarrollará en la zona de San Martín. La jornada laboral será de lunes a viernes de 7:00 a 16:00 hs. y sábados de 7:00 a 13:00 hs.\n\nEl trabajo implica realizar servicios de mantenimiento de piscinas en domicilios particulares y consorcios, por lo que se requiere disponibilidad para desplazarse por CABA y GBA, buen trato con clientes y capacidad para trabajar con autonomía. \n\n\n\n\nRequisitos principales:\n\nEdad: aproximadamente 25 a 40 años.\n\nGénero: Masculino.\n\nEstudios: Secundario completo. Se valorarán estudios técnicos en electromecánica, electricidad, mantenimiento, construcción o afines.\n\nExperiencia: Mínimo 1 año en mantenimiento de piscinas, mantenimiento general, plomería, electricidad básica o servicios técnicos de campo.\n\nLicencia de conducir: Vigente.\n\nConocimientos básicos de bombas, filtros y herramientas manuales.\n\nManejo de smartphone y aplicaciones móviles.",
+    "location": "San Martín",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1440",
+    "title": "Carnicero/a completo/a con experiencia",
+    "source": "https://forms.gle/WH7pdmTkVVW2PfRB6",
+    "sourceUrl": "https://forms.gle/WH7pdmTkVVW2PfRB6",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir un puesto de Carnicero/a completo/a con experiencia. La jornada laboral seria de Lunes a sábado, domingo por medio en la zona de Altos de Podestá.\n\nLas tareas a desempeñas son: realizar el desposte de medias reses con sierra manual; preparación de cortes y acondicionamiento del mostrador; atención y venta al público; preparación de pedidos para abastecer a otra sucursal; limpieza y organización del sector de trabajo.\n\n\n\n\nSi cumplís con los requisitos y estás interesado/a en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación. \n\n\n\n\nRequisitos principales:\n\n\n\n\n\n\nPuesto: \n\nCarnicero/a completo/a. \nN° de vacantes a cubrir: 1\n\n\n\nEdad: a partir de 30 años en adelante. \n\n\n\nGénero: Indistinto. \n\n\n\nExperiencia comprobable como Carnicero/a completo/a.\nResidencia cercana a la zona (Loma Hermosa, Villa Bosch, Martín Coronado, etc).",
+    "location": "Altos de Podestá",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntar CV",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1433",
+    "title": "Auxiliar Administrativo/a",
+    "source": "https://forms.gle/meuwUVhqKoDCLdjC9",
+    "sourceUrl": "https://forms.gle/meuwUVhqKoDCLdjC9",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Auxiliar Administrativo/a. El puesto es para desempeñarse de manera presencial, con incorporación inmediata. La jornada laboral será a definir, con posibilidad de jornada reducida, según lo acordado con la persona seleccionada.\n\n\n\n\nSi cumplís con los requisitos y estás interesado/a en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\n\n\n\n\nRequisitos:\n\n\n\n\n\n\nPuesto: Auxiliar Administrativo/a.\n\n\n\n\nVacantes: 1.\n\n\n\n\nFecha estimada de ingreso: Incorporación inmediata.\n\n\n\n\nTipo de contratación: Tiempo indeterminado.\n\n\n\n\nRemuneración: A convenir.\n\n\n\n\nNivel educativo: Secundario completo.\n\n\n\n\nEdad: Entre 20 y 27 años.\n\n\n\n\nGénero: Femenino.\n\n\n\n\nExperiencia: Se valorará contar con al menos 1 año de experiencia en tareas administrativas.\n\n\n\n\nSe valorará: Estar cursando una carrera vinculada a Administración, Contabilidad o afines (no excluyente).\n\n\n\n\nConocimientos requeridos: Buen manejo de Microsoft Excel y herramientas de Microsoft Office.\n\n\n\n\nTareas principales: Carga y actualización de datos, archivo y organización de documentación, emisión y seguimiento de documentación administrativa, asistencia en pagos, cobranzas y facturación, atención a proveedores, conciliación de información y control de vencimientos.",
+    "location": "Sin especificar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true,
+        "help": "Upload 1 supported file: PDF. Max 10 MB."
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1428",
+    "title": "Carnicero",
+    "source": "https://forms.gle/BhJ7CmhhjDjgjDKHA",
+    "sourceUrl": "https://forms.gle/BhJ7CmhhjDjgjDKHA",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Carnicero.\n\nEl puesto es para desempeñarse en Caseros, con una jornada laboral de lunes a sábados, de 7:00 a 16:00 hs.\n\nRequisitos:\n\nGénero: masculino.\nEdad: de 18 a 40 años.\nEstudios: primario completo.\nExperiencia comprobable de al menos 2 años en el puesto.\n\nTareas principales:\n\nDesposte.\nProducción.\nLimpieza del área de trabajo.\n\nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1423",
+    "title": "Técnico de mantenimiento",
+    "source": "https://forms.gle/WuwhS4GNgb2Kf9rP8",
+    "sourceUrl": "https://forms.gle/WuwhS4GNgb2Kf9rP8",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Técnico de mantenimiento. El puesto es para desempeñarse de manera presencial en Villa Raffo, con una jornada laboral de lunes a viernes (franja horaria a convenir). \nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \nRequisitos: \nNivel Educativo Secundario Finalizado (Debe presentar Certificado Analítico)\nEdad desde: 20 a 40 años\nExperiencia 2 años \nGénero Hombre",
+    "location": "Villa Raffo",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1422",
+    "title": "Administrativo de obra",
+    "source": "https://forms.gle/FsALv5k6Cw17DBbb9",
+    "sourceUrl": "https://forms.gle/FsALv5k6Cw17DBbb9",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Administrativo de obra. El puesto es para desempeñarse de manera presencial en San Martin, con una jornada laboral de lunes a viernes de 7:30 a 18:30 h y sábados de 07:30 a 13:30 h. \nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \nRequisitos: \nNivel educativo: Secundario completo (debe presentar Certificado Analítico)\nEdad: desde 25\nExperiencia: 3 años\nGénero: Hombre\nLicencia de Conducir: Si. Categoría B.1",
+    "location": "San Martín",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1421",
+    "title": "Técnico para reparación de puertas automaticas y colocación de vidrios",
+    "source": "https://forms.gle/wSZMQ6xBBkVWom937",
+    "sourceUrl": "https://forms.gle/wSZMQ6xBBkVWom937",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Técnico para reparación de puertas automaticas y colocación de vidrios. El puesto es para desempeñarse de manera presencial en Villa Bosch, con una jornada laboral de lunes a viernes de 8 a 17hs con disponibilidad para viajar al interior del pais. \nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \nRequisitos: \nCarrera/Especialidad Secundario Completo con orientación en técnica (Debe presentar Certificado Analítico)\nEdad desde: 25 a 40 años\nExperiencia: 2 años \nGénero:  Hombre",
+    "location": "Villa Bosch",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1418",
+    "title": "Operario de Preprensa",
+    "source": "https://forms.gle/5tohbZyLg7f8QdZ6A",
+    "sourceUrl": "https://forms.gle/5tohbZyLg7f8QdZ6A",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Operario de Preprensa. El puesto es para desempeñarse de manera presencial en Ciudadela, con una jornada laboral de lunes a Viernes de 8:00 hs a 17:00 hs y Sabados de 9:00 a 12:00 hs. \nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \nRequisitos: \nCarrera/Especialidad Diseño Gráfico\nNivel Educativo Universitario Finalizado (Debe presentar Certificado Analítico)\nEdad desde: 25 a 45 años\nExperiencia 2 años \nGénero Indistinto\nOtros Conocimientos Software Preprensa: Ej: Ilustrator / ArtPro / Despack / Photoshop / Prinergy / etc.",
+    "location": "Ciudadela",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1416",
+    "title": "Cocinero/a",
+    "source": "https://forms.gle/uLXdRDhbcSTEngNX8",
+    "sourceUrl": "https://forms.gle/uLXdRDhbcSTEngNX8",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Cocinero/a. El puesto es para desempeñarse de manera presencial en Santos Lugares, con una jornada laboral de \n\n8 hs diarias. Turno mañana o tarde. Un franco semanal. \nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \n\n\nRequisitos: \nNivel educativo: Secundario completo (pueden adeudar algunas materias)\nEdad: 18 a 45 años\nExperiencia: 2 años\nGénero: Indistinto",
+    "location": "Santos Lugares",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "¿Cuentas con disponibilidad para trabajar en turnos rotativos?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1412",
+    "title": "Técnico Electromecánico",
+    "source": "https://forms.gle/vfyoPVJtLqaUrqCL7",
+    "sourceUrl": "https://forms.gle/vfyoPVJtLqaUrqCL7",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Técnico Electromecánico en Industria Alimenticia. El puesto es para desempeñarse de manera presencial en Caseros, con una jornada laboral de Lunes a Viernes, turnos rotativos de 6:00 a 14:00 / 22:00 a 06:00.\nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \nRequisitos: \nCarrera/Especialidad Técnico electromecanico\nNivel Educativo Secundario Finalizado (Debe presentar Certificado Analítico)\nEdad desde: 23 a 45 años\nExperiencia 2 años \nGénero Hombre",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "¿Cuentas con disponibilidad para trabajar en turnos rotativos?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1410",
+    "title": "Chofer",
+    "source": "https://forms.gle/wVK3B5qjZap2dvh68",
+    "sourceUrl": "https://forms.gle/wVK3B5qjZap2dvh68",
+    "description": "Convocatoria cerrada.",
+    "location": "Sin especificar",
+    "status": "closed",
+    "fields": [],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1390",
+    "title": "Operario de torno CNC y/o centro de mecanizado",
+    "source": "https://forms.gle/FsNjTH3tRbDjg67a7",
+    "sourceUrl": "https://forms.gle/FsNjTH3tRbDjg67a7",
+    "description": "Convocatoria cerrada.",
+    "location": "Sin especificar",
+    "status": "closed",
+    "fields": [],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1389",
+    "title": "Agente Comercial",
+    "source": "https://forms.gle/fU6BvTXwy9xVKyfXA",
+    "sourceUrl": "https://forms.gle/fU6BvTXwy9xVKyfXA",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Agente Comercial. El puesto es para desempeñarse de manera presencial en San Martin, con una jornada laboral de Lunes a Viernes de 9:00 a 18:00 hs.\nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \nRequisitos: \nCarrera/Especialidad: Tecnicatura o estudios terciarios/universitarios afines a Comercialización, Marketing, Administración o Logística\nNivel Educativo: Terciario En Curso (Puede adeudar algunas materias)\nEdad desde: 30\nExperiencia: 2 años \nGénero: Indistinto\nOtros Conocimientos: Manejo de herramientas digitales y CRM, paquete Office/Google Workspace",
+    "location": "San Martín",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1388",
+    "title": "Técnico instalador puertas automáticas",
+    "source": "https://forms.gle/mse54ishracsJ2n5A",
+    "sourceUrl": "https://forms.gle/mse54ishracsJ2n5A",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Técnico instalador puertas automáticas. El puesto es para desempeñarse de manera presencial en El Palomar, con una jornada laboral de Lunes a Viernes de 8:00 a 17:00 hs. \nSi cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \nRequisitos: \nCarrera/Especialidad Tecnico electrónico (Preferentemente)\nNivel Educativo Secundario  Finalizado (Debe presentar Certificado Analítico)\nEdad desde: 18 años\nGénero Hombre\nLicencia de Conducir: Si\nCategorías: B.1",
+    "location": "El Palomar",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1352",
+    "title": "Analista Administrativo Contable",
+    "source": "https://forms.gle/C4dC7rT3oAoaboYx7",
+    "sourceUrl": "https://forms.gle/C4dC7rT3oAoaboYx7",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Analista Administrativo Contable para un Instituto de Educación Especial ubicado en Ramos Mejía. El puesto es presencial, con una jornada laboral de lunes a viernes de 13:20 a 20:00 hs. \nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\nRequisitos: \nCarrera/Especialidad: Administracion o Contabilidad\nNivel Educativo: Terciario  Finalizado (Debe presentar Diploma)\nEdad desde: 21 a 60 años\nExperiencia: 3 años \nGénero: Indistinto\nOtros Conocimientos: Tango gestión (Todos los módulos)",
+    "location": "Ramos Mejía",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1347",
+    "title": "Técnico químico",
+    "source": "https://forms.gle/W8zA2jhm6tFEEDPs5",
+    "sourceUrl": "https://forms.gle/W8zA2jhm6tFEEDPs5",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Técnico Químico para una empresa dedicada a la fabricación de pinturas industriales. El puesto es para desempeñarse de manera presencial en Caseros, con una jornada laboral de lunes a viernes de 7:00 a 16:00 hs. \nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \nRequisitos:\nCarrera/Especialidad: Tecnico quimico\nNivel Educativo: Terciario Universitario Finalizado (Debe presentar Diploma)\nEdad desde: 25 a 40 años\nNivel Laboral: Senior / Semi-Senior \nExperiencia: 5 años \nGénero: Hombre\nOtros Conocimientos: Será necesario contar con experiencia en puestos similares",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1329",
+    "title": "Vigilador",
+    "source": "https://forms.gle/eQWvnDPibwTe2iX3A",
+    "sourceUrl": "https://forms.gle/eQWvnDPibwTe2iX3A",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Vigilador para una empresa de seguridad privada. El puesto requiere disponibilidad para trabajar en Capital Federal y Gran Buenos Aires, con turnos rotativos de 8 y 12 horas y un franco semanal. \nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\nRequisitos: \nNivel Educativo Secundario Finalizado (Debe presentar Certificado Analítico)\nEdad desde: 21 a 55 años\nExperiencia Sin experiencia en el puesto o menor a 1 año\nGénero Hombre",
+    "location": "CABA y GBA",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1325",
+    "title": "Técnico en Refrigeración Industrial",
+    "source": "https://forms.gle/nCJygdvwwuMGu9XJ8",
+    "sourceUrl": "https://forms.gle/nCJygdvwwuMGu9XJ8",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Técnico en Refrigeración Industrial. para una empresa dedicada a la fabricación industrial de pastas. El puesto es para desempeñarse de manera presencial en Ciudadela, con una jornada laboral Fulltime. \nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\nRequisitos: \nNivel Educativo: Secundario Finalizado (Debe presentar Certificado Analítico)\nEdad desde: 20\nExperiencia: 2 años \nGénero: Hombre\nOtros Conocimientos: Será necesario contar con experiencia en puestos similares",
+    "location": "Ciudadela",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1323",
+    "title": "Técnico Electromecánico",
+    "source": "https://forms.gle/XkFBCBn6hKm4fFuh9",
+    "sourceUrl": "https://forms.gle/XkFBCBn6hKm4fFuh9",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Técnico Electromecánico para una empresa dedicada a la fabricación industrial de pastas. El puesto es para desempeñarse de manera presencial en Ciudadela, con una jornada laboral de lunes a sábados (44 horas semanales). \nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\nRequisitos: \nCarrera/Especialidad: Técnico Electromecánico\nNivel Educativo: Secundario Finalizado (Debe presentar Certificado Analítico)\nEdad desde: 20\nExperiencia Menor a 1 año a  2 años \nGénero Hombre",
+    "location": "Ciudadela",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1312",
+    "title": "Ayudante de Impresor Máquina Heidelberg Speedmaster",
+    "source": "https://forms.gle/neXb4Z5wvyVE3m4B8",
+    "sourceUrl": "https://forms.gle/neXb4Z5wvyVE3m4B8",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Ayudante de Impresor – Máquina Heidelberg Speedmaster para una empresa dedicada a la manufactura de papel y fabricación de bolsas de papel. El puesto es para desempeñarse de manera presencial en Loma Hermosa, con una jornada laboral de lunes a viernes de 6:00 a 14:15 hs. \nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\nRequisitos: \nCarrera/Especialidad Secundario Técnico, Estudios en Gráfica (no excluyente)\nNivel Educativo Secundario Finalizado (Puede adeudar algunas materias)\nEdad desde: 30 a 45\nExperiencia 2 años \nGénero Hombre\nOtros Conocimientos Haber realizado cursos o capacitaciones en impresión offset (deseable)",
+    "location": "Loma Hermosa",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1311",
+    "title": "Guillotinista con experiencia",
+    "source": "https://forms.gle/VQT59LDAN9B9gSUx9",
+    "sourceUrl": "https://forms.gle/VQT59LDAN9B9gSUx9",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Guillotinista con experiencia para una empresa dedicada a la fabricación de bolsas de papel y productos para packaging. El puesto es para desempeñarse de manera presencial en Loma Hermosa, con una jornada laboral de lunes a viernes de 6:00 a 14:15 hs.\n Si cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada.\nRequisitos: \nNivel Educativo Secundario Finalizado (Debe presentar Certificado Analítico)\nEdad desde: 30 a 45 años \nExperiencia 2 a 3 años \nGénero Hombre",
+    "location": "Loma Hermosa",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1287",
+    "title": "Carnicero con experiencia",
+    "source": "https://forms.gle/hgdXJjwjtfn3htPd6",
+    "sourceUrl": "https://forms.gle/hgdXJjwjtfn3htPd6",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Carnicero con experiencia para un comercio ubicado en Caseros. El puesto es presencial, con una jornada laboral de lunes a sábados de 7:00 a 13:00 hs. y de 17:00 a 20:30 hs. \nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\nRequisitos: \nNivel Educativo Primario Finalizado (Puede adeudar algunas materias)\nEdad desde: 20 a 50 años\nExperiencia: Menor a 1 año - 2 años \nGénero: Hombre\nOtros Conocimientos: Mínimo 1 año de experiencia en el puesto",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1279",
+    "title": "Vendedor preventista",
+    "source": "https://forms.gle/m3kK6YfDcY1syLgr6",
+    "sourceUrl": "https://forms.gle/m3kK6YfDcY1syLgr6",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Vendedor Preventista para una empresa dedicada a la elaboración de chacinados. El puesto es para desempeñarse de manera presencial en Caseros, con una jornada laboral de lunes a sábado de 7:00 a 16:00 hs.\n Si cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.  \nRequisitos: \nNivel Educativo: Secundario  Finalizado (Debe presentar Certificado Analítico)\nEdad: 20 a 40 años\nExperiencia: Menor a 1 año - 2 años \nGénero: Hombre\nOtros Conocimientos: Manejo de herramientas informáticas y registro de auto. Buena presencia.\nLicencia de Conducir: Si - categorías B.1",
+    "location": "Caseros",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1277",
+    "title": "Oficial Mecánico",
+    "source": "https://forms.gle/kRH9YMWYHrV8AJEA9",
+    "sourceUrl": "https://forms.gle/kRH9YMWYHrV8AJEA9",
+    "description": "Convocatoria cerrada.",
+    "location": "Sin especificar",
+    "status": "closed",
+    "fields": [],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1274",
+    "title": "Diseñador/a Gráfico/a",
+    "source": "https://forms.gle/2fbGguXCMR2xrFWN7",
+    "sourceUrl": "https://forms.gle/2fbGguXCMR2xrFWN7",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Diseñador/a Gráfico/a. El puesto es para desempeñarse de manera remota, con una jornada laboral de \n\nLunes a Viernes de 9:00 a 18:00. Si cumplís con los requisitos y estás interesado en participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación. \n\nRequisitos:\n\nCarrera/Especialidad: Diseño Gráfico.\nNivel Educativo: Terciario, Tecnicatura o Universitario finalizado (debe presentar diploma).\nEdad: Hasta 35 años.\nExperiencia: 3 años.\nGénero: Indistinto.\nOtros Conocimientos: Experiencia comprobable en agencias de publicidad o estudios de diseño. Se valorará el manejo de herramientas de diseño gráfico, creatividad, capacidad para desarrollar piezas gráficas en distintos formatos (editorial, digital, branding, etc.) y participación en la generación de conceptos creativos.",
+    "location": "Remoto",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjuntá tu CV",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1273",
+    "title": "Operario de Mantenimiento",
+    "source": "https://forms.gle/dFoTvbwkz1wbHdyt8",
+    "sourceUrl": "https://forms.gle/dFoTvbwkz1wbHdyt8",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Operario de Mantenimiento para trabajar en San Martin. El puesto es presencial, con una jornada laboral de \n\nLunes a Viernes de 09:00 a 18:00 hs. \nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\n\nRequisitos:\n\nCarrera/Especialidad: Secundario Industrial o Técnico.\nNivel Educativo: Secundario completo (debe presentar Certificado Analítico).\nEdad: 18 a 40 años.\nExperiencia: 2 años.\nGénero: Masculino.\nOtros Conocimientos: Se valorará experiencia en soldadura eléctrica y MIG, manejo de herramientas manuales e industriales, interpretación de tareas de mantenimiento y predisposición para trabajos de reparación, montaje y mantenimiento de equipos.",
+    "location": "San Martín",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  },
+  {
+    "id": "1271",
+    "title": "Orientadora de Sala",
+    "source": "https://forms.gle/tiLAUeo2u9pBQKW2A",
+    "sourceUrl": "https://forms.gle/tiLAUeo2u9pBQKW2A",
+    "description": "La Dirección de Empleo de la Municipalidad de Tres de Febrero se encuentra realizando la preselección de candidatos para cubrir el puesto de Orientadora de Sala para un Instituto de Educación Especial ubicado en Ramos Mejía. El puesto es presencial, con una jornada laboral de lunes a viernes de 8:45 a 13:00 hs. \nSi cumplís con los requisitos y te interesa participar del proceso de selección, completá el siguiente formulario con información actualizada. Los datos brindados serán utilizados exclusivamente para la evaluación de tu postulación.\nRequisitos:\nCarrera/Especialidad: Psicología, Fonoaudiología, Terapista ocupacional, Psicopedagogía, Musicoterapia, Kinesiología\nNivel Educativo Universitario Finalizado\nEdad desde: 25 años\nExperiencia: 2 años \nGénero: Mujer\nOtros Conocimientos Será necesario contar con experiencia en puestos similares",
+    "location": "Ramos Mejía",
+    "status": "open",
+    "fields": [
+      {
+        "label": "Email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "label": "Nombre y Apellido",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Fecha de nacimiento",
+        "type": "date",
+        "required": true
+      },
+      {
+        "label": "DNI",
+        "type": "text",
+        "required": true
+      },
+      {
+        "label": "Número de teléfono",
+        "type": "tel",
+        "required": true
+      },
+      {
+        "label": "Localidad de residencia",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Caseros",
+          "Churruca",
+          "Ciudadela",
+          "Ciudad Jardín",
+          "El Libertador",
+          "José Ingenieros",
+          "Loma Hermosa",
+          "Martín Coronado",
+          "Once de Septiembre",
+          "Pablo Podestá",
+          "Remedios de Escalada de San Martín",
+          "Sáenz Peña",
+          "Santos Lugares",
+          "Villa Bosch",
+          "Villa Raffo",
+          "No soy de Tres de Febrero"
+        ]
+      },
+      {
+        "label": "¿Cuenta con CUD?",
+        "type": "radio",
+        "required": true,
+        "options": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "label": "Adjunta tu CV.",
+        "type": "file",
+        "required": true
+      }
+    ],
+    "applicationFieldsComplete": false
+  }
+]
