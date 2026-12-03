@@ -52,9 +52,10 @@ export function Header() {
               ["/", "home"],
               ["/ofertas", "jobs"],
               ["/alertas", "alerts"],
+              ["/ayuda", "help"],
             ].map(([href, key]) => (
               <Link
-                className="inline-flex items-center border-b-[3px] border-transparent px-1.5 text-[11px] font-extrabold text-[#292929] uppercase hover:text-blue aria-[current]:border-[#418dff] aria-[current]:text-[#246cd3] sm:px-4 sm:text-sm lg:text-base"
+                className="inline-flex items-center border-b-[3px] border-transparent px-1 text-[11px] min-[375px]:px-1.5 font-extrabold text-[#292929] uppercase hover:text-blue aria-[current]:border-[#418dff] aria-[current]:text-[#246cd3] sm:px-4 sm:text-sm lg:text-base"
                 key={href}
                 href={href}
                 aria-current={

@@ -1,16 +1,63 @@
 "use client";
 
-import { useActionState } from "react";
-import { primary } from "@/components/municipal-styles";
+import { useActionState, useRef, useState } from "react";
+import { Settings, X } from "lucide-react";
+import { focus, primary, secondary } from "@/components/municipal-styles";
 import { saveFrequency } from "./actions";
 
-export function FrequencyForm({ current }: { current: "daily" | "weekly" }) {
+type Props = { current: "daily" | "weekly" };
+
+export function FrequencySettings({ current }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className={secondary + " max-sm:gap-1.5 max-sm:px-3 max-sm:text-sm"}
+        onClick={() => {
+          setOpen(true);
+          dialog.current?.showModal();
+        }}
+      >
+        <Settings size={17} aria-hidden /> Configuración
+      </button>
+      <dialog
+        ref={dialog}
+        aria-labelledby="subscription-settings-title"
+        onClose={() => setOpen(false)}
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-xl bg-white p-5 text-navy shadow-xl backdrop:bg-black/45 sm:p-6"
+      >
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h2
+            id="subscription-settings-title"
+            className="text-xl font-semibold"
+          >
+            Configuración de suscripciones
+          </h2>
+          <button
+            type="button"
+            aria-label="Cerrar"
+            className={
+              focus +
+              " grid size-10 shrink-0 place-items-center rounded-full hover:bg-mint"
+            }
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={20} aria-hidden />
+          </button>
+        </div>
+        {open && <FrequencyForm current={current} />}
+      </dialog>
+    </>
+  );
+}
+
+function FrequencyForm({ current }: Props) {
   const [message, action, pending] = useActionState(saveFrequency, "");
   return (
-    <form
-      action={action}
-      className="my-5 rounded-lg border border-line bg-white p-4 sm:p-5"
-    >
+    <form action={action} className="grid gap-2">
       <fieldset disabled={pending} aria-describedby="frecuencia-hora">
         <legend className="text-lg font-semibold">
           Frecuencia de las alertas

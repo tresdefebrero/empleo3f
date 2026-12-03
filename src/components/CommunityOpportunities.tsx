@@ -95,6 +95,9 @@ export async function CommunityOpportunities() {
                 </p>
               </details>
             ))}
+            <Link href="/ayuda" className="mt-5 inline-flex items-center gap-2 font-semibold underline">
+              {t("helpLink")} <ArrowRight size={16} aria-hidden />
+            </Link>
           </div>
         </div>
       </section>

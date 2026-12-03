@@ -4,7 +4,8 @@
     "assistant": "Asistente",
     "alerts": "Alertas",
     "skip": "Saltar al contenido",
-    "home": "Inicio"
+    "home": "Inicio",
+    "help": "Ayuda"
   },
   "home": {
     "headline": "Trabajo cerca de casa.",
@@ -53,8 +54,140 @@
       },
       "propose": {
         "question": "¿Qué pasa después de presentar una propuesta?",
-        "answer": "La propuesta queda pendiente de revisión. El equipo de la Oficina de Empleo verifica los datos y puede contactarte para aclarar detalles antes de decidir si la aprueba."
+        "answer": "Abrí el enlace que te enviamos por correo y elegí «Confirmar y enviar a revisión». El equipo de la Oficina de Empleo revisa los datos y puede contactarte antes de decidir si aprueba la propuesta."
       }
-    }
+    },
+    "helpLink": "Ver todas las preguntas y guías"
+  },
+  "help": {
+    "title": "Ayuda del portal",
+    "intro": "Encontrá los pasos para buscar trabajo, recibir alertas o acercar una propuesta a la Oficina de Empleo.",
+    "guides": "Guías paso a paso",
+    "faq": "Preguntas frecuentes",
+    "terms": "Glosario",
+    "modules": [
+      {
+        "title": "Buscar una oferta",
+        "action": "Explorar ofertas",
+        "steps": [
+          "Elegí una localidad o buscá en todas. Escribí el nombre del puesto o una palabra clave.",
+          "Ordená los resultados o cambiá entre grilla y lista.",
+          "Abrí la ficha para consultar los requisitos, el lugar y el horario disponibles."
+        ]
+      },
+      {
+        "title": "Postularte a un puesto",
+        "action": "Elegir una oferta",
+        "steps": [
+          "En la ficha del puesto, elegí «Iniciar postulación».",
+          "Completá tus datos de contacto, respondé las preguntas del puesto y adjuntá tu CV en PDF de hasta 4 MB.",
+          "Revisá tus respuestas y enviá la postulación. Si avanzás, la empresa usará los datos que dejaste para contactarte."
+        ]
+      },
+      {
+        "title": "Recibir alertas de empleo",
+        "action": "Configurar mis alertas",
+        "steps": [
+          "Ingresá tu correo electrónico.",
+          "Elegí todos los sectores o seleccioná los que te interesan.",
+          "Abrí el correo de confirmación para activar las alertas. Recibirás un boletín cuando haya ofertas nuevas que coincidan con tu selección."
+        ]
+      },
+      {
+        "title": "Ofrecer un puesto de trabajo",
+        "action": "Proponer un empleo",
+        "steps": [
+          "Describí el puesto, las tareas, la localidad o modalidad remota y la disponibilidad.",
+          "Indicá los requisitos, agregá las preguntas que necesites y completá tus datos de contacto.",
+          "Enviá la propuesta. Abrí el enlace del correo y elegí «Confirmar y enviar a revisión». La Oficina evaluará la propuesta antes de su publicación."
+        ]
+      },
+      {
+        "title": "Ofrecer una habilidad o taller",
+        "action": "Proponer una habilidad",
+        "steps": [
+          "Contá qué sabés hacer o enseñar y a quién está dirigida la actividad.",
+          "Indicá dónde podrías realizarla, tu disponibilidad y un teléfono y correo de contacto.",
+          "Enviá la propuesta y confirmala desde tu correo para que la Oficina pueda revisarla."
+        ]
+      },
+      {
+        "title": "Consultar al asistente",
+        "action": "Abrir el asistente",
+        "steps": [
+          "Abrí la burbuja de conversación o ingresá al asistente.",
+          "Elegí una pregunta sugerida o escribí la tuya. Para buscar trabajo, indicá el puesto o la localidad.",
+          "Abrí las fichas que te interesen. Si necesitás atención personal, usá los canales de la Oficina."
+        ]
+      }
+    ],
+    "additional": [
+      [
+        "¿Quién decide si avanzo en una búsqueda?",
+        "La Oficina deriva tu perfil. La empresa realiza la selección y contacta a quienes avanzan."
+      ],
+      [
+        "¿Puedo postularme si vivo fuera de Tres de Febrero?",
+        "Los vecinos del distrito tienen prioridad. Revisá los requisitos de residencia indicados en cada oferta."
+      ],
+      [
+        "¿Por qué todavía no recibí un boletín?",
+        "Primero confirmá tu correo. La Oficina define una frecuencia diaria o semanal y solo envía el boletín si hay ofertas nuevas de tus sectores."
+      ],
+      [
+        "¿Cómo cambio los sectores de mis alertas?",
+        "Volvé a ingresar el mismo correo en Alertas, elegí los sectores y confirmá el cambio desde el nuevo mensaje."
+      ],
+      [
+        "¿Qué hago si venció el enlace de mi propuesta?",
+        "Volvé a cargar la propuesta para recibir un enlace nuevo. Si ya confirmaste, la Oficina ya la recibió para revisión."
+      ],
+      [
+        "¿Dónde me ayudan con el CV o con una capacitación?",
+        "Para asesoramiento con el CV, acercate a Juan Bautista Alberdi 4840, tercer piso, Caseros, de lunes a viernes de 9:30 a 13:30. Para consultar por capacitaciones, escribí a la Oficina por WhatsApp."
+      ],
+      [
+        "¿Cómo me postulo para trabajar en la Municipalidad?",
+        "Las búsquedas internas las gestiona Recursos Humanos. Enviá tu CV a empleorrhh3f@gmail.com e indicá el puesto en el asunto."
+      ]
+    ],
+    "glossary": [
+      [
+        "Alerta de empleo",
+        "Correo que agrupa nuevas ofertas de los sectores que elegiste."
+      ],
+      [
+        "CUD",
+        "Certificado Único de Discapacidad. En una propuesta puede indicarse si se solicita difusión entre personas con CUD."
+      ],
+      [
+        "CV",
+        "Currículum vitae. Resume tu experiencia, formación y datos de contacto."
+      ],
+      [
+        "Jornada",
+        "Tiempo de trabajo previsto, por ejemplo, jornada completa o parcial."
+      ],
+      [
+        "Modalidad",
+        "Forma de realizar el trabajo: presencial, remota o híbrida."
+      ],
+      [
+        "Oferta o búsqueda",
+        "Puesto disponible con una ficha que describe sus condiciones y requisitos."
+      ],
+      [
+        "Postulación",
+        "Información y CV que enviás para participar en una búsqueda concreta."
+      ],
+      [
+        "Propuesta",
+        "Puesto o actividad que acercás a la Oficina para su revisión."
+      ],
+      [
+        "Sector",
+        "Rubro de actividad, como logística o gastronomía. Sirve para elegir qué alertas recibir."
+      ]
+    ]
   }
 }

@@ -7,7 +7,7 @@ import { listAdminSubscribers } from "@/lib/admin-subscribers";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
 import { readNewsletterFrequency } from "@/services/subscriptions";
-import { FrequencyForm } from "./frequency-form";
+import { FrequencySettings } from "./frequency-form";
 
 const base = "/admin/suscripciones";
 const sectorText = (sectors: string[]) =>
@@ -44,8 +44,10 @@ export default async function Subscriptions({
   }
   return (
     <>
-      <h1 className={title}>Suscripciones</h1>
-      <FrequencyForm current={readNewsletterFrequency(database)} />
+      <header className="flex items-center justify-between gap-2">
+        <h1 className={title + " max-sm:text-2xl"}>Suscripciones</h1>
+        <FrequencySettings current={readNewsletterFrequency(database)} />
+      </header>
       <AdminSearchForm
         action={base}
         initialQuery={query}
