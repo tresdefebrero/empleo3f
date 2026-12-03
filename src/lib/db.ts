@@ -115,7 +115,7 @@ function fromRow(row: Record<string, unknown>): Job {
     title: String(row.title),
     description: String(row.description),
     location: String(row.location),
-    source: String(row.source),
+    source: officialUrl(row.source) ? "Oficina de Empleo" : String(row.source),
     status: row.status as Job["status"],
     fields: JSON.parse(String(row.fields)),
   };
@@ -165,7 +165,7 @@ export function saveJob(
       priorStatus = prior.status;
       database
         .prepare(
-          "UPDATE jobs SET title=?,description=?,location=?,source=?,status=?,fields=?,source_url=?,revision=revision+1 WHERE id=?",
+          "UPDATE jobs SET title=?,description=?,location=?,source=?,status=?,fields=?,source_url=COALESCE(?,source_url),revision=revision+1 WHERE id=?",
         )
         .run(
           data.title,

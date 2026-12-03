@@ -1,3 +1,4 @@
+import { applicationFieldError } from "./application-validation";
 import { z } from "zod";
 
 export const fieldTypes = [
@@ -146,23 +147,18 @@ export function parseAnswers(
     if (answer) {
       if (field.type === "checkbox" && !multiple && answer !== "Sí")
         return fail();
-      if (
-        field.type === "email" &&
-        !z.string().email().safeParse(answer).success
-      )
-        return fail();
+      const binding = bindings[index];
+      const type =
+        binding === "email"
+          ? "email"
+          : binding === "phone"
+            ? "tel"
+            : field.type;
+      const error = applicationFieldError(type, field.label, answer);
+      if (error) throw new Error(field.label + ". " + error);
       if (field.type === "url" && !officialUrl(answer)) return fail();
       if (field.type === "number" && !Number.isFinite(Number(answer)))
         return fail();
-      if (field.type === "date") {
-        const day = new Date(answer + "T00:00:00Z");
-        if (
-          !/^\d{4}-\d{2}-\d{2}$/.test(answer) ||
-          !Number.isFinite(day.getTime()) ||
-          day.toISOString().slice(0, 10) !== answer
-        )
-          return fail();
-      }
     }
     return [{ label: field.label, answer: multiple ? values : answer }];
   });

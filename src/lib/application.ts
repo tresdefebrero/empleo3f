@@ -1,3 +1,4 @@
+import { applicationFieldError } from "./application-validation";
 import { z } from "zod";
 import { MAX_CV, parseAnswers, type Job } from "./job-model";
 
@@ -57,6 +58,12 @@ export async function parseApplicant(job: Job, form: FormData) {
   });
   if (!result.success)
     throw new FormError("Completá tu nombre y un correo válido.");
+  const phoneError = applicationFieldError(
+    "tel",
+    "Teléfono",
+    result.data.phone,
+  );
+  if (phoneError) throw new FormError(phoneError);
   const cv = form.get("cv");
   if (!cv || typeof cv === "string" || !cv.size)
     throw new FormError("Adjuntá tu CV en PDF.");

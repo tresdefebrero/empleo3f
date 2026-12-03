@@ -185,14 +185,19 @@ test("el formulario de origen usa un solo juego de datos de contacto y carga de 
   const data = new FormData();
   data.set("name", "Ana de Prueba");
   data.set("email", "ana@example.test");
-  data.set("phone", "+54 11");
+  data.set("phone", "+54 11 2345-6789");
   data.append("field_3", "Lunes");
   data.append("field_3", "Martes");
   data.set("cv", new File(["%PDF-1.7\n%%EOF"], "cv.pdf"));
   const candidate = await parseApplicant(job, data);
   assert.deepEqual(
     candidate.answers.map((x) => x.answer),
-    ["ana@example.test", "Ana de Prueba", "+54 11", ["Lunes", "Martes"]],
+    [
+      "ana@example.test",
+      "Ana de Prueba",
+      "+54 11 2345-6789",
+      ["Lunes", "Martes"],
+    ],
   );
   assert.equal(candidate.name, "Ana de Prueba");
 });
@@ -203,4 +208,30 @@ test("los errores reiterados de login tienen una ventana de espera y no crean se
     assert.equal(login("equipo", "incorrecta", time), null);
   assert.equal(login("equipo", process.env.ADMIN_PASSWORD!, time + 1), null);
   assert.ok(login("equipo", process.env.ADMIN_PASSWORD!, time + 5 * 60 * 1000));
+});
+
+test("valida correo, teléfono y fechas del formulario antes de guardar", async () => {
+  const { parseAnswers } = await import("../src/lib/job-model");
+  const fields = [
+    { label: "Fecha de nacimiento", type: "date", required: true },
+    { label: "Email", type: "text", required: true },
+    { label: "Número de teléfono", type: "text", required: true },
+  ];
+  const answers = new FormData();
+  answers.set("field_0", "2000-02-29");
+  answers.set("email", "ejemplo@example.org");
+  answers.set("phone", "+54 (11) 2345-6789");
+  assert.equal(parseAnswers(fields, answers).length, 3);
+  for (const [key, value] of [
+    ["field_0", "2001-02-29"],
+    ["field_0", "9999-12-31"],
+    ["email", "nombre@"],
+    ["phone", "1234"],
+    ["phone", "11abc4567890"],
+  ]) {
+    const original = String(answers.get(key));
+    answers.set(key, value);
+    assert.throws(() => parseAnswers(fields, answers));
+    answers.set(key, original);
+  }
 });

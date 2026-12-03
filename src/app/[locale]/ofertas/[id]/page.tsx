@@ -5,20 +5,16 @@ import {
   ArrowRight,
   Check,
   CircleCheck,
-  ExternalLink,
   MapPin,
   Search,
 } from "lucide-react";
 import { jobDetails } from "@/lib/db";
-import { ApplyForm } from "./apply-form";
 import { listingCopy } from "./listing-copy";
 import { ListingTools } from "./listing-tools";
 import { pageWidth } from "@/components/ui/layout";
 const width = pageWidth + " print:w-full";
 const action =
   "inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm leading-tight font-semibold text-white hover:brightness-110 [&_svg]:shrink-0";
-const secondary =
-  "mt-2 inline-flex min-h-10 items-center gap-2 text-sm underline underline-offset-4 [&_svg]:shrink-0";
 export const dynamic = "force-dynamic";
 
 export default async function JobPage({
@@ -30,7 +26,7 @@ export default async function JobPage({
   if (locale !== "es") notFound();
   const data = jobDetails(id);
   if (!data) notFound();
-  const { job, sourceUrl, revision, fieldsComplete } = data;
+  const { job } = data;
   const { intro, sections } = listingCopy(job.description);
   const status =
     job.status === "open"
@@ -42,16 +38,12 @@ export default async function JobPage({
     job.location && job.location.toLowerCase() !== "sin especificar"
       ? job.location
       : "";
-  const partial = job.status === "open" && !fieldsComplete;
-  const sourceLabel =
-    job.source === sourceUrl ? "Ver convocatoria original" : job.source;
   const publicText = [
     job.title,
     status,
     "Referencia: " + job.id,
     place,
     job.description,
-    "Fuente: " + (sourceUrl || job.source),
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -72,18 +64,7 @@ export default async function JobPage({
                   {intro}
                 </p>
               )}
-              <p className="my-3 flex flex-wrap items-center gap-1 text-sm [&_a]:inline-flex [&_a]:items-center [&_a]:gap-1 [&_a]:underline [&_a]:underline-offset-2 print:block print:break-all">
-                Fuente:{" "}
-                {sourceUrl ? (
-                  <a href={sourceUrl} rel="noopener noreferrer">
-                    {sourceLabel}
-                    <ExternalLink size={13} />
-                  </a>
-                ) : (
-                  sourceLabel
-                )}
-              </p>
-              <div className="flex flex-wrap gap-2 [&_span]:inline-flex [&_span]:min-h-7 [&_span]:items-center [&_span]:gap-1 [&_span]:rounded-full [&_span]:border [&_span]:border-[#669b93] [&_span]:px-3 [&_span]:text-xs [&_span]:font-medium">
+              <div className="mt-4 flex flex-wrap gap-2 [&_span]:inline-flex [&_span]:min-h-7 [&_span]:items-center [&_span]:gap-1 [&_span]:rounded-full [&_span]:border [&_span]:border-[#669b93] [&_span]:px-3 [&_span]:text-xs [&_span]:font-medium">
                 <span>{status}</span>
                 <span>Ref. {job.id}</span>
                 {place && (
@@ -97,7 +78,6 @@ export default async function JobPage({
             <ListingTools
               id={job.id}
               title={job.title}
-              sourceUrl={sourceUrl}
               publicText={publicText}
             />
           </div>
@@ -141,7 +121,6 @@ export default async function JobPage({
             </a>
           ))}
           <a href="#convocatoria">Convocatoria</a>
-          {job.status === "open" && <a href="#postular">Postularme</a>}
         </nav>
         <article className="order-3 min-w-0 md:order-none [&_section]:mb-7 [&_section]:scroll-mt-4 [&_h2]:mb-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-tight lg:[&_h2]:text-2xl [&_svg]:shrink-0 [&_svg]:text-teal-700 [&_p]:my-2 [&_p]:text-[.96rem] [&_p]:leading-relaxed [&_p]:text-slate-700 print:[&_h2]:break-after-avoid print:[&_p]:text-[10pt]">
           {sections.map((section) => (
@@ -171,18 +150,6 @@ export default async function JobPage({
               Convocatoria
             </h2>
             <p>{status}.</p>
-            {partial && (
-              <p>
-                Esta ficha reproduce las preguntas que se pudieron verificar. La
-                convocatoria oficial puede incluir más secciones.
-              </p>
-            )}
-            {job.status === "unverified" && (
-              <p>
-                La vigencia y los campos del formulario de origen están
-                pendientes de confirmación.
-              </p>
-            )}
             {job.status === "closed" && (
               <p>El período de postulación finalizó.</p>
             )}
@@ -195,20 +162,12 @@ export default async function JobPage({
           {job.status === "open" && (
             <>
               <p>Revisá los requisitos y completá tu postulación.</p>
-              {sourceUrl && (
-                <a
-                  className={action}
-                  href={sourceUrl}
-                  rel="noopener noreferrer"
-                >
-                  Postularme en la fuente oficial
-                  <ExternalLink size={16} />
-                </a>
-              )}
-              <a className={sourceUrl ? secondary : action} href="#postular">
-                Probar el formulario
-                <ArrowRight size={16} />
-              </a>
+              <Link
+                className={action}
+                href={`/ofertas/${encodeURIComponent(id)}/postular`}
+              >
+                Iniciar postulación <ArrowRight size={16} aria-hidden />
+              </Link>
             </>
           )}
           {job.status !== "open" && (
@@ -217,20 +176,9 @@ export default async function JobPage({
                 Ver otras búsquedas
                 <ArrowRight size={16} />
               </Link>
-              {sourceUrl && (
-                <a className={secondary} href={sourceUrl}>
-                  Consultar fuente oficial
-                  <ExternalLink size={15} />
-                </a>
-              )}
             </>
           )}
         </aside>
-        {job.status === "open" && (
-          <div className="order-4 min-w-0 md:order-none md:col-span-2 lg:col-start-2 print:hidden">
-            <ApplyForm job={job} revision={revision} sourceUrl={sourceUrl} />
-          </div>
-        )}
       </div>
     </main>
   );

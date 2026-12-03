@@ -17,7 +17,7 @@ export default async function EditJob({
     <>
       <h1 className={title}>Editar oferta</h1>
       {(await searchParams).guardada && <p role="status">Oferta guardada.</p>}
-      <Editor key={data.revision} {...data} />
+      <Editor key={data.revision} job={data.job} revision={data.revision} />
     </>
   );
 }

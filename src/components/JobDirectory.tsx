@@ -1,3 +1,4 @@
+import Subscribe from "./Subscribe";
 import Directory from "./Directory";
 import { listJobs } from "@/lib/db";
 
@@ -12,5 +13,10 @@ export function JobDirectory() {
       description,
       status,
     }));
-  return <Directory jobs={jobs} />;
+  return (
+    <>
+      <Directory jobs={jobs} />
+      <Subscribe inline />
+    </>
+  );
 }

@@ -32,11 +32,9 @@ type DraftField = {
 export function Editor({
   job,
   revision,
-  sourceUrl,
 }: {
   job?: Job;
   revision?: number;
-  sourceUrl?: string | null;
 }) {
   const [error, action, pending] = useActionState(writeJob, "");
   const [fields, setFields] = useState<DraftField[]>(
@@ -97,23 +95,13 @@ export function Editor({
           />
         </label>
         <label className={label}>
-          Organización o fuente
+          Organización
           <input
             className={control}
             name="source"
             defaultValue={job?.source}
             maxLength={300}
             required
-          />
-        </label>
-        <label className={label}>
-          Enlace oficial
-          <input
-            className={control}
-            type="url"
-            name="sourceUrl"
-            defaultValue={sourceUrl || ""}
-            maxLength={1500}
           />
         </label>
         <label className={label}>
