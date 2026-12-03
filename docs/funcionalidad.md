@@ -27,6 +27,8 @@ La frecuencia es común a las suscripciones verificadas. El equipo puede elegir 
 
 En `/ayuda` hay instrucciones, preguntas frecuentes y un glosario. En `/asistente`, o desde la burbuja del portal, se puede escribir una consulta, usar una de las tres sugerencias iniciales o desplegar **Otras preguntas**. La conversación incluye enlaces a fichas y fuentes, y permite copiar datos como la dirección de la oficina. En la burbuja se puede ampliar o reducir el panel. Cuando corresponde continuar con una persona, se ofrecen WhatsApp y correo de la Oficina de Empleo. [Página de ayuda](../src/app/%5Blocale%5D/ayuda/page.tsx) · [Interfaz del asistente](../src/components/Assistant.tsx)
 
+En el paso **Preguntas y CV**, la **Guía para armar tu CV** se abre en otra pestaña. La guía explica cómo escribir y guardar el currículum, incluye ejemplos y permite preparar una instrucción para ChatGPT, Claude o Gemini. El generador toma el título de la oferta y los datos que la persona decida escribir. La generación ocurre en el navegador. La persona elige qué copiar y compartir.
+
 Las consultas frecuentes sobre la oficina tienen respuestas preparadas. Las preguntas sobre empleo pueden usar el catálogo local y, si está configurado, Gemini con extractos de fichas públicas. Los enlaces de los resultados se construyen a partir de las fuentes del portal. [Respuestas sobre la oficina](../src/services/office-answers.ts) · [Resolución de consultas](../src/services/assistant.ts) · [Configuración y tratamiento de consultas](asistente-alertas.md)
 
 ## Trabajar en el panel administrativo
@@ -38,6 +40,8 @@ Las consultas frecuentes sobre la oficina tienen respuestas preparadas. Las preg
 | **Postulaciones** | Buscar y filtrar los registros, revisar respuestas y acceder al CV privado. Desde la fila de una oferta, su contador abre una tabla paginada con las personas que se postularon, sus datos de contacto y la fecha. Allí se puede descartar una postulación, restaurarla y copiar un enlace que requiere acceso administrativo. [Listado general](../src/app/admin/%28panel%29/postulaciones/page.tsx) · [Ventana por oferta](../src/app/admin/%28panel%29/ofertas/applicants-dialog.tsx) |
 | **Propuestas** | Abrir las propuestas confirmadas, consultar los datos enviados y registrar una decisión con una nota interna opcional. El listado permite consultar pendientes, aprobadas o rechazadas. [Cola de revisión](../src/app/admin/%28panel%29/propuestas/page.tsx) |
 | **Suscripciones** | Buscar por correo, filtrar por estado y distinguir los sectores activos de los que esperan confirmación. «Todos los sectores» representa una suscripción sin filtro y «Sin activar» indica que la dirección todavía espera verificación. Desde el mismo módulo se cambia la frecuencia global. [Gestión de suscripciones](../src/app/admin/%28panel%29/suscripciones/page.tsx) |
+
+En **Postulaciones**, **Revisar** y **Detalles** abren la misma ficha. Podés consultar las respuestas destacadas, ampliar las restantes y descargar el CV. Para marcar la postulación como revisada, primero tenés que descargar el archivo desde la misma sesión administrativa. La cruz junto al estado revisado permite anular la revisión. Los cambios de estado se guardan en el historial.
 
 ### Ordenar y trabajar con varias filas
 
@@ -64,8 +68,8 @@ Las páginas públicas declaran URL canónica, título, descripción y metadatos
 
 El catálogo inicial, las ofertas editadas, los CV, las propuestas, las preferencias y las colas se almacenan en SQLite. El proceso web y el trabajador de correo necesitan el mismo volumen persistente. El trabajador procesa confirmaciones, boletines y envíos de postulaciones. La interfaz distingue un mensaje en cola de una entrega completada. Para un diagnóstico de correo, verificá la configuración de transporte y la ejecución del trabajador. [Instalación y comandos](../README.md) · [Trabajador de correo](../src/services/mail-worker.ts) · [Configuración de entrega y pruebas](asistente-alertas.md)
 
-## Historial de actividad
+## Historial de cambios administrativos
 
-En Administración → Historial se puede buscar por cuenta o identificador de registro, filtrar por acción y abrir el detalle de cada operación. Los cambios masivos aparecen juntos. Las filas modificadas incluyen las derivadas de la operación, como el alta de un evento de publicación. Los accesos tienen cero filas modificadas.
+En Administración → Historial se puede buscar por cuenta o identificador de registro, filtrar por acción y abrir el detalle de cada operación. Los cambios masivos aparecen juntos. Las filas modificadas incluyen las derivadas de la operación, como el alta de un evento de publicación. El historial registra únicamente operaciones que cambian datos. Iniciar sesión, navegar, buscar, consultar fichas o descargar archivos queda fuera del historial. Este criterio también se aplica al consultar registros de versiones anteriores.
 
-La comparación resalta los campos modificados y permite desplegar todos los valores registrados. El historial comienza al instalar esta versión. Cada evento identifica la cuenta administrativa utilizada. Si varias personas comparten una credencial, figuran con el mismo usuario. Se excluyen contraseñas, tokens, CV, datos de contacto de postulantes y respuestas privadas. La base SQLite y sus copias de seguridad contienen el historial.
+La comparación resalta los campos modificados y permite desplegar todos los valores registrados. El historial conserva los cambios registrados desde la instalación de la versión 0.5.0. Cada evento identifica la cuenta administrativa utilizada. Si varias personas comparten una credencial, figuran con el mismo usuario. Se excluyen contraseñas, tokens, CV, datos de contacto de postulantes y respuestas privadas. La base SQLite y sus copias de seguridad contienen el historial.

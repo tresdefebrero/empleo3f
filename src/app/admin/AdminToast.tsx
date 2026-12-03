@@ -31,14 +31,20 @@ export function AdminToast() {
     [],
   );
   const enqueue = useCallback((notice: AdminNotice) => {
-    setTarget(document.querySelector("dialog:modal") ?? document.body);
+    setTarget(
+      Array.from(document.querySelectorAll("dialog:modal")).at(-1) ??
+        document.body,
+    );
     setNotices((items) => [...items, { ...notice, id: crypto.randomUUID() }]);
   }, []);
   useEffect(() => {
     const listener = (event: Event) =>
       enqueue((event as CustomEvent<AdminNotice>).detail);
     const move = () =>
-      setTarget(document.querySelector("dialog:modal") ?? document.body);
+      setTarget(
+        Array.from(document.querySelectorAll("dialog:modal")).at(-1) ??
+          document.body,
+      );
     window.addEventListener(eventName, listener);
     document.addEventListener("close", move, true);
     document.addEventListener("toggle", move, true);

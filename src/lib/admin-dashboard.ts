@@ -57,7 +57,7 @@ export function adminDashboard(
     daily,
     top,
     newApplications: count(
-      "SELECT count(*) n FROM applications WHERE reviewed_at IS NULL",
+      "SELECT count(*) n FROM applications WHERE reviewed_at IS NULL AND dismissed_at IS NULL",
     ),
     pending: count("SELECT count(*) n FROM proposals WHERE status='pending'"),
     open: count("SELECT count(*) n FROM jobs WHERE status='open' AND publication='published'"),

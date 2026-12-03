@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { recordAuditAccess } from "@/lib/admin-audit";
+import { adminCookie } from "@/lib/admin-auth";
+import { readApplicationCv } from "@/lib/application-inspection";
 import type { NextRequest } from "next/server";
 import { downloadAccess } from "@/lib/admin-download";
 export const runtime = "nodejs";
@@ -10,24 +10,14 @@ export async function GET(
 ) {
   const access = downloadAccess(request);
   if (access.response) return access.response;
-  const { actor } = access;
   const { id } = await params;
-  const database = db();
-  const row = database
-    .prepare("SELECT cv FROM applications WHERE id=?")
-    .get(id);
-  if (!row)
+  const bytes = readApplicationCv(id, request.cookies.get(adminCookie)!.value);
+  if (!bytes)
     return new Response(null, {
       status: 404,
       headers: { "Cache-Control": "no-store" },
     });
-  recordAuditAccess(database, {
-    actor,
-    action: "application.cv_download",
-    entityType: "application",
-    entityId: id,
-  });
-  return new Response(new Uint8Array(row.cv as Uint8Array), {
+  return new Response(bytes, {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": 'attachment; filename="curriculum.pdf"',

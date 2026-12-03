@@ -1,15 +1,15 @@
+import { login } from "../src/lib/admin-auth";
+import {
+  readApplicationCv,
+  setApplicationReview,
+} from "../src/lib/application-inspection";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  db,
-  markApplicationReviewed,
-  getAdminJobDetails,
-  getJob,
-} from "../src/lib/db";
+import { db, getAdminJobDetails, getJob } from "../src/lib/db";
 
 test("Las postulaciones existentes comienzan como nuevas y sólo la revisión explícita fija la fecha", () => {
   const dir = mkdtempSync(join(tmpdir(), "empleo-revision-"));
@@ -46,7 +46,12 @@ test("Las postulaciones existentes comienzan como nuevas y sólo la revisión ex
     assert.equal(pending(), 1);
     assert.equal(row()?.reviewed_at, null);
     assert.equal(pending(), 1);
-    assert.equal(markApplicationReviewed("legacy"), true);
+    process.env.ADMIN_USERNAME = "operadora";
+    process.env.ADMIN_PASSWORD = "clave-de-prueba-local";
+    const session = login("operadora", process.env.ADMIN_PASSWORD)!;
+    assert.equal(setApplicationReview("legacy", session, true).status, 409);
+    readApplicationCv("legacy", session);
+    assert.equal(setApplicationReview("legacy", session, true).changed, true);
     assert.ok(row()?.reviewed_at);
     assert.equal(pending(), 0);
     database
@@ -54,9 +59,12 @@ test("Las postulaciones existentes comienzan como nuevas y sólo la revisión ex
         "UPDATE applications SET reviewed_at='2026-01-01 10:00:00' WHERE id='legacy'",
       )
       .run();
-    assert.equal(markApplicationReviewed("legacy"), false);
+    assert.equal(setApplicationReview("legacy", session, true).changed, false);
     assert.equal(row()?.reviewed_at, "2026-01-01 10:00:00");
-    assert.equal(markApplicationReviewed("desconocida"), false);
+    assert.equal(
+      setApplicationReview("desconocida", session, true).status,
+      404,
+    );
     database
       .prepare(
         "INSERT INTO applications(id,job_key,job_title,name,email,phone,answers,cv) VALUES('new','2','Otra','Nueva','nueva@example.test','','[]',X'00')",

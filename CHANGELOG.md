@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.6.0 · 2026-12-03
+
+- El historial administrativo reúne únicamente operaciones que cambiaron datos, incluso al consultar el detalle o filtrar registros de versiones anteriores.
+- Postulaciones reúne los datos de cada persona, sus respuestas y su CV en un diálogo. La revisión requiere descargar el CV y se puede anular.
+- El paso de carga del CV enlaza a una guía con ejemplos y un generador de instrucciones para preparar un currículum adaptado al puesto.
+
 ## 0.5.0 · 2026-12-03
 
 - El panel confirma los cambios con avisos y agrupa en el historial los registros afectados por cada acción. El detalle permite comparar los valores anteriores y posteriores.

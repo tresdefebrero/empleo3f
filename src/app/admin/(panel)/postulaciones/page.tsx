@@ -14,7 +14,7 @@ import { caption, cell, filterItem, title } from "@/app/admin/styles";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
-import { markReviewed } from "./actions";
+import { ApplicationReview } from "./application-review";
 
 export default async function Applications({
   searchParams,
@@ -43,7 +43,7 @@ export default async function Applications({
   const query = "%" + q.trim().replace(/[\\%_]/g, "\\$&") + "%";
   const filter =
     (estado === "nuevas"
-      ? "WHERE reviewed_at IS NULL AND "
+      ? "WHERE reviewed_at IS NULL AND dismissed_at IS NULL AND "
       : estado === "descartadas"
         ? "WHERE dismissed_at IS NOT NULL AND "
         : "WHERE ") +
@@ -58,7 +58,7 @@ export default async function Applications({
   const page = Math.min(pages, Math.max(1, Math.floor(Number(pagina) || 1)));
   const results = database
     .prepare(
-      "SELECT id,job_title,name,email,phone,created_at,reviewed_at,dismissed_at,answers FROM applications " +
+      "SELECT id,job_title,name,email,phone,created_at,reviewed_at,dismissed_at FROM applications " +
         filter +
         ` ORDER BY ${sqlOrder(applicationSortColumns, sort, "rowid DESC")} LIMIT 30 OFFSET ?`,
     )
@@ -159,68 +159,12 @@ export default async function Applications({
                 ) : null}
               </td>
               <td className={cell}>{String(row.created_at)}</td>
-              <td className={cell}>
-                <details>
-                  <summary className="cursor-pointer whitespace-nowrap">
-                    Respuestas y CV
-                  </summary>
-                  <dl className="min-w-60 max-w-[30rem]">
-                    {(
-                      JSON.parse(String(row.answers)) as {
-                        label: string;
-                        answer: string | string[];
-                      }[]
-                    ).map((a, i) => (
-                      <div key={i}>
-                        <dt className="font-[650]">{a.label}</dt>
-                        <dd className="mb-3 wrap-anywhere whitespace-pre-line">
-                          {(Array.isArray(a.answer)
-                            ? a.answer.join(", ")
-                            : a.answer) || "Sin respuesta"}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <a className={link} href={"/api/admin/cv/" + row.id}>
-                    Descargar CV en PDF
-                  </a>
-                </details>
-              </td>
-              <td className={cell}>
-                {row.reviewed_at ? (
-                  <span>
-                    {row.dismissed_at ? "Descartada" : "Revisada"}{" "}
-                    <span className="block text-xs text-slate-600">
-                      {String(row.dismissed_at ?? row.reviewed_at)} UTC
-                    </span>
-                  </span>
-                ) : (
-                  <>
-                    <span className="block font-semibold">Nueva</span>
-                    <form
-                      action={markReviewed.bind(null, String(row.id), {
-                        q,
-                        oferta,
-                        estado,
-                        pagina: String(page),
-                        ...sort,
-                      })}
-                    >
-                      <button
-                        aria-label={
-                          "Marcar como revisada la postulación de " +
-                          row.name +
-                          " a " +
-                          row.job_title
-                        }
-                        className={`${link} min-h-10 text-left`}
-                      >
-                        Marcar como revisada
-                      </button>
-                    </form>
-                  </>
-                )}
-              </td>
+              <ApplicationReview
+                id={String(row.id)}
+                name={String(row.name)}
+                reviewedAt={row.reviewed_at ? String(row.reviewed_at) : null}
+                dismissed={!!row.dismissed_at}
+              />
             </tr>
           ))}
           {total === 0 && (

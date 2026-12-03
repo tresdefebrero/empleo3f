@@ -1,4 +1,3 @@
-import { recordAuditAccess } from "./admin-audit";
 import type { NextRequest } from "next/server";
 import { downloadAccess } from "./admin-download";
 import { db } from "./db";
@@ -12,18 +11,11 @@ export async function adminPdfResponse(
 ) {
   const access = downloadAccess(request);
   if (access.response) return access.response;
-  const { actor } = access;
   const headers = new Headers(access.headers);
   const { id } = await params;
   const database = db();
   const pdf = await generate(database, id);
   if (!pdf) return new Response(null, { status: 404, headers });
-  recordAuditAccess(database, {
-    actor,
-    action: entityType + ".pdf_download",
-    entityType,
-    entityId: id,
-  });
   const filename =
     entityType === "application"
       ? "ficha-de-postulacion"

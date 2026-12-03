@@ -1,6 +1,6 @@
 "use client";
-import { trackAccess } from "@/app/admin/track-access";
 
+import { ApplicationReview } from "../postulaciones/application-review";
 import { notifyAdmin } from "@/app/admin/AdminToast";
 import { useId, useRef, useState, type Ref, type FormEvent } from "react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
@@ -20,6 +20,7 @@ export type Applicant = {
   phone: string;
   createdAt: string;
   dismissed: boolean;
+  reviewedAt: string | null;
 };
 const quick =
   "inline-flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1 text-sm font-semibold text-navy hover:bg-mint disabled:opacity-60";
@@ -146,6 +147,7 @@ export function ApplicantRow({
   highlight,
   rowRef,
   onChanged,
+  onReviewed,
 }: {
   application: Applicant;
   endpoint: string;
@@ -153,6 +155,7 @@ export function ApplicantRow({
   highlight: boolean;
   rowRef?: Ref<HTMLTableRowElement>;
   onChanged: (dismissed: boolean) => void;
+  onReviewed: (date: string | null) => void;
 }) {
   const [emailOpen, setEmailOpen] = useState(false);
   const formId = useId();
@@ -214,7 +217,6 @@ export function ApplicantRow({
     setError("");
     try {
       await navigator.clipboard.writeText(href);
-      trackAccess({ action: "application.link_copy", id });
       setShare("");
       setFeedback(
         "Enlace copiado. Se necesita acceso administrativo para abrirlo.",
@@ -245,7 +247,16 @@ export function ApplicantRow({
         <td className={cell}>
           <time dateTime={createdAt}>{displayDate(createdAt)}</time>
         </td>
-        <td className={cell}>{dismissed ? "Descartada" : "Activa"}</td>
+        <td className={cell}>
+          <ApplicationReview
+            compact
+            id={id}
+            name={name}
+            dismissed={dismissed}
+            reviewedAt={application.reviewedAt}
+            onReviewed={onReviewed}
+          />
+        </td>
         <td className={cell}>
           <div className="flex gap-1">
             <ActionTooltip label={dismissed ? "Restaurar" : "Descartar"}>

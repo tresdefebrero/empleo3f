@@ -9,33 +9,9 @@ export function setupAudit(database: DatabaseSync) {
  before_json TEXT, after_json TEXT);
  CREATE INDEX IF NOT EXISTS audit_by_event ON admin_audit(occurred_at DESC,id DESC);
  CREATE INDEX IF NOT EXISTS audit_by_group ON admin_audit(group_id,id);
- CREATE INDEX IF NOT EXISTS audit_by_entity ON admin_audit(entity_type,entity_id,id);`);
+ CREATE INDEX IF NOT EXISTS audit_by_entity ON admin_audit(entity_type,entity_id,id);
+ CREATE VIEW IF NOT EXISTS admin_changes AS SELECT * FROM admin_audit WHERE before_json IS NOT after_json;`);
 }
-export function recordAuditAccess(
-  database: DatabaseSync,
-  event: {
-    actor: string;
-    action: string;
-    entityType: string;
-    entityId?: string;
-    groupId?: string;
-  },
-) {
-  if (!event.actor.trim()) throw Error("Falta el usuario de auditoría.");
-  setupAudit(database);
-  database
-    .prepare(
-      "INSERT INTO admin_audit(group_id,actor,action,entity_type,entity_id) VALUES(?,?,?,?,?)",
-    )
-    .run(
-      event.groupId || randomUUID(),
-      event.actor,
-      event.action,
-      event.entityType,
-      event.entityId ?? "",
-    );
-}
-
 const installed = new WeakSet<DatabaseSync>();
 // Expressions use only explicitly listed columns. Contact details, application answers, CVs,
 // delivery recipients and credentials are never passed to SQLite audit functions.

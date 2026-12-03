@@ -4,7 +4,6 @@ import {
   randomBytes,
   timingSafeEqual,
 } from "node:crypto";
-import { recordAuditAccess } from "./admin-audit";
 import { transaction } from "./sqlite-transaction";
 import { db } from "./db";
 
@@ -19,7 +18,7 @@ function credentials() {
     ? { username, password }
     : null;
 }
-function sessionKey(token: string) {
+export function adminSessionKey(token: string) {
   const config = credentials();
   return (
     config &&
@@ -60,11 +59,6 @@ export function login(username: string, password: string, now = Date.now()) {
       since=CASE WHEN since <= ? THEN excluded.since ELSE since END`,
         )
         .run(now, now - windowMs, now - windowMs);
-      recordAuditAccess(database, {
-        actor: "no autenticado",
-        action: "session.login_failed",
-        entityType: "session",
-      });
       return null;
     }
     database.prepare("DELETE FROM login_failures WHERE scope='admin'").run();
@@ -72,18 +66,13 @@ export function login(username: string, password: string, now = Date.now()) {
     const token = randomBytes(32).toString("hex");
     database
       .prepare("INSERT INTO admin_sessions VALUES(?,?)")
-      .run(sessionKey(token)!, now + sessionSeconds * 1000);
-    recordAuditAccess(database, {
-      actor: config.username,
-      action: "session.login",
-      entityType: "session",
-    });
+      .run(adminSessionKey(token)!, now + sessionSeconds * 1000);
     return token;
   });
 }
 export function isSessionValid(token?: string, now = Date.now()) {
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return false;
-  const key = sessionKey(token);
+  const key = adminSessionKey(token);
   return (
     !!key &&
     !!db()
@@ -99,20 +88,7 @@ export function authenticatedAdmin(
 }
 export function revokeSession(token?: string) {
   if (!token) return;
-  const key = sessionKey(token);
+  const key = adminSessionKey(token);
   if (!key) return;
-  const database = db();
-  transaction(database, () => {
-    const revoked = database
-      .prepare(
-        "DELETE FROM admin_sessions WHERE token_hash=? RETURNING expires",
-      )
-      .get(key);
-    if (revoked && Number(revoked.expires) > Date.now())
-      recordAuditAccess(database, {
-        actor: credentials()!.username,
-        action: "session.logout",
-        entityType: "session",
-      });
-  });
+  db().prepare("DELETE FROM admin_sessions WHERE token_hash=?").run(key);
 }

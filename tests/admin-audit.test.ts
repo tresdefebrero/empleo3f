@@ -1,16 +1,15 @@
+import { login } from "../src/lib/admin-auth";
+import {
+  readApplicationCv,
+  setApplicationReview,
+} from "../src/lib/application-inspection";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { auditMutation, recordAuditAccess } from "../src/lib/admin-audit";
-import {
-  db,
-  saveJob,
-  deleteJob,
-  markApplicationReviewed,
-  setApplicationDismissed,
-} from "../src/lib/db";
+import { auditMutation } from "../src/lib/admin-audit";
+import { db, saveJob, deleteJob, setApplicationDismissed } from "../src/lib/db";
 import { applyAdminBatch } from "../src/lib/admin-bulk";
 import {
   setupApplicationEmail,
@@ -88,8 +87,12 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
   d.prepare(
     "INSERT INTO applications(id,job_id,job_key,job_title,name,email,phone,answers,cv) VALUES('app',?,?,'Puesto','Nombre personal','persona@example.test','telefono privado','respuestas privadas',X'1234')",
   ).run(id, id);
-  audit("application.review", () => markApplicationReviewed("app"));
-  audit("application.review", () => markApplicationReviewed("app"));
+  process.env.ADMIN_USERNAME = "operadora";
+  process.env.ADMIN_PASSWORD = "clave-de-prueba-local";
+  const session = login("operadora", process.env.ADMIN_PASSWORD)!;
+  readApplicationCv("app", session);
+  setApplicationReview("app", session, true);
+  setApplicationReview("app", session, true);
   assert.equal(events("application.review").length, 1);
   audit("application.dismiss", () => setApplicationDismissed(id, "app", true));
   audit("application.dismiss", () => setApplicationDismissed(id, "app", true));
@@ -136,15 +139,12 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
   const unlinked = deleted.find((r) => r.entity_type === "application")!;
   assert.equal(JSON.parse(String(unlinked.before_json)).job_id, id);
   assert.equal(JSON.parse(String(unlinked.after_json)).job_id, null);
-  recordAuditAccess(d, {
-    actor: "operadora",
-    action: "application.download",
-    entityType: "application",
-    entityId: "app",
-  });
-  assert.equal(events("application.download")[0].before_json, null);
   const history = d.prepare("SELECT * FROM admin_audit").all();
-  assert.ok(history.every((row) => row.actor === "operadora"));
+  assert.ok(
+    history.every(
+      (row) => row.actor === "operadora" && row.before_json !== row.after_json,
+    ),
+  );
   assert.doesNotMatch(
     JSON.stringify(history),
     /persona@example|destino@example|Nombre personal|telefono privado|respuestas privadas|nota privada|payload privado|token=privado/,

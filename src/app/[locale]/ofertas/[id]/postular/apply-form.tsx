@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import { CalendarInput, SelectInput } from "@/components/ui/ApplicationInputs";
 import {
   applicationFieldError,
@@ -23,7 +24,13 @@ const primary =
 const secondary =
   "min-h-11 rounded-full border border-slate-400 px-5 text-sm font-semibold disabled:opacity-60";
 const check = "flex min-h-10 items-center gap-3 text-sm";
-function Question({ field }: { field: ApplicationField }) {
+function Question({
+  field,
+  jobTitle,
+}: {
+  field: ApplicationField;
+  jobTitle: string;
+}) {
   const { name, type, required, options } = field;
   const text = field.label + (required ? " *" : " (opcional)");
   const props = {
@@ -84,23 +91,51 @@ function Question({ field }: { field: ApplicationField }) {
       </fieldset>
     );
   }
+  if (type === "file")
+    return (
+      <div className="grid gap-2">
+        <label className={labelStyle} htmlFor={"archivo-" + name}>
+          {text}
+        </label>
+        <input
+          id={"archivo-" + name}
+          className={control}
+          type="file"
+          accept=".pdf,application/pdf"
+          name={name}
+          required
+          aria-describedby={"ayuda-archivo-" + name}
+        />
+        <p id={"ayuda-archivo-" + name} className="text-xs text-slate-600">
+          PDF de hasta 4 MB.
+        </p>
+        {name === "cv" && (
+          <p className="text-sm text-slate-700">
+            ¿Es tu primer CV o necesitás ayuda para armarlo?{" "}
+            <a
+              className="font-semibold text-navy underline underline-offset-2"
+              href={
+                "/ayuda?puesto=" + encodeURIComponent(jobTitle) + "#armar-cv"
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Guía para armar tu CV{" "}
+              <ExternalLink
+                size={14}
+                aria-hidden
+                className="inline align-baseline"
+              />
+              <span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+          </p>
+        )}
+      </div>
+    );
   return (
     <label className={labelStyle}>
       {text}
-      {type === "file" ? (
-        <>
-          <input
-            className={control}
-            type="file"
-            accept=".pdf,application/pdf"
-            name={name}
-            required
-          />
-          <small className="text-xs font-normal tracking-normal normal-case">
-            PDF de hasta 4 MB.
-          </small>
-        </>
-      ) : type === "textarea" ? (
+      {type === "textarea" ? (
         <textarea
           className={control}
           rows={4}
@@ -346,7 +381,7 @@ export function ApplyForm({
             className={step === i ? "grid min-w-0 gap-5" : "hidden"}
           >
             {group.map((f) => (
-              <Question field={f} key={f.name} />
+              <Question field={f} key={f.name} jobTitle={job.title} />
             ))}
           </div>
         ))}

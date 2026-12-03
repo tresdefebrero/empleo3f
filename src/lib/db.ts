@@ -78,6 +78,11 @@ export function db(): DatabaseSync {
       CREATE TABLE IF NOT EXISTS admin_sessions (
         token_hash TEXT PRIMARY KEY, expires INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS application_cv_receipts (
+        session_hash TEXT NOT NULL REFERENCES admin_sessions(token_hash) ON DELETE CASCADE,
+        application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+        PRIMARY KEY(session_hash, application_id)
+      );
       CREATE TABLE IF NOT EXISTS login_failures (
         scope TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL
       );
@@ -423,16 +428,6 @@ export function saveApplication(
   });
 }
 
-export function markApplicationReviewed(id: string) {
-  return (
-    db()
-      .prepare(
-        "UPDATE applications SET reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND reviewed_at IS NULL",
-      )
-      .run(id).changes > 0
-  );
-}
-
 const applicationPageSize = 10;
 export function listJobApplications(
   jobId: string,
@@ -475,7 +470,7 @@ export function listJobApplications(
       }
       const items = database
         .prepare(
-          `SELECT id,name,email,phone,created_at,dismissed_at FROM applications WHERE job_id=? ORDER BY ${order} LIMIT ? OFFSET ?`,
+          `SELECT id,name,email,phone,created_at,reviewed_at,dismissed_at FROM applications WHERE job_id=? ORDER BY ${order} LIMIT ? OFFSET ?`,
         )
         .all(jobId, applicationPageSize, (page - 1) * applicationPageSize)
         .map((row) => ({
@@ -484,6 +479,7 @@ export function listJobApplications(
           email: String(row.email),
           phone: String(row.phone),
           createdAt: String(row.created_at),
+          reviewedAt: row.reviewed_at ? String(row.reviewed_at) : null,
           dismissed: row.dismissed_at !== null,
         }));
       return { items, page, pages, total };
@@ -504,11 +500,10 @@ export function setApplicationDismissed(
     const row = database
       .prepare(
         `UPDATE applications SET
-    dismissed_at=CASE WHEN ?=1 THEN COALESCE(dismissed_at,CURRENT_TIMESTAMP) ELSE NULL END,
-    reviewed_at=CASE WHEN ?=1 THEN COALESCE(reviewed_at,CURRENT_TIMESTAMP) ELSE reviewed_at END
+    dismissed_at=CASE WHEN ?=1 THEN COALESCE(dismissed_at,CURRENT_TIMESTAMP) ELSE NULL END
     WHERE id=? AND job_id=? RETURNING id,dismissed_at`,
       )
-      .get(+dismissed, +dismissed, applicationId, jobId);
+      .get(+dismissed, applicationId, jobId);
     return row
       ? {
           id: String(row.id),

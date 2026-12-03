@@ -87,7 +87,7 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
     assert.equal(data.pages, 2);
     assert.deepEqual(
       Object.keys(data.items[0]).sort(),
-      ["id", "name", "email", "phone", "createdAt", "dismissed"].sort(),
+      ["id", "name", "email", "phone", "createdAt", "reviewedAt", "dismissed"].sort(),
     );
     const ordered = await (
       await get("?app=app-1&orden=postulante&dir=asc")
@@ -112,7 +112,7 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
     assert.equal(
       database
         .prepare(
-          "SELECT COUNT(*) n FROM applications WHERE reviewed_at IS NULL AND job_id=?",
+          "SELECT COUNT(*) n FROM applications WHERE reviewed_at IS NULL AND dismissed_at IS NULL AND job_id=?",
         )
         .get(one.id)?.n,
       11,
@@ -124,6 +124,7 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
         )
         .get()!;
     assert.ok(stamps().dismissed_at);
+    assert.equal(stamps().reviewed_at,null);
     database.exec(
       "UPDATE applications SET dismissed_at='2026-01-01',reviewed_at='2025-12-30' WHERE id='app-1'",
     );

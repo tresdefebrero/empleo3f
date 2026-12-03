@@ -18,16 +18,6 @@ function pageBounds(total: number, requested: number) {
   return { total, page, pages, offset: (page - 1) * pageSize };
 }
 export const auditActions: Record<string, string> = {
-  "session.login": "Iniciar sesión",
-  "session.login_failed": "Intento de ingreso fallido",
-  "session.logout": "Cerrar sesión",
-  "navigation.open": "Abrir sección",
-  "search.run": "Buscar en el panel",
-  "applications.open": "Consultar postulaciones",
-  "offer.pdf_download": "Descargar postulaciones en PDF",
-  "application.cv_download": "Descargar CV",
-  "application.pdf_download": "Descargar postulación en PDF",
-  "application.link_copy": "Copiar enlace de postulación",
   "job.create": "Crear oferta",
   "job.update": "Editar oferta",
   "job.publish": "Publicar oferta",
@@ -44,6 +34,7 @@ export const auditActions: Record<string, string> = {
   "batch.offers.unverified": "Marcar convocatorias sin verificar",
   "batch.proposals.approve": "Aprobar propuestas",
   "batch.proposals.reject": "Rechazar propuestas",
+  "application.unreview": "Anular revisión de postulación",
   "application.review": "Marcar postulación como revisada",
   "application.dismiss": "Descartar postulación",
   "application.restore": "Restaurar postulación",
@@ -81,7 +72,7 @@ export function historyList(
 ) {
   setupAudit(database);
   const actions = database
-    .prepare("SELECT DISTINCT action FROM admin_audit ORDER BY action")
+    .prepare("SELECT DISTINCT action FROM admin_changes ORDER BY action")
     .all()
     .map((row) => String(row.action));
   const where: string[] = [];
@@ -92,7 +83,7 @@ export function historyList(
   }
   if (query.trim()) {
     where.push(
-      "(instr(lower(a.actor),lower(?))>0 OR a.group_id IN (SELECT group_id FROM admin_audit WHERE instr(lower(entity_id),lower(?))>0))",
+      "(instr(lower(a.actor),lower(?))>0 OR a.group_id IN (SELECT group_id FROM admin_changes WHERE instr(lower(entity_id),lower(?))>0))",
     );
     params.push(query.trim(), query.trim());
   }
@@ -100,7 +91,7 @@ export function historyList(
   const total = Number(
     database
       .prepare(
-        "SELECT COUNT(DISTINCT a.group_id) AS n FROM admin_audit a" + clause,
+        "SELECT COUNT(DISTINCT a.group_id) AS n FROM admin_changes a" + clause,
       )
       .get(...params)?.n,
   );
@@ -108,8 +99,8 @@ export function historyList(
   const rows = database
     .prepare(
       `SELECT a.group_id,MIN(a.occurred_at) AS fecha,MIN(a.actor) AS actor,MIN(a.action) AS action,
-    SUM(CASE WHEN a.before_json IS NOT a.after_json THEN 1 ELSE 0 END) AS affected, MAX(a.id) AS last_id
-    FROM admin_audit a ${clause} GROUP BY a.group_id ORDER BY ${sqlOrder(historyColumns, sort, "last_id DESC")} LIMIT ? OFFSET ?`,
+    COUNT(*) AS affected, MAX(a.id) AS last_id
+    FROM admin_changes a ${clause} GROUP BY a.group_id ORDER BY ${sqlOrder(historyColumns, sort, "last_id DESC")} LIMIT ? OFFSET ?`,
     )
     .all(...params, pageSize, bounds.offset);
   return {
@@ -132,14 +123,14 @@ export function historyDetail(
   setupAudit(database);
   const summary = database
     .prepare(
-      "SELECT COUNT(*) n, MIN(actor) actor, MIN(action) action,MIN(occurred_at) fecha FROM admin_audit WHERE group_id=?",
+      "SELECT COUNT(*) n, MIN(actor) actor, MIN(action) action,MIN(occurred_at) fecha FROM admin_changes WHERE group_id=?",
     )
     .get(group)!;
   if (!summary.n) return null;
   const bounds = pageBounds(Number(summary.n), requested);
   const rows = database
     .prepare(
-      "SELECT id, entity_type, entity_id, before_json, after_json FROM admin_audit WHERE group_id=? ORDER BY id LIMIT ? OFFSET ?",
+      "SELECT id, entity_type, entity_id, before_json, after_json FROM admin_changes WHERE group_id=? ORDER BY id LIMIT ? OFFSET ?",
     )
     .all(group, pageSize, bounds.offset);
   const parse = (value: unknown): Record<string, unknown> | null =>

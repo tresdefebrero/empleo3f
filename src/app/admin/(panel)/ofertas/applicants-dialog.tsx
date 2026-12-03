@@ -1,5 +1,5 @@
 "use client";
-import { trackAccess } from "@/app/admin/track-access";
+
 import { SortHeader } from "@/app/admin/SortHeader";
 import {
   applicantSortColumns,
@@ -102,7 +102,6 @@ function ApplicantsDialog({
 }) {
   const { job, applicationId } = target;
   const ref = useRef<HTMLDialogElement>(null);
-  const recordedOpen = useRef(false);
   const selected = useRef<HTMLTableRowElement>(null);
   const endpoint =
     "/api/admin/ofertas/" + encodeURIComponent(job.id) + "/postulaciones";
@@ -168,10 +167,6 @@ function ApplicantsDialog({
         const result: ResponsePage = await response.json();
         if (!controller.signal.aborted) {
           setData(result);
-          if (!recordedOpen.current) {
-            recordedOpen.current = true;
-            trackAccess({ action: "applications.open", id: job.id });
-          }
         }
       } catch (err) {
         if (!controller.signal.aborted)
@@ -317,26 +312,25 @@ function ApplicantsDialog({
                           postulacion: application.id,
                         })
                       }
-                      onChanged={(dismissed) => {
-                        if (sort.orden === "estado") {
-                          setRequest((prev) => ({
-                            ...prev,
-                            attempt: prev.attempt + 1,
-                          }));
-                          return;
-                        }
+                      onReviewed={(reviewedAt) =>
                         setData(
                           (prev) =>
                             prev && {
                               ...prev,
                               items: prev.items.map((item) =>
                                 item.id === application.id
-                                  ? { ...item, dismissed }
+                                  ? { ...item, reviewedAt }
                                   : item,
                               ),
                             },
-                        );
-                      }}
+                        )
+                      }
+                      onChanged={() =>
+                        setRequest((prev) => ({
+                          ...prev,
+                          attempt: prev.attempt + 1,
+                        }))
+                      }
                     />
                   ))}
                 </tbody>

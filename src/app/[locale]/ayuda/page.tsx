@@ -1,3 +1,5 @@
+import { CvGuide } from "./cv-guide";
+import { titleFromQuery } from "@/lib/cv-guidance";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { sectionMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
@@ -23,7 +25,12 @@ const sections = [
 const heading = "mb-5 text-2xl font-semibold tracking-tight sm:text-3xl";
 
 export const metadata = sectionMetadata("/ayuda");
-export default async function Help() {
+export default async function Help({
+  searchParams,
+}: {
+  searchParams: Promise<{ puesto?: string | string[] }>;
+}) {
+  const job = titleFromQuery((await searchParams).puesto);
   const t = await getTranslations("help");
   const existing = await getTranslations("community");
   const guides: { title: string; action: string; steps: string[] }[] =
@@ -63,6 +70,9 @@ export default async function Help() {
                 {t(key)}
               </a>
             ))}
+            <a href="#armar-cv" className={link}>
+              Cómo armar tu CV
+            </a>
           </nav>
         </div>
       </header>
@@ -94,6 +104,7 @@ export default async function Help() {
             ))}
           </div>
         </section>
+        <CvGuide key={job} initialJob={job} />
         <section id="preguntas" className="max-w-4xl">
           <h2 className={heading}>{t("faq")}</h2>
           {[...questions, ...extra].map(([q, a]) => (
