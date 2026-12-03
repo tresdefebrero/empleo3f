@@ -38,6 +38,6 @@ La [Guía de Trámites de Tres de Febrero](https://guia.tresdefebrero.gov.ar/) o
 
 ### Rastreo y dominio de publicación
 
-En la instalación previa al lanzamiento, `/robots.txt` responde `Disallow: /`, el sitemap queda vacío y las páginas públicas llevan `noindex`. Los metadatos y las imágenes para compartir siguen disponibles para pruebas directas. Los servicios que respetan el bloqueo pueden omitir la vista previa del enlace. El bloqueo orienta a los rastreadores y el panel sigue protegido por autenticación.
+En los dominios de demostración, un aviso sobre el contenido de ejemplo y el uso de datos ficticios enlaza al repositorio público. En la instalación previa al lanzamiento, `/robots.txt` responde `Disallow: /`, el sitemap queda vacío y las páginas públicas llevan `noindex`. Los metadatos y las imágenes para compartir siguen disponibles para pruebas directas. Los servicios que respetan el bloqueo pueden omitir la vista previa del enlace. El bloqueo orienta a los rastreadores y el panel sigue protegido por autenticación.
 
 Para habilitar el rastreo institucional, configurá `APP_BASE_URL` con el origen HTTPS definitivo en `tresdefebrero.gob.ar` o un subdominio, reconstruí y reiniciá los servicios. El host que recibe la petición debe coincidir con el origen configurado. Comprobá la respuesta pública de `/robots.txt`, el sitemap y la URL canónica antes de solicitar indexación. Los formularios privados y el panel conservan sus restricciones.

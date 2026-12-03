@@ -42,7 +42,7 @@ Las consultas frecuentes sobre la oficina tienen respuestas preparadas. Las preg
 ### Crear una oferta
 
 1. En **Ofertas**, elegí **Crear oferta**. Las migas de pan y el botón **Volver a ofertas** llevan al listado.
-2. En **Ficha del puesto**, completá los datos de la organización, buscá la localidad y detallá las tareas, los requisitos y las condiciones de la búsqueda.
+2. En **Ficha del puesto**, completá los datos de la organización, buscá la localidad y detallá las tareas y elegí los requisitos y las condiciones de la búsqueda. Si corresponde, indicá difusión a personas con CUD o disponibilidad de ajustes en el proceso de selección.
 3. Elegí **Continuar al formulario**. Agregá solo las preguntas que correspondan al puesto. Podés usar una sugerencia o crear una pregunta y definir el tipo de respuesta, sus opciones y si es obligatoria.
 4. En **Vista previa para postulantes**, revisá los campos de contacto, las preguntas, el CV y el resumen final. Podés volver a la ficha antes de guardar el borrador o publicar la oferta.
 

@@ -2,10 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { control, label } from "@/components/municipal-styles";
+import { SingleTerm, PresetTerms } from "./offer-term-inputs";
+import { timeSlots, workSchedules } from "@/lib/proposal-availability";
+import { quickRequirements } from "@/lib/proposal-requirements";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import type { Job } from "@/lib/job-model";
 import {
   detailsContentError,
+  inclusionStatements,
+  hasOfferTerm,
+  toggleOfferTerm,
   knownLocality,
   offerHeadings,
   offerLocations,
@@ -15,16 +21,18 @@ import {
   type OfferPart,
 } from "@/lib/offer-details";
 
-const hints: Record<OfferPart, string> = {
+const narrativeFields = ["overview", "duties"] as const;
+const hints = {
   overview: "Presentá la búsqueda y el contexto del puesto.",
   duties: "Indicá las tareas principales de una jornada habitual.",
-  requirements: "Detallá qué condiciones son indispensables para postularse.",
-  skills: "Incluí conocimientos o experiencia que suman al perfil.",
-  schedule: "Por ejemplo, lunes a viernes de 8 a 17 o turnos rotativos.",
-  modality: "Por ejemplo, presencial, híbrida o remota.",
-  conditions:
-    "Indicá el tipo de contratación y cualquier otra condición de la oferta.",
 };
+const skillPresets = [
+  "Trabajo en equipo",
+  "Comunicación",
+  "Atención al cliente",
+  "Manejo de herramientas informáticas",
+  "Organización y planificación",
+];
 export function OfferDetails({ job }: { job?: Job }) {
   const [title, setTitle] = useState(job?.title ?? "");
   const [source, setSource] = useState(job?.source ?? "");
@@ -32,6 +40,8 @@ export function OfferDetails({ job }: { job?: Job }) {
   const [parts, setParts] = useState(() =>
     readOfferParts(job?.description ?? ""),
   );
+  const update = (key: OfferPart) => (value: string) =>
+    setParts((previous) => ({ ...previous, [key]: value }));
   const priorLocation = job?.location?.trim() ?? "";
   const initial = knownLocality(priorLocation) ? priorLocation : "";
   const outside = !!initial && !offerLocations.includes(initial);
@@ -68,7 +78,7 @@ export function OfferDetails({ job }: { job?: Job }) {
           className={control}
           name="title"
           value={title}
-          onChange={event => setTitle(event.target.value)}
+          onChange={(event) => setTitle(event.target.value)}
           required
           maxLength={180}
         />
@@ -79,7 +89,7 @@ export function OfferDetails({ job }: { job?: Job }) {
           className={control}
           name="source"
           value={source}
-          onChange={event => setSource(event.target.value)}
+          onChange={(event) => setSource(event.target.value)}
           required
           maxLength={300}
         />
@@ -116,7 +126,7 @@ export function OfferDetails({ job }: { job?: Job }) {
           name="status"
           className={control}
           value={status}
-          onChange={event => setStatus(event.target.value)}
+          onChange={(event) => setStatus(event.target.value)}
         >
           <option value="unverified">Sin verificar</option>
           <option value="open">Abierta a postulaciones</option>
@@ -131,7 +141,7 @@ export function OfferDetails({ job }: { job?: Job }) {
           Completá la descripción o las tareas del puesto. Agregá los demás
           detalles que correspondan a la búsqueda.
         </p>
-        {(Object.keys(offerHeadings) as OfferPart[]).map((key) => (
+        {narrativeFields.map((key) => (
           <label key={key} className={label}>
             {offerHeadings[key]}
             <span className="text-sm font-normal tracking-normal text-slate-600 normal-case">
@@ -140,7 +150,7 @@ export function OfferDetails({ job }: { job?: Job }) {
             <textarea
               ref={key === "overview" ? overviewRef : undefined}
               className={control}
-              rows={key === "schedule" || key === "modality" ? 2 : 3}
+              rows={3}
               name={"offer_" + key}
               required={key === "overview" && overviewRequired}
               maxLength={20000}
@@ -151,6 +161,102 @@ export function OfferDetails({ job }: { job?: Job }) {
             />
           </label>
         ))}
+        <PresetTerms
+          name="requirements"
+          title={offerHeadings.requirements}
+          options={quickRequirements}
+          value={parts.requirements}
+          onChange={update("requirements")}
+        />
+        <PresetTerms
+          name="skills"
+          title={offerHeadings.skills}
+          options={skillPresets}
+          value={parts.skills}
+          onChange={update("skills")}
+        />
+        <SingleTerm
+          name="modality"
+          title={offerHeadings.modality}
+          options={["Presencial", "Híbrida", "Remota"]}
+          value={parts.modality}
+          onChange={update("modality")}
+        />
+        <SingleTerm
+          name="schedule"
+          title={offerHeadings.schedule}
+          options={workSchedules}
+          value={parts.schedule}
+          onChange={update("schedule")}
+        />
+        <PresetTerms
+          name="shifts"
+          title={offerHeadings.shifts}
+          options={[...timeSlots, "Rotativos"]}
+          value={parts.shifts}
+          onChange={update("shifts")}
+          dropdown
+        />
+        <SingleTerm
+          name="contract"
+          title={offerHeadings.contract}
+          options={[
+            "Por tiempo indeterminado",
+            "A plazo fijo",
+            "Eventual",
+            "Por temporada",
+            "Pasantía",
+          ]}
+          value={parts.contract}
+          onChange={update("contract")}
+        />
+        <label className={label}>
+          {offerHeadings.conditions}
+          <textarea
+            name="offer_conditions"
+            className={control}
+            rows={3}
+            maxLength={20000}
+            value={parts.conditions}
+            onChange={(e) => update("conditions")(e.target.value)}
+          />
+        </label>
+        <fieldset className="grid gap-3 rounded-lg bg-mint p-4">
+          <legend className="px-1 text-sm font-semibold text-navy">
+            {offerHeadings.inclusion}
+          </legend>
+          <input name="offer_inclusion" type="hidden" value={parts.inclusion} />
+          {(
+            [
+              [
+                inclusionStatements.cud,
+                "Quiero difundir esta vacante entre personas con Certificado Único de Discapacidad (CUD)",
+              ],
+              [
+                inclusionStatements.adjustments,
+                "Podemos ofrecer ajustes en el proceso de selección",
+              ],
+            ] as const
+          ).map(([term, text]) => (
+            <label
+              key={term}
+              className="flex items-center justify-between gap-4 text-sm"
+            >
+              {text}
+              <input
+                type="checkbox"
+                role="switch"
+                checked={hasOfferTerm(parts.inclusion, term)}
+                onChange={(e) =>
+                  update("inclusion")(
+                    toggleOfferTerm(parts.inclusion, term, e.target.checked),
+                  )
+                }
+                className="relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-500 before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:bg-white checked:bg-navy checked:before:translate-x-5 motion-safe:before:transition-transform"
+              />
+            </label>
+          ))}
+        </fieldset>
         {description.length > 20000 && (
           <p role="alert" className="text-sm text-red-800">
             La descripción completa supera los 20.000 caracteres.

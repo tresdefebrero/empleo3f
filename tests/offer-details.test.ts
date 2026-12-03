@@ -94,3 +94,89 @@ test("el servidor valida localidad, texto combinado y admite descripción sin ta
   form.set("location", "Remoto");
   assert(!("error" in validateOfferDetails(form)));
 });
+
+import {
+  hasOfferTerm,
+  inclusionStatements,
+  toggleOfferTerm,
+} from "../src/lib/offer-details";
+
+test("requisitos y habilidades se agregan y quitan preservando detalles propios", () => {
+  const original = "• Secundario completo.\nManejo de balanza electrónica";
+  assert(hasOfferTerm(original, "Secundario completo"));
+  assert.equal(
+    toggleOfferTerm(original, "Secundario completo", true),
+    original,
+  );
+  const selected = toggleOfferTerm(original, "Formación técnica", true);
+  assert.equal(
+    toggleOfferTerm(selected, "Secundario completo", false),
+    "Manejo de balanza electrónica\nFormación técnica",
+  );
+});
+test("modalidad, jornada, turnos, contratación y políticas de inclusión se conservan al guardar y reabrir", () => {
+  const form = new FormData();
+  form.set("location", "Caseros");
+  form.set("offer_overview", "Puesto técnico.");
+  form.set("offer_modality", "Híbrida\nDos días en planta.");
+  form.set("offer_schedule", "Jornada completa");
+  form.set("offer_shifts", "Mañana\nNoche\nGuardias acordadas.");
+  form.set("offer_contract", "Por tiempo indeterminado");
+  form.set("offer_requirements", "Formación técnica\nConocimientos de redes");
+  form.set("offer_skills", "Trabajo en equipo");
+  form.set(
+    "offer_inclusion",
+    inclusionStatements.cud + "\n" + inclusionStatements.adjustments,
+  );
+  const saved = validateOfferDetails(form);
+  assert(!("error" in saved));
+  const parts = readOfferParts(saved.description);
+  for (const key of [
+    "schedule",
+    "modality",
+    "shifts",
+    "contract",
+    "requirements",
+    "skills",
+    "inclusion",
+  ] as const)
+    assert.equal(parts[key], form.get("offer_" + key));
+  const visible = listingCopy(saved.description).sections;
+  assert(
+    visible
+      .find((s) => s.title === "Inclusión y accesibilidad")
+      ?.lines.some((l) => l.text === inclusionStatements.cud),
+  );
+  assert(visible.some((s) => s.title === "Tipo de contratación"));
+  assert(visible.some((s) => s.title === "Turnos"));
+  const withoutOutreach = writeOfferParts(saved.description, {
+    ...parts,
+    inclusion: toggleOfferTerm(parts.inclusion, inclusionStatements.cud, false),
+  });
+  assert(!withoutOutreach.includes(inclusionStatements.cud));
+  assert(withoutOutreach.includes(inclusionStatements.adjustments));
+});
+test("editar datos antiguos preserva la contratación libre y los turnos de campos ausentes", () => {
+  const original =
+    "Descripción del puesto: Asistencia.\n\n• Modalidad: Presencial.\n• Contratación: Período de prueba acordado.\n• Turno: Turno A con francos variables.";
+  const parts = readOfferParts(original);
+  assert.equal(parts.contract, "Período de prueba acordado.");
+  assert.equal(parts.shifts, "Turno A con francos variables.");
+  const form = new FormData();
+  form.set("location", "Caseros");
+  form.set("offer_overview", "Asistencia ampliada.");
+  const result = validateOfferDetails(form, {
+    id: "42",
+    description: original,
+    location: "Caseros",
+    title: "Ejemplo",
+    source: "Empresa",
+    status: "open",
+    fields: [],
+  });
+  assert(!("error" in result));
+  assert.equal(
+    result.description,
+    original.replace("Asistencia.", "Asistencia ampliada."),
+  );
+});

@@ -8,6 +8,9 @@ export const offerHeadings = {
   skills: "Habilidades deseadas",
   schedule: "Jornada laboral",
   modality: "Modalidad",
+  contract: "Tipo de contratación",
+  shifts: "Turnos",
+  inclusion: "Inclusión y accesibilidad",
   conditions: "Condiciones de contratación",
 } as const;
 export type OfferPart = keyof typeof offerHeadings;
@@ -20,6 +23,9 @@ const empty = (): OfferParts => ({
   skills: "",
   schedule: "",
   modality: "",
+  contract: "",
+  shifts: "",
+  inclusion: "",
   conditions: "",
 });
 const headingKinds: [OfferPart, RegExp][] = [
@@ -40,6 +46,12 @@ const headingKinds: [OfferPart, RegExp][] = [
     "schedule",
     /^(?:jornada(?: laboral)?|horarios?(?: de trabajo| laboral)?)$/i,
   ],
+  [
+    "contract",
+    /^(?:contrataci[oó]n|tipo de contrataci[oó]n|tipo de contrato)$/i,
+  ],
+  ["shifts", /^(?:turnos?|franjas horarias)$/i],
+  ["inclusion", /^inclusi[oó]n y accesibilidad$/i],
   ["modality", /^modalidad(?: de trabajo| laboral)?$/i],
   [
     "conditions",
@@ -73,7 +85,10 @@ function descriptionChunks(source: string): Chunk[] {
       if (
         !key &&
         heading &&
-        (current?.key === "schedule" || current?.key === "modality")
+        current &&
+        ["schedule", "modality", "shifts", "contract"].includes(
+          current.key ?? "",
+        )
       )
         key = "conditions";
       if (key || !current) {
@@ -175,12 +190,45 @@ export function validateOfferDetails(
       error:
         "Seleccioná la localidad del puesto. Si elegís Otra localidad, escribí su nombre.",
     };
-  const parts = empty();
-  for (const key of keys)
-    parts[key] = String(form.get("offer_" + key) ?? "").trim();
   const original = prior?.description ?? "";
+  const parts = readOfferParts(original);
+  for (const key of keys) {
+    const value = form.get("offer_" + key);
+    if (value !== null) parts[key] = String(value).trim();
+  }
   const description = writeOfferParts(original, parts);
   const error = detailsContentError(parts, original, description);
   if (error) return { error };
   return { location, description };
+}
+
+export const inclusionStatements = {
+  cud: "La organización solicita difundir la vacante entre personas con Certificado Único de Discapacidad (CUD).",
+  adjustments:
+    "La organización puede ofrecer ajustes en el proceso de selección.",
+} as const;
+
+export function sameOfferTerm(line: string, term: string) {
+  const clean = (text: string) =>
+    text
+      .trim()
+      .replace(/^[•●▪-]\s*/, "")
+      .replace(/[.;]$/, "")
+      .trim()
+      .toLocaleLowerCase("es-AR");
+  return clean(line) === clean(term);
+}
+export function hasOfferTerm(value: string, term: string) {
+  return value.split(/\r?\n/).some((line) => sameOfferTerm(line, term));
+}
+export function toggleOfferTerm(value: string, term: string, enable: boolean) {
+  if (enable)
+    return hasOfferTerm(value, term)
+      ? value
+      : [value, term].filter(Boolean).join("\n");
+  return value
+    .split(/\r?\n/)
+    .filter((line) => !sameOfferTerm(line, term))
+    .join("\n")
+    .trim();
 }

@@ -3,6 +3,7 @@
 ## 0.3.0 · 2026-12-03
 
 - La creación de ofertas separa la ficha del puesto y la configuración de la postulación. La Oficina puede elegir la localidad, detallar tareas y requisitos, agregar preguntas y revisar los campos que verá el postulante antes de publicar.
+- En dominios de demostración, todas las páginas indican que se deben usar datos ficticios y enlazan al código público. La ficha del puesto admite opciones rápidas de requisitos, condiciones de trabajo y accesibilidad.
 
 ## 0.2.1 · 2026-12-03
 
