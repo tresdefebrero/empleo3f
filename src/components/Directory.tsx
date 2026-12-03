@@ -3,11 +3,11 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   ArrowDown,
-  ArrowRight,
+  LayoutGrid,
+  List,
   Boxes,
   BriefcaseBusiness,
   HeartPulse,
-  MapPin,
   Search,
   Shapes,
   Store,
@@ -18,10 +18,17 @@ import {
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { pageWidth } from "@/components/ui/layout";
-import type { Job } from "@/lib/db";
+import { DirectoryJobCard } from "./DirectoryJobCard";
+import { SelectInput } from "./ui/ApplicationInputs";
 
-type CardJob = Pick<Job, "id" | "title" | "location" | "status"> &
-  Partial<Pick<Job, "description">>;
+type CardJob = {
+  id: string;
+  title: string;
+  location: string;
+  status: string;
+  schedule: string;
+  jobType: string;
+};
 const groups = [
   {
     name: "Industria",
@@ -86,92 +93,6 @@ function sector(job: CardJob): Sector {
     (/operari/.test(title) ? groups[0] : other)
   );
 }
-function realLocation(job: CardJob) {
-  return job.location &&
-    !/^(sin especificar|no informad[oa]|a confirmar)$/i.test(
-      job.location.trim(),
-    )
-    ? job.location.trim()
-    : "";
-}
-function facts(description: string) {
-  const lines = description
-    .split(/\n+/)
-    .map((line) => line.replace(/^[\s•·-]+/, "").trim())
-    .filter(Boolean);
-  const keyPhrases = [
-    /^(?:jornada|horarios?)\b/i,
-    /^(?:modalidad|tipo de contrataci[oó]n|contrataci[oó]n)\b/i,
-    /^(?:requisito excluyente|formaci[oó]n espec[ií]fica|experiencia|estudios)\b/i,
-  ];
-  return keyPhrases.flatMap((pattern) => {
-    const fact = lines.find((line) => pattern.test(line) && line.length > 12);
-    return fact
-      ? [
-          fact.replace(
-            /^(?:jornada(?: laboral)?|modalidad|tipo de contrataci[oó]n|contrataci[oó]n)\s*:\s*/i,
-            "",
-          ),
-        ]
-      : [];
-  });
-}
-function JobCard({ job }: { job: CardJob }) {
-  const { icon: Icon, name, palette } = sector(job);
-  const place = realLocation(job);
-  const notes = facts(job.description ?? "").slice(0, place ? 2 : 3);
-  return (
-    <article
-      className={
-        palette +
-        " flex min-w-0 flex-col border border-[#e1e5e5] border-b-8 border-b-[color:var(--sector-ink)] bg-white p-[clamp(0.9rem,1.65vw,1.4rem)] shadow-[0_2px_8px_rgba(15,39,54,0.13)] transition-shadow duration-200 hover:shadow-[0_4px_15px_rgba(15,39,54,0.18)] focus-within:shadow-[0_4px_15px_rgba(15,39,54,0.18)] max-[500px]:p-[1.05rem]"
-      }
-    >
-      <div className="flex items-center justify-between gap-[0.7rem]">
-        <span
-          className="relative isolate inline-flex h-[2.2rem] w-9 items-center text-[color:var(--sector-ink)] before:absolute before:top-[0.1rem] before:right-[0.2rem] before:-z-10 before:size-[1.3rem] before:rounded-full before:bg-[var(--sector-accent)]"
-          title={name}
-        >
-          <Icon className="mt-[3px]" aria-hidden size={26} strokeWidth={2} />
-        </span>
-        <span className="text-[0.7rem] font-semibold text-[#4d6270] [overflow-wrap:anywhere]">
-          Ref. {job.id}
-        </span>
-      </div>
-      <h3 className="mt-[0.7rem] mb-[0.65rem] text-[clamp(0.99rem,1.44vw,1.23rem)] leading-[1.19] font-[780] tracking-[-0.035em] text-[#13191d] uppercase [overflow-wrap:anywhere] max-[500px]:text-[1.13rem]">
-        {job.title}
-      </h3>
-      <ul className="mb-[1.12rem] list-disc pl-4 text-[0.79rem] leading-[1.48] text-[#293943] [&>li]:mb-[0.2rem]">
-        {place && (
-          <li className="-ml-4 list-none font-semibold">
-            <MapPin
-              className="mr-[0.3rem] inline align-[-2px]"
-              size={14}
-              aria-hidden
-            />
-            {place}
-          </li>
-        )}
-        {notes.map((note) => (
-          <li key={note}>{note}</li>
-        ))}
-        {!place && !notes.length && <li>{name}</li>}
-        {job.status === "unverified" && <li>Vigencia a confirmar</li>}
-      </ul>
-      <Link
-        className={
-          action +
-          " mt-auto inline-flex items-center justify-center gap-2 self-start rounded-[2px] px-[0.8rem] py-2 text-[0.72rem]"
-        }
-        href={"/ofertas/" + encodeURIComponent(job.id)}
-        aria-label={"Ver oferta: " + job.title}
-      >
-        Ver oferta <ArrowRight size={15} aria-hidden />
-      </Link>
-    </article>
-  );
-}
-
 const grid =
   "grid grid-cols-4 gap-[clamp(0.8rem,1.6vw,1.3rem)] max-[1000px]:grid-cols-3 max-[760px]:grid-cols-2 max-[500px]:grid-cols-1";
 const chip =
@@ -183,9 +104,25 @@ const action =
 const secondaryAction =
   "items-center justify-center gap-2 self-start rounded-[3px] border border-navy bg-white px-[1.1rem] py-2 text-[0.84rem] font-[650] text-navy";
 const pageSize = 12;
+function searchLocations(job: CardJob) {
+  const places = job.location ? [job.location] : [];
+  if (/^remot[oa]$/i.test(job.jobType)) places.push("Remoto");
+  return places;
+}
 export default function Directory({ jobs }: { jobs: CardJob[] }) {
   const t = useTranslations("home");
   const [query, setQuery] = useState("");
+  const [location, setLocation] = useState("");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [order, setOrder] = useState("reference");
+  const layout = view === "grid" ? grid : "grid grid-cols-1 gap-3";
+  const places = useMemo(
+    () =>
+      [...new Set(jobs.flatMap(searchLocations))].sort((a, b) =>
+        a.localeCompare(b, "es"),
+      ),
+    [jobs],
+  );
   const [area, setArea] = useState("");
   const [mode, setMode] = useState<"all" | "grouped">("all");
   const [limit, setLimit] = useState(pageSize);
@@ -201,14 +138,28 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
   );
   const matches = useMemo(() => {
     const term = normalize(query.trim());
-    return jobs.filter(
+    const filtered = jobs.filter(
       (job) =>
         (!area || sector(job).name === area) &&
+        (!location || searchLocations(job).includes(location)) &&
         normalize(
-          [job.id, job.title, realLocation(job), sector(job).name].join(" "),
+          [job.id, job.title, ...searchLocations(job), sector(job).name].join(
+            " ",
+          ),
         ).includes(term),
     );
-  }, [jobs, query, area]);
+    if (order === "title")
+      filtered.sort((a, b) => a.title.localeCompare(b.title, "es"));
+    if (order === "location")
+      filtered.sort(
+        (a, b) =>
+          Number(!a.location) - Number(!b.location) ||
+          a.location.localeCompare(b.location, "es") ||
+          a.title.localeCompare(b.title, "es"),
+      );
+    return filtered;
+  }, [jobs, query, area, location, order]);
+  const available = matches.filter((job) => job.status === "open").length;
   const visible = matches.slice(0, limit);
   const chooseArea = (next: string) => {
     setArea(next);
@@ -245,41 +196,60 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
           }
         >
           <form
-            className="max-w-[50rem]"
+            className="grid items-end gap-3 md:grid-cols-[minmax(0,2fr)_minmax(13rem,1fr)]"
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
               results.current?.focus();
             }}
           >
-            <h2 className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy">
-              <label htmlFor="jobdir-search">
-                ¿Qué trabajo estás buscando?
-              </label>
-            </h2>
-            <div className="flex min-h-[2.85rem] w-full items-center overflow-hidden rounded-[3px] border border-[#96a8b1] bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
-              <Search className="ml-[0.85rem] shrink-0" size={19} aria-hidden />
-              <input
-                className="min-w-0 flex-1 self-stretch border-0 bg-white px-[0.7rem] py-[0.55rem] text-[0.9rem] text-[#182b37] placeholder:text-[#526575] max-[500px]:text-[0.83rem]"
-                id="jobdir-search"
-                type="search"
-                value={query}
-                placeholder={t("search")}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setLimit(pageSize);
-                }}
-              />
-              <button
-                className={
-                  action +
-                  " self-stretch px-[1.7rem] py-[0.45rem] text-[0.81rem] max-[760px]:px-[1.15rem]"
-                }
-                type="submit"
-              >
-                Buscar
-              </button>
+            <div>
+              <h2 className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy">
+                <label htmlFor="jobdir-search">
+                  ¿Qué trabajo estás buscando?
+                </label>
+              </h2>
+              <div className="flex min-h-[2.85rem] w-full items-center overflow-hidden rounded-[3px] border border-[#96a8b1] bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
+                <Search
+                  className="ml-[0.85rem] shrink-0"
+                  size={19}
+                  aria-hidden
+                />
+                <input
+                  className="min-w-0 flex-1 self-stretch border-0 bg-white px-[0.7rem] py-[0.55rem] text-[0.9rem] text-[#182b37] placeholder:text-[#526575] max-[500px]:text-[0.83rem]"
+                  id="jobdir-search"
+                  type="search"
+                  value={query}
+                  placeholder={t("search")}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setLimit(pageSize);
+                  }}
+                />
+                <button
+                  className={
+                    action +
+                    " self-stretch px-[1.7rem] py-[0.45rem] text-[0.81rem] max-[760px]:px-[1.15rem]"
+                  }
+                  type="submit"
+                >
+                  Buscar
+                </button>
+              </div>
             </div>
+            <SelectInput
+              id="jobdir-location"
+              name="location"
+              label="Localidad"
+              autocomplete
+              options={["Todas las localidades", ...places]}
+              placeholder="Todas las localidades"
+              value={location}
+              onChange={(value) => {
+                setLocation(value === "Todas las localidades" ? "" : value);
+                setLimit(pageSize);
+              }}
+            />
           </form>
           <div
             className="mt-4 flex flex-wrap gap-[0.47rem] max-[500px]:gap-[0.38rem]"
@@ -354,17 +324,67 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
         id="jobdir-results"
         aria-labelledby={"jobdir-tab-" + mode}
       >
-        <p
-          className="mb-[0.85rem] text-[0.77rem] font-[550] text-[#4d6270]"
-          aria-live="polite"
-        >
-          {matches.length} {matches.length === 1 ? "oferta" : "ofertas"}
-          {area ? " · " + area : ""}
-        </p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+          <p className="font-semibold text-navy" aria-live="polite">
+            {available}{" "}
+            {available === 1 ? "empleo disponible" : "empleos disponibles"}
+            {matches.length > available && (
+              <span className="ml-2 text-sm font-normal">
+                · {matches.length - available} por confirmar
+              </span>
+            )}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-sm text-navy">
+              Ordenar por
+              <select
+                className="min-h-10 rounded border border-line bg-white px-2 font-medium"
+                value={order}
+                onChange={(event) => {
+                  setOrder(event.target.value);
+                  setLimit(pageSize);
+                }}
+              >
+                <option value="reference">Mayor referencia</option>
+                <option value="title">Puesto (A–Z)</option>
+                <option value="location">Localidad (A–Z)</option>
+              </select>
+            </label>
+            <div
+              role="group"
+              aria-label="Presentación de resultados"
+              className="inline-flex overflow-hidden rounded border border-line"
+            >
+              {(
+                [
+                  { key: "grid", label: "Grilla", icon: LayoutGrid },
+                  { key: "list", label: "Lista", icon: List },
+                ] as const
+              ).map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  type="button"
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={view === key}
+                  onClick={() => setView(key)}
+                  className="grid size-10 place-items-center text-navy hover:bg-mint aria-pressed:bg-navy aria-pressed:text-white focus-visible:-outline-offset-4!"
+                >
+                  <Icon size={18} aria-hidden />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
         {mode === "all" ? (
-          <div className={grid}>
+          <div className={layout}>
             {visible.map((job) => (
-              <JobCard key={job.id} job={job} />
+              <DirectoryJobCard
+                key={job.id}
+                job={job}
+                sector={sector(job)}
+                list={view === "list"}
+              />
             ))}
           </div>
         ) : (
@@ -376,9 +396,14 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
                   <h2 className="mb-[0.6rem] text-xl font-[650] text-navy">
                     {s}
                   </h2>
-                  <div className={grid}>
+                  <div className={layout}>
                     {group.map((job) => (
-                      <JobCard key={job.id} job={job} />
+                      <DirectoryJobCard
+                        key={job.id}
+                        job={job}
+                        sector={sector(job)}
+                        list={view === "list"}
+                      />
                     ))}
                   </div>
                 </section>
@@ -393,6 +418,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
               className={secondaryAction + " inline-flex"}
               onClick={() => {
                 setQuery("");
+                setLocation("");
                 chooseArea("");
               }}
             >
