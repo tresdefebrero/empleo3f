@@ -1,3 +1,4 @@
+import { Link } from "@/components/ui/Link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -59,12 +60,12 @@ export default async function RootLayout({
           >
             <PageContainer as="p">
               <strong>{t("title")}</strong> {t("description")}{" "}
-              <a
+              <Link navigation="native"
                 href="https://github.com/tresdefebrero/empleo3f"
                 className="font-semibold underline underline-offset-2 focus-visible:outline-2"
               >
                 {t("source")}
-              </a>
+              </Link>
             </PageContainer>
           </aside>
         )}

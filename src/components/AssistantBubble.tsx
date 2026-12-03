@@ -1,15 +1,16 @@
 "use client";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import dynamic from "next/dynamic";
-import { Maximize2, MessagesSquare, Minimize2, X } from "lucide-react";
+import { Maximize2, MessagesSquare, Minimize2, X } from "@/assets/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { assistantOpenEvent } from "./assistant-launch";
 import { usePathname } from "@/i18n/navigation";
 
 const Assistant = dynamic(() => import("./Assistant"), {
-  loading: () => <p className="p-4 text-sm">Cargando asistente…</p>,
+  loading: () => <Paragraph className="p-4 text-sm">Cargando asistente…</Paragraph>,
 });
 
 export function AssistantBubble() {
@@ -179,13 +180,13 @@ export function AssistantBubble() {
         }
       >
         <header className="flex shrink-0 items-center justify-between gap-3 bg-navy px-4 py-3 text-white">
-          <h2
+          <Heading as="h2"
             id="asistente-titulo"
             className="flex items-center gap-2 font-semibold"
           >
             <MessagesSquare size={22} />
             {t("title")}
-          </h2>
+          </Heading>
           <div className="flex items-center gap-1">
             <Button
               variant="icon"

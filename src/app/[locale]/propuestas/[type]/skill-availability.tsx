@@ -1,3 +1,4 @@
+import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { ChoiceInput, Input } from "@/components/ui/Controls";
 import { useState } from "react";
@@ -23,7 +24,7 @@ export function SkillAvailability() {
       <legend className="text-sm font-semibold text-navy">
         {t("heading")}
       </legend>
-      <p className="text-sm text-slate-600">{t("hint")}</p>
+      <Paragraph variant="muted">{t("hint")}</Paragraph>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-navy">
           {t("schedule")}

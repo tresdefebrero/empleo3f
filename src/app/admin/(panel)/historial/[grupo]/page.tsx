@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
+
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
@@ -9,8 +11,6 @@ import {
   historyDetail,
 } from "@/lib/audit-history";
 import { DataTable, TableCell, TableHeader } from "@/components/ui/DataTable";
-import { title } from "@/app/admin/styles";
-import { link } from "@/components/municipal-styles";
 
 const fields: Record<string, string> = {
   id: "ID",
@@ -83,14 +83,14 @@ export default async function Detail({
   if (!data) notFound();
   return (
     <>
-      <Link href="/admin/historial" className={link}>
+      <Link navigation="next" href="/admin/historial" variant="inline">
         Volver al historial
       </Link>
-      <h1 className={title}>{actionName(data.action)}</h1>
-      <p className="mb-5">
+      <Heading as="h1" variant="page">{actionName(data.action)}</Heading>
+      <Paragraph className="mb-5">
         {data.actor} · {auditDate(data.fecha)} (Argentina) · {data.total}{" "}
         {data.total === 1 ? "registro" : "registros"}
-      </p>
+      </Paragraph>
       <div className="space-y-5">
         {data.rows.map((row) => {
           const keys = Array.from(
@@ -108,9 +108,9 @@ export default async function Detail({
               key={row.id}
               className="rounded-lg border border-line bg-white p-4"
             >
-              <h2 className="mb-3 break-words font-semibold">
+              <Heading as="h2" className="mb-3 break-words font-semibold">
                 {entityNames[row.entity] ?? row.entity} · {row.record}
-              </h2>
+              </Heading>
               {keys.length ? (
                 <DataTable label="Comparación de valores">
                   <thead className="bg-navy text-white">
@@ -141,9 +141,9 @@ export default async function Detail({
                   </tbody>
                 </DataTable>
               ) : (
-                <p className="text-sm text-slate-600">
+                <Paragraph variant="muted">
                   Sin cambios en los datos del registro.
-                </p>
+                </Paragraph>
               )}
               {(row.before || row.after) && (
                 <details className="mt-4">
@@ -153,9 +153,9 @@ export default async function Detail({
                   <div className="mt-3 grid gap-4 md:grid-cols-2">
                     {[row.before, row.after].map((snap, i) => (
                       <div key={i}>
-                        <h3 className="font-semibold">
+                        <Heading as="h3" className="font-semibold">
                           {i === 0 ? "Antes" : "Después"}
-                        </h3>
+                        </Heading>
                         <dl>
                           {Object.entries(snap ?? {}).map(([k, v]) => (
                             <div className="py-1" key={k}>
@@ -168,7 +168,7 @@ export default async function Detail({
                             </div>
                           ))}
                         </dl>
-                        {!snap && <p>El registro no existía.</p>}
+                        {!snap && <Paragraph>El registro no existía.</Paragraph>}
                       </div>
                     ))}
                   </div>
@@ -181,13 +181,13 @@ export default async function Detail({
       {data.pages > 1 && (
         <nav className="my-5 flex gap-4" aria-label="Páginas de registros">
           {data.page > 1 && (
-            <Link className={link} href={"?pagina=" + (data.page - 1)}>
+            <Link navigation="next" variant="inline" href={"?pagina=" + (data.page - 1)}>
               Anterior
             </Link>
           )}
           Página {data.page} de {data.pages}
           {data.page < data.pages && (
-            <Link className={link} href={"?pagina=" + (data.page + 1)}>
+            <Link navigation="next" variant="inline" href={"?pagina=" + (data.page + 1)}>
               Siguiente
             </Link>
           )}

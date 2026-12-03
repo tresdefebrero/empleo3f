@@ -1,9 +1,10 @@
 "use client";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import { ArrowRight } from "lucide-react";
+
+import { ArrowRight } from "@/assets/icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { primary } from "@/components/municipal-styles";
 
 type Props = {
   id: string;
@@ -127,7 +128,7 @@ export function ApplyCallout({ id, title, status }: Props) {
     >
       <div className="@min-[30rem]:flex @min-[30rem]:items-center @min-[30rem]:justify-between @min-[30rem]:gap-6">
         <div className="min-w-0">
-          <h2
+          <Heading as="h2"
             id="accion-oferta"
             className="text-xl leading-tight font-semibold tracking-tight"
           >
@@ -136,14 +137,14 @@ export function ApplyCallout({ id, title, status }: Props) {
               : status === "closed"
                 ? t("closed")
                 : t("unverified")}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed">
+          </Heading>
+          <Paragraph className="mt-2 text-sm leading-relaxed">
             {open
               ? t("applyHint")
               : status === "closed"
                 ? t("ended")
                 : t("unverifiedHint")}
-          </p>
+          </Paragraph>
         </div>
         <Link
           href={
@@ -152,7 +153,7 @@ export function ApplyCallout({ id, title, status }: Props) {
               : "/ofertas"
           }
           aria-label={open ? t("startApplicationFor", { title }) : undefined}
-          className={primary + " mt-4 max-w-full shrink-0 @min-[30rem]:mt-0"}
+          variant="primary" className="mt-4 max-w-full shrink-0 @min-[30rem]:mt-0"
         >
           {open ? t("startApplication") : t("seeOther")}
           <ArrowRight size={16} className="shrink-0" aria-hidden />

@@ -1,8 +1,10 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Controls";
 import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 import { notFound } from "next/navigation";
-import { Link } from "@/i18n/navigation";
+
 import { sectionCopy } from "@/lib/localized-metadata";
 
 export async function generateMetadata({
@@ -55,21 +57,21 @@ export default async function ManageAlert({
           { name: actionLabel, path: "/alertas/" + accion },
         ]}
       />
-      <h1 className="mb-6 text-3xl text-navy">
+      <Heading as="h1" className="mb-6 text-3xl text-navy">
         {accion === "baja" && estado === "baja"
           ? t("unsubscribeConfirmed")
           : actionLabel}
-      </h1>
+      </Heading>
       {preview ? (
-        <p>{t("preview")}</p>
+        <Paragraph>{t("preview")}</Paragraph>
       ) : message || !valid ? (
-        <p role="status">{message ?? t("status.invalido")}</p>
+        <Paragraph role="status">{message ?? t("status.invalido")}</Paragraph>
       ) : (
         <form
           action={"/api/suscripciones/" + accion + "?token=" + token}
           method="post"
         >
-          {accion === "baja" && <p className="mb-5">{t("cancelPrompt")}</p>}
+          {accion === "baja" && <Paragraph className="mb-5">{t("cancelPrompt")}</Paragraph>}
           <Button type="submit">
             {accion === "baja" ? t("confirmCancellation") : actionLabel}
           </Button>

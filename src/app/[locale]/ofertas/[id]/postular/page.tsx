@@ -1,9 +1,11 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import {
   PublicBreadcrumbs,
   offersBreadcrumb,
 } from "@/components/PublicBreadcrumbs";
-import { Link } from "@/i18n/navigation";
+
 import { notFound } from "next/navigation";
 import { jobDetails } from "@/lib/db";
 import { PageContainer } from "@/components/ui/PageContainer";
@@ -47,12 +49,12 @@ export default async function ApplicationPage({
               { name: title("application"), path: detailHref + "/postular" },
             ]}
           />
-          <p className="border-t border-white pt-3 text-xs font-semibold tracking-wider uppercase">
+          <Paragraph className="border-t border-white pt-3 text-xs font-semibold tracking-wider uppercase">
             {t("reference", { id: job.id })}
-          </p>
-          <h1 className="mt-2 max-w-4xl text-3xl leading-tight font-light tracking-tight sm:text-5xl">
+          </Paragraph>
+          <Heading as="h1" className="mt-2 max-w-4xl text-3xl leading-tight font-light tracking-tight sm:text-5xl">
             {job.title}
-          </h1>
+          </Heading>
         </PageContainer>
       </header>
       <PageContainer className="mt-6 md:mt-9">
@@ -63,10 +65,10 @@ export default async function ApplicationPage({
           />
         ) : (
           <section className="max-w-2xl rounded-lg border border-line bg-white p-6">
-            <h2 className="mb-3 text-xl font-semibold">
+            <Heading as="h2" className="mb-3 text-xl font-semibold">
               {job.status === "closed" ? t("closed") : t("unverified")}
-            </h2>
-            <p>{t("unavailable")}</p>
+            </Heading>
+            <Paragraph>{t("unavailable")}</Paragraph>
             <Link className="mt-3 inline-block underline" href="/#ofertas">
               {t("seeOther")}
             </Link>

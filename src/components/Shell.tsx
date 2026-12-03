@@ -1,4 +1,7 @@
 "use client";
+import { arrowForward } from "@/assets/animations/svg-motion";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import Image from "next/image";
 import { whatsapp } from "@/services/questions";
 import {
@@ -10,8 +13,8 @@ import {
   BriefcaseBusiness,
   Bell,
   MessageCircle,
-} from "lucide-react";
-import { Link, usePathname } from "@/i18n/navigation";
+} from "@/assets/icons";
+import { usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { PageContainer } from "@/components/ui/PageContainer";
 export function Header() {
@@ -19,12 +22,12 @@ export function Header() {
     t = useTranslations("nav");
   return (
     <>
-      <a
+      <Link navigation="native"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:bg-white focus:p-3 print:hidden"
         href="#contenido"
       >
         {t("skip")}
-      </a>
+      </Link>
       <header className="border-b border-line bg-white print:hidden">
         <PageContainer className="flex h-16 items-center justify-between sm:h-20">
           <Link
@@ -120,7 +123,7 @@ export function Footer() {
             >
               <Icon size={22} aria-hidden /> {t(`links.${key}`)}
               <ArrowRight
-                className="ml-auto shrink-0 transition-transform group-hover:translate-x-1"
+                className={"ml-auto shrink-0 " + arrowForward}
                 size={18}
                 aria-hidden
               />
@@ -129,7 +132,7 @@ export function Footer() {
         </nav>
         <div className="mt-8 grid items-start gap-8 border-t border-white/25 pt-7 text-sm md:grid-cols-[minmax(13rem,1fr)_minmax(0,2fr)]">
           <div>
-            <a
+            <Link navigation="native"
               href="https://www.tresdefebrero.gov.ar/"
               aria-label={t("municipalSite")}
               className="inline-block w-fit"
@@ -141,14 +144,14 @@ export function Footer() {
                 alt={t("municipality")}
                 className="h-auto w-20 sm:w-24 lg:w-28"
               />
-            </a>
+            </Link>
             <div
               aria-hidden="true"
               className="my-5 h-px w-full max-w-64 bg-white"
             />
-            <h2 className="mb-3 text-lg font-bold">{t("channels")}</h2>
+            <Heading as="h2" className="mb-3 text-lg font-bold">{t("channels")}</Heading>
             <div className="flex gap-3">
-              <a
+              <Link navigation="native"
                 className={contactButton}
                 href={whatsapp}
                 target="_blank"
@@ -165,15 +168,15 @@ export function Footer() {
                     aria-hidden
                   />
                 </span>
-              </a>
-              <a
+              </Link>
+              <Link navigation="native"
                 className={contactButton}
                 href="mailto:oficinadeempleo@tresdefebrero.gob.ar"
                 aria-label={t("email")}
                 title={t("email")}
               >
                 <Mail size={24} aria-hidden />
-              </a>
+              </Link>
             </div>
           </div>
           <section
@@ -202,24 +205,24 @@ export function Footer() {
                   className="-mb-0.5 text-navy drop-shadow-[0_2px_1px_#1939604d]"
                 />
               </span>
-              <a
+              <Link navigation="native"
                 href="https://www.openstreetmap.org/copyright"
                 className="absolute right-1.5 bottom-1.5 rounded-sm bg-white/95 px-1.5 py-0.5 text-[0.65rem] text-navy underline underline-offset-2"
               >
                 © OpenStreetMap contributors
-              </a>
+              </Link>
             </div>
             <div className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-5">
               <div>
-                <h2 className="mb-1 text-lg font-bold">{t("office")}</h2>
+                <Heading as="h2" className="mb-1 text-lg font-bold">{t("office")}</Heading>
                 <address className="not-italic leading-relaxed">
                   {t("address")}
                   <br />
                   {t("town")}
                 </address>
-                <p className="mt-1 text-xs">{t("hours")}</p>
+                <Paragraph className="mt-1 text-xs">{t("hours")}</Paragraph>
               </div>
-              <a
+              <Link navigation="native"
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-4 py-2 font-semibold text-white hover:bg-blue"
                 href={directions}
                 target="_blank"
@@ -227,7 +230,7 @@ export function Footer() {
               >
                 <Navigation size={16} aria-hidden />
                 {t("directions")}
-              </a>
+              </Link>
             </div>
           </section>
         </div>
@@ -235,9 +238,9 @@ export function Footer() {
       <div className="bg-white text-navy">
         <PageContainer className="flex flex-wrap items-center justify-between gap-3 pt-4 pb-20 text-xs sm:py-4 sm:pr-16">
           <span>{t("hostedBy")}</span>
-          <a className="underline underline-offset-4" href="/admin">
+          <Link navigation="native" className="underline underline-offset-4" href="/admin">
             {t("admin")}
-          </a>
+          </Link>
         </PageContainer>
       </div>
     </footer>

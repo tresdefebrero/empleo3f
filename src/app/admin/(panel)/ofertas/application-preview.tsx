@@ -1,3 +1,4 @@
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import {
   applicationSections,
   applicationSteps,
@@ -37,9 +38,9 @@ export function ApplicationPreview({ fields }: { fields: Job["fields"] }) {
           key={step}
           className="rounded-lg border border-line bg-white px-4 py-3"
         >
-          <h3 className="mb-2 text-base font-semibold">
+          <Heading as="h3" className="mb-2 text-base font-semibold">
             {index + 1}. {step}
-          </h3>
+          </Heading>
           {index < 2 ? (
             <dl className="divide-y divide-line">
               {groups[index].map((field) => (
@@ -68,10 +69,10 @@ export function ApplicationPreview({ fields }: { fields: Job["fields"] }) {
             </dl>
           ) : (
             <>
-              <p className="text-sm text-slate-700">
+              <Paragraph variant="detail">
                 La persona revisa estas respuestas y el nombre del archivo
                 adjunto antes de enviar la postulación.
-              </p>
+              </Paragraph>
               <ul
                 aria-label="Campos del resumen"
                 className="mt-2 list-disc pl-5 text-sm"

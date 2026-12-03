@@ -1,8 +1,9 @@
 "use client";
+import { Link } from "@/components/ui/Link";
 import { Button } from "@/components/ui/Controls";
 
 import Image from "next/image";
-import Link from "next/link";
+
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import {
@@ -17,7 +18,7 @@ import {
   Menu,
   UserRound,
   X,
-} from "lucide-react";
+} from "@/assets/icons";
 import { signOut } from "../actions";
 
 const sections = [
@@ -50,7 +51,7 @@ export function AdminSidebar({ username }: { username: string }) {
       }}
     >
       <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:min-h-24 lg:border-b lg:border-line">
-        <Link
+        <Link navigation="next"
           href="/"
           aria-label="Ir al portal público de empleo de Tres de Febrero"
           className="inline-flex min-h-11 min-w-0 items-center rounded"
@@ -95,7 +96,7 @@ export function AdminSidebar({ username }: { username: string }) {
                     : undefined;
               return (
                 <li key={href}>
-                  <Link
+                  <Link navigation="next"
                     href={href}
                     aria-current={current}
                     onClick={() => setOpen(false)}
@@ -110,7 +111,7 @@ export function AdminSidebar({ username }: { username: string }) {
           </ul>
         </nav>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line p-4 sm:px-6 lg:grid lg:gap-3">
-          <Link
+          <Link navigation="next"
             href="/admin/perfil"
             aria-current={pathname === "/admin/perfil" ? "page" : undefined}
             onClick={() => setOpen(false)}

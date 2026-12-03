@@ -1,10 +1,12 @@
+import { Link } from "@/components/ui/Link";
+import { Heading } from "@/components/ui/Typography";
 import { Button, Textarea } from "@/components/ui/Controls";
-import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-session";
 import { getProposal, statusLabels, typeLabels } from "@/lib/proposals";
-import { title } from "@/app/admin/styles";
-import { label, link } from "@/components/municipal-styles";
+
+import { label } from "@/components/municipal-styles";
 import { decide } from "../actions";
 
 export default async function ProposalDetail({
@@ -53,10 +55,10 @@ export default async function ProposalDetail({
   ];
   return (
     <>
-      <Link href="/admin/propuestas" className={link}>
+      <Link navigation="next" href="/admin/propuestas" variant="inline">
         Volver a propuestas
       </Link>
-      <h1 className={title}>{p.title}</h1>
+      <Heading as="h1" variant="page">{p.title}</Heading>
       <dl className="max-w-3xl divide-y divide-line">
         {rows
           .filter(([, v]) => v)
@@ -72,7 +74,7 @@ export default async function ProposalDetail({
           action={decide}
           className="my-7 grid max-w-2xl gap-4 rounded-lg border border-line p-5"
         >
-          <h2 className="text-xl font-semibold">Revisar propuesta</h2>
+          <Heading as="h2" className="text-xl font-semibold">Revisar propuesta</Heading>
           <input type="hidden" name="id" value={p.requestId} />
           <label className={label}>
             Nota interna (opcional)

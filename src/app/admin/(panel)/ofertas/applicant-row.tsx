@@ -1,4 +1,6 @@
 "use client";
+import { Link } from "@/components/ui/Link";
+import { Paragraph } from "@/components/ui/Typography";
 import { TableCell, TableHeader } from "@/components/ui/DataTable";
 import { Button, Input } from "@/components/ui/Controls";
 
@@ -9,11 +11,11 @@ import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
 import {
   Download,
-  Link as LinkIcon,
+  LinkIcon,
   Mail,
   RotateCcw,
   UserMinus,
-} from "lucide-react";
+} from "@/assets/icons";
 
 export type Applicant = {
   id: string;
@@ -119,9 +121,9 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
           }}
         />
       </label>
-      <p className="text-xs leading-relaxed text-slate-700">
+      <Paragraph className="text-xs leading-relaxed text-slate-700">
         El correo incluirá la ficha de la postulación y el CV en PDF.
-      </p>
+      </Paragraph>
       <Button
         variant="custom"
         type="submit"
@@ -131,14 +133,14 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
         {busy ? "Enviando…" : "Enviar correo"}
       </Button>
       {result && (
-        <p role="status" className="text-sm text-navy">
+        <Paragraph role="status" className="text-sm text-navy">
           {result}
-        </p>
+        </Paragraph>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-800">
+        <Paragraph role="alert" variant="error">
           {error}
-        </p>
+        </Paragraph>
       )}
     </form>
   );
@@ -283,7 +285,7 @@ export function ApplicantRow({
               </Button>
             </ActionTooltip>
             <ActionTooltip label="Descargar PDF">
-              <a
+              <Link navigation="native"
                 className={quick}
                 href={
                   "/api/admin/postulaciones/" + encodeURIComponent(id) + "/pdf"
@@ -291,7 +293,7 @@ export function ApplicantRow({
                 download
               >
                 <Download size={16} aria-hidden />
-              </a>
+              </Link>
             </ActionTooltip>
             <ActionTooltip label="Enviar por correo">
               <Button
@@ -314,9 +316,9 @@ export function ApplicantRow({
             <ApplicantEmail id={id} formId={formId} />
           </div>
           {feedback && (
-            <p role="status" className="mt-2 text-sm">
+            <Paragraph role="status" className="mt-2 text-sm">
               {feedback}
-            </p>
+            </Paragraph>
           )}
           {share && (
             <label className="mt-2 block text-sm">
@@ -330,9 +332,9 @@ export function ApplicantRow({
             </label>
           )}
           {error && (
-            <p role="alert" className="mt-2 text-sm text-red-800">
+            <Paragraph role="alert" variant="error" className="mt-2">
               {error}
-            </p>
+            </Paragraph>
           )}
         </TableCell>
       </tr>

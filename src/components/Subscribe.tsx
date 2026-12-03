@@ -1,15 +1,13 @@
 "use client";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input } from "@/components/ui/Controls";
 
-import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, Mail } from "@/assets/icons";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   featureCard,
-  featureCopy,
-  featureIntro,
   featureLayout,
-  featureTitle,
   label,
 } from "@/components/municipal-styles";
 import { PageContainer } from "@/components/ui/PageContainer";
@@ -95,8 +93,6 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
       setBusy(false);
     }
   }
-  const Title = inline ? "h2" : "h1",
-    Subheading = inline ? "h3" : "h2";
   return (
     <section
       id={inline ? "suscripcion" : undefined}
@@ -110,29 +106,37 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
       >
         <header>
           {!inline && <Mail size={30} className="mb-[0.7rem]" aria-hidden />}
-          <Title
+          <Heading
+            as={inline ? "h2" : "h1"}
+            variant={inline ? "inherit" : "feature"}
             className={
               inline
                 ? "text-2xl font-bold tracking-tight sm:text-3xl"
-                : featureTitle
+                : undefined
             }
           >
             {inline ? t("inlineTitle") : section("title")}
-          </Title>
-          <p className={inline ? "mt-2 max-w-[44ch] text-sm" : featureIntro}>
+          </Heading>
+          <Paragraph
+            variant={inline ? "inherit" : "intro"}
+            className={inline ? "mt-2 max-w-[44ch] text-sm" : undefined}
+          >
             {t("intro")}
-          </p>
+          </Paragraph>
         </header>
         {step === "sent" ? (
           <div className={inline ? "min-w-0" : featureCard}>
-            <Subheading
+            <Heading
+              as={inline ? "h3" : "h2"}
               tabIndex={-1}
               ref={headingRef}
               className="text-xl font-semibold"
             >
               {t("received")}
-            </Subheading>
-            <p className="mt-2 text-sm leading-relaxed">{receipt}</p>
+            </Heading>
+            <Paragraph className="mt-2 text-sm leading-relaxed">
+              {receipt}
+            </Paragraph>
             <Button
               variant="custom"
               type="button"
@@ -152,9 +156,9 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
             aria-busy={busy}
             className={inline ? "min-w-0" : featureCard}
           >
-            <p className="mb-2 text-xs font-semibold tracking-wide">
+            <Paragraph className="mb-2 text-xs font-semibold tracking-wide">
               {t("step", { step: step === "email" ? 1 : 2, total: 2 })}
-            </p>
+            </Paragraph>
             {step === "email" ? (
               <>
                 <label
@@ -197,13 +201,12 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                     </Button>
                   )}
                 </div>
-                <p
-                  className={
-                    inline ? "mt-2 text-xs leading-normal" : featureCopy
-                  }
+                <Paragraph
+                  variant={inline ? "inherit" : "featureCopy"}
+                  className={inline ? "mt-2 text-xs leading-normal" : undefined}
                 >
                   {t("nextHint")}
-                </p>
+                </Paragraph>
                 {!inline && (
                   <Button type="submit">
                     {t("next")} <ArrowRight size={17} aria-hidden />
@@ -212,19 +215,20 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
               </>
             ) : (
               <>
-                <Subheading
+                <Heading
+                  as={inline ? "h3" : "h2"}
                   ref={headingRef}
                   tabIndex={-1}
                   className="text-xl font-semibold"
                 >
                   {t("chooseSectors")}
-                </Subheading>
-                <p className="mt-1 text-sm break-words">
+                </Heading>
+                <Paragraph className="mt-1 text-sm break-words">
                   {t.rich("forEmail", {
                     email,
                     strong: (text) => <strong>{text}</strong>,
                   })}
-                </p>
+                </Paragraph>
                 <fieldset disabled={busy} className="mt-3">
                   <legend className="sr-only">{t("sectorLegend")}</legend>
                   <label className="mb-2 flex min-h-10 cursor-pointer items-center gap-2 border-b border-navy/20 pb-2 font-semibold">
@@ -253,16 +257,17 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                     ))}
                   </div>
                 </fieldset>
-                <p className="my-3 text-xs leading-relaxed">
+                <Paragraph className="my-3 text-xs leading-relaxed">
                   {t("confirmationHint")}
-                </p>
+                </Paragraph>
                 {error && (
-                  <p
+                  <Paragraph
                     role="alert"
-                    className="mb-3 rounded bg-white px-3 py-2 text-sm text-red-800"
+                    variant="error"
+                    className="mb-3 rounded bg-white px-3 py-2"
                   >
                     {error}
-                  </p>
+                  </Paragraph>
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button

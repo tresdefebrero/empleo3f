@@ -1,4 +1,5 @@
 "use client";
+import { Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput, Textarea } from "@/components/ui/Controls";
 
 import { SelectInput } from "@/components/ui/ApplicationInputs";
@@ -130,9 +131,9 @@ export function PresetTerms({
             {title.toLocaleLowerCase("es-AR")}
           </label>
           {name === "requirements" && (
-            <p id="offer-requirements-hint" className="text-sm text-slate-600">
+            <Paragraph id="offer-requirements-hint" variant="muted">
               Escribí un requisito por línea.
-            </p>
+            </Paragraph>
           )}
           <Textarea
             id={"offer-custom-" + name}

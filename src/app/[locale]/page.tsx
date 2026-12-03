@@ -1,9 +1,11 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { sectionMetadata } from "@/lib/localized-metadata";
 import Image from "next/image";
-import { MapPin, Bell, ArrowUpRight } from "lucide-react";
+import { MapPin, Bell, ArrowUpRight } from "@/assets/icons";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+
 import { PageContainer } from "@/components/ui/PageContainer";
 import { JobDirectory } from "@/components/JobDirectory";
 export async function generateMetadata({
@@ -25,15 +27,15 @@ export default async function Home() {
       <div className="bg-white text-navy">
         <PageContainer className="grid items-stretch gap-5 py-7 sm:grid-cols-[1.06fr_1fr] sm:gap-6">
           <div className="sm:py-2">
-            <p className="mb-3 flex items-center gap-2 text-sm font-semibold sm:mb-5">
+            <Paragraph className="mb-3 flex items-center gap-2 text-sm font-semibold sm:mb-5">
               <MapPin size={16} /> {t("location")}
-            </p>
-            <h1 className="max-w-[10em] text-balance text-[clamp(2.6rem,4.5vw,4.5rem)] leading-[1.04] font-semibold tracking-tight">
+            </Paragraph>
+            <Heading as="h1" className="max-w-[10em] text-balance text-[clamp(2.6rem,4.5vw,4.5rem)] leading-[1.04] font-semibold tracking-tight">
               {t("headline")}
-            </h1>
-            <p className="my-3 max-w-[48ch] text-base sm:my-4 sm:text-lg">
+            </Heading>
+            <Paragraph className="my-3 max-w-[48ch] text-base sm:my-4 sm:text-lg">
               {t("intro")}
-            </p>
+            </Paragraph>
             <Link
               className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"
               href="#suscripcion"

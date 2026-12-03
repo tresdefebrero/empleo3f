@@ -1,3 +1,5 @@
+import { Link } from "@/components/ui/Link";
+import { Heading } from "@/components/ui/Typography";
 import { and, count, isNull, isNotNull, sql } from "drizzle-orm";
 import { Button } from "@/components/ui/Controls";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
@@ -16,9 +18,9 @@ import {
   TableHeader,
   TableCaption,
 } from "@/components/ui/DataTable";
-import { link } from "@/components/municipal-styles";
-import { filterItem, title } from "@/app/admin/styles";
-import Link from "next/link";
+
+import { filterItem } from "@/app/admin/styles";
+
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
 import { applications } from "@/lib/schema";
@@ -89,7 +91,7 @@ export default async function Applications({
   const pageHref = (n: number) => tableUrl(base, sortFilters, sort, n);
   return (
     <>
-      <h1 className={title}>Postulaciones</h1>
+      <Heading as="h1" variant="page">Postulaciones</Heading>
       <AdminSearchForm
         action="/admin/postulaciones"
         initialQuery={q}
@@ -122,7 +124,7 @@ export default async function Applications({
           ]}
         />
         <Button>Buscar</Button>
-        <Link className={`${link} py-[0.6rem]`} href="/admin/postulaciones">
+        <Link navigation="next" variant="inline" className="py-[0.6rem]" href="/admin/postulaciones">
           Limpiar
         </Link>
       </AdminSearchForm>
@@ -196,13 +198,13 @@ export default async function Applications({
       {pages > 1 && (
         <nav className="mt-4 flex gap-4" aria-label="Páginas de postulaciones">
           {page > 1 && (
-            <Link className={link} href={pageHref(page - 1)}>
+            <Link navigation="next" variant="inline" href={pageHref(page - 1)}>
               Anterior
             </Link>
           )}
           Página {page} de {pages}{" "}
           {page < pages && (
-            <Link className={link} href={pageHref(page + 1)}>
+            <Link navigation="next" variant="inline" href={pageHref(page + 1)}>
               Siguiente
             </Link>
           )}

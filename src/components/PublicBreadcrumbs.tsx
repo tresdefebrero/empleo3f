@@ -1,7 +1,8 @@
-import { Link } from "@/i18n/navigation";
+import { Link } from "@/components/ui/Link";
+
 import { getTranslations } from "next-intl/server";
 import { sectionCopy } from "@/lib/localized-metadata";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/assets/icons";
 import { absolute } from "@/lib/seo";
 import type { Job } from "@/lib/job-model";
 

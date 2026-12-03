@@ -1,8 +1,10 @@
-import { title } from "@/app/admin/styles";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
+
 import { notFound } from "next/navigation";
 import { getAdminJobDetails } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-session";
-import Link from "next/link";
+
 import { Editor } from "../editor";
 import { PublicationActions, DeleteOffer } from "../publication-actions";
 import { publicationLabels } from "../publication-labels";
@@ -18,22 +20,22 @@ export default async function EditJob({
   const archived = publication === "archived";
   return (
     <>
-      <Link
+      <Link navigation="next"
         href={archived ? "/admin/ofertas/archivo" : "/admin/ofertas"}
         className="inline-block pt-4 text-sm text-blue underline"
       >
         {archived ? "Volver al archivo" : "Volver a ofertas"}
       </Link>
-      <h1 className={title}>{archived ? job.title : "Editar oferta"}</h1>
+      <Heading as="h1" variant="page">{archived ? job.title : "Editar oferta"}</Heading>
       <section className="mb-6 max-w-2xl rounded-lg border border-line bg-white p-4">
-        <h2 className="mb-2 font-semibold">
+        <Heading as="h2" className="mb-2 font-semibold">
           Publicación: {publicationLabels[publication]}
-        </h2>
-        <p className="mb-3 text-sm">
+        </Heading>
+        <Paragraph className="mb-3 text-sm">
           {archived
             ? "Al restaurarla, podrás editarla y elegir cuándo publicarla."
             : "Archivar conserva la oferta y sus postulaciones. Podés restaurarla desde el archivo."}
-        </p>
+        </Paragraph>
         <PublicationActions {...{ id: job.id, revision, publication }} />
       </section>
       {!archived && (

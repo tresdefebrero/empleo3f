@@ -1,7 +1,8 @@
+import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "@/assets/icons";
 import {
   maxScreeningQuestions,
   maxScreeningQuestionLength,
@@ -38,9 +39,9 @@ export function ScreeningQuestionEditor() {
       <legend className="px-1 text-sm font-semibold text-navy">
         {t("legend")} <span className="font-normal">{t("optional")}</span>
       </legend>
-      <p className="text-sm text-slate-600">
+      <Paragraph variant="muted">
         {t("hint", { max: maxScreeningQuestions })}
-      </p>
+      </Paragraph>
       <ol className="space-y-3">
         {questions.map((id, index) => (
           <li key={id} className="mt-3">

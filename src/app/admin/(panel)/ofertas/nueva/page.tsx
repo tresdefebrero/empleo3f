@@ -1,7 +1,8 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { link, secondary } from "@/components/municipal-styles";
-import { title } from "@/app/admin/styles";
+import { Link } from "@/components/ui/Link";
+import { Heading } from "@/components/ui/Typography";
+
+import { ArrowLeft } from "@/assets/icons";
+
 import { requireAdmin } from "@/lib/admin-session";
 import { Editor } from "../editor";
 export default async function NewJob() {
@@ -14,13 +15,13 @@ export default async function NewJob() {
       >
         <ol className="flex flex-wrap items-center gap-2">
           <li>
-            <Link href="/admin" className={link}>
+            <Link navigation="next" href="/admin" variant="inline">
               Resumen
             </Link>
           </li>
           <li>
             <span aria-hidden="true">/ </span>
-            <Link href="/admin/ofertas" className={link}>
+            <Link navigation="next" href="/admin/ofertas" variant="inline">
               Ofertas
             </Link>
           </li>
@@ -30,8 +31,8 @@ export default async function NewJob() {
         </ol>
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className={title}>Crear oferta</h1>
-        <Link href="/admin/ofertas" className={secondary}>
+        <Heading as="h1" variant="page">Crear oferta</Heading>
+        <Link navigation="next" href="/admin/ofertas" variant="secondary">
           <ArrowLeft size={16} aria-hidden />
           Volver a ofertas
         </Link>

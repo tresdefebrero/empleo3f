@@ -1,4 +1,5 @@
 "use client";
+import { Paragraph } from "@/components/ui/Typography";
 import { Input, Switch, Textarea } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState } from "react";
@@ -133,10 +134,10 @@ export function OfferDetails({ job }: { job?: Job }) {
         <legend className="px-1 font-semibold text-navy">
           Contenido de la oferta
         </legend>
-        <p className="text-sm text-slate-600">
+        <Paragraph variant="muted">
           Completá la descripción o las tareas del puesto. Agregá los demás
           detalles que correspondan a la búsqueda.
-        </p>
+        </Paragraph>
         {narrativeFields.map((key) => (
           <label key={key} className={label}>
             {offerHeadings[key]}
@@ -249,9 +250,9 @@ export function OfferDetails({ job }: { job?: Job }) {
           ))}
         </fieldset>
         {description.length > 20000 && (
-          <p role="alert" className="text-sm text-red-800">
+          <Paragraph role="alert" variant="error">
             La descripción completa supera los 20.000 caracteres.
-          </p>
+          </Paragraph>
         )}
       </fieldset>
     </div>

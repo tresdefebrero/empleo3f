@@ -1,10 +1,12 @@
 "use client";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "@/i18n/navigation";
-import { ExternalLink } from "lucide-react";
+
+import { ExternalLink } from "@/assets/icons";
 import { CalendarInput, SelectInput } from "@/components/ui/ApplicationInputs";
 import {
   applicationFieldError,
@@ -96,13 +98,13 @@ function Question({
           required
           aria-describedby={"ayuda-archivo-" + name}
         />
-        <p id={"ayuda-archivo-" + name} className="text-xs text-slate-600">
+        <Paragraph id={"ayuda-archivo-" + name} className="text-xs text-slate-600">
           {t("pdfHint")}
-        </p>
+        </Paragraph>
         {name === "cv" && (
-          <p className="text-sm text-slate-700">
+          <Paragraph variant="detail">
             {t("cvQuestion")}{" "}
-            <a
+            <Link
               className="font-semibold text-navy underline underline-offset-2"
               href={"/ayuda/cv?puesto=" + encodeURIComponent(jobTitle)}
               target="_blank"
@@ -115,8 +117,8 @@ function Question({
                 className="inline align-baseline"
               />
               <span className="sr-only"> (se abre en otra pestaña)</span>
-            </a>
-          </p>
+            </Link>
+          </Paragraph>
         )}
       </div>
     );
@@ -302,10 +304,10 @@ export function ApplyForm({
         className="max-w-3xl rounded-lg border border-teal-200 bg-white p-6 sm:p-9"
         role="status"
       >
-        <h2 ref={heading} tabIndex={-1} className="mb-3 text-2xl font-semibold">
+        <Heading as="h2" ref={heading} tabIndex={-1} className="mb-3 text-2xl font-semibold">
           {t("received")}
-        </h2>
-        <p>{t("receivedFor", { title: job.title, id: job.id })}</p>
+        </Heading>
+        <Paragraph>{t("receivedFor", { title: job.title, id: job.id })}</Paragraph>
         <Link href="/#ofertas" className="mt-4 inline-block underline">
           {t("backToOffers")}
         </Link>
@@ -339,7 +341,7 @@ export function ApplyForm({
           </li>
         ))}
       </ol>
-      <h2
+      <Heading as="h2"
         ref={heading}
         tabIndex={-1}
         className="mb-5 text-xl font-semibold sm:text-2xl"
@@ -348,9 +350,9 @@ export function ApplyForm({
           {t("step", { step: step + 1, total: steps.length })}{" "}
         </span>
         {steps[step]}
-      </h2>
+      </Heading>
       <form onSubmit={submit} noValidate>
-        <p className="mb-4 text-sm text-slate-700">{t("privacy")}</p>
+        <Paragraph variant="detail" className="mb-4">{t("privacy")}</Paragraph>
         <input type="hidden" name="revision" value={revision} />
         {groups.map((group, i) => (
           <div
@@ -377,9 +379,9 @@ export function ApplyForm({
           </dl>
         )}
         {error && (
-          <p role="alert" className="mt-4 text-sm text-red-800">
+          <Paragraph role="alert" variant="error" className="mt-4">
             {error}
-          </p>
+          </Paragraph>
         )}
         <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
           {step > 0 && (

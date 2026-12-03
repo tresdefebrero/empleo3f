@@ -1,3 +1,4 @@
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
@@ -27,10 +28,10 @@ export default async function SessionsTable() {
   if (!inventory) redirect("/admin/login");
   return (
     <section aria-labelledby="perfil-sesiones" className="min-w-0">
-      <h2 id="perfil-sesiones" className="text-xl font-semibold text-navy">
+      <Heading as="h2" id="perfil-sesiones" variant="card">
         Sesiones de navegador
-      </h2>
-      <p className="my-3 text-sm text-slate-700">
+      </Heading>
+      <Paragraph variant="detail" className="my-3">
         {inventory.lastLogin && (
           <>
             Último inicio de sesión: <Moment value={inventory.lastLogin} />
@@ -38,7 +39,7 @@ export default async function SessionsTable() {
           </>
         )}
         Horarios de Argentina.
-      </p>
+      </Paragraph>
       <DataTable label="Sesiones activas de tu cuenta">
         <TableCaption hiddenLabel>Sesiones activas de tu cuenta</TableCaption>
         <thead className="bg-navy text-white">

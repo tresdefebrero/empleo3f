@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { Paragraph } from "./Typography";
 import { pageWidth } from "./layout";
 
 type ContainerElement =
@@ -17,8 +18,8 @@ export function PageContainer({
     return <Tag {...attrs} className={classes} />;
   }
   if (props.as === "p") {
-    const { as: Tag, ...attrs } = props;
-    return <Tag {...attrs} className={classes} />;
+    const { as, ...attrs } = props;
+    return <Paragraph {...attrs} className={classes} />;
   }
   const { as: Tag = "div", ...attrs } = props;
   return <Tag {...attrs} className={classes} />;

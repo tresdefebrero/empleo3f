@@ -1,5 +1,7 @@
+import { Link } from "@/components/ui/Link";
+import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
-import Link from "next/link";
+
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
 import {
@@ -13,8 +15,7 @@ import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
-import { filterItem, title } from "@/app/admin/styles";
-import { link } from "@/components/municipal-styles";
+import { filterItem } from "@/app/admin/styles";
 
 const base = "/admin/historial";
 export default async function History({
@@ -37,7 +38,7 @@ export default async function History({
   );
   return (
     <>
-      <h1 className={title}>Historial de actividad</h1>
+      <Heading as="h1" variant="page">Historial de actividad</Heading>
       <AdminSearchForm
         action={base}
         initialQuery={filters.q}
@@ -59,7 +60,7 @@ export default async function History({
           ]}
         />
         <Button>Buscar</Button>
-        <Link href={base} className={link}>
+        <Link navigation="next" href={base} variant="inline">
           Limpiar
         </Link>
       </AdminSearchForm>
@@ -95,9 +96,9 @@ export default async function History({
               </TableHeader>
               <TableCell>{row.affected}</TableCell>
               <TableCell>
-                <Link
+                <Link navigation="next"
                   href={base + "/" + encodeURIComponent(row.id)}
-                  className={link}
+                  variant="inline"
                 >
                   Ver registros
                 </Link>
@@ -118,7 +119,7 @@ export default async function History({
         className="my-5 flex items-center gap-4"
       >
         {page > 1 && (
-          <Link className={link} href={tableUrl(base, filters, sort, page - 1)}>
+          <Link navigation="next" variant="inline" href={tableUrl(base, filters, sort, page - 1)}>
             Anterior
           </Link>
         )}
@@ -126,7 +127,7 @@ export default async function History({
           Página {page} de {pages}
         </span>
         {page < pages && (
-          <Link className={link} href={tableUrl(base, filters, sort, page + 1)}>
+          <Link navigation="next" variant="inline" href={tableUrl(base, filters, sort, page + 1)}>
             Siguiente
           </Link>
         )}

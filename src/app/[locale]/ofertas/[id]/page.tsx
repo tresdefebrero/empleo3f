@@ -1,3 +1,5 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { directoryFacts } from "@/lib/directory-facts";
 import {
@@ -6,9 +8,9 @@ import {
   offersBreadcrumb,
 } from "@/components/PublicBreadcrumbs";
 import { pageMetadata } from "@/lib/localized-metadata";
-import { Link } from "@/i18n/navigation";
+
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, CircleCheck, MapPin, Search } from "lucide-react";
+import { ArrowLeft, Check, CircleCheck, MapPin, Search } from "@/assets/icons";
 import { jobDetails } from "@/lib/db";
 import { listingCopy } from "./listing-copy";
 import { ListingTools } from "./listing-tools";
@@ -89,13 +91,13 @@ export default async function JobPage({
           <JobSchema job={job} location={place} />
           <div className="grid items-start gap-5 pt-6 md:grid-cols-[minmax(0,1fr)_auto] lg:gap-14 print:block">
             <div>
-              <h1 className="m-0 text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1.08] font-light tracking-[-.045em] text-balance print:text-3xl">
+              <Heading as="h1" className="m-0 text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1.08] font-light tracking-[-.045em] text-balance print:text-3xl">
                 {job.title}
-              </h1>
+              </Heading>
               {intro && (
-                <p className="mt-4 max-w-[75ch] text-base leading-relaxed lg:text-lg print:text-[10pt]">
+                <Paragraph className="mt-4 max-w-[75ch] text-base leading-relaxed lg:text-lg print:text-[10pt]">
                   {intro}
-                </p>
+                </Paragraph>
               )}
               <div className="mt-4 flex flex-wrap gap-2 [&_span]:inline-flex [&_span]:min-h-7 [&_span]:items-center [&_span]:gap-1 [&_span]:rounded-full [&_span]:border [&_span]:border-[#669b93] [&_span]:px-3 [&_span]:text-xs [&_span]:font-medium">
                 <span>{status}</span>
@@ -147,32 +149,32 @@ export default async function JobPage({
         >
           {sections.map((section) => (
             <section key={section.id} id={section.id}>
-              <h2>
+              <Heading as="h2">
                 <CircleCheck size={23} aria-hidden />
                 {section.title}
-              </h2>
+              </Heading>
               {section.lines.map((line, i) =>
                 line.bullet ? (
-                  <p
+                  <Paragraph
                     key={i}
                     className="flex items-baseline gap-2 [&_svg]:translate-y-0.5"
                   >
                     <Check size={16} aria-hidden />
                     {line.text}
-                  </p>
+                  </Paragraph>
                 ) : (
-                  <p key={i}>{line.text}</p>
+                  <Paragraph key={i}>{line.text}</Paragraph>
                 ),
               )}
             </section>
           ))}
           <section id="convocatoria">
-            <h2>
+            <Heading as="h2">
               <CircleCheck size={23} aria-hidden />
               {t("call")}
-            </h2>
-            <p>{status}.</p>
-            {job.status === "closed" && <p>{t("ended")}</p>}
+            </Heading>
+            <Paragraph>{status}.</Paragraph>
+            {job.status === "closed" && <Paragraph>{t("ended")}</Paragraph>}
           </section>
         </article>
         <ApplyCallout id={id} title={job.title} status={job.status} />

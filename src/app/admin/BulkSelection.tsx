@@ -1,4 +1,5 @@
 "use client";
+import { Paragraph } from "@/components/ui/Typography";
 import { TableCell, TableHeader } from "@/components/ui/DataTable";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
 
@@ -13,7 +14,7 @@ import {
 import { notifyAdmin } from "./AdminToast";
 import { batchNotice } from "@/lib/admin-notices";
 import { useRouter } from "next/navigation";
-import { Archive, ArchiveRestore, Check, Eye, EyeOff, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, Eye, EyeOff, X } from "@/assets/icons";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { bulkAdminAction } from "./bulk-actions";
@@ -146,11 +147,11 @@ export function BulkSelection({
     <Context.Provider
       value={{ checked, all: entries, busy, toggle, toggleAll }}
     >
-      <p className="mb-2 text-sm text-slate-600">
+      <Paragraph variant="muted" className="mb-2">
         La casilla del encabezado selecciona todos los resultados del filtro,
         incluso en otras páginas. Cambiar los filtros inicia una nueva
         selección.
-      </p>
+      </Paragraph>
       {size > 0 && (
         <section
           aria-label="Acciones sobre la selección"

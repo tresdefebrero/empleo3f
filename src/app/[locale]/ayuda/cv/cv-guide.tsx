@@ -1,4 +1,6 @@
 "use client";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 
@@ -10,9 +12,9 @@ import {
   Copy,
   ExternalLink,
   Pencil,
-} from "lucide-react";
-import { label, link } from "@/components/municipal-styles";
-import { HelpArt } from "../HelpArt";
+} from "@/assets/icons";
+import { label } from "@/components/municipal-styles";
+import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { cvPrompt, type CvGoal } from "@/lib/cv-guidance";
 
 const goals = [
@@ -161,14 +163,14 @@ function FieldRow({
           contextColors[art]
         }
       >
-        <HelpArt
+        <HelpIllustration
           kind={art}
           className="float-right mb-1 ml-3 !w-12 md:float-none md:mb-3 md:ml-0 md:!w-20"
         />
-        <p>{hint}</p>
-        <p className="mt-2">
+        <Paragraph>{hint}</Paragraph>
+        <Paragraph className="mt-2">
           <strong>Ejemplo.</strong> {example}
-        </p>
+        </Paragraph>
       </aside>
     </div>
   );
@@ -240,23 +242,23 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
     >
       <header className="flex items-center justify-between gap-3 border-b border-teal-200 bg-mint p-5 sm:gap-6 sm:p-7">
         <div className="min-w-0">
-          <h2
+          <Heading as="h2"
             id="generador-cv-title"
             className="text-2xl font-semibold tracking-tight sm:text-3xl"
           >
             ¿Una ayuda para armar tu CV con IA?
-          </h2>
-          <p className="mt-2 max-w-prose leading-relaxed">
+          </Heading>
+          <Paragraph className="mt-2 max-w-prose leading-relaxed">
             En dos pasos podés preparar una instrucción para copiar y pegar en
             el asistente que elijas.
-          </p>
+          </Paragraph>
         </div>
-        <HelpArt kind="cv" className="!w-16 sm:!w-28" />
+        <HelpIllustration kind="cv" className="!w-16 sm:!w-28" />
       </header>
       <div className="p-4 sm:p-7">
         <StepProgress step={step} />
         <div ref={panel} key={step}>
-          <h3
+          <Heading as="h3"
             tabIndex={-1}
             ref={heading}
             className="mb-4 scroll-mt-5 text-xl font-semibold sm:text-2xl"
@@ -265,7 +267,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
               {step < 2 ? "Paso " + (step + 1) + " de 2. " : "Resultado. "}
             </span>
             {headings[step]}
-          </h3>
+          </Heading>
           {step < 2 ? (
             <form
               onSubmit={(e) => {
@@ -273,11 +275,11 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                 move(step + 1);
               }}
             >
-              <p className="mb-5 max-w-prose text-sm leading-relaxed text-slate-700">
+              <Paragraph className="mb-5 max-w-prose text-sm leading-relaxed text-slate-700">
                 La instrucción se arma en este navegador. Omití DNI, domicilio,
                 teléfono y correo. Vos decidís qué copiar y con quién
                 compartirlo.
-              </p>
+              </Paragraph>
               <div className="grid gap-y-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-x-7">
                 {step === 0 ? (
                   <>
@@ -389,10 +391,10 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
           ) : (
             <>
               <div className="flex items-center gap-3 rounded-lg border-l-4 border-teal-600 bg-mint p-3 sm:p-4">
-                <HelpArt kind="assistant" className="!w-14 sm:!w-20" />
-                <p className="text-sm leading-relaxed sm:text-base">
+                <HelpIllustration kind="assistant" className="!w-14 sm:!w-20" />
+                <Paragraph className="text-sm leading-relaxed sm:text-base">
                   {t("copyHint")}
-                </p>
+                </Paragraph>
               </div>
               <label className={label + " mt-4"} htmlFor="cv-instruccion">
                 {t("copyLabel")}
@@ -423,7 +425,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                   {t("edit")}
                 </Button>
               </div>
-              <p
+              <Paragraph
                 role="status"
                 className={
                   notice
@@ -436,26 +438,24 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                   : notice === "manual"
                     ? t("manualCopy")
                     : ""}
-              </p>
+              </Paragraph>
               <div className="mt-6 border-t border-line pt-4">
-                <p className="max-w-prose text-sm leading-relaxed">
+                <Paragraph className="max-w-prose text-sm leading-relaxed">
                   {t("reviewHint")}
-                </p>
+                </Paragraph>
                 <div className="mt-2 flex flex-wrap gap-x-5">
                   {providers.map(([name, href]) => (
-                    <a
+                    <Link navigation="native"
                       key={name}
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={
-                        link + " inline-flex min-h-11 items-center gap-1"
-                      }
+                      variant="inline" className="inline-flex min-h-11 items-center gap-1"
                     >
                       {name}
                       <ExternalLink aria-hidden size={14} />
                       <span className="sr-only"> (abre en otra pestaña)</span>
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </div>

@@ -1,10 +1,11 @@
 "use client";
+import { Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CircleCheck, CircleAlert, Info, X } from "lucide-react";
+import { CircleCheck, CircleAlert, Info, X } from "@/assets/icons";
 import { actionNotices, type AdminNotice } from "@/lib/admin-notices";
 
 const eventName = "admin:notice";
@@ -125,12 +126,12 @@ function ToastItem({
               : "shrink-0 text-blue"
         }
       />
-      <p
+      <Paragraph
         role={notice.tone === "error" ? "alert" : "status"}
         className="grow self-center"
       >
         {notice.message}
-      </p>
+      </Paragraph>
       <Button
         variant="custom"
         type="button"

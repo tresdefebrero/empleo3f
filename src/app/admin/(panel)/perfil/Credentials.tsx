@@ -1,9 +1,10 @@
 "use client";
+import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
 
 import { useFormStatus } from "react-dom";
 import { useState, useTransition } from "react";
-import { Copy, KeyRound, Unplug } from "lucide-react";
+import { Copy, KeyRound, Unplug } from "@/assets/icons";
 import { DataTable, TableCell, TableHeader } from "@/components/ui/DataTable";
 import { notifyAdmin } from "@/app/admin/AdminToast";
 
@@ -171,9 +172,9 @@ export function Credentials({
           </tbody>
         </DataTable>
       ) : (
-        <p className="text-sm text-slate-600">
+        <Paragraph variant="muted">
           Todavía no creaste credenciales para conectar un cliente.
-        </p>
+        </Paragraph>
       )}
     </div>
   );

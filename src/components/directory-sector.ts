@@ -7,7 +7,7 @@ import {
   Truck,
   Utensils,
   Wrench,
-} from "lucide-react";
+} from "@/assets/icons";
 import { sectorName, type JobSector } from "@/lib/job-sectors";
 const sectorStyles = {
   Industria: {

@@ -1,9 +1,10 @@
 "use client";
+import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
 
 import { focus, label } from "@/components/municipal-styles";
 import { useState, useActionState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/assets/icons";
 import { signIn } from "../actions";
 
 export function LoginForm({
@@ -57,9 +58,9 @@ export function LoginForm({
         </Button>
       </div>
       {error && (
-        <p className="text-[#8a2929]" role="alert">
+        <Paragraph className="text-[#8a2929]" role="alert">
           {error}
-        </p>
+        </Paragraph>
       )}
       <Button
         className="mt-[1.4rem] justify-self-center px-[2.8rem]"

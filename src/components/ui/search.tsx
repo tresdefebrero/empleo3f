@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { createSearchDebounce } from "@/lib/search-debounce";
-import { X } from "lucide-react";
+import { X } from "@/assets/icons";
 
 export function useDebouncedSearch(
   initial: string,

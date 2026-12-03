@@ -1,6 +1,7 @@
+import { Link } from "@/components/ui/Link";
 import { getTranslations } from "next-intl/server";
 import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
-import { Link } from "@/i18n/navigation";
+
 import { inspectProposal } from "@/lib/proposals";
 import { Confirmation } from "./confirmation";
 

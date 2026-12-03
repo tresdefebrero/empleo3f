@@ -1,3 +1,5 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import {
   ArrowUpRight,
@@ -5,8 +7,7 @@ import {
   Clock3,
   MapPin,
   type LucideIcon,
-} from "lucide-react";
-import { Link } from "@/i18n/navigation";
+} from "@/assets/icons";
 
 type DirectoryCardJob = {
   id: string;
@@ -79,18 +80,18 @@ export function DirectoryJobCard({
               {t("referenceShort", { id: job.id })}
             </span>
           </div>
-          <h3 className="text-[clamp(1rem,1.4vw,1.2rem)] leading-tight font-extrabold tracking-tight uppercase [overflow-wrap:anywhere]">
+          <Heading as="h3" className="text-[clamp(1rem,1.4vw,1.2rem)] leading-tight font-extrabold tracking-tight uppercase [overflow-wrap:anywhere]">
             {job.title}
-          </h3>
+          </Heading>
           {job.status === "unverified" && (
-            <p className="mt-1 text-xs font-medium text-amber-800">
+            <Paragraph className="mt-1 text-xs font-medium text-amber-800">
               {t("unverified")}
-            </p>
+            </Paragraph>
           )}
           {job.status === "closed" && (
-            <p className="mt-1 text-xs font-medium text-slate-700">
+            <Paragraph className="mt-1 text-xs font-medium text-slate-700">
               {t("closed")}
-            </p>
+            </Paragraph>
           )}
         </div>
         {(job.location || job.schedule || job.jobType) && (

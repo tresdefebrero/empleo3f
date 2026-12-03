@@ -1,11 +1,13 @@
 "use client";
+import { flipChevron } from "@/assets/animations/svg-motion";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { TableCell } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Controls";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Download, X } from "lucide-react";
+import { Check, ChevronDown, Download, X } from "@/assets/icons";
 import { notifyAdmin } from "@/app/admin/AdminToast";
 
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
@@ -295,15 +297,15 @@ function ReviewDialog({
     >
       <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line bg-mint p-4 sm:p-5">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-navy">
+          <Paragraph className="text-sm font-semibold text-navy">
             Ficha de postulación
-          </p>
-          <h2
+          </Paragraph>
+          <Heading as="h2"
             id={title}
             className="mt-1 text-xl font-semibold wrap-anywhere text-navy"
           >
             {record?.name ?? name}
-          </h2>
+          </Heading>
         </div>
         <Button
           variant="custom"
@@ -321,13 +323,13 @@ function ReviewDialog({
       <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5">
         {loadError ? (
           <div>
-            <p role="alert">{loadError}</p>
+            <Paragraph role="alert">{loadError}</Paragraph>
             <Button variant="custom" className={link} onClick={() => retry((n) => n + 1)}>
               Volver a intentar
             </Button>
           </div>
         ) : !record ? (
-          <p role="status">Cargando ficha…</p>
+          <Paragraph role="status">Cargando ficha…</Paragraph>
         ) : (
           <>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -357,14 +359,14 @@ function ReviewDialog({
               ))}
             </dl>
             <section className="mt-5 border-t border-line pt-4">
-              <h3 className="font-semibold text-navy">
+              <Heading as="h3" className="font-semibold text-navy">
                 Respuestas del formulario
-              </h3>
+              </Heading>
               <div id={answersId}>
                 {answersError && more ? (
-                  <p role="alert">{answersError}</p>
+                  <Paragraph role="alert">{answersError}</Paragraph>
                 ) : !answers ? (
-                  <p role="status">Cargando respuestas…</p>
+                  <Paragraph role="status">Cargando respuestas…</Paragraph>
                 ) : answers.length ? (
                   <dl className="mt-2 space-y-2 text-sm">
                     {answers.map((a, i) => (
@@ -377,11 +379,11 @@ function ReviewDialog({
                     ))}
                   </dl>
                 ) : (
-                  <p className="text-sm">
+                  <Paragraph className="text-sm">
                     {record.answerCount
                       ? "Podés consultar las respuestas en el formulario completo."
                       : "Sin respuestas registradas."}
-                  </p>
+                  </Paragraph>
                 )}
               </div>
               {record.answerCount > 0 && (
@@ -398,7 +400,7 @@ function ReviewDialog({
                   {more
                     ? "Volver al resumen"
                     : "Ver todas las respuestas (" + record.answerCount + ")"}
-                  <ChevronDown size={15} className={more ? "rotate-180" : ""} />
+                  <ChevronDown size={15} className={more ? flipChevron : ""} />
                 </Button>
               )}
             </section>
@@ -407,7 +409,7 @@ function ReviewDialog({
       </div>
       {record && (
         <footer className="shrink-0 border-t border-line bg-white p-4 sm:px-5">
-          <p id={hintId} className="mb-2 text-sm text-slate-700">
+          <Paragraph id={hintId} variant="detail" className="mb-2">
             {record.dismissed
               ? "Esta postulación está descartada."
               : record.reviewedAt
@@ -417,7 +419,7 @@ function ReviewDialog({
                   : record.canReview
                     ? "Ya descargaste el CV. Podés marcar la postulación como revisada."
                     : "Descargá el CV para habilitar la revisión."}
-          </p>
+          </Paragraph>
           <div className="flex flex-wrap gap-2">
             {record.cvUrl && (
               <Button

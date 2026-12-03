@@ -1,3 +1,5 @@
+import { Link } from "@/components/ui/Link";
+import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
 import {
@@ -7,11 +9,11 @@ import {
   type SortQuery,
 } from "@/lib/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
-import Link from "next/link";
+
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
 import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
-import { filterItem, title } from "@/app/admin/styles";
-import { link } from "@/components/municipal-styles";
+import { filterItem } from "@/app/admin/styles";
+
 import { listAdminSubscribers } from "@/lib/admin-subscribers";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
@@ -56,7 +58,7 @@ export default async function Subscriptions({
   return (
     <>
       <header className="flex items-center justify-between gap-2">
-        <h1 className={title + " max-sm:text-2xl"}>Suscripciones</h1>
+        <Heading as="h1" className={title + " max-sm:text-2xl"}>Suscripciones</Heading>
         <FrequencySettings current={readNewsletterFrequency(database)} />
       </header>
       <AdminSearchForm
@@ -80,7 +82,7 @@ export default async function Subscriptions({
           ]}
         />
         <Button>Buscar</Button>
-        <Link className={link + " py-2"} href={base}>
+        <Link navigation="next" variant="inline" className="py-2" href={base}>
           Limpiar
         </Link>
       </AdminSearchForm>
@@ -158,7 +160,7 @@ export default async function Subscriptions({
           className="my-4 flex flex-wrap items-center gap-4"
         >
           {page > 1 && (
-            <Link className={link} href={pageUrl(page - 1)}>
+            <Link navigation="next" variant="inline" href={pageUrl(page - 1)}>
               Anterior
             </Link>
           )}
@@ -166,7 +168,7 @@ export default async function Subscriptions({
             Página {page} de {pages}
           </span>
           {page < pages && (
-            <Link className={link} href={pageUrl(page + 1)}>
+            <Link navigation="next" variant="inline" href={pageUrl(page + 1)}>
               Siguiente
             </Link>
           )}

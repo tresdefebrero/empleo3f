@@ -1,3 +1,5 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
 import {
@@ -10,15 +12,15 @@ import { BulkCell, BulkHeader, BulkSelection } from "@/app/admin/BulkSelection";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
 import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
-import { link, primary, secondary } from "@/components/municipal-styles";
-import { filterItem, title, toolbar } from "@/app/admin/styles";
-import Link from "next/link";
+
+import { filterItem, toolbar } from "@/app/admin/styles";
+
 import { listAdminJobs } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-session";
 
 import { PublicationActions } from "./publication-actions";
 import { publicationLabels } from "./publication-labels";
-import { Archive } from "lucide-react";
+import { Archive } from "@/assets/icons";
 
 import { ApplicantsProvider, ApplicantCount } from "./applicants-dialog";
 
@@ -100,27 +102,27 @@ export async function JobsTable({
       initial={initial}
     >
       <div className={toolbar}>
-        <h1 className={title}>{archived ? "Archivo de ofertas" : "Ofertas"}</h1>
+        <Heading as="h1" variant="page">{archived ? "Archivo de ofertas" : "Ofertas"}</Heading>
         {archived ? (
-          <Link className={secondary} href="/admin/ofertas">
+          <Link navigation="next" variant="secondary" href="/admin/ofertas">
             Volver a ofertas
           </Link>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <Link className={secondary} href="/admin/ofertas/archivo">
+            <Link navigation="next" variant="secondary" href="/admin/ofertas/archivo">
               <Archive size={16} aria-hidden />
               Archivo
             </Link>
-            <Link className={primary} href="/admin/ofertas/nueva">
+            <Link navigation="next" variant="primary" href="/admin/ofertas/nueva">
               Crear oferta
             </Link>
           </div>
         )}
       </div>
       {archived && (
-        <p className="mt-4 text-sm">
+        <Paragraph className="mt-4 text-sm">
           Al restaurar una oferta, vuelve a la lista de ofertas como borrador.
-        </p>
+        </Paragraph>
       )}
       <AdminSearchForm
         action={base}
@@ -156,7 +158,7 @@ export async function JobsTable({
           />
         )}
         <Button>Buscar</Button>
-        <Link className={`${link} py-[0.6rem]`} href={base}>
+        <Link navigation="next" variant="inline" className="py-[0.6rem]" href={base}>
           Limpiar
         </Link>
       </AdminSearchForm>
@@ -215,8 +217,8 @@ export async function JobsTable({
                   />
                 </TableCell>
                 <TableCell>
-                  <Link
-                    className={link}
+                  <Link navigation="next"
+                    variant="inline"
                     href={"/admin/ofertas/" + encodeURIComponent(job.id)}
                     aria-label={(archived ? "Ver " : "Editar ") + job.title}
                   >

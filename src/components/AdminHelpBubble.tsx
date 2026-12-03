@@ -1,10 +1,11 @@
 "use client";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { BookOpen, MessageCircleQuestion, X } from "lucide-react";
+import { BookOpen, MessageCircleQuestion, X } from "@/assets/icons";
 import {
   adminGuides,
   searchAdminGuides,
@@ -55,13 +56,13 @@ export function AdminHelpBubble() {
         className="fixed inset-auto right-2 bottom-2 m-0 max-h-[85dvh] w-[min(26rem,calc(100%-1rem))] max-w-none overflow-y-auto rounded-xl border border-line bg-white p-0 text-navy shadow-xl backdrop:bg-navy/25 sm:right-6 sm:bottom-6"
       >
         <header className="flex items-center justify-between gap-2 bg-mint px-4 py-3">
-          <h2
+          <Heading as="h2"
             id="admin-help-title"
             className="flex items-center gap-2 font-semibold"
           >
             <BookOpen size={19} aria-hidden />
             Ayuda administrativa
-          </h2>
+          </Heading>
           <Button
             variant="icon"
             type="button"
@@ -101,7 +102,7 @@ export function AdminHelpBubble() {
           </form>
           {matches === null ? (
             <div>
-              <p className="mb-2 font-semibold">Consultas frecuentes</p>
+              <Paragraph className="mb-2 font-semibold">Consultas frecuentes</Paragraph>
               <div className="grid gap-2">
                 {shortcuts.map((g) => (
                   <Button
@@ -123,7 +124,7 @@ export function AdminHelpBubble() {
             <div aria-live="polite">
               {matches.length ? (
                 <>
-                  <h3 className="font-semibold">{matches[0].title}</h3>
+                  <Heading as="h3" className="font-semibold">{matches[0].title}</Heading>
                   <ol className="mt-2 list-decimal space-y-2 pl-5">
                     {matches[0].steps.map((s) => (
                       <li key={s}>{s}</li>
@@ -131,26 +132,26 @@ export function AdminHelpBubble() {
                   </ol>
                   <div className="mt-3 grid gap-2">
                     {matches.map((g) => (
-                      <a
+                      <Link navigation="native"
                         key={g.slug}
                         href={"/admin/conocimiento#" + g.slug}
                         className="font-semibold underline"
                         onClick={() => dialog.current?.close()}
                       >
                         {g.title}
-                      </a>
+                      </Link>
                     ))}
                   </div>
                 </>
               ) : (
-                <p>
+                <Paragraph>
                   No encontré una guía para esa consulta. Probá con el nombre de
                   la tarea o del módulo.
-                </p>
+                </Paragraph>
               )}
             </div>
           )}
-          <Link
+          <Link navigation="next"
             href="/admin/conocimiento"
             className="block border-t border-line pt-3 font-semibold underline"
             onClick={() => dialog.current?.close()}

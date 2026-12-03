@@ -1,10 +1,11 @@
 "use client";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
 
 import { notifyAdmin } from "@/app/admin/AdminToast";
 import type { AdminNotice } from "@/lib/admin-notices";
 import { useActionState, useRef, useState } from "react";
-import { Settings, X } from "lucide-react";
+import { Settings, X } from "@/assets/icons";
 import { focus } from "@/components/municipal-styles";
 import { saveFrequency } from "./actions";
 
@@ -34,12 +35,12 @@ export function FrequencySettings({ current }: Props) {
         className="fixed inset-0 m-auto max-h-[90dvh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-xl bg-white p-5 text-navy shadow-xl backdrop:bg-black/45 sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between gap-3">
-          <h2
+          <Heading as="h2"
             id="subscription-settings-title"
             className="text-xl font-semibold"
           >
             Configuración de suscripciones
-          </h2>
+          </Heading>
           <Button
             variant="custom"
             type="button"
@@ -74,10 +75,10 @@ function FrequencyForm({ current }: Props) {
         <legend className="text-lg font-semibold">
           Frecuencia de las alertas
         </legend>
-        <p id="frecuencia-hora" className="mt-1 text-sm text-slate-700">
+        <Paragraph id="frecuencia-hora" variant="detail" className="mt-1">
           Esta frecuencia se aplica a todas las suscripciones verificadas. Los
           horarios corresponden a Argentina.
-        </p>
+        </Paragraph>
         <div className="mt-3 flex flex-wrap gap-3">
           {(
             [

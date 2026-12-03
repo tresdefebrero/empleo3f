@@ -1,12 +1,14 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
-import { MessagesSquare } from "lucide-react";
+import { MessagesSquare } from "@/assets/icons";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { titleFromQuery } from "@/lib/cv-guidance";
 import { sectionMetadata } from "@/lib/localized-metadata";
 import { whatsapp } from "@/services/questions";
-import { HelpArt } from "./HelpArt";
+import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { HelpCvFeature } from "./HelpCvFeature";
 import { HelpDirectory } from "./HelpDirectory";
 
@@ -67,18 +69,18 @@ export default async function Help({
           />
           <div className="flex items-center justify-between gap-4 pb-5 pt-2 sm:pb-7">
             <div>
-              <h1 className="text-[clamp(2rem,5.6vw,4.5rem)] font-light leading-none tracking-tight">
+              <Heading as="h1" className="text-[clamp(2rem,5.6vw,4.5rem)] font-light leading-none tracking-tight">
                 {t.rich("heading", {
                   strong: (text) => (
                     <strong className="font-extrabold">{text}</strong>
                   ),
                 })}
-              </h1>
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-700 sm:text-base">
+              </Heading>
+              <Paragraph className="mt-3 max-w-lg text-sm leading-relaxed text-slate-700 sm:text-base">
                 {t("headingIntro")}
-              </p>
+              </Paragraph>
             </div>
-            <HelpArt kind="hero" className="w-24 shrink-0 sm:w-44 lg:w-60" />
+            <HelpIllustration kind="hero" className="w-24 shrink-0 sm:w-44 lg:w-60" />
           </div>
         </PageContainer>
       </header>
@@ -95,14 +97,14 @@ export default async function Help({
         <aside className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line py-6">
           <div className="flex items-center gap-3">
             <MessagesSquare aria-hidden className="size-6" />
-            <h2 className="text-lg font-semibold">{t("contactTitle")}</h2>
+            <Heading as="h2" className="text-lg font-semibold">{t("contactTitle")}</Heading>
           </div>
-          <a
+          <Link navigation="native"
             href={whatsapp}
             className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-blue"
           >
             {t("contactWhatsapp")}
-          </a>
+          </Link>
         </aside>
       </PageContainer>
     </main>

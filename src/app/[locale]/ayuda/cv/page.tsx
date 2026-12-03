@@ -1,9 +1,12 @@
+import { arrowDown } from "@/assets/animations/svg-motion";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
-import { ArrowDown, ArrowLeft } from "lucide-react";
+import { ArrowDown, ArrowLeft } from "@/assets/icons";
 import { PageSchema, PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
-import { focus, link } from "@/components/municipal-styles";
+import { focus } from "@/components/municipal-styles";
 import { PageContainer } from "@/components/ui/PageContainer";
-import { Link } from "@/i18n/navigation";
+
 import { titleFromQuery } from "@/lib/cv-guidance";
 import { sectionCopy, sectionMetadata } from "@/lib/localized-metadata";
 import { CvArtPanel } from "../CvArtPanel";
@@ -39,13 +42,13 @@ export default async function CvPage({
           <PageSchema path="/ayuda/cv" name={title} />
           <div className="mt-2 grid overflow-hidden rounded-2xl bg-navy text-white sm:grid-cols-[minmax(0,1fr)_minmax(12rem,34%)]">
             <div className="px-5 py-6 sm:p-8 lg:p-10">
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+              <Heading as="h1" className="text-4xl font-semibold tracking-tight sm:text-5xl">
                 {title}
-              </h1>
-              <p className="my-4 max-w-prose text-lg leading-relaxed">
+              </Heading>
+              <Paragraph className="my-4 max-w-prose text-lg leading-relaxed">
                 {t("intro")}
-              </p>
-              <a
+              </Paragraph>
+              <Link navigation="native"
                 href="#generador-cv"
                 className={
                   "group inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2 font-semibold text-navy hover:bg-mint " +
@@ -56,9 +59,9 @@ export default async function CvPage({
                 <ArrowDown
                   size={16}
                   aria-hidden
-                  className="motion-safe:transition-transform motion-safe:group-hover:translate-y-1"
+                  className={arrowDown}
                 />
-              </a>
+              </Link>
             </div>
             <CvArtPanel className="order-first h-24 bg-amber-100 sm:order-last sm:h-auto" />
           </div>
@@ -68,7 +71,7 @@ export default async function CvPage({
         <CvWorkbook />
         <CvGuide key={job} initialJob={job} />
         <Link
-          className={link + " mt-8 inline-flex min-h-11 items-center gap-2"}
+          variant="inline" className="mt-8 inline-flex min-h-11 items-center gap-2"
           href="/ayuda"
         >
           <ArrowLeft size={16} aria-hidden />

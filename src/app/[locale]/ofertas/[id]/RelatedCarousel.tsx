@@ -1,9 +1,10 @@
 "use client";
+import { Heading } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/assets/icons";
 
 export function RelatedCarousel({ children }: { children: ReactNode }) {
   const t = useTranslations("offer");
@@ -44,12 +45,12 @@ export function RelatedCarousel({ children }: { children: ReactNode }) {
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2
+        <Heading as="h2"
           id="related-offers-heading"
           className="text-2xl font-semibold text-navy sm:text-3xl"
         >
           {t("related")}
-        </h2>
+        </Heading>
         {!(edges.start && edges.end) && (
           <div className="flex gap-1">
             {[

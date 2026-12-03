@@ -1,8 +1,9 @@
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { sectionCopy, sectionMetadata } from "@/lib/localized-metadata";
 import { notFound } from "next/navigation";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb } from "@/assets/icons";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { ProposalForm } from "./proposal-form";
 
@@ -34,27 +35,27 @@ export default async function ProposalPage({ params }: { params: Params }) {
             items={[{ name: title, path: "/propuestas/" + type }]}
           />
           <PageSchema path={"/propuestas/" + type} name={title} />
-          <h1 className="mt-5 max-w-3xl text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
+          <Heading as="h1" className="mt-5 max-w-3xl text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
             {title}
-          </h1>
-          <p className="mt-3 max-w-2xl leading-relaxed">{intro}</p>
+          </Heading>
+          <Paragraph className="mt-3 max-w-2xl leading-relaxed">{intro}</Paragraph>
         </PageContainer>
       </header>
       <PageContainer className="mt-6 grid items-start gap-6 lg:mt-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {type === "habilidad" && (
           <aside className="rounded-lg border border-line bg-white p-5 lg:col-start-2 lg:row-start-1">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-navy">
+            <Heading as="h2" className="flex items-center gap-2 text-lg font-semibold text-navy">
               <Lightbulb aria-hidden size={20} />
               {t("reviewTitle")}
-            </h2>
+            </Heading>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">
               {checks.map((check) => (
                 <li key={check}>{t(`checks.${check}`)}</li>
               ))}
             </ul>
-            <p className="mt-4 border-t border-line pt-3 text-sm leading-relaxed">
+            <Paragraph className="mt-4 border-t border-line pt-3 text-sm leading-relaxed">
               {t("review")}
-            </p>
+            </Paragraph>
           </aside>
         )}
         <ProposalForm key={type} type={type} />

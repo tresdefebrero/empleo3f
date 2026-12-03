@@ -1,9 +1,10 @@
 "use client";
+import { Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
 
 import { withErrorNotice } from "@/app/admin/AdminToast";
 import { useActionState } from "react";
-import { Archive, ArchiveRestore, EyeOff } from "lucide-react";
+import { Archive, ArchiveRestore, EyeOff } from "@/assets/icons";
 
 import { checkLabel } from "@/app/admin/styles";
 import type { Publication } from "@/lib/job-model";
@@ -61,9 +62,9 @@ export function PublicationActions({
         </>
       )}
       {error && (
-        <p role="alert" className="w-full text-sm text-red-800">
+        <Paragraph role="alert" variant="error" className="w-full">
           {error}
-        </p>
+        </Paragraph>
       )}
     </form>
   );
@@ -101,9 +102,9 @@ export function DeleteOffer({
           Eliminar oferta
         </Button>
         {error && (
-          <p role="alert" className="text-red-800">
+          <Paragraph role="alert" className="text-red-800">
             {error}
-          </p>
+          </Paragraph>
         )}
       </form>
     </details>

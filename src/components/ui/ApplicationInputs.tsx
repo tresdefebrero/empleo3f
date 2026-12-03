@@ -1,4 +1,5 @@
 "use client";
+import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
 
@@ -8,7 +9,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-} from "lucide-react";
+} from "@/assets/icons";
 import { ClearSearch, useDebouncedSearch } from "./search";
 import { useId, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
@@ -328,9 +329,9 @@ export function SelectInput(
           }
         >
           {!filtered.length && (
-            <p role="status" className="p-2 text-sm">
+            <Paragraph role="status" className="p-2 text-sm">
               {t("emptyOptions")}
-            </p>
+            </Paragraph>
           )}
           <ul id={listId} role="listbox" aria-labelledby={id + "-label"}>
             {filtered.map((option, i) => (
@@ -360,13 +361,13 @@ export function SelectInput(
         </div>
       </div>
       {invalid && (
-        <p
+        <Paragraph
           role="alert"
           id={id + "-error"}
-          className="mt-1 text-sm text-red-800"
+          variant="error" className="mt-1"
         >
           {t("requiredOption")}
-        </p>
+        </Paragraph>
       )}
     </div>
   );

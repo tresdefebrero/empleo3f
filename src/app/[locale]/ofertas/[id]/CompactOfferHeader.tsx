@@ -1,9 +1,10 @@
 "use client";
+import { Link } from "@/components/ui/Link";
 import { useTranslations } from "next-intl";
 
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
-import { ArrowLeft } from "lucide-react";
+
+import { ArrowLeft } from "@/assets/icons";
 import type { Job } from "@/lib/job-model";
 import { PageContainer } from "@/components/ui/PageContainer";
 

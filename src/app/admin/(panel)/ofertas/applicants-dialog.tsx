@@ -1,4 +1,6 @@
 "use client";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { SortHeader } from "@/app/admin/SortHeader";
@@ -22,7 +24,7 @@ import {
   Download,
   UsersRound,
   X,
-} from "lucide-react";
+} from "@/assets/icons";
 import { ApplicantRow, type Applicant } from "./applicant-row";
 import { DataTable, TableHeader } from "@/components/ui/DataTable";
 
@@ -208,10 +210,10 @@ function ApplicantsDialog({
     >
       <header className="flex shrink-0 items-start justify-between gap-2 border-b border-line bg-mint p-4 sm:p-5">
         <div className="min-w-0">
-          <h2 id="applicants-title" className="text-xl font-semibold text-navy">
+          <Heading as="h2" id="applicants-title" variant="card">
             Postulaciones
-          </h2>
-          <p className="mt-1 text-sm [overflow-wrap:anywhere]">{job.title}</p>
+          </Heading>
+          <Paragraph className="mt-1 text-sm [overflow-wrap:anywhere]">{job.title}</Paragraph>
         </div>
         <Button
           variant="icon"
@@ -228,7 +230,7 @@ function ApplicantsDialog({
       >
         {error ? (
           <div>
-            <p role="alert">{error}</p>
+            <Paragraph role="alert">{error}</Paragraph>
             <Button
               variant="compact"
               type="button"
@@ -246,17 +248,17 @@ function ApplicantsDialog({
             </Button>
           </div>
         ) : !data ? (
-          <p role="status">Cargando postulaciones…</p>
+          <Paragraph role="status">Cargando postulaciones…</Paragraph>
         ) : (
           <>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <p role="status" className="font-semibold text-navy">
+              <Paragraph role="status" className="font-semibold text-navy">
                 {data.total}{" "}
                 {data.total === 1 ? "postulación" : "postulaciones"}
-              </p>
+              </Paragraph>
               {data.total > 0 && (
                 <ActionTooltip label="Descargar todas en PDF">
-                  <a
+                  <Link navigation="native"
                     href={
                       "/api/admin/ofertas/" +
                       encodeURIComponent(job.id) +
@@ -266,14 +268,14 @@ function ApplicantsDialog({
                     className={control}
                   >
                     <Download size={15} aria-hidden />
-                  </a>
+                  </Link>
                 </ActionTooltip>
               )}
             </div>
             {data.items.length === 0 ? (
-              <p className="py-5 text-sm">
+              <Paragraph className="py-5 text-sm">
                 Esta oferta todavía no recibió postulaciones.
-              </p>
+              </Paragraph>
             ) : (
               <DataTable label="Postulaciones de la oferta">
                 <thead className="bg-navy text-white">

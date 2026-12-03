@@ -1,10 +1,11 @@
 "use client";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowDown, LayoutGrid, List, Search, MapPin } from "lucide-react";
+import { ArrowDown, LayoutGrid, List, Search, MapPin } from "@/assets/icons";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+
 import { PageContainer } from "@/components/ui/PageContainer";
 import { sector } from "./directory-sector";
 import { DirectoryJobCard } from "./DirectoryJobCard";
@@ -130,9 +131,9 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
               results.current?.focus();
             }}
           >
-            <h2 className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy">
+            <Heading as="h2" className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy">
               <label htmlFor="jobdir-search">{t("searchPrompt")}</label>
-            </h2>
+            </Heading>
             <div className="flex min-w-0 items-stretch rounded-md border border-[#96a8b1] bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
               <div className="relative w-[9.75rem] shrink-0 border-r border-line sm:w-[min(30%,17rem)]">
                 <MapPin
@@ -252,14 +253,14 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
         aria-labelledby={"jobdir-tab-" + mode}
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-          <p className="font-semibold text-navy" aria-live="polite">
+          <Paragraph className="font-semibold text-navy" aria-live="polite">
             {t("availableCount", { count: available })}
             {matches.length > available && (
               <span className="ml-2 text-sm font-normal">
                 {t("unverifiedCount", { count: matches.length - available })}
               </span>
             )}
-          </p>
+          </Paragraph>
           <div className="flex flex-wrap items-center gap-3">
             <SelectInput
               id="jobdir-order"
@@ -320,9 +321,9 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             return (
               group.length > 0 && (
                 <section className="[section+&]:mt-[1.7rem]" key={s}>
-                  <h2 className="mb-[0.6rem] text-xl font-[650] text-navy">
+                  <Heading as="h2" className="mb-[0.6rem] text-xl font-[650] text-navy">
                     {s}
-                  </h2>
+                  </Heading>
                   <div className={layout}>
                     {group.map((job) => (
                       <DirectoryJobCard
@@ -340,7 +341,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
         )}
         {!matches.length && (
           <div className="py-4">
-            <p className="mb-[0.7rem]">{t("empty")}</p>
+            <Paragraph className="mb-[0.7rem]">{t("empty")}</Paragraph>
             <Button
               variant="secondary"
               type="button"

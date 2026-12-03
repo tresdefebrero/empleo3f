@@ -1,4 +1,5 @@
 "use client";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { useTranslations } from "next-intl";
@@ -26,10 +27,10 @@ export function Confirmation({
   const status = states.find((value) => value === state) ?? "invalid";
   return (
     <section aria-live="polite">
-      <h1 className="mb-4 text-3xl font-semibold text-navy">
+      <Heading as="h1" className="mb-4 text-3xl font-semibold text-navy">
         {t(`states.${status}.title`)}
-      </h1>
-      <p>{t(`states.${status}.body`)}</p>
+      </Heading>
+      <Paragraph>{t(`states.${status}.body`)}</Paragraph>
       {state === "valid" && (
         <form action={action} className="mt-6">
           <input type="hidden" name="token" value={token} />

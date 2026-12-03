@@ -1,10 +1,12 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { adminLanding } from "@/lib/admin-landing";
-import { link } from "@/components/municipal-styles";
+
 import { LoginForm } from "./login-form";
 import { authenticated } from "@/lib/admin-session";
 import { redirect } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+
+import { ArrowLeft } from "@/assets/icons";
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage({
@@ -21,20 +23,20 @@ export default async function LoginPage({
         aria-labelledby="login-title"
       >
         <div className="p-[clamp(1.5rem,5vw,3.3rem)]">
-          <h1
+          <Heading as="h1"
             className="text-[clamp(1.7rem,4.5vw,2.24rem)] leading-[1.22] tracking-[-0.045em]"
             id="login-title"
           >
             Ingresá a <strong className="font-[750]">Empleo 3F</strong>
-          </h1>
-          <p className="mt-[0.55rem] mb-[1.9rem] text-[0.9rem] leading-[1.55] text-[#4c5660]">
+          </Heading>
+          <Paragraph className="mt-[0.55rem] mb-[1.9rem] text-[0.9rem] leading-[1.55] text-[#4c5660]">
             Acceso de administración
-          </p>
+          </Paragraph>
           <LoginForm oferta={oferta} postulacion={postulacion} />
         </div>
         <footer className="bg-[#f0f1f2] px-[clamp(1.5rem,5vw,3.3rem)] py-[1.1rem] text-center">
-          <Link
-            className={`${link} inline-flex min-h-[34px] items-center gap-[0.4rem] text-[0.87rem] font-semibold`}
+          <Link navigation="next"
+            variant="inline" className="inline-flex min-h-[34px] items-center gap-[0.4rem] text-[0.87rem] font-semibold"
             href="/"
           >
             <ArrowLeft size={16} aria-hidden /> Volver al portal de empleo

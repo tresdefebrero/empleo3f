@@ -1,4 +1,5 @@
 "use client";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 
 import { withErrorNotice } from "@/app/admin/AdminToast";
@@ -124,14 +125,14 @@ export function Editor({
             </li>
           ))}
         </ol>
-        <h2
+        <Heading as="h2"
           tabIndex={-1}
           ref={stepTitle}
           className="text-2xl font-semibold text-navy"
         >
           {" "}
           {step === 1 ? "Ficha del puesto" : "Formulario de postulación"}
-        </h2>
+        </Heading>
         <input type="hidden" name="id" value={job?.id || ""} />
         <input type="hidden" name="revision" value={revision || ""} />
         <input type="hidden" name="fields" value={JSON.stringify(serialized)} />
@@ -151,10 +152,10 @@ export function Editor({
               <legend className={`${label} px-[0.4rem]`}>
                 Preguntas adicionales
               </legend>
-              <p>
+              <Paragraph>
                 Las preguntas de nombre completo, correo, teléfono y CV que ya
                 figuren acá se usan como datos de contacto, sin repetirlas.
-              </p>
+              </Paragraph>
               <div
                 className="my-3 flex flex-wrap gap-2"
                 aria-label="Agregar preguntas frecuentes"
@@ -247,14 +248,14 @@ export function Editor({
                 Agregar pregunta
               </Button>
             </fieldset>
-            <h3 className="text-xl font-semibold text-navy">
+            <Heading as="h3" variant="card">
               Vista previa para postulantes
-            </h3>
+            </Heading>
             <ApplicationPreview fields={serialized} />
             {error && (
-              <p className="text-[#8a2929]" role="alert">
+              <Paragraph className="text-[#8a2929]" role="alert">
                 {error}
-              </p>
+              </Paragraph>
             )}
             <div className="flex flex-wrap gap-2">
               <Button

@@ -1,16 +1,19 @@
 "use client";
+import { flipChevron } from "@/assets/animations/svg-motion";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, ChevronDown, Search } from "lucide-react";
+
+import { ArrowRight, ChevronDown, Search } from "@/assets/icons";
 import {
   adminFaq,
   adminGlossary,
   matchesGuideText,
   searchAdminGuides,
 } from "@/lib/admin-guides";
-import { HelpArt } from "@/app/[locale]/ayuda/HelpArt";
+import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
 
 const tabs = [
@@ -56,15 +59,15 @@ export function AdminKnowledge() {
     <div className="mx-auto max-w-6xl space-y-7 pb-16 text-navy">
       <header className="flex items-center justify-between gap-3 border-b border-line pb-5">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <Heading as="h1" variant="section">
             Base de conocimiento
-          </h1>
-          <p className="mt-2 max-w-prose text-sm text-slate-700 sm:text-base">
+          </Heading>
+          <Paragraph variant="detail" className="mt-2 max-w-prose  sm:text-base">
             Guías para administrar el portal de empleo. En esta demostración,
             usá datos ficticios al practicar.
-          </p>
+          </Paragraph>
         </div>
-        <HelpArt kind="hero" className="hidden !w-44 sm:block" />
+        <HelpIllustration kind="hero" className="hidden !w-44 sm:block" />
       </header>
       <form
         role="search"
@@ -113,10 +116,10 @@ export function AdminKnowledge() {
         ))}
       </nav>
       {empty && (
-        <p role="status">
+        <Paragraph role="status">
           No encontramos resultados en esta sección. Probá con el nombre del
           módulo o buscá en otra sección.
-        </p>
+        </Paragraph>
       )}
       {tab === "guias" && (
         <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -126,7 +129,7 @@ export function AdminKnowledge() {
               key={g.slug}
               className="scroll-mt-5 rounded-lg border border-line border-b-4 border-b-teal-600 bg-white shadow-sm"
             >
-              <h2>
+              <Heading as="h2">
                 <Button
                   variant="custom"
                   aria-expanded={expanded === g.slug}
@@ -134,39 +137,39 @@ export function AdminKnowledge() {
                   onClick={() => setExpanded(expanded === g.slug ? "" : g.slug)}
                   className="flex min-h-24 w-full items-center gap-3 p-3 text-left font-semibold sm:p-4"
                 >
-                  <HelpArt kind={g.art} className="!w-14" />
+                  <HelpIllustration kind={g.art} className="!w-14" />
                   <span>{g.title}</span>
                   <ChevronDown
                     size={16}
                     aria-hidden
                     className={
                       "ml-auto shrink-0 " +
-                      (expanded === g.slug ? "rotate-180" : "")
+                      (expanded === g.slug ? flipChevron : "")
                     }
                   />
                 </Button>
-              </h2>
+              </Heading>
               <div
                 id={"pasos-" + g.slug}
                 hidden={expanded !== g.slug}
                 className="border-t border-line px-4 pt-3 pb-4 text-sm"
               >
-                <p>{g.summary}</p>
+                <Paragraph>{g.summary}</Paragraph>
                 <ol className="mt-3 list-decimal space-y-2 pl-5">
                   {g.steps.map((step) => (
                     <li key={step}>{step}</li>
                   ))}
                 </ol>
-                <Link
+                <Link navigation="next"
                   className="mt-4 inline-flex items-center gap-1 font-semibold underline"
                   href={g.href}
                 >
                   Abrir módulo <ArrowRight size={14} aria-hidden />
                 </Link>
                 {g.slug === "mcp" && (
-                  <a className="ml-3 underline" href="/api/mcp/docs">
+                  <Link navigation="native" className="ml-3 underline" href="/api/mcp/docs">
                     Documentación MCP
-                  </a>
+                  </Link>
                 )}
               </div>
             </article>
@@ -178,8 +181,8 @@ export function AdminKnowledge() {
           {faqs.map((f) => (
             <details key={f.q} className="bg-white p-4">
               <summary className="cursor-pointer font-semibold">{f.q}</summary>
-              <p className="my-3">{f.a}</p>
-              <a
+              <Paragraph className="my-3">{f.a}</Paragraph>
+              <Link navigation="native"
                 href={"#" + f.slug}
                 className="font-semibold underline"
                 onClick={() => {
@@ -189,7 +192,7 @@ export function AdminKnowledge() {
                 }}
               >
                 Ver guía
-              </a>
+              </Link>
             </details>
           ))}
         </div>

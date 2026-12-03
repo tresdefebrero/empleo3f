@@ -1,11 +1,14 @@
+import { arrowForward } from "@/assets/animations/svg-motion";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import {
   ArrowRight,
   BriefcaseBusiness,
   ChevronDown,
   HandHelping,
-} from "lucide-react";
+} from "@/assets/icons";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+
 import { PageContainer } from "@/components/ui/PageContainer";
 
 const opportunities = [
@@ -45,12 +48,12 @@ export async function CommunityOpportunities() {
               >
                 <Icon size={23} aria-hidden />
               </span>
-              <h2 className="max-w-[24ch] text-balance text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+              <Heading as="h2" className="max-w-[24ch] text-balance text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
                 {t(`${type}.title`)}
-              </h2>
-              <p className="mt-3 mb-6 max-w-[50ch] text-sm leading-relaxed text-ink sm:text-base">
+              </Heading>
+              <Paragraph className="mt-3 mb-6 max-w-[50ch] text-sm leading-relaxed text-ink sm:text-base">
                 {t(`${type}.body`)}
-              </p>
+              </Paragraph>
               <Link
                 href={`/propuestas/${type}`}
                 className="group mt-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2 text-sm font-bold text-white hover:bg-blue"
@@ -59,7 +62,7 @@ export async function CommunityOpportunities() {
                 <ArrowRight
                   size={16}
                   aria-hidden
-                  className="transition-transform group-hover:translate-x-1"
+                  className={arrowForward}
                 />
               </Link>
             </article>
@@ -73,12 +76,12 @@ export async function CommunityOpportunities() {
         <PageContainer
           className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-12"
         >
-          <h2
+          <Heading as="h2"
             id="preguntas-frecuentes"
-            className="text-3xl font-semibold tracking-tight sm:text-4xl"
+            variant="section"
           >
             {t("faq.title")}
-          </h2>
+          </Heading>
           <div className="border-t border-line">
             {(["apply", "cv", "alerts", "propose"] as const).map((key) => (
               <details key={key} className="group border-b border-line">
@@ -90,9 +93,9 @@ export async function CommunityOpportunities() {
                     className="shrink-0 group-open:rotate-180"
                   />
                 </summary>
-                <p className="max-w-prose pb-5 pr-7 text-sm leading-relaxed text-ink sm:text-base">
+                <Paragraph className="max-w-prose pb-5 pr-7 text-sm leading-relaxed text-ink sm:text-base">
                   {t(`faq.${key}.answer`)}
-                </p>
+                </Paragraph>
               </details>
             ))}
             <Link href="/ayuda" className="mt-5 inline-flex items-center gap-2 font-semibold underline">

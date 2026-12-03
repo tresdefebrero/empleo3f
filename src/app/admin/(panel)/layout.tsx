@@ -1,3 +1,4 @@
+import { Link } from "@/components/ui/Link";
 import { AdminHelpBubble } from "@/components/AdminHelpBubble";
 import { AdminToast } from "@/app/admin/AdminToast";
 import { Suspense, type ReactNode } from "react";
@@ -14,12 +15,12 @@ export default async function PanelLayout({
   const username = await requireAdmin();
   return (
     <div className="min-h-dvh bg-paper text-navy lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block print:bg-white">
-      <a
+      <Link navigation="native"
         href="#panel-contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-3 focus:z-50 focus:rounded focus:bg-white focus:p-3"
       >
         Saltar al contenido
-      </a>
+      </Link>
       <Suspense>
         <AdminToast />
       </Suspense>

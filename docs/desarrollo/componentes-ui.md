@@ -4,6 +4,9 @@ La revisión del código del portal y del panel encontró tres patrones repetido
 
 | Necesidad | Componente | Uso en el sitio |
 | --- | --- | --- |
+| Mostrar encabezados | `Heading` | Indicá el nivel semántico con `as` y elegí la variante visual según el contexto. Las pantallas comparten títulos de página, secciones y encabezados de tarjetas. |
+| Mostrar un párrafo | `Paragraph` | Usá las variantes para introducciones, texto auxiliar y errores. Podés extender el espaciado con `className` y conservar atributos como `role` y `aria-live`. |
+| Navegar o abrir un recurso | `Link` | La navegación predeterminada usa next-intl. Usá `navigation="next"` para rutas del panel y `navigation="native"` para anclas, descargas, correo y enlaces externos. Las variantes `inline`, `primary` y `secondary` reutilizan los estilos municipales. |
 | Ejecutar una acción | `Button` en `Controls.tsx` | Acciones principales y secundarias, controles compactos, botones de ícono y acciones con presentación propia. Indicá `type="button"` para acciones internas de un formulario. Los enlaces de navegación conservan su destino y semántica de enlace. |
 | Ingresar texto | `Input` y `Textarea` en `Controls.tsx` | El panel y el portal usan los controles con sus etiquetas, nombres, límites y atributos de validación. La variante redondeada se usa en propuestas. |
 | Marcar opciones | `ChoiceInput` y `Switch` en `Controls.tsx` | Casillas para selección múltiple, radios para selección exclusiva e interruptores para opciones binarias. |
@@ -14,3 +17,10 @@ La revisión del código del portal y del panel encontró tres patrones repetido
 | Mostrar datos tabulares | `DataTable`, `TableHeader`, `TableCell` y `TableCaption` | El panel comparte la región desplazable con nombre accesible, los encabezados y el espaciado de las celdas. Cada vista determina sus columnas, orden y acciones. |
 
 Los componentes viven en `src/components/ui/`. Los estilos municipales de botones también se pueden aplicar a enlaces. Los campos ocultos de los formularios siguen usando HTML nativo.
+
+
+## Íconos, ilustraciones y animaciones
+
+Importá los íconos SVG desde `src/assets/icons/`. El catálogo reexporta las piezas de Lucide que usa el sitio y conserva sus propiedades de tamaño, trazo y accesibilidad.
+
+Las ilustraciones SVG del portal y del panel viven en `src/assets/illustrations/`. `HelpIllustration` admite escenas de la guía y una entrada opcional con `animateIn`. Los keyframes y las clases de movimiento reutilizables están en `src/assets/animations/`. Las animaciones de entrada y de interacción respetan la preferencia de movimiento reducido.

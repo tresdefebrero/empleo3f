@@ -1,7 +1,8 @@
+import { Link } from "@/components/ui/Link";
 import { TableHeader } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Controls";
-import Link from "next/link";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+
+import { ArrowDown, ArrowUp, ArrowUpDown } from "@/assets/icons";
 
 import { tableUrl, type TableSort } from "@/lib/admin-sort";
 
@@ -61,7 +62,7 @@ export function SortHeader({
           {content}
         </Button>
       ) : (
-        <Link
+        <Link navigation="next"
           {...props}
           scroll={false}
           href={tableUrl(navigation.base, navigation.filters, next)}

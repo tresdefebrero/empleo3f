@@ -1,4 +1,6 @@
 "use client";
+import { Link } from "@/components/ui/Link";
+import { Heading } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";
 
@@ -9,7 +11,7 @@ import {
   Printer,
   Mail,
   MessageCircle,
-} from "lucide-react";
+} from "@/assets/icons";
 
 const iconButton =
   "inline-flex size-11 items-center justify-center rounded-full text-navy transition-colors hover:bg-white focus-visible:bg-white";
@@ -40,16 +42,16 @@ export function ListingTools({
   }
   return (
     <section aria-labelledby="compartir-oferta" className="print:hidden">
-      <h2
+      <Heading as="h2"
         id="compartir-oferta"
         className="mb-2 text-xs font-bold tracking-wide uppercase"
       >
         Compartir
-      </h2>
+      </Heading>
       <div className="-ml-2 flex flex-wrap gap-1">
         {url && (
           <>
-            <a
+            <Link navigation="native"
               className={iconButton}
               aria-label={t("whatsapp")}
               title={t("whatsapp")}
@@ -58,8 +60,8 @@ export function ListingTools({
               rel="noopener noreferrer"
             >
               <MessageCircle aria-hidden />
-            </a>
-            <a
+            </Link>
+            <Link navigation="native"
               className={iconButton}
               aria-label={t("shareEmail")}
               title={t("shareEmail")}
@@ -71,10 +73,10 @@ export function ListingTools({
               }
             >
               <Mail aria-hidden />
-            </a>
+            </Link>
           </>
         )}
-        <a
+        <Link navigation="native"
           className={iconButton}
           href={
             "/social/ofertas/" +
@@ -86,7 +88,7 @@ export function ListingTools({
           title={t("downloadStory")}
         >
           <Instagram aria-hidden />
-        </a>
+        </Link>
         <Button
           variant="custom"
           className={iconButton}

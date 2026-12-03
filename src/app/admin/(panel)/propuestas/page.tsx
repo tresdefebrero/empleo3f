@@ -1,3 +1,5 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { SortHeader } from "@/app/admin/SortHeader";
 import {
   tableSort,
@@ -7,7 +9,7 @@ import {
 } from "@/lib/admin-sort";
 import { BulkCell, BulkHeader, BulkSelection } from "@/app/admin/BulkSelection";
 import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
-import Link from "next/link";
+
 import { requireAdmin } from "@/lib/admin-session";
 import {
   listProposals,
@@ -16,7 +18,7 @@ import {
   typeLabels,
   type ProposalStatus,
 } from "@/lib/proposals";
-import { title } from "@/app/admin/styles";
+
 import { link } from "@/components/municipal-styles";
 export default async function ProposalList({
   searchParams,
@@ -37,13 +39,13 @@ export default async function ProposalList({
   );
   return (
     <>
-      <h1 className={title}>Propuestas recibidas</h1>
+      <Heading as="h1" variant="page">Propuestas recibidas</Heading>
       <nav
         aria-label="Estado de revisión"
         className="my-5 flex flex-wrap gap-4"
       >
         {Object.entries(statusLabels).map(([key, label]) => (
-          <Link
+          <Link navigation="next"
             key={key}
             href={tableUrl(base, { estado: key }, sort)}
             aria-current={status === key ? "page" : undefined}
@@ -88,7 +90,7 @@ export default async function ProposalList({
                 <tr key={row.id}>
                   <BulkCell entry={{ id: row.id }} label={row.title} />
                   <TableHeader scope="row">
-                    <Link className={link} href={"/admin/propuestas/" + row.id}>
+                    <Link navigation="next" variant="inline" href={"/admin/propuestas/" + row.id}>
                       {row.title}
                     </Link>
                   </TableHeader>
@@ -99,21 +101,21 @@ export default async function ProposalList({
             </tbody>
           </DataTable>
         ) : (
-          <p>Todavía no hay propuestas en este estado.</p>
+          <Paragraph>Todavía no hay propuestas en este estado.</Paragraph>
         )}
       </BulkSelection>
       <nav aria-label="Páginas" className="my-5 flex flex-wrap gap-5">
         {page > 1 && (
-          <Link
-            className={link}
+          <Link navigation="next"
+            variant="inline"
             href={tableUrl(base, { estado: status }, sort, page - 1)}
           >
             Anterior
           </Link>
         )}
         {page < pages && (
-          <Link
-            className={link}
+          <Link navigation="next"
+            variant="inline"
             href={tableUrl(base, { estado: status }, sort, page + 1)}
           >
             Siguiente

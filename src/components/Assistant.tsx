@@ -1,4 +1,7 @@
 "use client";
+import { flipChevron } from "@/assets/animations/svg-motion";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, Textarea } from "@/components/ui/Controls";
 
@@ -9,14 +12,8 @@ import {
   Mail,
   MessageCircle,
   Send,
-} from "lucide-react";
-import {
-  featureIntro,
-  featureLayout,
-  featureTitle,
-  primary,
-  secondary,
-} from "./municipal-styles";
+} from "@/assets/icons";
+import { featureLayout } from "./municipal-styles";
 import { priorFromChat } from "@/lib/assistant-context";
 import { composerKeyAction } from "@/lib/composer-key";
 import { AssistantAnswer } from "./AssistantAnswer";
@@ -206,8 +203,8 @@ export default function Assistant({
       {!compact && (
         <header>
           <MessageCircle size={30} aria-hidden className="mb-3" />
-          <h1 className={featureTitle}>{section("title")}</h1>
-          <p className={featureIntro}>{t("intro")}</p>
+          <Heading as="h1" variant="feature">{section("title")}</Heading>
+          <Paragraph variant="intro">{t("intro")}</Paragraph>
         </header>
       )}
       <div
@@ -222,9 +219,9 @@ export default function Assistant({
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5"
         >
           {!turns.length && (
-            <p className="max-w-lg text-base font-semibold text-navy">
+            <Paragraph className="max-w-lg text-base font-semibold text-navy">
               {t("greeting")}
-            </p>
+            </Paragraph>
           )}
           {!turns.length && !more && !busy && (
             <div className="mt-3 mb-4">
@@ -256,13 +253,13 @@ export default function Assistant({
                 <AssistantAnswer answer={turn.answer} notify={notify} />
               </div>
             ))}
-            {busy && <p className="text-sm text-slate-600">{t("loading")}</p>}
+            {busy && <Paragraph variant="muted">{t("loading")}</Paragraph>}
           </div>
         </div>
         {error && (
-          <p role="alert" className="px-4 py-2 text-sm text-red-800">
+          <Paragraph role="alert" variant="error" className="px-4 py-2">
             {error}
-          </p>
+          </Paragraph>
         )}
         <div
           role="status"
@@ -271,12 +268,12 @@ export default function Assistant({
           className="shrink-0"
         >
           {toast && (
-            <p
+            <Paragraph
               key={toast.id}
               className="mx-3 mb-1 rounded-md bg-navy px-3 py-2 text-sm text-white shadow-sm motion-safe:animate-portal-enter"
             >
               {toast.message}
-            </p>
+            </Paragraph>
           )}
         </div>
         <div className="shrink-0 border-t border-line bg-white px-3 sm:px-4">
@@ -293,7 +290,7 @@ export default function Assistant({
             <ChevronDown
               size={15}
               aria-hidden
-              className={more ? "rotate-180" : ""}
+              className={more ? flipChevron : ""}
             />
           </Button>
           <div
@@ -315,17 +312,17 @@ export default function Assistant({
             className="border-t border-line bg-paper p-4 motion-safe:animate-portal-enter sm:p-5"
             aria-label={t("contact")}
           >
-            <h2 className="text-lg font-semibold">{t("contactTitle")}</h2>
-            <p className="mt-1 text-sm">{t("contactHint")}</p>
+            <Heading as="h2" className="text-lg font-semibold">{t("contactTitle")}</Heading>
+            <Paragraph className="mt-1 text-sm">{t("contactHint")}</Paragraph>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a href={whatsapp} className={primary}>
+              <Link navigation="native" href={whatsapp} variant="primary">
                 <MessageCircle size={16} aria-hidden />
                 WhatsApp
-              </a>
-              <a href={"mailto:" + officeEmail} className={secondary}>
+              </Link>
+              <Link navigation="native" href={"mailto:" + officeEmail} variant="secondary">
                 <Mail size={16} aria-hidden />
                 {t("email")}
-              </a>
+              </Link>
             </div>
           </section>
         ) : (

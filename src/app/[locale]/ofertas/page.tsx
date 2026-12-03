@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui/Typography";
 import { PageContainer } from "@/components/ui/PageContainer";
 import {
   PublicBreadcrumbs,
@@ -26,7 +27,7 @@ export default async function Page() {
         name={offersCrumb.name}
         type="CollectionPage"
       />
-      <h1 className="sr-only">{offersCrumb.name}</h1>
+      <Heading as="h1" className="sr-only">{offersCrumb.name}</Heading>
       <JobDirectory />
     </main>
   );

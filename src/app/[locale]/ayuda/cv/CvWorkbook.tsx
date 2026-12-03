@@ -1,10 +1,12 @@
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
-import { Download } from "lucide-react";
+import { Download } from "@/assets/icons";
 import { cvExamples } from "@/lib/cv-examples";
 import { focus } from "@/components/municipal-styles";
 
-import { HelpArt } from "../HelpArt";
+import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 
 const sections = ["search", "offer", "skill", "cv"] as const;
 
@@ -24,33 +26,33 @@ export async function CvWorkbook() {
         aria-labelledby="contenido-cv-title"
         className="scroll-mt-6"
       >
-        <h2
+        <Heading as="h2"
           id="contenido-cv-title"
           className="text-3xl font-semibold tracking-tight"
         >
           {t("heading")}
-        </h2>
-        <p className="mt-3 leading-relaxed">{t("intro")}</p>
+        </Heading>
+        <Paragraph className="mt-3 leading-relaxed">{t("intro")}</Paragraph>
         <ol className="mt-4 divide-y divide-line">
           {sections.map((art, i) => (
             <li
               key={art}
               className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3 py-5 sm:grid-cols-[3.5rem_minmax(0,1fr)]"
             >
-              <HelpArt kind={art} className="mt-1 w-full" />
+              <HelpIllustration kind={art} className="mt-1 w-full" />
               <div>
-                <h3 className="flex items-baseline gap-3 text-lg font-bold">
+                <Heading as="h3" className="flex items-baseline gap-3 text-lg font-bold">
                   <span aria-hidden className="text-blue">
                     {i + 1}.
                   </span>
                   {t(`sections.${art}.title`)}
-                </h3>
-                <p className="mt-2 leading-relaxed text-slate-700">
+                </Heading>
+                <Paragraph className="mt-2 leading-relaxed text-slate-700">
                   {t(`sections.${art}.text`)}
-                </p>
-                <p className="mt-2 border-l-[3px] border-aqua pl-3 text-sm leading-relaxed text-slate-700">
+                </Paragraph>
+                <Paragraph className="mt-2 border-l-[3px] border-aqua pl-3 text-sm leading-relaxed text-slate-700">
                   {t(`sections.${art}.example`)}
-                </p>
+                </Paragraph>
               </div>
             </li>
           ))}
@@ -60,13 +62,13 @@ export async function CvWorkbook() {
         aria-labelledby="cv-ejemplos"
         className="min-w-0 bg-mint p-4 sm:p-6"
       >
-        <h2 id="cv-ejemplos" className="text-2xl font-semibold tracking-tight">
+        <Heading as="h2" id="cv-ejemplos" className="text-2xl font-semibold tracking-tight">
           {t("examples")}
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed">{t("examplesHint")}</p>
+        </Heading>
+        <Paragraph className="mt-2 text-sm leading-relaxed">{t("examplesHint")}</Paragraph>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {cvExamples.map(({ name, role, summary, href }, index) => (
-            <a
+            <Link navigation="native"
               href={href}
               download
               key={href}
@@ -88,16 +90,16 @@ export async function CvWorkbook() {
               </div>
               <div className="flex flex-1 flex-col p-4">
                 <span className="text-sm font-medium text-blue">{name}</span>
-                <h3 className="mt-1 text-lg font-bold leading-tight">{role}</h3>
-                <p className="mt-2 mb-4 text-sm leading-relaxed text-slate-700">
+                <Heading as="h3" className="mt-1 text-lg font-bold leading-tight">{role}</Heading>
+                <Paragraph className="mt-2 mb-4 text-sm leading-relaxed text-slate-700">
                   {summary}
-                </p>
+                </Paragraph>
                 <span className="mt-auto inline-flex items-center gap-2 text-sm font-bold text-navy group-hover:underline">
                   <Download size={16} aria-hidden />
                   {t("download")}
                 </span>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </section>

@@ -1,8 +1,10 @@
 "use client";
+import { Link } from "@/components/ui/Link";
+import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
 
-import { ArrowUpRight, Copy } from "lucide-react";
+import { ArrowUpRight, Copy } from "@/assets/icons";
 import { useId, useRef } from "react";
 
 import type { Answer } from "@/services/questions";
@@ -69,15 +71,15 @@ export function AssistantAnswer({
   const t = useTranslations("assistant");
   return (
     <div className="w-fit min-w-0 max-w-[95%] justify-self-start rounded-xl rounded-bl-sm bg-mint px-3.5 py-2.5 text-ink">
-      <p className="leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
+      <Paragraph className="leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
         <span className="sr-only">{t("answerAnnouncement")} </span>
         {answer.text}
-      </p>
+      </Paragraph>
       {answer.links.length > 0 && (
         <ul className="mt-3 divide-y divide-line overflow-hidden rounded-md border border-line bg-white">
           {answer.links.map((item, index) => (
             <li key={item.href + index}>
-              <a
+              <Link navigation="native"
                 href={item.href}
                 className="group flex items-start justify-between gap-2 px-3 py-2.5 hover:bg-paper focus-visible:outline-offset-[-3px]"
               >
@@ -96,7 +98,7 @@ export function AssistantAnswer({
                   aria-hidden
                   className="mt-0.5 shrink-0 text-blue"
                 />
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

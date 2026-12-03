@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
+
 import {
   ArrowUpRight,
   BriefcaseBusiness,
@@ -6,13 +8,12 @@ import {
   Files,
   Plus,
   Search,
-} from "lucide-react";
+} from "@/assets/icons";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-session";
 import { adminDashboard } from "@/lib/admin-dashboard";
 
 const panel = "rounded-xl border border-slate-200 bg-white p-5 sm:p-6";
-const heading = "text-lg font-bold tracking-tight text-navy";
 const action =
   "inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-mint";
 const dateLabel = (date: string) =>
@@ -45,35 +46,35 @@ export default async function AdminHome({
     <div className="space-y-7 text-slate-800">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+          <Heading as="h1" className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
             Panel de empleo
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          </Heading>
+          <Paragraph variant="muted" className="mt-2">
             {data.open} ofertas abiertas hoy
-          </p>
+          </Paragraph>
         </div>
         <div
           role="group"
           aria-label="Acciones rápidas"
           className="flex flex-wrap gap-2"
         >
-          <Link
+          <Link navigation="next"
             href="/admin/ofertas/nueva"
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy px-4 text-sm font-semibold text-white hover:bg-blue"
           >
             <Plus size={17} />
             Crear oferta
           </Link>
-          <Link href="/admin/postulaciones" className={action}>
+          <Link navigation="next" href="/admin/postulaciones" className={action}>
             <Search size={17} />
             Buscar postulaciones
           </Link>
         </div>
       </header>
       <section aria-labelledby="pending" className={panel}>
-        <h2 id="pending" className={heading}>
+        <Heading as="h2" id="pending" variant="panelSection">
           Pendientes de atención
-        </h2>
+        </Heading>
         <div className="mt-3 divide-y divide-line">
           {[
             {
@@ -92,7 +93,7 @@ export default async function AdminHome({
               href: "/admin/ofertas?estado=unverified",
             },
           ].map((item) => (
-            <Link
+            <Link navigation="next"
               key={item.href}
               href={item.href}
               className="flex min-h-12 items-center gap-3 py-2 text-sm font-semibold text-navy hover:underline"
@@ -108,15 +109,15 @@ export default async function AdminHome({
       </section>
       <section aria-labelledby="activity">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="activity" className={heading}>
+          <Heading as="h2" id="activity" variant="panelSection">
             Actividad del período
-          </h2>
+          </Heading>
           <nav
             aria-label="Período de estadísticas"
             className="inline-flex gap-1 rounded-lg border border-line bg-white p-1"
           >
             {([7, 30, 90] as const).map((n) => (
-              <Link
+              <Link navigation="next"
                 href={"?dias=" + n}
                 key={n}
                 aria-current={n === days ? "page" : undefined}
@@ -146,20 +147,20 @@ export default async function AdminHome({
               <strong className="mt-3 block text-4xl tabular-nums text-navy">
                 {value.current}
               </strong>
-              <p className="mt-1 text-xs text-slate-600">
+              <Paragraph className="mt-1 text-xs text-slate-600">
                 {value.previous} en los {days} días anteriores
-              </p>
+              </Paragraph>
             </div>
           ))}
         </div>
       </section>
       <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
         <section className={panel}>
-          <h2 className={heading}>Postulaciones por día</h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <Heading as="h2" variant="panelSection">Postulaciones por día</Heading>
+          <Paragraph variant="muted" className="mt-1">
             {dateLabel(data.daily[0].date)} –{" "}
             {dateLabel(data.daily[days - 1].date)}
-          </p>
+          </Paragraph>
           {data.applications.current ? (
             <>
               <div
@@ -175,9 +176,9 @@ export default async function AdminHome({
                   />
                 ))}
               </div>
-              <p className="mt-2 text-xs text-slate-600">
+              <Paragraph className="mt-2 text-xs text-slate-600">
                 Máximo diario: {peak}
-              </p>
+              </Paragraph>
               <details className="mt-4 text-sm">
                 <summary className="cursor-pointer font-semibold text-navy">
                   Ver desglose por día
@@ -193,18 +194,18 @@ export default async function AdminHome({
               </details>
             </>
           ) : (
-            <p className="my-8 text-sm text-slate-600">
+            <Paragraph variant="muted" className="my-8">
               Todavía no hay postulaciones en este período.
-            </p>
+            </Paragraph>
           )}
         </section>
         <section className={panel}>
-          <h2 className={heading}>Ofertas con más postulaciones</h2>
+          <Heading as="h2" variant="panelSection">Ofertas con más postulaciones</Heading>
           {data.top.length ? (
             <ol className="mt-3 divide-y divide-line">
               {data.top.map((row) => (
                 <li key={row.id}>
-                  <Link
+                  <Link navigation="next"
                     href={
                       "/admin/postulaciones?oferta=" +
                       encodeURIComponent(row.id)
@@ -218,9 +219,9 @@ export default async function AdminHome({
               ))}
             </ol>
           ) : (
-            <p className="my-8 text-sm text-slate-600">
+            <Paragraph variant="muted" className="my-8">
               Aún no hay ofertas con postulaciones en este período.
-            </p>
+            </Paragraph>
           )}
         </section>
       </div>

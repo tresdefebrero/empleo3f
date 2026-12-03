@@ -1,4 +1,6 @@
 "use client";
+import { Link } from "@/components/ui/Link";
+import { Heading } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 
 import { useEffect, useState, type MouseEvent } from "react";
@@ -111,11 +113,11 @@ export function SectionIndex({ sections }: { sections: Section[] }) {
       aria-label={t("sections")}
       className="order-2 min-w-0 self-start md:order-none md:col-span-2 lg:sticky lg:top-[4.5rem] lg:col-span-1 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto print:hidden"
     >
-      <h2 className="mb-2 font-semibold">En esta página</h2>
+      <Heading as="h2" className="mb-2 font-semibold">En esta página</Heading>
       <ul className="flex flex-wrap gap-x-3 gap-y-1 lg:grid lg:gap-1">
         {sections.map(({ id, title }) => (
           <li key={id}>
-            <a
+            <Link navigation="native"
               href={"#" + encodeURIComponent(id)}
               onClick={(event) => navigate(event, id)}
               aria-current={active === id ? "location" : undefined}
@@ -127,7 +129,7 @@ export function SectionIndex({ sections }: { sections: Section[] }) {
               }
             >
               {title}
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

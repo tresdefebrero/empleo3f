@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-const entrance = "motion-safe:animate-portal-enter";
+import { entrance } from "@/assets/animations/entrance";
 
 export function PageTransition({
   children,

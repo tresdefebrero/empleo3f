@@ -1,15 +1,18 @@
 "use client";
+import { disclosureChevron, openChevron } from "@/assets/animations/svg-motion";
+import { Link } from "@/components/ui/Link";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, ChevronDown, Search } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { ArrowRight, ChevronDown, Search } from "@/assets/icons";
+
 import { PageContainer } from "@/components/ui/PageContainer";
 import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
 import { focus } from "@/components/municipal-styles";
 import { openAssistantInPlace } from "@/components/assistant-launch";
-import { HelpArt } from "./HelpArt";
+import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 
 const sections = ["guias", "preguntas", "glosario"] as const;
 type Section = (typeof sections)[number];
@@ -81,14 +84,14 @@ function GuideCard({
           " grid min-h-30 cursor-pointer list-none grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3 p-5 pb-6 hover:bg-paper sm:grid-cols-[4rem_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden"
         }
       >
-        <HelpArt kind={style.kind} className="w-full" />
-        <h3 className="text-base leading-tight font-bold text-navy sm:text-lg">
+        <HelpIllustration kind={style.kind} className="w-full" />
+        <Heading as="h3" className="text-base leading-tight font-bold text-navy sm:text-lg">
           {guide.title}
-        </h3>
+        </Heading>
         <ChevronDown
           size={18}
           aria-hidden
-          className="shrink-0 text-navy group-open:rotate-180 motion-safe:transition-transform"
+          className={"shrink-0 text-navy " + disclosureChevron}
         />
       </summary>
       <div className="border-t border-line px-5 pt-4 pb-6">
@@ -279,13 +282,13 @@ export function HelpDirectory(props: Props) {
             </Button>
           ))}
         </div>
-        <p
+        <Paragraph
           role="status"
           aria-live="polite"
           className={searching ? "mb-4 text-sm text-slate-700" : "sr-only"}
         >
           {searching && t("results", { count: total, query: query.trim() })}
-        </p>
+        </Paragraph>
         {sections.map((id) => (
           <div
             key={id}
@@ -299,7 +302,7 @@ export function HelpDirectory(props: Props) {
             {id === section &&
               (!count ? (
                 <div className="border-l-4 border-aqua bg-paper p-5">
-                  <p>{total ? t("emptySection") : t("emptyHint")}</p>
+                  <Paragraph>{total ? t("emptySection") : t("emptyHint")}</Paragraph>
                   <Button
                     variant="custom"
                     type="button"
@@ -323,7 +326,7 @@ export function HelpDirectory(props: Props) {
                           " group flex min-h-30 items-center gap-3 border border-line border-b-[6px] border-b-[#66afab] bg-white p-5 text-navy shadow-sm hover:bg-paper"
                         }
                       >
-                        <HelpArt kind="cv" className="w-14 shrink-0" />
+                        <HelpIllustration kind="cv" className="w-14 shrink-0" />
                         <span>
                           <strong className="block">{guide.title}</strong>
                           <span className="mt-1 block text-sm text-blue underline">
@@ -359,12 +362,12 @@ export function HelpDirectory(props: Props) {
                         <ChevronDown
                           size={18}
                           aria-hidden
-                          className="shrink-0 group-open:rotate-180"
+                          className={"shrink-0 " + openChevron}
                         />
                       </summary>
-                      <p className="max-w-prose pb-4 leading-relaxed text-ink">
+                      <Paragraph className="max-w-prose pb-4 leading-relaxed text-ink">
                         {a}
-                      </p>
+                      </Paragraph>
                     </details>
                   ))}
                 </div>
