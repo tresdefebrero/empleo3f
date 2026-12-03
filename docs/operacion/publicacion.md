@@ -42,7 +42,7 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://empleo3f.vacai
 
 ## Volver a la revisión anterior
 
-Para volver a la revisión anterior, comprobá que todavía existe en `/srv/empleo3f/releases/` y ejecutá `/srv/empleo3f/activate-release "$previous_release"` como root. Verificá el servicio, el worker y la compatibilidad del esquema persistente. La reversión del código conserva las postulaciones recibidas desde el despliegue. Mantené la versión activa y la última versión recuperable al limpiar compilaciones anteriores.
+Para volver a la revisión anterior, comprobá que todavía existe en `/srv/empleo3f/releases/` y ejecutá `/srv/empleo3f/activate-release "$previous_release"` como root. Verificá el servicio, el worker y la compatibilidad del esquema persistente. La reversión del código conserva las postulaciones recibidas desde el despliegue. El activador conserva la revisión anterior hasta verificar la respuesta HTTPS y los procesos web y de correo de la nueva revisión. Después elimina la anterior. Para recuperar una revisión ya eliminada, volvé a compilar el SHA compatible con los pasos de esta guía.
 
 Si una migración impide ejecutar la versión previa, acordá la recuperación de datos antes de cambiar el enlace. [Copias y recuperación](datos.md)
 
