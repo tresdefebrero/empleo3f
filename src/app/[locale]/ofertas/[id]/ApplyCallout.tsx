@@ -13,8 +13,9 @@ type Props = {
 export function ApplyCallout({ id, title, status }: Props) {
   const card = useRef<HTMLElement>(null);
   const [atBottom, setAtBottom] = useState(false);
-  const lastPosition = useRef(false);
-  const priorBounds = useRef<DOMRect | null>(null);
+  const placedBelow = useRef(false);
+  const animateArrival = useRef(false);
+  const motion = useRef<Animation | null>(null);
 
   useEffect(() => {
     const article = document.getElementById("detalle-oferta");
@@ -30,21 +31,47 @@ export function ApplyCallout({ id, title, status }: Props) {
         : 0;
       schedule();
     }
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let initialized = false;
+    let requested = placedBelow.current;
     function measure() {
       frame = 0;
       const rect = article!.getBoundingClientRect();
       const next =
         desktop.matches &&
         rect.top <= stickyOffset + 1 &&
-        // Leave room to see the card reach its destination and expand.
         rect.bottom <= window.innerHeight - Math.min(200, window.innerHeight / 3);
-      const animate = initialized && desktop.matches;
+      const animate = initialized && desktop.matches && !reducedMotion.matches;
       initialized = true;
-      if (next === lastPosition.current) return;
-      priorBounds.current = animate ? node!.getBoundingClientRect() : null;
-      lastPosition.current = next;
-      setAtBottom(next);
+      if (requested === next && (animate || !motion.current)) return;
+      requested = next;
+      const opacity = getComputedStyle(node!).opacity;
+      motion.current?.cancel();
+      motion.current = null;
+      if (next === placedBelow.current) {
+        if (animate && Number(opacity) < 1) {
+          motion.current = node!.animate([{ opacity }, { opacity: 1 }], 450);
+        }
+        return;
+      }
+      function relocate() {
+        placedBelow.current = next;
+        animateArrival.current = animate;
+        setAtBottom(next);
+      }
+      if (!animate) {
+        relocate();
+        return;
+      }
+      // Keep the card in its original grid cell until it is fully transparent.
+      const exit = node!.animate(
+        [{ opacity, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(32px)" }],
+        { duration: 950, easing: "ease-in-out", fill: "forwards" },
+      );
+      motion.current = exit;
+      exit.onfinish = () => {
+        if (motion.current === exit && requested === next) relocate();
+      };
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -52,11 +79,15 @@ export function ApplyCallout({ id, title, status }: Props) {
     const observer = new ResizeObserver(schedule);
     observer.observe(article);
     measureOffset();
+    reducedMotion.addEventListener("change", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", measureOffset);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      reducedMotion.removeEventListener("change", schedule);
+      motion.current?.cancel();
+      motion.current = null;
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", measureOffset);
     };
@@ -64,37 +95,16 @@ export function ApplyCallout({ id, title, status }: Props) {
 
   useLayoutEffect(() => {
     const node = card.current;
-    const previous = priorBounds.current;
-    priorBounds.current = null;
-    if (
-      !node ||
-      !previous ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const destination = node.getBoundingClientRect();
-    if (!destination.width) return;
-    const origin = `translate(${previous.left - destination.left}px, ${previous.top - destination.top}px)`;
-    const startWidth = previous.width + "px";
-    const endWidth = destination.width + "px";
-    const easing = "cubic-bezier(0.4, 0, 0.2, 1)";
-    // Land below the article at sidebar width, then unfold. Reverse the sequence on the way back.
-    const animation = node.animate(
-      [
-        { transform: origin, width: startWidth, easing },
-        atBottom
-          ? {
-              transform: "translate(0, 0)",
-              width: startWidth,
-              offset: 0.6,
-              easing,
-            }
-          : { transform: origin, width: endWidth, offset: 0.4, easing },
-        { transform: "translate(0, 0)", width: endWidth },
-      ],
-      { duration: 1050 },
-    );
-    return () => animation.cancel();
+    if (!node || !animateArrival.current) return;
+    animateArrival.current = false;
+    motion.current?.cancel();
+    // The new cell supplies the final width. Only opacity changes below the article.
+    motion.current = node.animate([{ opacity: 0 }, { opacity: 1 }], {
+      delay: 120,
+      duration: 850,
+      easing: "ease-in-out",
+      fill: "backwards",
+    });
   }, [atBottom]);
 
   const open = status === "open";

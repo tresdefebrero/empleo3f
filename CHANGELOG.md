@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.10.2 · 2026-12-03
+
+- La tarjeta de postulación baja y se desvanece en el lateral. Luego aparece debajo del texto con su ancho definitivo.
+- El logo municipal aparece en la columna izquierda del pie, encima de los canales de empleo y separado por una línea blanca.
+
 ## 0.10.1 · 2026-12-03
 
 - La tarjeta de postulación se desplaza hasta el pie de la columna de lectura antes de ampliarse al ancho de esa columna.

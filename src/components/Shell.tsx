@@ -130,8 +130,25 @@ export function Footer() {
             </Link>
           ))}
         </nav>
-        <div className="mt-8 grid items-start gap-8 border-t border-white/25 pt-7 text-sm md:grid-cols-[minmax(0,.8fr)_minmax(0,1.5fr)_auto]">
+        <div className="mt-8 grid items-start gap-8 border-t border-white/25 pt-7 text-sm md:grid-cols-[minmax(13rem,1fr)_minmax(0,2fr)]">
           <div>
+            <a
+              href="https://www.tresdefebrero.gov.ar/"
+              aria-label="Municipalidad de Tres de Febrero, sitio oficial"
+              className="inline-block w-fit"
+            >
+              <Image
+                src="/logo-3f-pie.png"
+                width={141}
+                height={132}
+                alt="Municipalidad de Tres de Febrero"
+                className="h-auto w-20 sm:w-24 lg:w-28"
+              />
+            </a>
+            <div
+              aria-hidden="true"
+              className="my-5 h-px w-full max-w-64 bg-white"
+            />
             <h2 className="mb-3 text-lg font-bold">Canales de empleo</h2>
             <div className="flex gap-3">
               <a
@@ -171,7 +188,7 @@ export function Footer() {
                 src="/mapa-oficina-caseros.webp"
                 alt="Mapa de Caseros con la Oficina de Empleo marcada sobre Juan Bautista Alberdi, al norte de la estación Caseros"
                 fill
-                sizes="(max-width: 767px) 100vw, 55vw"
+                sizes="(max-width: 767px) 100vw, (min-width: 1240px) 780px, 65vw"
                 className="object-cover"
               />
               <MapPin
@@ -209,19 +226,6 @@ export function Footer() {
               </a>
             </div>
           </section>
-          <a
-            href="https://www.tresdefebrero.gov.ar/"
-            aria-label="Municipalidad de Tres de Febrero, sitio oficial"
-            className="w-fit self-center justify-self-start md:justify-self-end"
-          >
-            <Image
-              src="/logo-3f-pie.png"
-              width={141}
-              height={132}
-              alt="Municipalidad de Tres de Febrero"
-              className="h-auto w-20 sm:w-24 lg:w-28"
-            />
-          </a>
         </div>
       </div>
       <div className="bg-white text-navy">
