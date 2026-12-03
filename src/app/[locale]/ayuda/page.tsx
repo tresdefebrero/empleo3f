@@ -1,13 +1,14 @@
-import { CvGuide } from "./cv-guide";
-import { titleFromQuery } from "@/lib/cv-guidance";
-import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
-import { sectionMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { redirect } from "next/navigation";
+import { MessagesSquare } from "lucide-react";
+import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { pageWidth } from "@/components/ui/layout";
-import { link } from "@/components/municipal-styles";
+import { titleFromQuery } from "@/lib/cv-guidance";
+import { sectionMetadata } from "@/lib/seo";
 import { whatsapp } from "@/services/questions";
+import { HelpArt } from "./HelpArt";
+import { HelpCvFeature } from "./HelpCvFeature";
+import { HelpDirectory } from "./HelpDirectory";
 
 const destinations = [
   "/ofertas",
@@ -17,13 +18,6 @@ const destinations = [
   "/propuestas/habilidad",
   "/asistente",
 ];
-const sections = [
-  ["guias", "guides"],
-  ["preguntas", "faq"],
-  ["glosario", "terms"],
-] as const;
-const heading = "mb-5 text-2xl font-semibold tracking-tight sm:text-3xl";
-
 export const metadata = sectionMetadata("/ayuda");
 export default async function Help({
   searchParams,
@@ -31,9 +25,10 @@ export default async function Help({
   searchParams: Promise<{ puesto?: string | string[] }>;
 }) {
   const job = titleFromQuery((await searchParams).puesto);
+  if (job) redirect("/ayuda/cv?puesto=" + encodeURIComponent(job));
   const t = await getTranslations("help");
   const existing = await getTranslations("community");
-  const guides: { title: string; action: string; steps: string[] }[] =
+  const modules: { title: string; action: string; steps: string[] }[] =
     t.raw("modules");
   const questions: [string, string][] = Object.values(existing.raw("faq"))
     .filter(
@@ -44,92 +39,56 @@ export default async function Help({
         "answer" in entry,
     )
     .map((entry) => [entry.question, entry.answer]);
-  const extra: [string, string][] = t.raw("additional");
-  const terms: [string, string][] = t.raw("glossary");
+  const faqs = [...questions, ...(t.raw("additional") as [string, string][])];
   return (
-    <main className="text-navy">
-      <header className="bg-mint py-9 sm:py-14">
+    <main className="bg-paper text-navy">
+      <PageSchema
+        path="/ayuda"
+        name={t("title")}
+        type="FAQPage"
+        questions={faqs}
+      />
+      <header className="bg-white">
         <div className={pageWidth}>
-          <PublicBreadcrumbs items={[{ name: t("title"), path: "/ayuda" }]} />
-          <PageSchema
-            path="/ayuda"
-            name={t("title")}
-            type="FAQPage"
-            questions={[...questions, ...extra]}
-          />
-          <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">
-            {t("title")}
-          </h1>
-          <p className="my-4 max-w-prose">{t("intro")}</p>
-          <nav
-            aria-label="En esta página"
-            className="flex flex-wrap gap-x-6 gap-y-2"
-          >
-            {sections.map(([id, key]) => (
-              <a key={id} href={"#" + id} className={link}>
-                {t(key)}
-              </a>
-            ))}
-            <a href="#armar-cv" className={link}>
-              Cómo armar tu CV
-            </a>
-          </nav>
+          <PublicBreadcrumbs items={[{ name: "Ayuda", path: "/ayuda" }]} />
+          <div className="flex items-center justify-between gap-4 pb-5 pt-2 sm:pb-7">
+            <div>
+              <h1 className="text-[clamp(2rem,5.6vw,4.5rem)] font-light leading-none tracking-tight">
+                Centro de <strong className="font-extrabold">ayuda</strong>
+              </h1>
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-700 sm:text-base">
+                Guías y respuestas para buscar trabajo o presentar una
+                propuesta.
+              </p>
+            </div>
+            <HelpArt kind="hero" className="w-24 shrink-0 sm:w-44 lg:w-60" />
+          </div>
         </div>
       </header>
-      <div className={pageWidth + " space-y-12 py-10"}>
-        <section id="guias">
-          <h2 className={heading}>{t("guides")}</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {guides.map((guide, i) => (
-              <article
-                key={guide.title}
-                className="flex flex-col rounded-lg border border-line bg-white p-5"
-              >
-                <h3 className="text-xl font-semibold">{guide.title}</h3>
-                <ol className="my-4 list-decimal space-y-2 pl-6 leading-relaxed marker:font-semibold">
-                  {guide.steps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-                <Link
-                  href={destinations[i]}
-                  className={
-                    link + " mt-auto inline-flex w-fit items-center gap-2"
-                  }
-                >
-                  {guide.action}
-                  <ArrowRight size={16} aria-hidden />
-                </Link>
-              </article>
-            ))}
+      <HelpDirectory
+        guides={modules.map((guide, i) => ({
+          ...guide,
+          href: destinations[i],
+        }))}
+        questions={faqs}
+        terms={t.raw("glossary")}
+      />
+      <div className={pageWidth + " py-7 sm:py-12"}>
+        <HelpCvFeature />
+        <aside className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line py-6">
+          <div className="flex items-center gap-3">
+            <MessagesSquare aria-hidden className="size-6" />
+            <h2 className="text-lg font-semibold">
+              ¿Necesitás hablar con la Oficina de Empleo?
+            </h2>
           </div>
-        </section>
-        <CvGuide key={job} initialJob={job} />
-        <section id="preguntas" className="max-w-4xl">
-          <h2 className={heading}>{t("faq")}</h2>
-          {[...questions, ...extra].map(([q, a]) => (
-            <details key={q} className="border-b border-line">
-              <summary className="cursor-pointer py-4 font-semibold">
-                {q}
-              </summary>
-              <p className="max-w-prose pb-4 leading-relaxed">{a}</p>
-            </details>
-          ))}
-          <a href={whatsapp} className={link + " mt-5 inline-block"}>
-            Escribir a la Oficina por WhatsApp
+          <a
+            href={whatsapp}
+            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-blue"
+          >
+            Escribir por WhatsApp
           </a>
-        </section>
-        <section id="glosario">
-          <h2 className={heading}>{t("terms")}</h2>
-          <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">
-            {terms.map(([term, definition]) => (
-              <div key={term} className="border-t border-line pt-3">
-                <dt className="font-bold">{term}</dt>
-                <dd className="mt-1 leading-relaxed">{definition}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        </aside>
       </div>
     </main>
   );

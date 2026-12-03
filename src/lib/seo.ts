@@ -15,6 +15,7 @@ export const publicPages = {
   "/alertas": ["Alertas de empleo", "Elegí los sectores que te interesan y recibí por correo las nuevas búsquedas laborales."],
   "/asistente": ["Asistente de empleo", "Consultá por ofertas, requisitos, postulaciones y atención de la Oficina de Empleo de Tres de Febrero."],
   "/ayuda": ["Ayuda del portal", "Guías paso a paso para buscar empleo, presentar propuestas y recibir alertas. Consultá las preguntas frecuentes y el glosario."],
+  "/ayuda/cv": ["Cómo armar tu CV", "Prepará un currículum para el puesto que buscás con una guía paso a paso, ejemplos y un generador de instrucciones para asistentes de IA."],
   "/propuestas/empleo": ["Proponé una oferta de empleo", "Presentá un puesto de tu organización para que la Oficina de Empleo de Tres de Febrero revise la propuesta."],
   "/propuestas/habilidad": ["Ofrecé tu habilidad", "Proponé un oficio, un servicio o un taller para la comunidad de Tres de Febrero."],
 } as const;

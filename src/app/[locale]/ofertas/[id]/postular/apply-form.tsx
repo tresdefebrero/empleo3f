@@ -114,9 +114,7 @@ function Question({
             ¿Es tu primer CV o necesitás ayuda para armarlo?{" "}
             <a
               className="font-semibold text-navy underline underline-offset-2"
-              href={
-                "/ayuda?puesto=" + encodeURIComponent(jobTitle) + "#armar-cv"
-              }
+              href={"/ayuda/cv?puesto=" + encodeURIComponent(jobTitle)}
               target="_blank"
               rel="noopener noreferrer"
             >

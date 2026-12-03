@@ -33,6 +33,11 @@ const pages: Record<string, CardData> = {
     description:
       "Respuestas sobre postulaciones, alertas y atención de la Oficina de Empleo.",
   },
+  "ayuda/cv": {
+    section: "Centro de ayuda",
+    title: "Cómo armar tu CV",
+    description: "Una guía con ejemplos y una herramienta para adaptar tu currículum al puesto.",
+  },
   asistente: {
     section: "Orientación laboral",
     title: "Asistente de empleo",

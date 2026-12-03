@@ -40,7 +40,7 @@ export function Header() {
               className="size-9 shrink-0 bg-[url('/marca-municipal.png')] bg-size-[auto_100%] bg-position-[left_center] bg-no-repeat sm:size-11"
               aria-hidden="true"
             />
-            <span>
+            <span className="hidden min-[360px]:inline">
               Empleo <b>3F</b>
             </span>
           </Link>

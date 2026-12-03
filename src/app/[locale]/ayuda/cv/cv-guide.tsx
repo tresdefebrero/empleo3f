@@ -58,74 +58,82 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
     }
   }
   return (
-    <section
-      id="armar-cv"
-      aria-labelledby="armar-cv-title"
-      className="scroll-mt-8"
-    >
-      <h2
-        id="armar-cv-title"
-        className="mb-3 text-2xl font-semibold tracking-tight sm:text-3xl"
+    <div className="space-y-10 sm:space-y-14">
+      <section
+        id="contenido-cv"
+        aria-labelledby="contenido-cv-title"
+        className="scroll-mt-6"
       >
-        Cómo armar tu CV
-      </h2>
-      <p className="max-w-prose leading-relaxed">
-        El currículum vitae (CV) es un documento breve que resume qué sabés
-        hacer, dónde aprendiste y qué experiencia tenés. Leé las tareas del
-        aviso y elegí dos o tres experiencias que se relacionen con el puesto.
-        También cuentan los trabajos por tu cuenta, las prácticas y las
-        actividades en tu barrio o en la escuela.
-      </p>
-      <ol className="my-5 max-w-3xl list-decimal space-y-2 pl-6 leading-relaxed marker:font-semibold">
-        <li>
-          <strong>Presentate.</strong> Escribí tu nombre, localidad, teléfono y
-          correo en tu CV final. Sumá dos líneas sobre el puesto que buscás y
-          qué sabés hacer.
-        </li>
-        <li>
-          <strong>Contá qué hiciste.</strong> Para cada experiencia, indicá el
-          lugar, las fechas y tus tareas. Empezá por la más reciente y usá
-          ejemplos que puedas explicar en una entrevista.
-        </li>
-        <li>
-          <strong>Agregá estudios y herramientas.</strong> Incluí el curso o la
-          carrera, la institución y si los estudios están en curso, completos o
-          interrumpidos.
-        </li>
-        <li>
-          <strong>Revisá el archivo.</strong> Comprobá que el teléfono y el
-          correo sean correctos, exportá el CV como PDF y abrilo desde tu
-          celular. El portal acepta archivos de hasta 4 MB.
-        </li>
-      </ol>
-      <details
-        className={
-          "mb-6 max-w-3xl rounded-lg border border-line bg-white px-4 " + focus
-        }
+        <h2
+          id="contenido-cv-title"
+          className="mb-3 text-2xl font-semibold tracking-tight sm:text-3xl"
+        >
+          Qué incluir en tu CV
+        </h2>
+        <p className="max-w-prose leading-relaxed">
+          Leé las tareas del aviso y elegí dos o tres experiencias que se
+          relacionen con el puesto. También cuentan los trabajos por tu cuenta,
+          las prácticas y las actividades en tu barrio o en la escuela.
+        </p>
+        <ol className="my-6 max-w-3xl list-decimal space-y-4 pl-6 leading-relaxed marker:font-bold marker:text-blue">
+          <li>
+            <strong>Presentate.</strong> Escribí tu nombre, localidad, teléfono
+            y correo en tu CV final. Sumá dos líneas sobre el puesto que buscás
+            y qué sabés hacer.
+          </li>
+          <li>
+            <strong>Contá qué hiciste.</strong> Para cada experiencia, indicá el
+            lugar, las fechas y tus tareas. Empezá por la más reciente y usá
+            ejemplos que puedas explicar en una entrevista.
+          </li>
+          <li>
+            <strong>Agregá estudios y herramientas.</strong> Incluí el curso o
+            la carrera, la institución y si los estudios están en curso,
+            completos o interrumpidos.
+          </li>
+          <li>
+            <strong>Revisá el archivo.</strong> Comprobá que el teléfono y el
+            correo sean correctos, exportá el CV como PDF y abrilo desde tu
+            celular. El portal acepta archivos de hasta 4 MB.
+          </li>
+        </ol>
+        <details
+          className={
+            "mb-6 max-w-3xl rounded-lg border border-line bg-white px-4 " +
+            focus
+          }
+        >
+          <summary className="cursor-pointer py-3 font-semibold">
+            Ver ejemplos de cómo describir una experiencia
+          </summary>
+          <dl className="space-y-3 pb-4">
+            {examples.map(([name, text]) => (
+              <div key={name}>
+                <dt className="font-semibold">{name}</dt>
+                <dd className="mt-1 leading-relaxed">“{text}”</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      </section>
+      <section
+        id="generador-cv"
+        aria-labelledby="generador-cv-title"
+        className="scroll-mt-6 rounded-xl border border-line bg-white p-4 sm:p-7 lg:p-9"
       >
-        <summary className="cursor-pointer py-3 font-semibold">
-          Ver ejemplos de cómo describir una experiencia
-        </summary>
-        <dl className="space-y-3 pb-4">
-          {examples.map(([name, text]) => (
-            <div key={name}>
-              <dt className="font-semibold">{name}</dt>
-              <dd className="mt-1 leading-relaxed">“{text}”</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-      <div className="rounded-xl border border-line bg-white p-4 sm:p-7">
-        <h3 className="text-xl font-semibold sm:text-2xl">
+        <h2
+          id="generador-cv-title"
+          className="text-2xl font-semibold tracking-tight sm:text-3xl"
+        >
           Prepará una instrucción para un asistente de IA
-        </h3>
+        </h2>
         <p className="my-3 max-w-prose leading-relaxed">
           Elegí qué querés hacer y completá sólo lo que quieras compartir. La
           instrucción se arma en este navegador. Omití DNI, domicilio, teléfono
           y correo. Vos decidís si copiás el texto y dónde pegarlo.
         </p>
         <div className="my-5 max-w-3xl border-l-4 border-aqua pl-4">
-          <h4 className="font-semibold">Ejemplos de qué pedirle a la IA</h4>
+          <h3 className="font-semibold">Ejemplos de qué pedirle a la IA</h3>
           <p className="mt-2 leading-relaxed">
             “Quiero postularme como auxiliar de depósito. Preparé pedidos en un
             almacén familiar y usé una planilla para controlar el stock. ¿Cómo
@@ -247,7 +255,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             </p>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

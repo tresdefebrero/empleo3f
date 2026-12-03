@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.7.0 · 2026-12-03
+
+- El centro de ayuda incorpora un buscador, tarjetas ilustradas y accesos a guías, preguntas frecuentes y glosario. La guía para armar el CV tiene una página propia que conserva el puesto de la postulación.
+
 ## 0.6.0 · 2026-12-03
 
 - El historial administrativo reúne únicamente operaciones que cambiaron datos, incluso al consultar el detalle o filtrar registros de versiones anteriores.
