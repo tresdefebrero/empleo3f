@@ -1,3 +1,10 @@
+import { directoryFacts } from "@/lib/directory-facts";
+import {
+  PublicBreadcrumbs,
+  JobSchema,
+  offersCrumb,
+} from "@/components/PublicBreadcrumbs";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -17,6 +24,27 @@ const action =
   "inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm leading-tight font-semibold text-white hover:brightness-110 [&_svg]:shrink-0";
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const data = jobDetails(id);
+  if (!data) notFound();
+  const { job } = data;
+  const text = job.description.replace(/\s+/g, " ").trim();
+  const description =
+    text.length > 170 ? text.slice(0, 167).replace(/\s+\S*$/, "") + "…" : text;
+  return pageMetadata(
+    "/ofertas/" + encodeURIComponent(id),
+    job.title,
+    description || job.title,
+    job.status === "open",
+    data.revision,
+  );
+}
+
 export default async function JobPage({
   params,
 }: {
@@ -34,10 +62,7 @@ export default async function JobPage({
       : job.status === "closed"
         ? "Convocatoria cerrada"
         : "Vigencia a confirmar";
-  const place =
-    job.location && job.location.toLowerCase() !== "sin especificar"
-      ? job.location
-      : "";
+  const place = directoryFacts(job).location;
   const publicText = [
     job.title,
     status,
@@ -51,9 +76,17 @@ export default async function JobPage({
     <main className="min-h-[70vh] bg-white text-navy [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-cyan-700">
       <header className="bg-[#b6e9df] pt-7 pb-9 lg:pt-10 lg:pb-12 print:bg-white print:py-0">
         <div className={width}>
-          <div className="border-b border-white pb-2 text-xs font-semibold tracking-widest uppercase print:border-gray-300">
-            Empleo
-          </div>
+          <PublicBreadcrumbs
+            schema={job.status === "open"}
+            items={[
+              offersCrumb,
+              {
+                name: job.title,
+                path: "/ofertas/" + encodeURIComponent(job.id),
+              },
+            ]}
+          />
+          <JobSchema job={job} location={place} />
           <div className="grid items-start gap-5 pt-6 md:grid-cols-[minmax(0,1fr)_auto] lg:gap-14 print:block">
             <div>
               <h1 className="m-0 text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1.08] font-light tracking-[-.045em] text-balance print:text-3xl">

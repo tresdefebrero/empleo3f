@@ -18,8 +18,7 @@ export function mailPage(
   } else if (!submit) {
     target.set("token", token);
   } else if (action === "baja") {
-    unsubscribe(db(), token);
-    target.set("estado", "baja");
+    target.set("estado", unsubscribe(db(), token) ? "baja" : "sin-suscripcion");
   } else {
     target.set("estado", confirm(db(), token) ? "confirmada" : "vencido");
   }

@@ -1,6 +1,7 @@
+import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
+import { sectionMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Building2, Lightbulb } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { Building2, Lightbulb } from "lucide-react";
 import { pageWidth } from "@/components/ui/layout";
 import { ProposalForm } from "./proposal-form";
 
@@ -36,7 +37,7 @@ function getType(type: string) {
 }
 export async function generateMetadata({ params }: { params: Params }) {
   const type = getType((await params).type);
-  return { title: pages[type].title };
+  return sectionMetadata(`/propuestas/${type}`);
 }
 export default async function ProposalPage({ params }: { params: Params }) {
   const { type: requested, locale } = await params;
@@ -47,13 +48,10 @@ export default async function ProposalPage({ params }: { params: Params }) {
     <main className="min-h-[70vh] bg-paper pb-12 text-ink">
       <header className="bg-mint py-7 text-navy sm:py-10">
         <div className={pageWidth}>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm hover:underline"
-          >
-            <ArrowLeft aria-hidden size={16} />
-            Volver al inicio
-          </Link>
+          <PublicBreadcrumbs
+            items={[{ name: title, path: "/propuestas/" + type }]}
+          />
+          <PageSchema path={"/propuestas/" + type} name={title} />
           <h1 className="mt-5 max-w-3xl text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
             {title}
           </h1>

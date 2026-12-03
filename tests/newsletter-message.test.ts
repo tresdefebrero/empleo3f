@@ -18,9 +18,13 @@ test("El boletín requiere novedades y la muestra utiliza el mismo HTML y texto 
   assert.match(sample.subject, /Ejemplo.*semanal/);
   assert.ok(sample.text.includes("https://portal.example.org/ofertas/a%20b"));
   assert.ok(sample.html?.includes("Diseño &lt;digital&gt;"));
-  assert.ok(!sample.html?.includes("/api/suscripciones/baja"));
+  assert.ok(sample.html?.includes("/alertas/baja?ejemplo=1"));
+  assert.ok(!sample.html?.includes("token="));
   const real = newsletterMessage({ ...params, unsubscribeToken: "abc" });
-  assert.ok(real.text.includes("/api/suscripciones/baja?token=abc"));
+  assert.ok(real.text.includes("/alertas/baja?token=abc"));
+  assert.ok(real.html?.includes("https://portal.example.org/marca-municipal.png"));
+  assert.match(real.html!, /Juan Bautista Alberdi 4840/);
+  for (const network of ["Instagram", "Facebook", "X", "YouTube", "LinkedIn"]) assert.ok(real.html?.includes(">" + network + "</a>"));
   const mime = formatMail(real, "prueba", "avisos@example.org");
   assert.match(mime, /multipart\/alternative/);
   assert.match(mime, /text\/html/);

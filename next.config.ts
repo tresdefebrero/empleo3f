@@ -4,6 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // Link unfurlers read the initial HTML head, including clients with unfamiliar user agents.
+  htmlLimitedBots: /.*/,
   serverExternalPackages: ["pdfkit", "pdf-lib"],
   outputFileTracingIncludes: {
     "/*": ["./src/content/jobs.json"],

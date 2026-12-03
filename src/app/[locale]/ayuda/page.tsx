@@ -1,3 +1,5 @@
+import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
+import { sectionMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -5,7 +7,6 @@ import { pageWidth } from "@/components/ui/layout";
 import { link } from "@/components/municipal-styles";
 import { whatsapp } from "@/services/questions";
 
-export const metadata = { title: "Ayuda del portal" };
 const destinations = [
   "/ofertas",
   "/ofertas",
@@ -21,6 +22,7 @@ const sections = [
 ] as const;
 const heading = "mb-5 text-2xl font-semibold tracking-tight sm:text-3xl";
 
+export const metadata = sectionMetadata("/ayuda");
 export default async function Help() {
   const t = await getTranslations("help");
   const existing = await getTranslations("community");
@@ -41,6 +43,13 @@ export default async function Help() {
     <main className="text-navy">
       <header className="bg-mint py-9 sm:py-14">
         <div className={pageWidth}>
+          <PublicBreadcrumbs items={[{ name: t("title"), path: "/ayuda" }]} />
+          <PageSchema
+            path="/ayuda"
+            name={t("title")}
+            type="FAQPage"
+            questions={[...questions, ...extra]}
+          />
           <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">
             {t("title")}
           </h1>

@@ -1,3 +1,4 @@
+import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 import { Link } from "@/i18n/navigation";
 import { inspectProposal } from "@/lib/proposals";
 import { Confirmation } from "./confirmation";
@@ -18,6 +19,10 @@ export default async function ConfirmProposalPage({
   const state = inspectProposal(value);
   return (
     <main className="mx-auto my-12 max-w-xl border-b-4 border-aqua bg-white p-6 shadow-sm sm:p-10">
+      <PublicBreadcrumbs
+        schema={false}
+        items={[{ name: "Confirmar propuesta", path: "/propuestas/confirmar" }]}
+      />
       <Confirmation token={state === "valid" ? value : ""} initial={state} />
       <Link
         href="/"

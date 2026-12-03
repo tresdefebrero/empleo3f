@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicOrigin } from "@/lib/seo";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -10,6 +11,7 @@ const montserrat = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(publicOrigin),
   title: {
     default: "Empleo 3F | Ofertas de trabajo en Tres de Febrero",
     template: "%s | Empleo 3F",

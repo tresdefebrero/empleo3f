@@ -1,6 +1,6 @@
+import { PublicBreadcrumbs, offersCrumb } from "@/components/PublicBreadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { jobDetails } from "@/lib/db";
 import { pageWidth } from "@/components/ui/layout";
 import { ApplyForm } from "./apply-form";
@@ -22,13 +22,14 @@ export default async function ApplicationPage({
     <main className="min-h-[70vh] bg-paper pb-14 text-navy">
       <header className="bg-mint py-7 md:py-10">
         <div className={pageWidth}>
-          <Link
-            className="mb-5 inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline"
-            href={detailHref}
-          >
-            <ArrowLeft size={16} />
-            Volver a la oferta
-          </Link>
+          <PublicBreadcrumbs
+            schema={false}
+            items={[
+              offersCrumb,
+              { name: job.title, path: detailHref },
+              { name: "Postulación", path: detailHref + "/postular" },
+            ]}
+          />
           <p className="border-t border-white pt-3 text-xs font-semibold tracking-wider uppercase">
             Postulación · Ref. {job.id}
           </p>

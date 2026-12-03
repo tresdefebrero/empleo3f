@@ -116,7 +116,12 @@ test("El boletín diario agrupa por sector a las 09 argentinas; excluye anterior
   assert.match(digests(email)[2].text, /Cocinero de turno/);
   await run(monday + 3 * day);
   assert.equal(digests(email).length, 3);
-  unsubscribe(db, text.match(/token=([a-f0-9]{64})/)![1]);
+  const personalToken = text.match(/token=([a-f0-9]{64})/)![1];
+  const otherToken = digests("todos@example.test")[0].text.match(/token=([a-f0-9]{64})/)![1];
+  assert.notEqual(personalToken, otherToken);
+  assert.equal(unsubscribe(db, personalToken), true);
+  assert.equal(unsubscribe(db, personalToken), false);
+  assert.ok(db.prepare("SELECT 1 FROM subscribers WHERE unsubscribe=?").get(otherToken));
   publish("g", "Cocinero nocturno", monday + 3 * day + 1000);
   await run(monday + 4 * day);
   assert.equal(digests(email).length, 3);

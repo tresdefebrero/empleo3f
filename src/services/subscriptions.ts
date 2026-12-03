@@ -231,7 +231,7 @@ export function confirm(
 }
 export function unsubscribe(database: DatabaseSync, value: string) {
   setupMail(database);
-  database.prepare("DELETE FROM subscribers WHERE unsubscribe=?").run(value);
+  return database.prepare("DELETE FROM subscribers WHERE unsubscribe=? AND verified=1").run(value).changes > 0;
 }
 export function appBase() {
   const base = new URL(process.env.APP_BASE_URL || "http://localhost:3000");

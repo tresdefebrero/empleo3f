@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Download, Printer, Mail, MessageCircle } from "lucide-react";
+import {
+  Download,
+  Instagram,
+  Printer,
+  Mail,
+  MessageCircle,
+} from "lucide-react";
 
 const iconButton =
   "inline-flex size-11 items-center justify-center rounded-full text-navy transition-colors hover:bg-white focus-visible:bg-white";
@@ -64,6 +70,19 @@ export function ListingTools({
             </a>
           </>
         )}
+        <a
+          className={iconButton}
+          href={
+            "/social/ofertas/" +
+            encodeURIComponent(id) +
+            ".png?formato=historia"
+          }
+          download={"oferta-" + id + "-historia.png"}
+          aria-label="Descargar imagen para historias de Instagram"
+          title="Descargar imagen para historias de Instagram"
+        >
+          <Instagram aria-hidden />
+        </a>
         <button
           className={iconButton}
           type="button"

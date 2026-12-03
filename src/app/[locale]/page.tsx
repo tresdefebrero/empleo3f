@@ -1,14 +1,21 @@
+import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
+import { sectionMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { MapPin, Bell, ArrowUpRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { pageWidth } from "@/components/ui/layout";
 import { JobDirectory } from "@/components/JobDirectory";
+export const metadata = sectionMetadata("/");
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const t = await getTranslations("home");
   return (
     <main>
+      <PageSchema path="/" name="Empleo 3F" />
+      <div className={pageWidth}>
+        <PublicBreadcrumbs />
+      </div>
       <div className="bg-white text-navy">
         <div
           className={

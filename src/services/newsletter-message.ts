@@ -1,6 +1,16 @@
 import type { Message } from "./subscriptions";
 import { sectorName } from "../lib/job-sectors";
 
+const officeAddress = "Juan Bautista Alberdi 4840, tercer piso, Caseros, Tres de Febrero";
+const hours = "Lunes a viernes de 9:30 a 13:30";
+const socials = [
+  ["Facebook", "https://www.facebook.com/MunicipalidadTresdeFebrero"],
+  ["Instagram", "https://www.instagram.com/municipalidad3f/"],
+  ["X", "https://x.com/municipalidad3f"],
+  ["YouTube", "https://www.youtube.com/channel/UCtC87pol4_f0FZPoQz1GFwA"],
+  ["LinkedIn", "https://www.linkedin.com/company/municipalidad3f/"],
+] as const;
+
 type Newsletter = {
   to: string;
   frequency: "daily" | "weekly";
@@ -34,11 +44,13 @@ export function newsletterMessage({
   const overview = new URL("/#ofertas", origin).href;
   const unsubscribe = unsubscribeToken
     ? new URL(
-        "/api/suscripciones/baja?" +
+        "/alertas/baja?" +
           new URLSearchParams({ token: unsubscribeToken }),
         origin,
       ).href
     : "";
+  const unsubscribeHref = unsubscribe || new URL("/alertas/baja?ejemplo=1", origin).href;
+  const unsubscribeLabel = example ? "Ver ejemplo de baja" : "Cancelar mi suscripción";
   const heading =
     frequency === "daily"
       ? "Boletín diario de empleo"
@@ -62,37 +74,27 @@ export function newsletterMessage({
     intro,
     ...items.map((item) => [item.title, item.detail, item.href].join("\n")),
     "Ver todas las ofertas: " + overview,
+    "Oficina de Empleo · Municipalidad de Tres de Febrero",
+    officeAddress + "\n" + hours,
+    socials.map(([label, url]) => label + ": " + url).join("\n"),
     footer,
-    ...(unsubscribe ? ["Cancelar suscripción: " + unsubscribe] : []),
+    unsubscribeLabel + ": " + unsubscribeHref,
   ].join("\n\n");
-  const html =
-    '<!doctype html><html lang="es-AR"><body style="margin:0;background:#f1f5f4;color:#213548;font:16px/1.55 Arial,sans-serif"><div style="max-width:590px;margin:24px auto;background:#fff;border:1px solid #d4dfdf"><div style="padding:16px 26px;background:#193c66;color:white;font-weight:bold">Empleo 3F · Tres de Febrero</div><div style="padding:22px 26px"><h1 style="margin:0;color:#193c66;font-size:25px">' +
-    heading +
-    "</h1><p>" +
-    intro +
-    '</p><ul style="padding:0;list-style:none">' +
-    items
-      .map(
-        (item) =>
-          '<li style="border-top:1px solid #dae4e1;padding:14px 0"><a style="color:#193c66;font-size:17px;font-weight:bold" href="' +
-          escaped(item.href) +
-          '">' +
-          escaped(item.title) +
-          '</a><br><span style="color:#526575;font-size:14px">' +
-          escaped(item.detail) +
-          "</span></li>",
-      )
-      .join("") +
-    '</ul><a href="' +
-    escaped(overview) +
-    '" style="display:inline-block;padding:10px 18px;background:#193c66;color:white;text-decoration:none;border-radius:8px">Ver todas las ofertas</a></div><div style="padding:14px 26px;background:#e9f3f0;font-size:13px">' +
-    footer +
-    (unsubscribe
-      ? ' <a style="color:#193c66" href="' +
-        escaped(unsubscribe) +
-        '">Cancelar suscripción</a>.'
-      : "") +
-    "</div></div></body></html>";
+  const logo = escaped(new URL("/marca-municipal.png", origin).href);
+  const socialLinks = socials.map(([label, url]) =>
+    `<a href="${url}" style="color:white;text-decoration:underline;display:inline-block;padding:4px 7px 4px 0">${label}</a>`
+  ).join(" ");
+  const listings = items.map(item =>
+    `<tr><td style="border-bottom:1px solid #d7e1e1;padding:17px 0"><a href="${escaped(item.href)}" style="color:#183e67;font-weight:bold;font-size:18px">${escaped(item.title)}</a><br><span style="color:#43596b">${escaped(item.detail)}</span></td></tr>`
+  ).join("");
+  const html = `<!doctype html><html lang="es-AR"><body style="margin:0;background:#edf4f2;color:#213548;font:16px/1.55 Arial,sans-serif">
+    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:white">
+      <tr><td style="padding:22px 26px;border-bottom:4px solid #70c9bc"><img src="${logo}" width="220" alt="Municipalidad de Tres de Febrero" style="display:block;max-width:100%;height:auto"></td></tr>
+      <tr><td bgcolor="#193c66" style="padding:24px 26px;color:white"><p style="margin:0 0 5px">Empleo 3F</p><h1 style="margin:0;font-size:29px;line-height:1.2">${heading}</h1></td></tr>
+      <tr><td style="padding:20px 26px 30px"><p style="margin:0">${intro}</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${listings}</table><p style="margin:22px 0 0"><a href="${escaped(overview)}" style="color:#193c66;font-weight:bold">Ver todas las ofertas</a></p></td></tr>
+      <tr><td bgcolor="#21394e" style="padding:22px 26px;color:white"><strong>Oficina de Empleo</strong><br>${officeAddress}<br>${hours}<p style="margin:14px 0 0">${socialLinks}</p></td></tr>
+      <tr><td style="padding:16px 26px;font-size:14px">${footer} <a href="${escaped(unsubscribeHref)}" style="color:#193c66;font-weight:bold">${unsubscribeLabel}</a></td></tr>
+    </table></body></html>`;
   return {
     to,
     subject: (example ? "Ejemplo · " : "") + heading + " · " + total,
