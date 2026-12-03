@@ -7,7 +7,7 @@ export type { Job } from "./job-model";
 
 let connection: DatabaseSync | undefined;
 
-function transaction<T>(database: DatabaseSync, work: () => T): T {
+export function transaction<T>(database: DatabaseSync, work: () => T): T {
   database.exec("BEGIN IMMEDIATE");
   try {
     const result = work();
@@ -17,6 +17,20 @@ function transaction<T>(database: DatabaseSync, work: () => T): T {
     database.exec("ROLLBACK");
     throw error;
   }
+}
+
+export function setupProposalConfirmations(database: DatabaseSync) {
+  database.exec(`CREATE TABLE IF NOT EXISTS proposal_submission_queue (
+    id TEXT PRIMARY KEY, payload TEXT, recipient_hash TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS proposal_confirmation_mail (
+    digest TEXT PRIMARY KEY, proposal_id TEXT NOT NULL REFERENCES proposal_submission_queue(id),
+    issued INTEGER NOT NULL, expires INTEGER NOT NULL, secret TEXT,
+    consumed_at INTEGER, available INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, lease TEXT
+  );
+  CREATE INDEX IF NOT EXISTS proposal_recipient ON proposal_submission_queue(recipient_hash);
+  CREATE INDEX IF NOT EXISTS proposal_mail_expiry ON proposal_confirmation_mail(proposal_id,expires);
+  CREATE INDEX IF NOT EXISTS proposal_mail_ready ON proposal_confirmation_mail(available) WHERE secret IS NOT NULL;`);
 }
 
 export function db(): DatabaseSync {
@@ -62,6 +76,7 @@ export function db(): DatabaseSync {
         scope TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL
       );
     `);
+    setupProposalConfirmations(database);
     transaction(database, () => {
       if (
         database.prepare("SELECT 1 FROM app_meta WHERE key='jobs_seeded'").get()

@@ -23,7 +23,7 @@ const pages = {
     checks: [
       "Que la propuesta explique qué ofrecés y a quién está dirigida.",
       "Que la modalidad y la disponibilidad permitan coordinar la actividad.",
-      "Que haya una persona de contacto para consultar los detalles.",
+      "Que se pueda contactar a la persona que ofrece la actividad.",
     ],
     icon: Lightbulb,
   },
@@ -36,7 +36,7 @@ function getType(type: string) {
 }
 export async function generateMetadata({ params }: { params: Params }) {
   const type = getType((await params).type);
-  return { title: pages[type].title + " | Empleo 3F" };
+  return { title: pages[type].title };
 }
 export default async function ProposalPage({ params }: { params: Params }) {
   const { type: requested, locale } = await params;
@@ -66,22 +66,24 @@ export default async function ProposalPage({ params }: { params: Params }) {
           " mt-6 grid items-start gap-6 lg:mt-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
         }
       >
-        <aside className="rounded-lg border border-line bg-white p-5 lg:col-start-2 lg:row-start-1">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-navy">
-            <Icon aria-hidden size={20} />
-            Qué revisa el equipo
-          </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">
-            {checks.map((check) => (
-              <li key={check}>{check}</li>
-            ))}
-          </ul>
-          <p className="mt-4 border-t border-line pt-3 text-sm leading-relaxed">
-            Para avanzar, la propuesta necesita la aprobación del municipio. El
-            equipo la revisa de forma privada y puede escribirte si necesita más
-            información.
-          </p>
-        </aside>
+        {type === "habilidad" && (
+          <aside className="rounded-lg border border-line bg-white p-5 lg:col-start-2 lg:row-start-1">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-navy">
+              <Icon aria-hidden size={20} />
+              Qué revisa el equipo
+            </h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">
+              {checks.map((check) => (
+                <li key={check}>{check}</li>
+              ))}
+            </ul>
+            <p className="mt-4 border-t border-line pt-3 text-sm leading-relaxed">
+              Cuando confirmes tu correo, el equipo revisará la propuesta de
+              forma privada y podrá contactarte si necesita más información.
+              Para avanzar, la propuesta necesita la aprobación del municipio.
+            </p>
+          </aside>
+        )}
         <ProposalForm key={type} type={type} />
       </div>
     </main>

@@ -1,11 +1,11 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { db } from "../src/lib/db";
-import { drain } from "../src/services/subscriptions";
+import { deliverQueuedMail } from "../src/services/mail-worker";
 
 async function run() {
   const once = process.argv.includes("--once");
   do {
-    const result = await drain(db());
+    const result = await deliverQueuedMail(db());
     if (result.sent || result.failed)
       console.info(
         "Correos entregados: %d. Reintentos pendientes: %d.",

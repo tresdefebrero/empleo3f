@@ -4,7 +4,6 @@ export const quickRequirements = [
   "Experiencia previa en el puesto",
   "Licencia de conducir vigente",
   "Disponibilidad para turnos rotativos",
-  "Experiencia en manejo de autoelevador (clark)",
 ] as const;
 
 export const screeningQuestions = [
@@ -12,5 +11,7 @@ export const screeningQuestions = [
   "¿Cuántos años de experiencia tenés en el rubro?",
   "¿En qué tareas del puesto tenés experiencia?",
   "¿Tenés disponibilidad para trabajar en turnos rotativos?",
-  "¿Tenés experiencia en manejo de autoelevador (clark)?",
 ] as const;
+
+export const maxScreeningQuestions = 10;
+export const maxScreeningQuestionLength = 200;

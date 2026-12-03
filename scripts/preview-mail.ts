@@ -1,5 +1,5 @@
 import { db } from "../src/lib/db";
-import { drain } from "../src/services/subscriptions";
+import { deliverQueuedMail } from "../src/services/mail-worker";
 
 async function showMailbox() {
   const email = process.argv[2]?.trim().toLowerCase();
@@ -13,7 +13,7 @@ async function showMailbox() {
     );
   }
   const database = db();
-  await drain(database);
+  await deliverQueuedMail(database);
   const messages = database
     .prepare(
       "SELECT subject, body FROM local_mail WHERE recipient = ? ORDER BY rowid DESC LIMIT 3",

@@ -3,11 +3,64 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { quickRequirements } from "@/lib/proposal-requirements";
+import { SkillAvailability } from "./skill-availability";
+import { ScreeningQuestionEditor } from "./screening-question-editor";
 import {
-  quickRequirements,
-  screeningQuestions,
-} from "@/lib/proposal-requirements";
+  JobProposalHelp,
+  topicFromTarget,
+  type HelpTopic,
+} from "./job-proposal-help";
+import { applicationFieldError } from "@/lib/application-validation";
+import { proposalLocations, remoteLocation } from "@/lib/proposal-locations";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
+
+const remoteLabel = remoteLocation + " (remoto)";
+const locationOptions = [...proposalLocations, remoteLabel];
+
+function JobLocationFields() {
+  const [location, setLocation] = useState("");
+  const [address, setAddress] = useState("");
+  return (
+    <div data-help="location" className="space-y-4">
+      <SelectInput
+        id="location"
+        name="location"
+        label="Localidad del puesto"
+        placeholder="Buscá una localidad o elegí No aplica"
+        options={locationOptions}
+        required
+        autocomplete
+        value={location}
+        onChange={(next) => {
+          setLocation(next);
+          if (next === remoteLabel) setAddress("");
+        }}
+      />
+      {location && location !== remoteLabel && (
+        <div>
+          <label
+            className="block text-sm font-semibold text-navy"
+            htmlFor="address"
+          >
+            Dirección del lugar de trabajo{" "}
+            <span className="font-normal">(opcional)</span>
+          </label>
+          <input
+            id="address"
+            name="address"
+            type="text"
+            autoComplete="street-address"
+            maxLength={250}
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            className={control}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 
 type ProposalType = "empleo" | "habilidad";
 type TextFieldProps = {
@@ -17,7 +70,7 @@ type TextFieldProps = {
   optional?: boolean;
   multiline?: boolean;
   maxLength?: number;
-  type?: "text" | "email";
+  type?: "text" | "email" | "tel";
   autoComplete?: string;
 };
 const control =
@@ -41,7 +94,7 @@ function TextField({
     "aria-describedby": hint ? name + "-hint" : undefined,
   };
   return (
-    <div>
+    <div data-help={name.startsWith("contact") ? "contact" : name}>
       <label htmlFor={name} className="block text-sm font-semibold text-navy">
         {label}
         {optional && <span className="font-normal"> (opcional)</span>}
@@ -70,7 +123,7 @@ function ChoiceGroup({
   options: readonly string[];
 }) {
   return (
-    <fieldset>
+    <fieldset data-help={name}>
       <legend className="mb-2 text-sm font-semibold text-navy">
         {legend} <span className="font-normal">(opcional)</span>
       </legend>
@@ -109,9 +162,17 @@ function Toggle({ name, label }: { name: string; label: string }) {
 
 export function ProposalForm({ type }: { type: ProposalType }) {
   const isJob = type === "empleo";
+  const [topic, setTopic] = useState<HelpTopic>("title");
+  function pickHelp(target: EventTarget | null) {
+    if (!isJob) return;
+    const next = topicFromTarget(target);
+    if (next) setTopic(next);
+  }
   const [sending, setSending] = useState(false);
   const lock = useRef(false);
   const [receipt, setReceipt] = useState("");
+  const [confirmationEmail, setConfirmationEmail] = useState("");
+  const [alreadyConfirmed, setAlreadyConfirmed] = useState(false);
   const [error, setError] = useState("");
   const request = useRef({ fingerprint: "", id: "" });
   const success = useRef<HTMLHeadingElement>(null);
@@ -123,13 +184,22 @@ export function ProposalForm({ type }: { type: ProposalType }) {
     if (lock.current) return;
     const form = event.currentTarget;
     const fields = new FormData(form);
+    if (isJob && fields.get("location") === remoteLabel) {
+      fields.set("location", remoteLocation);
+      fields.delete("address");
+    }
+    if (!fields.get("workSchedule")) fields.delete("workSchedule");
     const data = {
       ...Object.fromEntries(
         Array.from(fields, ([name, value]) => [name, String(value).trim()]),
       ),
+      ...(!isJob &&
+        fields.has("timeSlots") && { timeSlots: fields.getAll("timeSlots") }),
       ...(isJob && {
         quickRequirements: fields.getAll("quickRequirements"),
-        screeningQuestions: fields.getAll("screeningQuestions"),
+        screeningQuestions: fields
+          .getAll("screeningQuestions")
+          .map((value) => String(value).trim()),
         cudOutreach: fields.has("cudOutreach"),
         offersAdjustments: fields.has("offersAdjustments"),
       }),
@@ -144,6 +214,16 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         item.setCustomValidity("Completá este campo.");
         item.reportValidity();
         item.setCustomValidity("");
+        return;
+      }
+    }
+    const phone = form.elements.namedItem("contactPhone");
+    if (phone instanceof HTMLInputElement) {
+      const message = applicationFieldError("tel", "Teléfono", phone.value);
+      if (message) {
+        phone.setCustomValidity(message);
+        phone.reportValidity();
+        phone.setCustomValidity("");
         return;
       }
     }
@@ -170,6 +250,8 @@ export function ProposalForm({ type }: { type: ProposalType }) {
       }
       const result = await response.json();
       if (!result.id) throw new Error("missing receipt");
+      setAlreadyConfirmed(result.status === "confirmed");
+      setConfirmationEmail(String(fields.get("contactEmail") ?? "").trim());
       setReceipt(String(result.id));
     } catch {
       setError(
@@ -191,12 +273,23 @@ export function ProposalForm({ type }: { type: ProposalType }) {
           ref={success}
           className="text-2xl font-semibold text-navy"
         >
-          Recibimos tu propuesta
+          {alreadyConfirmed
+            ? "Tu propuesta ya fue enviada a revisión"
+            : "Confirmá tu correo para continuar"}
         </h2>
-        <p className="mt-3">
-          Quedó pendiente de revisión. Si el equipo necesita más información, te
-          escribirá al correo que indicaste.
-        </p>
+        {alreadyConfirmed ? (
+          <p className="mt-3">
+            Tu correo ya está confirmado. El equipo puede contactarte si
+            necesita más información.
+          </p>
+        ) : (
+          <p className="mt-3">
+            Buscá el mensaje de confirmación en{" "}
+            <strong className="break-all">{confirmationEmail}</strong> y abrí el
+            enlace dentro de las próximas 24 horas. Cuando confirmes tu correo,
+            la propuesta pasará a revisión.
+          </p>
+        )}
         <p className="mt-3 text-sm break-all">
           Referencia de tu propuesta: <strong>{receipt}</strong>
         </p>
@@ -209,140 +302,156 @@ export function ProposalForm({ type }: { type: ProposalType }) {
       </section>
     );
   return (
-    <form onSubmit={submit} aria-busy={sending} className={frame}>
-      <p className="mb-4 text-sm text-slate-700">
-        Tu propuesta y tus datos de contacto quedan en el portal de Vaca
-        Inteligente para revisión por su equipo administrador.
-      </p>
-      <fieldset disabled={sending} className="space-y-4">
-        <legend className="text-xl font-semibold text-navy">
-          {isJob ? "Datos de la búsqueda" : "Datos de la propuesta"}
-        </legend>
-        <TextField
-          name="title"
-          label={
-            isJob
-              ? "Puesto que querés cubrir"
-              : "Nombre del oficio, servicio o taller"
-          }
-        />
-        {isJob && (
-          <TextField
-            name="organization"
-            label="Empresa u organización"
-            autoComplete="organization"
-          />
-        )}
-        <TextField
-          name="description"
-          label={isJob ? "Tareas del puesto" : "¿Qué ofrecés?"}
-          hint={
-            isJob
-              ? "Describí las tareas, los horarios y las condiciones que ya conocés."
-              : "Describí el servicio o qué podrán aprender quienes participen del taller."
-          }
-          multiline
-          maxLength={5000}
-        />
-        {isJob ? (
-          <TextField
-            name="location"
-            label="Lugar de trabajo"
-            hint="Indicá la localidad o, para un puesto remoto, desde dónde se puede trabajar."
-          />
-        ) : (
-          <TextField
-            name="audience"
-            label="¿A quién está dirigido?"
-            maxLength={1000}
-          />
-        )}
-        <SelectInput
-          id="modality"
-          name="modality"
-          label={isJob ? "Modalidad de trabajo" : "Modalidad (opcional)"}
-          required={isJob}
-          options={["Presencial", "Remota", "Híbrida"]}
-        />
-        {isJob ? (
-          <>
-            <ChoiceGroup
-              name="quickRequirements"
-              legend="Requisitos rápidos"
-              options={quickRequirements}
-            />
-            <TextField
-              name="requirements"
-              label="Otros requisitos o detalles"
-              hint="Por ejemplo, los años de experiencia o la categoría de licencia."
-              multiline
-              optional
-              maxLength={5000}
-            />
-            <ChoiceGroup
-              name="screeningQuestions"
-              legend="Preguntas para quienes se postulen"
-              options={screeningQuestions}
-            />
-            <fieldset className="grid gap-2 rounded-lg bg-mint px-4 pb-4">
-              <legend className="px-1 text-sm font-semibold text-navy">
-                Inclusión y accesibilidad
-              </legend>
-              <Toggle
-                name="cudOutreach"
-                label="Quiero difundir esta vacante entre personas con Certificado Único de Discapacidad (CUD)"
-              />
-              <Toggle
-                name="offersAdjustments"
-                label="Podemos ofrecer ajustes en el proceso de selección"
-              />
-            </fieldset>
-          </>
-        ) : (
-          <TextField
-            name="availability"
-            label="¿Cuándo estás disponible?"
-            hint="Indicá días, horarios o frecuencia aproximada."
-            maxLength={1000}
-          />
-        )}
-      </fieldset>
-      <fieldset
-        disabled={sending}
-        className="mt-7 space-y-4 border-t border-line pt-3"
+    <>
+      <form
+        onSubmit={submit}
+        aria-busy={sending}
+        onFocus={(event) => pickHelp(event.target)}
+        onPointerOver={(event) => {
+          if (event.pointerType !== "touch") pickHelp(event.target);
+        }}
+        className={frame}
       >
-        <legend className="pr-3 text-xl font-semibold text-navy">
-          Datos de contacto
-        </legend>
-        <TextField
-          name="contactName"
-          label="Nombre y apellido"
-          autoComplete="name"
-        />
-        <TextField
-          name="contactEmail"
-          label="Correo electrónico"
-          type="email"
-          autoComplete="email"
-          maxLength={254}
-        />
-      </fieldset>
-
-      {error && (
-        <p
-          role="alert"
-          className="mt-3 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
+        <p className="mb-4 text-sm text-slate-700">
+          Tu propuesta y tus datos de contacto quedan en el portal de Vaca
+          Inteligente. Para avanzar, la propuesta necesita la aprobación del
+          municipio. El equipo puede contactarte si necesita más información.
         </p>
-      )}
-      <button
-        type="submit"
-        disabled={sending}
-        className="mt-4 min-h-12 w-full rounded-lg bg-navy px-5 py-3 font-semibold text-white hover:bg-blue disabled:opacity-60 sm:w-auto"
-      >
-        {sending ? "Enviando…" : "Enviar para revisión"}
-      </button>
-    </form>
+        <fieldset disabled={sending} className="space-y-4">
+          <legend className="text-xl font-semibold text-navy">
+            {isJob ? "Datos de la búsqueda" : "Datos de la propuesta"}
+          </legend>
+          <TextField
+            name="title"
+            label={
+              isJob
+                ? "Puesto que querés cubrir"
+                : "Nombre del oficio, servicio o taller"
+            }
+          />
+          {isJob && (
+            <TextField
+              name="organization"
+              label="Empresa u organización"
+              autoComplete="organization"
+            />
+          )}
+          <TextField
+            name="description"
+            label={isJob ? "Tareas del puesto" : "¿Qué ofrecés?"}
+            hint={
+              isJob
+                ? "Describí las tareas, los horarios y las condiciones que ya conocés."
+                : "Describí el servicio o qué podrán aprender quienes participen del taller."
+            }
+            multiline
+            maxLength={5000}
+          />
+          {isJob ? (
+            <JobLocationFields />
+          ) : (
+            <TextField
+              name="audience"
+              label="¿A quién está dirigido?"
+              maxLength={1000}
+            />
+          )}
+          <div data-help="modality">
+            <SelectInput
+              id="modality"
+              name="modality"
+              label={isJob ? "Modalidad de trabajo" : "Modalidad (opcional)"}
+              required={isJob}
+              options={["Presencial", "Remota", "Híbrida"]}
+            />
+          </div>
+          {isJob ? (
+            <>
+              <ChoiceGroup
+                name="quickRequirements"
+                legend="Requisitos rápidos"
+                options={quickRequirements}
+              />
+              <TextField
+                name="requirements"
+                label="Otros requisitos o detalles"
+                hint="Por ejemplo, los años de experiencia o la categoría de licencia."
+                multiline
+                optional
+                maxLength={5000}
+              />
+              <ScreeningQuestionEditor />
+              <fieldset
+                data-help="inclusion"
+                className="grid gap-2 rounded-lg bg-mint px-4 pb-4"
+              >
+                <legend className="px-1 text-sm font-semibold text-navy">
+                  Inclusión y accesibilidad
+                </legend>
+                <Toggle
+                  name="cudOutreach"
+                  label="Quiero difundir esta vacante entre personas con Certificado Único de Discapacidad (CUD)"
+                />
+                <Toggle
+                  name="offersAdjustments"
+                  label="Podemos ofrecer ajustes en el proceso de selección"
+                />
+              </fieldset>
+            </>
+          ) : (
+            <SkillAvailability />
+          )}
+        </fieldset>
+        <fieldset
+          disabled={sending}
+          className="mt-7 space-y-4 border-t border-line pt-3"
+        >
+          <legend className="pr-3 text-xl font-semibold text-navy">
+            Datos de contacto
+          </legend>
+          <TextField
+            name="contactName"
+            label="Nombre y apellido"
+            autoComplete="name"
+          />
+          <TextField
+            name="contactEmail"
+            label="Correo electrónico"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+          />
+          <TextField
+            name="contactPhone"
+            label="Teléfono de contacto"
+            type="tel"
+            autoComplete="tel"
+            hint="Ingresá de 8 a 15 dígitos, con código de área. También podés incluir el código de país."
+            maxLength={80}
+          />
+        </fieldset>
+
+        <p className="mt-5 rounded-lg bg-mint p-3 text-sm leading-relaxed text-navy">
+          Al enviar, recibirás un enlace por correo electrónico. Confirmá tu
+          correo para que el equipo pueda revisar la propuesta.
+        </p>
+        {error && (
+          <p
+            role="alert"
+            className="mt-3 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+          >
+            {error}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={sending}
+          className="mt-4 min-h-12 w-full rounded-lg bg-navy px-5 py-3 font-semibold text-white hover:bg-blue disabled:opacity-60 sm:w-auto"
+        >
+          {sending ? "Enviando…" : "Enviar propuesta"}
+        </button>
+      </form>
+      {isJob && <JobProposalHelp topic={topic} />}
+    </>
   );
 }

@@ -144,6 +144,39 @@ export function appBase() {
 export type Message = { to: string; subject: string; text: string };
 type Delivery = (message: Message, id: string) => Promise<void>;
 
+export function mailDelivery(database: DatabaseSync): Delivery {
+  return async (message, id) => {
+    if (process.env.MAIL_TRANSPORT === "local") {
+      if (process.env.NODE_ENV === "production")
+        throw Error("El correo local requiere un entorno de desarrollo.");
+      database
+        .prepare("INSERT OR IGNORE INTO local_mail VALUES(?,?,?,?)")
+        .run(id, message.to, message.subject, message.text);
+      return;
+    }
+    if (process.env.MAIL_TRANSPORT === "sendmail")
+      return deliverWithSendmail(message, id);
+    if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM)
+      throw Error("Configuración de correo incompleta.");
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      signal: AbortSignal.timeout(15000),
+      headers: {
+        Authorization: "Bearer " + process.env.RESEND_API_KEY,
+        "Content-Type": "application/json",
+        "Idempotency-Key": id,
+      },
+      body: JSON.stringify({
+        from: process.env.MAIL_FROM,
+        to: [message.to],
+        subject: message.subject,
+        text: message.text,
+      }),
+    });
+    if (!response.ok) throw Error("Falló la entrega de correo.");
+  };
+}
+
 export async function drain(
   database: DatabaseSync,
   deliver?: Delivery,
@@ -152,38 +185,7 @@ export async function drain(
 ) {
   setupMail(database);
   const base = appBase();
-  const send: Delivery =
-    deliver ||
-    (async (message, id) => {
-      if (process.env.MAIL_TRANSPORT === "local") {
-        if (process.env.NODE_ENV === "production")
-          throw Error("El correo local requiere un entorno de desarrollo.");
-        database
-          .prepare("INSERT OR IGNORE INTO local_mail VALUES(?,?,?,?)")
-          .run(id, message.to, message.subject, message.text);
-        return;
-      }
-      if (process.env.MAIL_TRANSPORT === "sendmail")
-        return deliverWithSendmail(message, id);
-      if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM)
-        throw Error("Configuración de correo incompleta.");
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        signal: AbortSignal.timeout(15000),
-        headers: {
-          Authorization: "Bearer " + process.env.RESEND_API_KEY,
-          "Content-Type": "application/json",
-          "Idempotency-Key": id,
-        },
-        body: JSON.stringify({
-          from: process.env.MAIL_FROM,
-          to: [message.to],
-          subject: message.subject,
-          text: message.text,
-        }),
-      });
-      if (!response.ok) throw Error("Falló la entrega de correo.");
-    });
+  const send = deliver ?? mailDelivery(database);
   enqueue(database);
   let sent = 0,
     failed = 0;

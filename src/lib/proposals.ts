@@ -1,15 +1,33 @@
-import { quickRequirements, screeningQuestions } from "./proposal-requirements";
+import { timeSlots, workSchedules } from "./proposal-availability";
+import {
+  quickRequirements,
+  maxScreeningQuestions,
+  maxScreeningQuestionLength,
+} from "./proposal-requirements";
 import { z } from "zod";
-import { db } from "./db";
+import { proposalLocations, remoteLocation } from "./proposal-locations";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import type { DatabaseSync } from "node:sqlite";
+import { applicationFieldError } from "./application-validation";
+import { db, setupProposalConfirmations, transaction } from "./db";
 
 const line = (max: number) => z.string().trim().min(1).max(max);
 const optional = (max: number) =>
   z.string().trim().max(max).optional().default("");
+// Sigue siendo válido para reintentos de formularios anteriores.
+const acceptedRequirements = [
+  ...quickRequirements,
+  "Experiencia en manejo de autoelevador (clark)",
+] as const;
 const common = {
   requestId: z.uuid(),
   title: line(160),
   description: line(5000),
   contactName: line(160),
+  contactPhone: line(80).refine(
+    (v) => !applicationFieldError("tel", "Teléfono", v),
+    "Ingresá un teléfono válido.",
+  ),
   contactEmail: z
     .string()
     .trim()
@@ -23,35 +41,53 @@ const common = {
   audience: optional(1000),
   availability: optional(1000),
 };
-export const proposalSchema = z.discriminatedUnion("type", [
-  z
-    .object({
-      ...common,
-      type: z.literal("empleo"),
-      organization: line(160),
-      location: line(160),
-      modality: line(120),
-      quickRequirements: z
-        .array(z.enum(quickRequirements))
-        .max(quickRequirements.length)
-        .optional(),
-      screeningQuestions: z
-        .array(z.enum(screeningQuestions))
-        .max(screeningQuestions.length)
-        .optional(),
-      cudOutreach: z.boolean().optional(),
-      offersAdjustments: z.boolean().optional(),
-    })
-    .strict(),
-  z
-    .object({
-      ...common,
-      type: z.literal("habilidad"),
-      audience: line(1000),
-      availability: line(1000),
-    })
-    .strict(),
-]);
+export const proposalSchema = z
+  .discriminatedUnion("type", [
+    z
+      .object({
+        ...common,
+        type: z.literal("empleo"),
+        organization: line(160),
+        location: z.enum([...proposalLocations, remoteLocation]),
+        address: z.string().trim().max(250).optional(),
+        modality: line(120),
+        quickRequirements: z
+          .array(z.enum(acceptedRequirements))
+          .max(acceptedRequirements.length)
+          .optional(),
+        screeningQuestions: z
+          .array(line(maxScreeningQuestionLength))
+          .max(maxScreeningQuestions)
+          .optional(),
+        cudOutreach: z.boolean().optional(),
+        offersAdjustments: z.boolean().optional(),
+      })
+      .strict(),
+    z
+      .object({
+        ...common,
+        type: z.literal("habilidad"),
+        audience: line(1000),
+        workSchedule: z.enum(workSchedules).optional(),
+        timeSlots: z.array(z.enum(timeSlots)).max(timeSlots.length).optional(),
+      })
+      .strict(),
+  ])
+  .refine(
+    (p) =>
+      p.type !== "habilidad" ||
+      Boolean(p.availability || p.workSchedule || p.timeSlots?.length),
+    { path: ["availability"], message: "Indicá tu disponibilidad." },
+  )
+  .transform((proposal) => {
+    if (
+      proposal.type === "empleo" &&
+      (proposal.location === remoteLocation || !proposal.address)
+    ) {
+      return { ...proposal, address: undefined };
+    }
+    return proposal;
+  });
 export type Proposal = z.infer<typeof proposalSchema>;
 export const statusLabels = {
   pending: "Pendiente",
@@ -63,19 +99,160 @@ export const typeLabels = {
   habilidad: "Propuesta de habilidad",
 } as const;
 export type ProposalStatus = keyof typeof statusLabels;
-export function saveProposal(proposal: Proposal) {
+const digest = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
+const day = 24 * 3600000;
+export function saveProposal(proposal: Proposal, now = Date.now()) {
   const database = db(),
-    payload = JSON.stringify(proposal);
-  const added = database
-    .prepare(
-      "INSERT INTO proposals(id,kind,title,payload) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING",
+    payload = JSON.stringify(proposal),
+    id = proposal.requestId;
+  return transaction(database, () => {
+    const reviewed = database
+      .prepare("SELECT payload FROM proposals WHERE id=?")
+      .get(id);
+    if (reviewed)
+      return reviewed.payload === payload ? "confirmed" : "conflict";
+    const staged = database
+      .prepare("SELECT payload FROM proposal_submission_queue WHERE id=?")
+      .get(id);
+    if (staged && staged.payload !== payload) return "conflict";
+    if (
+      staged &&
+      database
+        .prepare(
+          "SELECT 1 FROM proposal_confirmation_mail WHERE proposal_id=? AND expires>?",
+        )
+        .get(id, now)
     )
-    .run(proposal.requestId, proposal.type, proposal.title, payload);
-  if (added.changes) return "created";
-  const found = database
-    .prepare("SELECT payload FROM proposals WHERE id=?")
-    .get(proposal.requestId);
-  return found?.payload === payload ? "duplicate" : "conflict";
+      return "duplicate";
+    const recipient = digest(proposal.contactEmail);
+    const recent = database
+      .prepare(
+        `SELECT count(*) AS n FROM proposal_confirmation_mail m JOIN proposal_submission_queue q ON q.id=m.proposal_id WHERE q.recipient_hash=? AND m.issued>?`,
+      )
+      .get(recipient, now - 3600000);
+    if (Number(recent?.n) >= 5) return "limited";
+    if (!staged)
+      database
+        .prepare("INSERT INTO proposal_submission_queue VALUES(?,?,?)")
+        .run(id, payload, recipient);
+    const token = randomBytes(32).toString("hex");
+    database
+      .prepare(
+        "INSERT INTO proposal_confirmation_mail(digest,proposal_id,issued,expires,secret) VALUES(?,?,?,?,?)",
+      )
+      .run(digest(token), id, now, now + day, token);
+    return staged ? "renewed" : "created";
+  });
+}
+function confirmationRow(token: string) {
+  if (!/^[a-f0-9]{64}$/.test(token)) return undefined;
+  return db()
+    .prepare(
+      "SELECT m.expires,m.consumed_at,m.proposal_id,q.payload FROM proposal_confirmation_mail m JOIN proposal_submission_queue q ON q.id=m.proposal_id WHERE digest=?",
+    )
+    .get(digest(token));
+}
+function tokenStatus(row: ReturnType<typeof confirmationRow>, now: number) {
+  if (!row) return "invalid";
+  if (row.consumed_at !== null) return "already_confirmed";
+  if (Number(row.expires) <= now) return "expired";
+  return row.payload ? "valid" : "invalid";
+}
+export function inspectProposal(token: string, now = Date.now()) {
+  return tokenStatus(confirmationRow(token), now);
+}
+export function confirmProposal(token: string, now = Date.now()) {
+  const database = db();
+  return transaction(database, () => {
+    const row = confirmationRow(token),
+      status = tokenStatus(row, now);
+    if (!row) return "invalid";
+    if (status !== "valid") return status;
+    const p = JSON.parse(String(row.payload)) as Proposal;
+    database
+      .prepare("INSERT INTO proposals(id,kind,title,payload) VALUES(?,?,?,?)")
+      .run(p.requestId, p.type, p.title, row.payload);
+    database
+      .prepare(
+        "UPDATE proposal_confirmation_mail SET consumed_at=?,secret=NULL,lease=NULL WHERE digest=?",
+      )
+      .run(now, digest(token));
+    database
+      .prepare("UPDATE proposal_submission_queue SET payload=NULL WHERE id=?")
+      .run(p.requestId);
+    return "confirmed";
+  });
+}
+type Send = (
+  message: { to: string; subject: string; text: string },
+  id: string,
+) => Promise<void>;
+export async function drainProposalMail(
+  database: DatabaseSync,
+  send: Send,
+  base: string,
+  now = Date.now(),
+  limit = 50,
+) {
+  setupProposalConfirmations(database);
+  database
+    .prepare(
+      "UPDATE proposal_confirmation_mail SET secret=NULL,lease=NULL WHERE secret IS NOT NULL AND expires<=?",
+    )
+    .run(now);
+  let sent = 0,
+    failed = 0;
+  for (let i = 0; i < limit; i++) {
+    const lease = randomUUID();
+    const row = database
+      .prepare(
+        `UPDATE proposal_confirmation_mail SET available=?,attempts=attempts+1,lease=? WHERE digest=(SELECT digest FROM proposal_confirmation_mail WHERE secret IS NOT NULL AND expires>? AND available<=? ORDER BY issued,rowid LIMIT 1) RETURNING *`,
+      )
+      .get(now + 120000, lease, now, now);
+    if (!row) break;
+    const staged = database
+      .prepare("SELECT payload FROM proposal_submission_queue WHERE id=?")
+      .get(row.proposal_id);
+    try {
+      if (staged?.payload) {
+        const p = JSON.parse(String(staged.payload)) as Proposal;
+        const url = new URL("/propuestas/confirmar", base);
+        url.searchParams.set("token", String(row.secret));
+        await send(
+          {
+            to: p.contactEmail,
+            subject: "Confirmá tu propuesta en Empleo 3F",
+            text:
+              "Recibimos tu propuesta. Referencia: " +
+              p.requestId +
+              ". Para enviarla al equipo de revisión, confirmá tu correo dentro de las próximas 24 horas.\n\n" +
+              url.href +
+              "\n\nSi no enviaste esta propuesta, podés ignorar el mensaje.",
+          },
+          "empleo3f-propuesta-" + row.digest,
+        );
+        sent++;
+      }
+      database
+        .prepare(
+          "UPDATE proposal_confirmation_mail SET secret=NULL,lease=NULL WHERE digest=? AND lease=?",
+        )
+        .run(row.digest, lease);
+    } catch {
+      failed++;
+      const wait = Math.min(
+        3600000,
+        30000 * 2 ** Math.min(Number(row.attempts) - 1, 7),
+      );
+      database
+        .prepare(
+          "UPDATE proposal_confirmation_mail SET lease=NULL,available=? WHERE digest=? AND lease=?",
+        )
+        .run(now + wait, row.digest, lease);
+    }
+  }
+  return { sent, failed };
 }
 export function reviewProposal(
   id: string,

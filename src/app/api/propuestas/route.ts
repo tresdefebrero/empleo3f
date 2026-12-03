@@ -55,13 +55,24 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   const result = saveProposal(parsed.data);
+  if (result === "limited")
+    return Response.json(
+      {
+        error:
+          "Ya se solicitaron varios correos. Intentá nuevamente más tarde.",
+      },
+      { status: 429, headers: { "Retry-After": "3600" } },
+    );
   if (result === "conflict")
     return Response.json(
       { error: "Ese identificador ya corresponde a otra propuesta." },
       { status: 409 },
     );
   return Response.json(
-    { id: parsed.data.requestId, status: "pending" },
+    {
+      id: parsed.data.requestId,
+      status: result === "confirmed" ? "confirmed" : "awaiting_confirmation",
+    },
     {
       status: result === "created" ? 201 : 200,
       headers: { "Cache-Control": "no-store" },

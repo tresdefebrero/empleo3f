@@ -32,6 +32,7 @@ export default async function ProposalDetail({
     ["Descripción", p.description],
     ["Organización", p.organization],
     ["Ubicación", p.location],
+    ["Dirección", p.type === "empleo" ? p.address : undefined],
     ["Modalidad", p.modality],
     ...(p.type === "empleo"
       ? [
@@ -49,9 +50,12 @@ export default async function ProposalDetail({
       : []),
     ["Requisitos", p.requirements],
     ["Destinatarios", p.audience],
+    ["Jornada", p.type === "habilidad" ? p.workSchedule : undefined],
+    ["Franjas horarias", p.type === "habilidad" ? p.timeSlots?.join(", ") : undefined],
     ["Disponibilidad", p.availability],
     ["Contacto", p.contactName],
     ["Correo electrónico", p.contactEmail],
+    ["Teléfono", p.contactPhone],
     ["Revisión (UTC)", reviewed],
     ["Nota de revisión", note],
   ];
