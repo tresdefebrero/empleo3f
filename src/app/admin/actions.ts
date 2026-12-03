@@ -1,4 +1,5 @@
 "use server";
+import { adminLanding } from "@/lib/admin-landing";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -9,7 +10,7 @@ import {
   sessionSeconds,
 } from "@/lib/admin-auth";
 import { requireAdmin } from "@/lib/admin-session";
-import { deleteJob, saveJob } from "@/lib/db";
+import { deleteJob, saveJob, setJobPublication } from "@/lib/db";
 import { jobSchema } from "@/lib/job-model";
 
 export async function signIn(_previous: string, form: FormData) {
@@ -26,13 +27,42 @@ export async function signIn(_previous: string, form: FormData) {
     maxAge: sessionSeconds,
     secure: process.env.NODE_ENV === "production",
   });
-  redirect("/admin");
+  redirect(adminLanding(form.get("oferta"), form.get("postulacion")));
 }
 export async function signOut() {
   const jar = await cookies();
   revokeSession(jar.get(adminCookie)?.value);
   jar.delete(adminCookie);
   redirect("/admin/login");
+}
+function refreshOffers(id: string) {
+  for (const path of [
+    "/",
+    "/ofertas",
+    "/ofertas/" + encodeURIComponent(id),
+    "/ofertas/" + encodeURIComponent(id) + "/postular",
+    "/admin",
+    "/admin/ofertas",
+    "/admin/ofertas/archivo",
+    "/admin/ofertas/" + encodeURIComponent(id),
+    "/admin/postulaciones",
+  ])
+    revalidatePath(path);
+}
+function staleMessage(error: unknown) {
+  if (
+    error instanceof Error &&
+    (error.message.startsWith("Restaurá la oferta") ||
+      error.message.startsWith("La oferta está archivada"))
+  )
+    return error.message;
+  if (
+    error instanceof Error &&
+    /recarg|cambi[oó]|revisi[oó]n|actualiz|archivad|transici[oó]n/i.test(
+      error.message,
+    )
+  )
+    return "La oferta cambió desde que abriste esta página. Recargala para ver la última versión y volver a intentarlo.";
 }
 export async function writeJob(_prev: string, form: FormData) {
   await requireAdmin();
@@ -42,6 +72,9 @@ export async function writeJob(_prev: string, form: FormData) {
   } catch {
     return "El formato de los campos es inválido.";
   }
+  const target = form.get("publication");
+  if (target !== null && target !== "published" && target !== "draft")
+    return "Elegí si querés guardar un borrador o publicar la oferta.";
   const parsed = jobSchema.safeParse({ ...Object.fromEntries(form), fields });
   if (!parsed.success)
     return (
@@ -49,30 +82,66 @@ export async function writeJob(_prev: string, form: FormData) {
     );
   let id;
   try {
+    const existingId = String(form.get("id") || "") || undefined;
     id = saveJob(
-      String(form.get("id") || "") || undefined,
-      parsed.data,
+      existingId,
+      {
+        ...parsed.data,
+        publication: target || (existingId ? undefined : "draft"),
+      },
       Number(form.get("revision")),
     );
   } catch (error) {
-    if (error instanceof Error && error.message.includes("Recargá"))
-      return error.message;
+    const message = staleMessage(error);
+    if (message) return message;
     throw error;
   }
-  revalidatePath("/");
-  revalidatePath("/ofertas");
-  revalidatePath("/ofertas/" + id);
-  revalidatePath("/admin/ofertas");
-  redirect("/admin/ofertas/" + id + "?guardada=1");
+  refreshOffers(id);
+  redirect("/admin/ofertas/" + encodeURIComponent(id) + "?guardada=1");
 }
-export async function removeJob(form: FormData) {
+export async function changePublication(_prev: string, form: FormData) {
   await requireAdmin();
-  if (form.get("confirmar") !== "si") return;
   const id = String(form.get("id") || "");
-  deleteJob(id, Number(form.get("revision")));
-  revalidatePath("/");
-  revalidatePath("/ofertas");
-  revalidatePath("/ofertas/" + id);
-  revalidatePath("/admin/ofertas");
-  redirect("/admin/ofertas");
+  const revision = Number(form.get("revision"));
+  const target = form.get("publication");
+  if (
+    !id ||
+    !Number.isSafeInteger(revision) ||
+    revision < 1 ||
+    (target !== "published" && target !== "draft" && target !== "archived")
+  )
+    return "No se pudo identificar la oferta o el cambio solicitado.";
+  try {
+    setJobPublication(id, target, revision);
+  } catch (error) {
+    const message = staleMessage(error);
+    if (message) return message;
+    throw error;
+  }
+  refreshOffers(id);
+  if (target === "archived")
+    redirect("/admin/ofertas/archivo?accion=archivada");
+  if (form.get("from") === "archive")
+    redirect("/admin/ofertas/" + encodeURIComponent(id) + "?accion=restaurada");
+  redirect(
+    "/admin/ofertas/" +
+      encodeURIComponent(id) +
+      "?accion=" +
+      (target === "published" ? "publicada" : "retirada"),
+  );
+}
+export async function removeJob(_prev: string, form: FormData) {
+  await requireAdmin();
+  if (form.get("confirmar") !== "si")
+    return "Confirmá la eliminación para continuar.";
+  const id = String(form.get("id") || "");
+  try {
+    deleteJob(id, Number(form.get("revision")));
+  } catch (error) {
+    const message = staleMessage(error);
+    if (message) return message;
+    throw error;
+  }
+  refreshOffers(id);
+  redirect("/admin/ofertas?accion=eliminada");
 }

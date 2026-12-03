@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { z } from "zod";
 import type { Message } from "./subscriptions";
@@ -8,23 +9,65 @@ const mailbox = z
   .max(254)
   .regex(/^[^-\s][^\r\n]*$/);
 
-export async function deliverWithSendmail(message: Message, id: string) {
-  const from = mailbox.parse(process.env.MAIL_FROM);
+function base64(data: string | Uint8Array) {
+  return (
+    Buffer.from(data)
+      .toString("base64")
+      .match(/.{1,76}/g)
+      ?.join("\r\n") ?? ""
+  );
+}
+
+export function formatMail(message: Message, id: string, sender: string) {
+  const from = mailbox.parse(sender);
   const to = mailbox.parse(message.to);
   const subject = Buffer.from(message.subject).toString("base64");
-  const encoded =
-    Buffer.from(message.text)
-      .toString("base64")
-      .match(/.{1,76}/g) || [];
   const headers = [
     "From: Empleo 3F <" + from + ">",
     "To: " + to,
     "Subject: =?UTF-8?B?" + subject + "?=",
     "Message-ID: <" + id + "@" + from.split("@")[1] + ">",
     "MIME-Version: 1.0",
+  ];
+  const plain = [
     "Content-Type: text/plain; charset=UTF-8",
     "Content-Transfer-Encoding: base64",
+    "",
+    base64(message.text),
   ];
+  if (!message.report) return [...headers, ...plain, ""].join("\r\n");
+  const mixed = "mixed-" + randomUUID(),
+    alt = "alt-" + randomUUID();
+  return [
+    ...headers,
+    'Content-Type: multipart/mixed; boundary="' + mixed + '"',
+    "",
+    "--" + mixed,
+    'Content-Type: multipart/alternative; boundary="' + alt + '"',
+    "",
+    "--" + alt,
+    ...plain,
+    "--" + alt,
+    "Content-Type: text/html; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    base64(message.html ?? ""),
+    "--" + alt + "--",
+    "--" + mixed,
+    'Content-Type: application/pdf; name="postulacion.pdf"',
+    'Content-Disposition: attachment; filename="postulacion.pdf"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    base64(message.report),
+    "--" + mixed + "--",
+    "",
+  ].join("\r\n");
+}
+
+export async function deliverWithSendmail(message: Message, id: string) {
+  const from = mailbox.parse(process.env.MAIL_FROM),
+    to = mailbox.parse(message.to);
+  const mime = formatMail(message, id, from);
   await new Promise<void>((resolve, reject) => {
     const child = spawn("/usr/sbin/sendmail", ["-i", "-f", from, "--", to], {
       stdio: ["pipe", "ignore", "ignore"],
@@ -35,6 +78,6 @@ export async function deliverWithSendmail(message: Message, id: string) {
     child.on("close", (code) =>
       code === 0 ? resolve() : reject(new Error("Falló la entrega de correo.")),
     );
-    child.stdin.end([...headers, "", ...encoded, ""].join("\r\n"));
+    child.stdin.end(mime);
   });
 }

@@ -16,7 +16,7 @@ import type { Job } from "../src/lib/job-model";
 function fixture() {
   const database = new DatabaseSync(":memory:");
   database.exec(
-    "PRAGMA foreign_keys=ON; CREATE TABLE jobs(id TEXT PRIMARY KEY,title TEXT,status TEXT); CREATE TABLE job_publications(id INTEGER PRIMARY KEY,job_id TEXT,title TEXT);",
+    "PRAGMA foreign_keys=ON; CREATE TABLE jobs(id TEXT PRIMARY KEY,title TEXT,status TEXT,publication TEXT DEFAULT 'published'); CREATE TABLE job_publications(id INTEGER PRIMARY KEY,job_id TEXT,title TEXT);",
   );
   return database;
 }
@@ -67,7 +67,7 @@ test("Confirmación, nuevas publicaciones, entrega reintentable y baja", async (
   subscribe(database, "a@example.test", now);
   subscribe(database, "a@example.test", now + 10);
   database.exec(
-    "INSERT INTO jobs VALUES('1','Primera','open'); INSERT INTO job_publications VALUES(1,'1','Primera');",
+    "INSERT INTO jobs(id,title,status) VALUES('1','Primera','open'); INSERT INTO job_publications VALUES(1,'1','Primera');",
   );
   await drain(database, send, now);
   assert.equal(mail.length, 1);
@@ -79,7 +79,7 @@ test("Confirmación, nuevas publicaciones, entrega reintentable y baja", async (
   await drain(database, send, now);
   assert.equal(mail.length, 1);
   database.exec(
-    "INSERT INTO jobs VALUES('2','Segunda','open'); INSERT INTO job_publications VALUES(2,'2','Segunda');",
+    "INSERT INTO jobs(id,title,status) VALUES('2','Segunda','open'); INSERT INTO job_publications VALUES(2,'2','Segunda');",
   );
   assert.equal(
     (
@@ -101,7 +101,7 @@ test("Confirmación, nuevas publicaciones, entrega reintentable y baja", async (
   assert.ok(unsub);
   unsubscribe(database, unsub);
   database.exec(
-    "INSERT INTO jobs VALUES('3','Tercera','open'); INSERT INTO job_publications VALUES(3,'3','Tercera');",
+    "INSERT INTO jobs(id,title,status) VALUES('3','Tercera','open'); INSERT INTO job_publications VALUES(3,'3','Tercera');",
   );
   await drain(database, send, now + 33000);
   assert.equal(mail.length, 2);
@@ -186,7 +186,7 @@ test("Los sectores se activan con confirmación, se conservan las alertas hereda
         .map((m) => m.text.match(/token=([a-f0-9]{64})/)![1]);
     const publish = (id: number, title: string) => {
       database
-        .prepare("INSERT INTO jobs VALUES(?,?,'open')")
+        .prepare("INSERT INTO jobs(id,title,status) VALUES(?,?,'open')")
         .run(String(id), title);
       database
         .prepare("INSERT INTO job_publications VALUES(?,?,?)")
@@ -279,6 +279,49 @@ test("Una consulta de atención presencial no devuelve vacantes aunque existan",
     assert.ok(
       result.answer.links.every((item) => !item.href.startsWith("/ofertas/")),
     );
+  } finally {
+    database.close();
+  }
+});
+
+test("Los avisos pendientes no se entregan si se archiva o despublica la vacante; republicar genera un solo aviso", async () => {
+  const database = fixture(),
+    now = Date.now(),
+    mail: Message[] = [];
+  const send = async (m: Message) => {
+    mail.push(m);
+  };
+  try {
+    subscribe(database, "persona@example.test", now);
+    await drain(database, send, now);
+    const token = mail[0].text.match(/token=([a-f0-9]{64})/)![1];
+    assert.ok(confirm(database, token, now));
+    database.exec(
+      `INSERT INTO jobs(id,title,status) VALUES('a','Chofer','open'); INSERT INTO job_publications VALUES(1,'a','Chofer');`,
+    );
+    await drain(
+      database,
+      async () => {
+        throw Error("Temporal");
+      },
+      now,
+    );
+    database.exec("UPDATE jobs SET publication='archived' WHERE id='a'");
+    await drain(database, send, now + 31000);
+    assert.equal(mail.length, 1);
+    database.exec("UPDATE jobs SET publication='draft' WHERE id='a'");
+    await drain(database, send, now + 32000);
+    assert.equal(mail.length, 1);
+    database.exec(
+      "UPDATE jobs SET publication='published' WHERE id='a'; INSERT INTO job_publications VALUES(2,'a','Chofer')",
+    );
+    await drain(database, send, now + 33000);
+    assert.equal(mail.length, 2);
+    database.exec(
+      "INSERT INTO job_publications VALUES(3,'a','Chofer'); INSERT INTO job_publications VALUES(4,'a','Chofer')",
+    );
+    await drain(database, send, now + 34000);
+    assert.equal(mail.length, 3);
   } finally {
     database.close();
   }

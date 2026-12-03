@@ -21,6 +21,7 @@ import { Link } from "@/i18n/navigation";
 import { pageWidth } from "@/components/ui/layout";
 import { sectorName, type JobSector } from "@/lib/job-sectors";
 import { DirectoryJobCard } from "./DirectoryJobCard";
+import { ClearSearch, useDebouncedSearch } from "./ui/search";
 import { SelectInput } from "./ui/ApplicationInputs";
 
 type CardJob = {
@@ -108,6 +109,11 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
   const [area, setArea] = useState("");
   const [mode, setMode] = useState<"all" | "grouped">("all");
   const [limit, setLimit] = useState(pageSize);
+  const textInput = useRef<HTMLInputElement>(null);
+  const search = useDebouncedSearch("", (value) => {
+    setQuery(value);
+    setLimit(pageSize);
+  });
   const resultTab = useRef<HTMLButtonElement>(null);
   const groupTab = useRef<HTMLButtonElement>(null);
   const results = useRef<HTMLDivElement>(null);
@@ -182,6 +188,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
+              search.flush();
               results.current?.focus();
             }}
           >
@@ -212,17 +219,26 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
                   }}
                 />
               </div>
-              <input
-                className="min-w-0 flex-1 border-0 bg-transparent px-2 py-2 text-sm text-ink placeholder:text-[#526575] sm:px-4 sm:text-base"
-                id="jobdir-search"
-                type="search"
-                value={query}
-                placeholder="Puesto o palabra clave"
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setLimit(pageSize);
-                }}
-              />
+              <div className="relative flex min-w-0 flex-1">
+                <input
+                  className="min-w-0 flex-1 border-0 bg-transparent py-2 pr-9 pl-2 text-sm text-ink placeholder:text-[#526575] sm:pl-4 sm:text-base [&::-webkit-search-cancel-button]:hidden"
+                  ref={textInput}
+                  id="jobdir-search"
+                  type="search"
+                  value={search.value}
+                  placeholder="Puesto o palabra clave"
+                  onChange={(e) => search.change(e.target.value)}
+                />
+                {search.value && (
+                  <ClearSearch
+                    label="Limpiar búsqueda de ofertas"
+                    onClear={() => {
+                      search.flush("");
+                      textInput.current?.focus();
+                    }}
+                  />
+                )}
+              </div>
               <button
                 className={
                   action +
@@ -402,7 +418,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             <button
               className={secondaryAction + " inline-flex"}
               onClick={() => {
-                setQuery("");
+                search.flush("");
                 setLocation("");
                 chooseArea("");
               }}

@@ -31,7 +31,7 @@ function enqueue(database: DatabaseSync, subscriber: number | null = null) {
     .prepare(
       `INSERT OR IGNORE INTO mail_outbox(subscriber,kind,event)
     SELECT s.id,'job',p.id FROM subscribers s JOIN job_publications p ON p.id>s.after_publication
-    JOIN jobs j ON j.id=p.job_id AND j.status='open'
+    JOIN jobs j ON j.id=p.job_id AND j.status='open' AND j.publication='published' AND p.id=(SELECT MAX(latest.id) FROM job_publications latest WHERE latest.job_id=p.job_id)
     LEFT JOIN subscriber_preferences pref ON pref.subscriber=s.id
     WHERE s.verified=1 AND (? IS NULL OR s.id=?)
     AND (COALESCE(pref.active,'[]')='[]' OR employment_sector(j.title) IN (SELECT value FROM json_each(pref.active)))`,
@@ -141,7 +141,13 @@ export function appBase() {
     throw Error("Configurá APP_BASE_URL con la URL pública HTTPS.");
   return base.origin;
 }
-export type Message = { to: string; subject: string; text: string };
+export type Message = {
+  to: string;
+  subject: string;
+  text: string;
+  html?: string;
+  report?: Uint8Array;
+};
 type Delivery = (message: Message, id: string) => Promise<void>;
 
 export function mailDelivery(database: DatabaseSync): Delivery {
@@ -149,6 +155,14 @@ export function mailDelivery(database: DatabaseSync): Delivery {
     if (process.env.MAIL_TRANSPORT === "local") {
       if (process.env.NODE_ENV === "production")
         throw Error("El correo local requiere un entorno de desarrollo.");
+      if (message.report) {
+        database.exec(
+          "CREATE TABLE IF NOT EXISTS local_mail_reports (id TEXT PRIMARY KEY, html TEXT NOT NULL, pdf BLOB NOT NULL)",
+        );
+        database
+          .prepare("INSERT OR IGNORE INTO local_mail_reports VALUES(?,?,?)")
+          .run(id, message.html ?? "", message.report);
+      }
       database
         .prepare("INSERT OR IGNORE INTO local_mail VALUES(?,?,?,?)")
         .run(id, message.to, message.subject, message.text);
@@ -171,6 +185,15 @@ export function mailDelivery(database: DatabaseSync): Delivery {
         to: [message.to],
         subject: message.subject,
         text: message.text,
+        html: message.html,
+        attachments: message.report
+          ? [
+              {
+                filename: "postulacion.pdf",
+                content: Buffer.from(message.report).toString("base64"),
+              },
+            ]
+          : undefined,
       }),
     });
     if (!response.ok) throw Error("Falló la entrega de correo.");
@@ -208,7 +231,7 @@ export async function drain(
       row.kind === "job" &&
       database
         .prepare(
-          "SELECT j.id,j.title FROM jobs j JOIN job_publications p ON j.id=p.job_id WHERE p.id=? AND j.status='open'",
+          "SELECT j.id,j.title FROM jobs j JOIN job_publications p ON j.id=p.job_id WHERE p.id=? AND j.status='open' AND j.publication='published' AND p.id=(SELECT MAX(latest.id) FROM job_publications latest WHERE latest.job_id=p.job_id)",
         )
         .get(row.event);
     const verification = row.kind === "verify";

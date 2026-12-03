@@ -1,9 +1,7 @@
-import { link, primary } from "@/components/municipal-styles";
-import { toolbar } from "@/app/admin/styles";
-import { requireAdmin } from "@/lib/admin-session";
-import { signOut } from "../actions";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { requireAdmin } from "@/lib/admin-session";
+import { AdminSidebar } from "./admin-sidebar";
+
 export const dynamic = "force-dynamic";
 export default async function PanelLayout({
   children,
@@ -12,33 +10,19 @@ export default async function PanelLayout({
 }) {
   await requireAdmin();
   return (
-    <main className="mx-auto min-h-[72vh] max-w-[68rem] bg-white p-[clamp(1.25rem,5vw,4rem)] text-navy max-[600px]:p-[1.1rem]">
-      <header className={toolbar}>
-        <nav
-          className="flex flex-wrap items-center gap-4 max-[600px]:gap-[0.6rem]"
-          aria-label="Administración"
-        >
-          <Link className={link} href="/admin">
-            Administración
-          </Link>
-          <Link className={link} href="/admin/ofertas">
-            Ofertas
-          </Link>
-          <Link className={link} href="/admin/postulaciones">
-            Postulaciones
-          </Link>
-          <Link className={link} href="/admin/propuestas">
-            Propuestas
-          </Link>
-          <Link className={link} href="/">
-            Portal público
-          </Link>
-        </nav>
-        <form action={signOut}>
-          <button className={primary}>Cerrar sesión</button>
-        </form>
-      </header>
-      {children}
-    </main>
+    <div className="min-h-dvh bg-paper text-navy lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block print:bg-white">
+      <a
+        href="#panel-contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-3 focus:z-50 focus:rounded focus:bg-white focus:p-3"
+      >
+        Saltar al contenido
+      </a>
+      <AdminSidebar username={process.env.ADMIN_USERNAME || "Administrador"} />
+      <main id="panel-contenido" tabIndex={-1} className="min-w-0">
+        <div className="mx-auto max-w-[90rem] px-4 pt-2 pb-12 sm:px-7 sm:pt-4 lg:px-[clamp(1.5rem,3vw,4rem)] lg:pt-5">
+          {children}
+        </div>
+      </main>
+    </div>
   );
 }

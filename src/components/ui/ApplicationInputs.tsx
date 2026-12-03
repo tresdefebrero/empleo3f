@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { ClearSearch, useDebouncedSearch } from "./search";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 type InputProps = {
@@ -85,6 +86,7 @@ export function SelectInput(
   const [value, setValue] = useInput(props);
   const { open, setOpen, container } = useDisclosure();
   const [query, setQuery] = useState("");
+  const search = useDebouncedSearch("", setQuery);
   const [index, setIndex] = useState(0);
   const [invalid, setInvalid] = useState(false);
   const trigger = useRef<HTMLInputElement | HTMLButtonElement | null>(null);
@@ -96,13 +98,13 @@ export function SelectInput(
   const listId = id + "-options";
 
   function show() {
-    setQuery("");
+    search.flush("");
     setIndex(Math.max(0, options.indexOf(value)));
     setOpen(true);
   }
   function select(option: string) {
     setValue(option);
-    setQuery("");
+    search.flush("");
     setInvalid(false);
     setOpen(false);
     trigger.current?.focus();
@@ -120,7 +122,15 @@ export function SelectInput(
     if (event.key === "Enter" || (!autocomplete && event.key === " ")) {
       event.preventDefault();
       if (!open) show();
-      else if (filtered[active] !== undefined) select(filtered[active]);
+      else {
+        const choices =
+          autocomplete && search.value !== query
+            ? options.filter((o) => folding(o).includes(folding(search.value)))
+            : filtered;
+        const choice =
+          choices[Math.max(0, Math.min(index, choices.length - 1))];
+        if (choice !== undefined) select(choice);
+      }
       return;
     }
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
@@ -214,13 +224,14 @@ export function SelectInput(
             autoComplete="off"
             aria-autocomplete="list"
             placeholder={placeholder}
-            value={open ? query : value}
+            value={open ? search.value : value}
+            className={common.className + " pr-9!"}
             onClick={() => {
               if (!open) show();
             }}
             onChange={(event) => {
               const text = event.target.value;
-              setQuery(text);
+              search.change(text);
               setIndex(0);
               setOpen(true);
               setValue(
@@ -241,11 +252,27 @@ export function SelectInput(
             {value || placeholder}
           </button>
         )}
-        <ChevronDown
-          size={18}
-          aria-hidden
-          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-navy ${variant === "search" ? "right-1 size-4 sm:right-2" : "right-3"}`}
-        />
+        {autocomplete &&
+        !disabled &&
+        (open ? search.value : value && value !== placeholder) ? (
+          <ClearSearch
+            label={"Limpiar búsqueda: " + label}
+            onClear={() => {
+              search.flush("");
+              setValue("");
+              setIndex(0);
+              setInvalid(false);
+              setOpen(true);
+              trigger.current?.focus();
+            }}
+          />
+        ) : (
+          <ChevronDown
+            size={18}
+            aria-hidden
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-navy ${variant === "search" ? "right-1 size-4 sm:right-2" : "right-3"}`}
+          />
+        )}
         <div
           hidden={!open}
           className={
@@ -267,7 +294,13 @@ export function SelectInput(
                 role="option"
                 aria-selected={value === option}
                 onPointerDown={(event) => event.preventDefault()}
-                onClick={() => select(option)}
+                onClick={() => {
+                  if (
+                    !autocomplete ||
+                    folding(option).includes(folding(search.value))
+                  )
+                    select(option);
+                }}
                 className={
                   "flex cursor-pointer items-center justify-between rounded px-2 py-2 hover:bg-mint " +
                   (i === active ? "bg-mint" : "")

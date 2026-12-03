@@ -4,11 +4,23 @@ import { useState, useActionState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { signIn } from "../actions";
 
-export function LoginForm() {
+export function LoginForm({
+  oferta,
+  postulacion,
+}: {
+  oferta?: string;
+  postulacion?: string;
+}) {
   const [error, action, pending] = useActionState(signIn, "");
   const [visible, setVisible] = useState(false);
   return (
     <form action={action} className="grid min-w-0 gap-[0.4rem]">
+      {oferta && postulacion && (
+        <>
+          <input type="hidden" name="oferta" value={oferta} />
+          <input type="hidden" name="postulacion" value={postulacion} />
+        </>
+      )}
       <label className={label} htmlFor="admin-user">
         Usuario
       </label>

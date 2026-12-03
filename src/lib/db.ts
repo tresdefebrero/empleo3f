@@ -2,13 +2,23 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync, chmodSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { jobSchema, officialUrl, type JobInput, type Job } from "./job-model";
-export type { Job } from "./job-model";
+import {
+  jobSchema,
+  officialUrl,
+  type JobInput,
+  type Job,
+  type Publication,
+} from "./job-model";
+export type { Job, Publication } from "./job-model";
 
 let connection: DatabaseSync | undefined;
 
-export function transaction<T>(database: DatabaseSync, work: () => T): T {
-  database.exec("BEGIN IMMEDIATE");
+export function transaction<T>(
+  database: DatabaseSync,
+  work: () => T,
+  mode: "read" | "write" = "write",
+): T {
+  database.exec(mode === "read" ? "BEGIN" : "BEGIN IMMEDIATE");
   try {
     const result = work();
     database.exec("COMMIT");
@@ -49,6 +59,7 @@ export function db(): DatabaseSync {
       CREATE TABLE IF NOT EXISTS jobs (
         id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL, location TEXT NOT NULL,
         source TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('open','closed','unverified')),
+        publication TEXT NOT NULL DEFAULT 'published' CHECK(publication IN ('published','draft','archived')),
         fields TEXT NOT NULL, source_url TEXT, fields_complete INTEGER NOT NULL DEFAULT 1, revision INTEGER NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
@@ -66,7 +77,7 @@ export function db(): DatabaseSync {
       CREATE TABLE IF NOT EXISTS applications (
         id TEXT PRIMARY KEY, job_id TEXT REFERENCES jobs(id) ON DELETE SET NULL, job_key TEXT NOT NULL,
         job_title TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,
-        answers TEXT NOT NULL, cv BLOB NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        answers TEXT NOT NULL, cv BLOB NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, reviewed_at TEXT, dismissed_at TEXT,
         UNIQUE(job_key,email)
       );
       CREATE TABLE IF NOT EXISTS admin_sessions (
@@ -78,6 +89,30 @@ export function db(): DatabaseSync {
     `);
     setupProposalConfirmations(database);
     transaction(database, () => {
+      if (
+        !database
+          .prepare("PRAGMA table_info(jobs)")
+          .all()
+          .some((c) => c.name === "publication")
+      ) {
+        database.exec(
+          "ALTER TABLE jobs ADD COLUMN publication TEXT NOT NULL DEFAULT 'published' CHECK(publication IN ('published','draft','archived'))",
+        );
+      }
+      database.exec(
+        "CREATE INDEX IF NOT EXISTS jobs_publication ON jobs(publication,created_at DESC); CREATE INDEX IF NOT EXISTS job_publications_latest ON job_publications(job_id,id DESC)",
+      );
+      const applicationColumns = database
+        .prepare("PRAGMA table_info(applications)")
+        .all()
+        .map((c) => c.name);
+      if (!applicationColumns.includes("reviewed_at"))
+        database.exec("ALTER TABLE applications ADD COLUMN reviewed_at TEXT");
+      if (!applicationColumns.includes("dismissed_at"))
+        database.exec("ALTER TABLE applications ADD COLUMN dismissed_at TEXT");
+      database.exec(
+        "CREATE INDEX IF NOT EXISTS applications_new ON applications(created_at DESC) WHERE reviewed_at IS NULL; CREATE INDEX IF NOT EXISTS applications_by_job ON applications(job_id, created_at DESC);",
+      );
       if (
         database.prepare("SELECT 1 FROM app_meta WHERE key='jobs_seeded'").get()
       )
@@ -100,7 +135,7 @@ export function db(): DatabaseSync {
           database
             .prepare("UPDATE jobs SET fields_complete=0 WHERE id=?")
             .run(id);
-        if (row.status === "open")
+        if (row.status === "open" && row.publication !== "draft")
           database
             .prepare("INSERT INTO job_publications(job_id,title) VALUES (?,?)")
             .run(id, row.title);
@@ -118,7 +153,7 @@ export function db(): DatabaseSync {
 function insertJob(database: DatabaseSync, id: string, data: JobInput) {
   database
     .prepare(
-      "INSERT INTO jobs(id,title,description,location,source,status,fields,source_url) VALUES(?,?,?,?,?,?,?,?)",
+      "INSERT INTO jobs(id,title,description,location,source,status,fields,source_url,publication) VALUES(?,?,?,?,?,?,?,?,?)",
     )
     .run(
       id,
@@ -129,6 +164,7 @@ function insertJob(database: DatabaseSync, id: string, data: JobInput) {
       data.status,
       JSON.stringify(data.fields),
       data.sourceUrl || officialUrl(data.source),
+      data.publication ?? "published",
     );
 }
 
@@ -146,19 +182,41 @@ function fromRow(row: Record<string, unknown>): Job {
 
 export function listJobs(): Job[] {
   return db()
-    .prepare("SELECT * FROM jobs ORDER BY created_at DESC,rowid DESC")
+    .prepare(
+      "SELECT * FROM jobs WHERE publication='published' ORDER BY created_at DESC,rowid DESC",
+    )
     .all()
     .map(fromRow);
 }
 export function getJob(id: string): Job | undefined {
-  const row = db().prepare("SELECT * FROM jobs WHERE id=?").get(id);
+  const row = db()
+    .prepare("SELECT * FROM jobs WHERE id=? AND publication='published'")
+    .get(id);
   return row && fromRow(row);
 }
 export function jobDetails(id: string) {
+  const detail = getAdminJobDetails(id);
+  return detail?.publication === "published" ? detail : undefined;
+}
+export function listAdminJobs() {
+  return db()
+    .prepare(
+      `SELECT j.*, COALESCE(a.n,0) application_count FROM jobs j LEFT JOIN (SELECT job_id, COUNT(*) n FROM applications GROUP BY job_id) a ON a.job_id=j.id ORDER BY j.created_at DESC,j.rowid DESC`,
+    )
+    .all()
+    .map((row) => ({
+      ...fromRow(row),
+      applicationCount: Number(row.application_count),
+      publication: row.publication as Publication,
+      revision: Number(row.revision),
+    }));
+}
+export function getAdminJobDetails(id: string) {
   const row = db().prepare("SELECT * FROM jobs WHERE id=?").get(id);
   return (
     row && {
       job: fromRow(row),
+      publication: row.publication as Publication,
       revision: Number(row.revision),
       fieldsComplete: !!row.fields_complete,
       sourceUrl: row.source_url ? String(row.source_url) : null,
@@ -178,17 +236,24 @@ export function saveJob(
   const database = db();
   return transaction(database, () => {
     const key = id || randomUUID();
-    let priorStatus: unknown;
+    let wasOpenPublished = false;
+    let publication: Publication = data.publication ?? "published";
     if (id) {
       const prior = database
-        .prepare("SELECT status,revision FROM jobs WHERE id=?")
+        .prepare("SELECT status,publication,revision FROM jobs WHERE id=?")
         .get(id);
       if (!prior || Number(prior.revision) !== revision)
-        throw new Error("La oferta cambió. Recargá la página.");
-      priorStatus = prior.status;
+        throw Error("La oferta cambió. Recargá la página.");
+      if (prior.publication === "archived")
+        throw Error(
+          "La oferta está archivada. Restaurala como borrador antes de editarla.",
+        );
+      publication = data.publication ?? (prior.publication as Publication);
+      wasOpenPublished =
+        prior.status === "open" && prior.publication === "published";
       database
         .prepare(
-          "UPDATE jobs SET title=?,description=?,location=?,source=?,status=?,fields=?,source_url=COALESCE(?,source_url),revision=revision+1 WHERE id=?",
+          `UPDATE jobs SET title=?,description=?,location=?,source=?,status=?,fields=?,source_url=COALESCE(?,source_url),publication=?,revision=revision+1 WHERE id=?`,
         )
         .run(
           data.title,
@@ -198,17 +263,67 @@ export function saveJob(
           data.status,
           JSON.stringify(data.fields),
           data.sourceUrl || officialUrl(data.source),
+          publication,
           id,
         );
     } else {
       insertJob(database, key, data);
     }
-    if (data.status === "open" && priorStatus !== "open") {
-      database
-        .prepare("INSERT INTO job_publications(job_id,title) VALUES (?,?)")
-        .run(key, data.title);
-    }
+    recordPublication(
+      database,
+      key,
+      data.title,
+      wasOpenPublished,
+      data.status,
+      publication,
+    );
     return key;
+  });
+}
+
+function recordPublication(
+  database: DatabaseSync,
+  id: string,
+  title: string,
+  wasOpenPublished: boolean,
+  status: string,
+  publication: Publication,
+) {
+  if (!wasOpenPublished && status === "open" && publication === "published") {
+    database
+      .prepare("INSERT INTO job_publications(job_id,title) VALUES(?,?)")
+      .run(id, title);
+  }
+}
+
+export function setJobPublication(
+  id: string,
+  target: Publication,
+  revision: number,
+) {
+  if (!["published", "draft", "archived"].includes(target))
+    throw Error("Estado de publicación inválido.");
+  const database = db();
+  transaction(database, () => {
+    const row = database
+      .prepare("SELECT title,status,publication,revision FROM jobs WHERE id=?")
+      .get(id);
+    if (!row || Number(row.revision) !== revision)
+      throw Error("La oferta cambió. Recargá la página.");
+    if (row.publication === target) return;
+    if (row.publication === "archived" && target !== "draft")
+      throw Error("Restaurá la oferta como borrador antes de publicarla.");
+    database
+      .prepare("UPDATE jobs SET publication=?,revision=revision+1 WHERE id=?")
+      .run(target, id);
+    recordPublication(
+      database,
+      id,
+      String(row.title),
+      row.publication === "published" && row.status === "open",
+      String(row.status),
+      target,
+    );
   });
 }
 
@@ -233,7 +348,9 @@ export function saveApplication(
   const database = db();
   transaction(database, () => {
     const row = database
-      .prepare("SELECT title,status,revision FROM jobs WHERE id=?")
+      .prepare(
+        "SELECT title,status,revision FROM jobs WHERE id=? AND publication='published'",
+      )
       .get(id);
     if (!row || row.status !== "open" || Number(row.revision) !== revision) {
       throw new Error(
@@ -257,4 +374,90 @@ export function saveApplication(
         candidate.cv,
       );
   });
+}
+
+export function markApplicationReviewed(id: string) {
+  return (
+    db()
+      .prepare(
+        "UPDATE applications SET reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND reviewed_at IS NULL",
+      )
+      .run(id).changes > 0
+  );
+}
+
+const applicationPageSize = 10;
+export function listJobApplications(
+  jobId: string,
+  requestedPage = 1,
+  applicationId?: string,
+) {
+  const database = db();
+  return transaction(
+    database,
+    () => {
+      if (!database.prepare("SELECT 1 FROM jobs WHERE id=?").get(jobId))
+        return null;
+      const total = Number(
+        database
+          .prepare("SELECT COUNT(*) n FROM applications WHERE job_id=?")
+          .get(jobId)?.n || 0,
+      );
+      const pages = Math.max(1, Math.ceil(total / applicationPageSize));
+      let page = Math.min(
+        pages,
+        Math.max(
+          1,
+          Number.isFinite(requestedPage) ? Math.trunc(requestedPage) : 1,
+        ),
+      );
+      if (applicationId) {
+        const selected = database
+          .prepare(
+            "SELECT rowid rid,created_at FROM applications WHERE id=? AND job_id=?",
+          )
+          .get(applicationId, jobId);
+        if (!selected) return null;
+        const rank = database
+          .prepare(
+            "SELECT COUNT(*) n FROM applications WHERE job_id=? AND (created_at,rowid)>(?,?)",
+          )
+          .get(jobId, selected.created_at, selected.rid);
+        page = Math.floor(Number(rank?.n || 0) / applicationPageSize) + 1;
+      }
+      const items = database
+        .prepare(
+          `SELECT id,name,email,phone,created_at,dismissed_at FROM applications WHERE job_id=? ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?`,
+        )
+        .all(jobId, applicationPageSize, (page - 1) * applicationPageSize)
+        .map((row) => ({
+          id: String(row.id),
+          name: String(row.name),
+          email: String(row.email),
+          phone: String(row.phone),
+          createdAt: String(row.created_at),
+          dismissed: row.dismissed_at !== null,
+        }));
+      return { items, page, pages, total };
+    },
+    "read",
+  );
+}
+export function setApplicationDismissed(
+  jobId: string,
+  applicationId: string,
+  dismissed: boolean,
+) {
+  const database = db();
+  const row = database
+    .prepare(
+      `UPDATE applications SET
+    dismissed_at=CASE WHEN ?=1 THEN COALESCE(dismissed_at,CURRENT_TIMESTAMP) ELSE NULL END,
+    reviewed_at=CASE WHEN ?=1 THEN COALESCE(reviewed_at,CURRENT_TIMESTAMP) ELSE reviewed_at END
+    WHERE id=? AND job_id=? RETURNING id,dismissed_at`,
+    )
+    .get(+dismissed, +dismissed, applicationId, jobId);
+  return row
+    ? { id: String(row.id), dismissed: row.dismissed_at !== null }
+    : null;
 }

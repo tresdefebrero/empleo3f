@@ -7,8 +7,8 @@ import {
 } from "@/components/municipal-styles";
 import { check, checkLabel, form } from "@/app/admin/styles";
 import { useState, useActionState } from "react";
-import { writeJob, removeJob } from "../../actions";
-import { fieldTypes, type Job } from "@/lib/job-model";
+import { writeJob } from "../../actions";
+import { fieldTypes, type Job, type Publication } from "@/lib/job-model";
 const typeLabels: Record<string, string> = {
   text: "Texto breve",
   textarea: "Texto extenso",
@@ -32,9 +32,11 @@ type DraftField = {
 export function Editor({
   job,
   revision,
+  publication = "draft",
 }: {
   job?: Job;
   revision?: number;
+  publication?: Publication;
 }) {
   const [error, action, pending] = useActionState(writeJob, "");
   const [fields, setFields] = useState<DraftField[]>(
@@ -205,31 +207,33 @@ export function Editor({
             {error}
           </p>
         )}
-        <button className={primary} disabled={pending}>
-          {pending ? "Guardando…" : "Guardar oferta"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            name="publication"
+            value={publication}
+            className={publication === "published" ? primary : secondary}
+            disabled={pending}
+          >
+            {pending
+              ? "Guardando…"
+              : publication === "published"
+                ? "Guardar cambios"
+                : "Guardar borrador"}
+          </button>
+          {publication === "draft" && (
+            <button
+              type="submit"
+              name="publication"
+              value="published"
+              className={primary}
+              disabled={pending}
+            >
+              {job ? "Guardar y publicar" : "Publicar oferta"}
+            </button>
+          )}
+        </div>
       </form>
-      {job && (
-        <details className="mt-8">
-          <summary>Eliminar esta oferta</summary>
-          <form action={removeJob} className={form}>
-            <input type="hidden" name="id" value={job.id} />
-            <input type="hidden" name="revision" value={revision} />
-            <label className={checkLabel}>
-              <input
-                className={check}
-                required
-                type="checkbox"
-                name="confirmar"
-                value="si"
-              />
-              Confirmo que quiero eliminar la oferta. Las postulaciones
-              recibidas se conservarán.
-            </label>
-            <button className={primary}>Eliminar oferta</button>
-          </form>
-        </details>
-      )}
     </>
   );
 }

@@ -12,13 +12,17 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "mail:worker": "node --env-file-if-exists=.env.local --import tsx scripts/mail-worker.ts",
-    "mail:preview": "node --env-file-if-exists=.env.local --import tsx scripts/preview-mail.ts"
+    "mail:preview": "node --env-file-if-exists=.env.local --import tsx scripts/preview-mail.ts",
+    "seed:local": "node --env-file-if-exists=.env.local --import tsx scripts/seed-local.ts"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.3.0",
+    "dejavu-fonts-ttf": "^2.37.3",
     "lucide-react": "^0.468.0",
     "next": "^16.0.0",
     "next-intl": "^4.5.0",
+    "pdf-lib": "^1.17.1",
+    "pdfkit": "^0.21.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "zod": "^4.0.0"
@@ -26,6 +30,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "tailwindcss": "^4.1.0",

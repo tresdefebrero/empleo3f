@@ -12,6 +12,11 @@ import {
 import {
   db,
   listJobs,
+  listAdminJobs,
+  getAdminJobDetails,
+  getJob,
+  getSourceUrl,
+  setJobPublication,
   saveJob,
   jobDetails,
   deleteJob,
@@ -234,4 +239,64 @@ test("valida correo, teléfono y fechas del formulario antes de guardar", async 
     assert.throws(() => parseAnswers(fields, answers));
     answers.set(key, original);
   }
+});
+
+test("Borrador, publicación, archivo y restauración respetan visibilidad, revisión y avisos", () => {
+  const id = saveJob(undefined, { ...sample, publication: "draft" });
+  const events = () =>
+    Number(
+      db()
+        .prepare("SELECT COUNT(*) n FROM job_publications WHERE job_id=?")
+        .get(id)?.n,
+    );
+  const publicPresence = (visible: boolean) => {
+    assert.equal(!!getJob(id), visible);
+    assert.equal(!!jobDetails(id), visible);
+    assert.equal(
+      listJobs().some((j) => j.id === id),
+      visible,
+    );
+    if (!visible) assert.equal(getSourceUrl(id), null);
+  };
+  const candidate = {
+    name: "QA",
+    email: "qa@example.test",
+    phone: "",
+    answers: [],
+    cv: new Uint8Array([0]),
+  };
+  publicPresence(false);
+  assert.equal(events(), 0);
+  assert.equal(listAdminJobs().find((j) => j.id === id)?.publication, "draft");
+  assert.throws(() => saveApplication(id, 1, candidate));
+  saveJob(id, { ...sample, title: "Editada" }, 1);
+  assert.equal(getAdminJobDetails(id)?.publication, "draft");
+  assert.equal(events(), 0);
+  saveJob(id, { ...sample, title: "Lista", publication: "published" }, 2);
+  publicPresence(true);
+  assert.equal(events(), 1);
+  setJobPublication(id, "published", 3);
+  assert.equal(getAdminJobDetails(id)?.revision, 3);
+  assert.equal(events(), 1);
+  saveApplication(id, 3, candidate);
+  setJobPublication(id, "archived", 3);
+  publicPresence(false);
+  assert.throws(() =>
+    saveApplication(id, 4, { ...candidate, email: "otra@example.test" }),
+  );
+  assert.throws(() => saveJob(id, sample, 4), /archivada/);
+  assert.throws(() => setJobPublication(id, "published", 4), /borrador/);
+  assert.throws(() => setJobPublication(id, "draft", 3), /cambió/);
+  assert.equal(getAdminJobDetails(id)?.revision, 4);
+  setJobPublication(id, "draft", 4);
+  publicPresence(false);
+  assert.equal(events(), 1);
+  setJobPublication(id, "published", 5);
+  publicPresence(true);
+  assert.equal(events(), 2);
+  assert.equal(
+    db().prepare("SELECT COUNT(*) n FROM applications WHERE job_id=?").get(id)
+      ?.n,
+    1,
+  );
 });

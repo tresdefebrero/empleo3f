@@ -68,7 +68,10 @@ export function officialUrl(value: unknown): string | null {
   }
 }
 
+export type Publication = "published" | "draft" | "archived";
+
 export const jobSchema = z.object({
+  publication: z.enum(["draft", "published"]).optional(),
   title: z.string().trim().min(1).max(180),
   description: z.string().trim().min(1).max(20000),
   location: z.string().trim().min(1).max(200),

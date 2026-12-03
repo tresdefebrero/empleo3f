@@ -1,0 +1,68 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import {
+  queueApplicationEmail,
+  drainApplicationEmails,
+  emailRequest,
+} from "../src/services/application-email";
+import { formatMail } from "../src/services/sendmail";
+
+test("El informe sólo se prepara para el destinatario elegido y los reintentos conservan un único envío", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(
+      "CREATE TABLE applications(id TEXT PRIMARY KEY,name TEXT,job_title TEXT,created_at TEXT); INSERT INTO applications VALUES('c','Persona <a>','Taller','2026-12-03');",
+    );
+    const input = { requestId: randomUUID(), to: "rrhh@example.org" };
+    assert.equal(
+      emailRequest.safeParse({
+        ...input,
+        to: input.to + "\r\nCc: extra@example.org",
+      }).success,
+      false,
+    );
+    assert.equal(queueApplicationEmail(db, "c", input), "queued");
+    assert.equal(queueApplicationEmail(db, "c", input), "queued");
+    assert.equal(
+      queueApplicationEmail(db, "c", { ...input, to: "otro@example.org" }),
+      "conflict",
+    );
+    const pdf = async () => Buffer.from("%PDF-informe");
+    const failed = await drainApplicationEmails(
+      db,
+      async () => {
+        throw Error("transitorio");
+      },
+      pdf,
+      10000,
+    );
+    assert.equal(failed.failed, 1);
+    const ok = await drainApplicationEmails(
+      db,
+      async (msg, id) => {
+        assert.equal(msg.to, input.to);
+        assert.match(msg.html!, /Persona &lt;a&gt;/);
+        assert.doesNotMatch(msg.html!, /Persona <a>/);
+        const mime = formatMail(msg, id, "portal@example.org");
+        assert.match(mime, /multipart\/alternative/);
+        assert.match(mime, /application\/pdf/);
+        assert.match(mime, /filename="postulacion.pdf"/);
+        assert.ok(
+          mime.includes(Buffer.from("%PDF-informe").toString("base64")),
+        );
+      },
+      pdf,
+      50000,
+    );
+    assert.equal(ok.sent, 1);
+    assert.equal(queueApplicationEmail(db, "c", input), "sent");
+    assert.equal(
+      (await drainApplicationEmails(db, async () => assert.fail(), pdf)).sent,
+      0,
+    );
+  } finally {
+    db.close();
+  }
+});

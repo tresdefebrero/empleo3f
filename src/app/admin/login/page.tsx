@@ -1,3 +1,4 @@
+import { adminLanding } from "@/lib/admin-landing";
 import { link } from "@/components/municipal-styles";
 import { LoginForm } from "./login-form";
 import { authenticated } from "@/lib/admin-session";
@@ -6,8 +7,13 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
-  if (await authenticated()) redirect("/admin");
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ oferta?: string; postulacion?: string }>;
+}) {
+  const { oferta, postulacion } = await searchParams;
+  if (await authenticated()) redirect(adminLanding(oferta, postulacion));
   return (
     <main className="grid min-h-svh place-items-center bg-[linear-gradient(100deg,rgba(19,39,58,0.56),rgba(20,45,54,0.29)),url('/equipo.webp')] bg-cover bg-position-[center_48%] bg-no-repeat p-[clamp(1rem,5vw,5rem)]">
       <section
@@ -24,7 +30,7 @@ export default async function LoginPage() {
           <p className="mt-[0.55rem] mb-[1.9rem] text-[0.9rem] leading-[1.55] text-[#4c5660]">
             Acceso de administración
           </p>
-          <LoginForm />
+          <LoginForm oferta={oferta} postulacion={postulacion} />
         </div>
         <footer className="bg-[#f0f1f2] px-[clamp(1.5rem,5vw,3.3rem)] py-[1.1rem] text-center">
           <Link

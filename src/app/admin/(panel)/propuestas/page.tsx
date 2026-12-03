@@ -1,3 +1,4 @@
+import { AdminTable } from "@/app/admin/AdminTable";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-session";
 import {
@@ -6,7 +7,7 @@ import {
   typeLabels,
   type ProposalStatus,
 } from "@/lib/proposals";
-import { title, cell, table, tableFrame } from "@/app/admin/styles";
+import { title, cell } from "@/app/admin/styles";
 import { link } from "@/components/municipal-styles";
 export default async function ProposalList({
   searchParams,
@@ -41,35 +42,33 @@ export default async function ProposalList({
         ))}
       </nav>
       {rows.length ? (
-        <div className={tableFrame}>
-          <table className={table}>
-            <caption className="p-3 text-left">
-              {total} {total === 1 ? "propuesta" : "propuestas"}
-            </caption>
-            <thead className="bg-navy text-white">
-              <tr>
-                {["Propuesta", "Tipo", "Recepción (UTC)"].map((t) => (
-                  <th className={cell} scope="col" key={t}>
-                    {t}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <th scope="row" className={cell}>
-                    <Link className={link} href={"/admin/propuestas/" + row.id}>
-                      {row.title}
-                    </Link>
-                  </th>
-                  <td className={cell}>{typeLabels[row.kind]}</td>
-                  <td className={cell}>{row.created}</td>
-                </tr>
+        <AdminTable label="Tabla de propuestas">
+          <caption className="p-3 text-left">
+            {total} {total === 1 ? "propuesta" : "propuestas"}
+          </caption>
+          <thead className="bg-navy text-white">
+            <tr>
+              {["Propuesta", "Tipo", "Recepción (UTC)"].map((t) => (
+                <th className={cell} scope="col" key={t}>
+                  {t}
+                </th>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <th scope="row" className={cell}>
+                  <Link className={link} href={"/admin/propuestas/" + row.id}>
+                    {row.title}
+                  </Link>
+                </th>
+                <td className={cell}>{typeLabels[row.kind]}</td>
+                <td className={cell}>{row.created}</td>
+              </tr>
+            ))}
+          </tbody>
+        </AdminTable>
       ) : (
         <p>Todavía no hay propuestas en este estado.</p>
       )}
