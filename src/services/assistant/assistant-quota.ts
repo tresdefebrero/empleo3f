@@ -49,7 +49,7 @@ export function reserveQuestion(
       database
         .select({
           visitor_id: assistantVisitors.token_hash,
-          asked_at: sql<number>`${now}`,
+          asked_at: sql<number>`${now}`.as("asked_at"),
         })
         .from(assistantVisitors)
         .where(

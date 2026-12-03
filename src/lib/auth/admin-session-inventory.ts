@@ -65,13 +65,13 @@ export function recordSession(
       database
         .select({
           token_hash: adminSessions.token_hash,
-          username: sql<string>`${username}`,
-          credential_scope: sql<string>`${scope}`,
-          login_at: sql<number>`${created}`,
-          last_seen: sql<number>`${seen}`,
-          user_agent: sql<string | null>`${context?.agent ?? null}`,
-          client_ip: sql<string | null>`${context?.ip ?? null}`,
-          client_location: sql<string | null>`${context?.location ?? null}`,
+          username: sql<string>`${username}`.as("username"),
+          credential_scope: sql<string>`${scope}`.as("credential_scope"),
+          login_at: sql<number>`${created}`.as("login_at"),
+          last_seen: sql<number>`${seen}`.as("last_seen"),
+          user_agent: sql<string | null>`${context?.agent ?? null}`.as("user_agent"),
+          client_ip: sql<string | null>`${context?.ip ?? null}`.as("client_ip"),
+          client_location: sql<string | null>`${context?.location ?? null}`.as("client_location"),
         })
         .from(adminSessions)
         .where(

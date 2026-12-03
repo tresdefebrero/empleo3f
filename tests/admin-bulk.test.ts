@@ -141,7 +141,7 @@ test("valida todo el lote y revierte una falla durante la publicación", () => {
             { id: "extra", revision: 1 },
           ],
         }),
-      /error de prueba/,
+      (error: unknown) => error instanceof Error && error.cause instanceof Error && error.cause.message.includes("error de prueba"),
     );
     assert.equal(
       db.$client.prepare("SELECT COUNT(*) n FROM job_publications").get()?.n,

@@ -534,9 +534,8 @@ export function listJobApplications(
           .select({
             id: applications.id,
             position:
-              sql<number>`row_number() OVER (ORDER BY ${sql.raw(order)})`.as(
-                "position",
-              ),
+              sql<number>`row_number() OVER (ORDER BY ${sql.raw(order)})`
+                .mapWith(Number).as("position"),
           })
           .from(applications)
           .where(eq(applications.job_id, jobId))

@@ -138,7 +138,7 @@ test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin
   d.$client.exec(
     "CREATE TEMP TRIGGER block_history BEFORE INSERT ON admin_audit WHEN NEW.action='rejected' BEGIN SELECT RAISE(ABORT,'fail'); END;",
   );
-  assert.throws(() => audit("rejected", () => deleteJob(id, 2)), /fail/);
+  assert.throws(() => audit("rejected", () => deleteJob(id, 2)), (error: unknown) => error instanceof Error && error.cause instanceof Error && error.cause.message.includes("fail"));
   assert(d.$client.prepare("SELECT id FROM jobs WHERE id=?").get(id));
   audit("job.delete", () => deleteJob(id, 2));
   const deleted = events("job.delete");

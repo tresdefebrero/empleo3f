@@ -5,16 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
 import { db } from "../src/lib/data/db";
-import { adminCookie } from "@/constants/admin/session";
-import { login, revokeSession } from "../src/lib/auth/admin-auth";
+import { configureTestAuth } from "./fixtures/auth";
 import { GET, POST } from "../src/app/api/admin/postulaciones/[id]/route";
 import { GET as cv } from "../src/app/api/admin/cv/[id]/route";
 
 test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede deshacer la revisión", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "empleo-inspection-"));
   process.env.EMPLEO_DATA_DIR = dir;
-  process.env.ADMIN_USERNAME = "operadora";
-  process.env.ADMIN_PASSWORD = "credencial-aislada";
+  const auth = configureTestAuth("operadora", "credencial-aislada");
   const d = db();
   t.after(() => {
     d.$client.close();
@@ -36,9 +34,9 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
         JSON.stringify(answers),
         Buffer.from(id === "sinCV" ? "" : "%PDF-archivo"),
       );
-  const session = login("operadora", process.env.ADMIN_PASSWORD)!,
-    other = login("operadora", process.env.ADMIN_PASSWORD)!;
-  const origin = "https://empleo.example.test";
+  const session = await auth.signIn();
+  const other = await auth.signIn();
+  const { origin } = auth;
   const context = (id: string) => ({ params: Promise.resolve({ id }) });
   function req(
     token: string,
@@ -50,7 +48,7 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
     return new NextRequest(origin + "/api/admin/postulaciones/uno" + query, {
       method,
       headers: {
-        Cookie: adminCookie + "=" + token,
+        Cookie: token,
         Origin: origin,
         "Content-Type": "application/json",
         ...extra,
@@ -124,10 +122,10 @@ test("Sólo la sesión que recibió el CV puede marcar la ficha y se puede desha
       .map((r) => r.action),
     ["application.review", "application.unreview"],
   );
-  revokeSession(session);
+  await auth.signOut(session);
   assert.equal((await set("uno", session, false)).status, 401);
   assert.equal(
-    d.$client.prepare("SELECT COUNT(*) n FROM application_cv_receipts").get()!
+    d.$client.prepare("SELECT COUNT(*) n FROM auth_cv_receipts").get()!
       .n,
     0,
   );

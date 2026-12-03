@@ -101,9 +101,9 @@ export function ApplicationReview({
   }
   const details = (
     <Button
-      variant="custom"
+      variant="text"
       type="button"
-      className={link + " min-h-10"}
+      className="min-h-10"
       aria-haspopup="dialog"
       onClick={() => setOpen(true)}
     >
@@ -137,11 +137,11 @@ export function ApplicationReview({
         </>
       ) : (
         <Button
-          variant="custom"
+          variant="text"
           type="button"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
-          className={link + " min-h-10"}
+          className="min-h-10"
         >
           Revisar<span className="sr-only"> la postulación de {name}</span>
         </Button>
@@ -399,14 +399,12 @@ function ReviewDialog({
               </div>
               {record.answerCount > 0 && (
                 <Button
-                  variant="custom"
+                  variant="text"
                   type="button"
                   aria-expanded={more}
                   aria-controls={answersId}
                   onClick={() => setMore((v) => !v)}
-                  className={
-                    link + " mt-2 inline-flex min-h-10 items-center gap-1"
-                  }
+                  className="mt-2 inline-flex min-h-10 items-center gap-1"
                 >
                   {more
                     ? "Volver al resumen"

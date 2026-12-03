@@ -60,7 +60,7 @@ export default async function Subscriptions({
   return (
     <>
       <header className="flex items-center justify-between gap-2">
-        <Heading as="h1" className={title + " max-sm:text-2xl"}>
+        <Heading as="h1" variant="sectionStrong" className="max-sm:text-2xl">
           Suscripciones
         </Heading>
         <FrequencySettings current={readNewsletterFrequency(database)} />

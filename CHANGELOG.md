@@ -1,9 +1,13 @@
 # Historial de cambios
 
-## Sin publicar
+## 0.14.0 · 2026-12-03
 
 - El asistente usa Gemini para responder consultas libres con fuentes del portal y reutiliza respuestas para preguntas equivalentes cuando coinciden el catálogo y el contexto.
 - La documentación se organiza por portal, panel, integraciones, desarrollo y operación.
+- El portal y el panel comparten formularios, tablas, pestañas, avisos y variantes tipográficas. Los textos del panel, los errores de sus acciones y las plantillas de correo usan el catálogo en español.
+- Better Auth gestiona las sesiones y los roles del panel. La primera activación requiere un `BETTER_AUTH_SECRET` estable. La cuenta administrativa inicial se importa desde la configuración existente y las sesiones anteriores deben volver a iniciarse.
+- Los contratos de la API validan solicitudes y respuestas con Zod. La persistencia usa los constructores de Drizzle y SQL parametrizado para las operaciones específicas de SQLite.
+- Una credencial MCP con permiso de Administración habilita 28 herramientas privadas. Los tokens existentes conservan Lectura y el panel permite emitir y revocar credenciales.
 
 ## 0.13.1 · 2026-12-03
 

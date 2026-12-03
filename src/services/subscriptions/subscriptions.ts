@@ -190,12 +190,12 @@ function enqueue(database: Database, now: number) {
         database
           .select({
             subscriber: subscribers.id,
-            kind: sql<string>`'digest'`,
-            event: sql<number>`${slot}`,
+            kind: sql<string>`'digest'`.as("kind"),
+            event: sql<number>`${slot}`.as("event"),
             secret: sql<string>`json_object(
               'start', ${subscribers.after_publication}, 'end', ${end}, 'frequency', ${frequency},
               'carried', json((${carriedEvents}))
-            )`,
+            )`.as("secret"),
           })
           .from(subscribers)
           .where(
