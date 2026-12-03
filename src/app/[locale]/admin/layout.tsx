@@ -1,3 +1,5 @@
+import { NextIntlClientProvider } from "next-intl";
+import { ToastProvider } from "@/components/ui/Toast";
 import { getTranslations } from "next-intl/server";
 export async function generateMetadata() {
   const t = await getTranslations("adminNavigation");
@@ -9,5 +11,9 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <NextIntlClientProvider>
+      <ToastProvider>{children}</ToastProvider>
+    </NextIntlClientProvider>
+  );
 }

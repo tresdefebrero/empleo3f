@@ -7,11 +7,12 @@ import { PageSchema, PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 
 import { PageContainer } from "@/components/ui/PageContainer";
 
-import { titleFromQuery } from "@/lib/cv/cv-guidance";
+import { Suspense } from "react";
 import { sectionCopy, sectionMetadata } from "@/lib/seo/localized-metadata";
 import { CvArtPanel } from "../CvArtPanel";
 import { CvWorkbook } from "./CvWorkbook";
 import { CvGuide } from "./cv-guide";
+import { CvGuideFromQuery } from "./CvGuideFromQuery";
 
 export async function generateMetadata({
   params,
@@ -21,14 +22,9 @@ export async function generateMetadata({
   return sectionMetadata("/ayuda/cv", (await params).locale);
 }
 
-export default async function CvPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ puesto?: string | string[] }>;
-}) {
+export default async function CvPage() {
   const t = await getTranslations("cv");
   const { title } = await sectionCopy("/ayuda/cv");
-  const job = titleFromQuery((await searchParams).puesto);
   return (
     <main className="text-navy">
       <header id="armar-cv" className="bg-mint">
@@ -67,7 +63,9 @@ export default async function CvPage({
       </header>
       <PageContainer className="py-8 sm:py-12">
         <CvWorkbook />
-        <CvGuide key={job} initialJob={job} />
+        <Suspense fallback={<CvGuide initialJob="" />}>
+          <CvGuideFromQuery />
+        </Suspense>
         <Link
           variant="inline"
           className="mt-8 inline-flex min-h-11 items-center gap-2"

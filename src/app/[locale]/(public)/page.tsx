@@ -17,7 +17,6 @@ export async function generateMetadata({
 }) {
   return sectionMetadata("/", (await params).locale);
 }
-export const dynamic = "force-dynamic";
 export default async function Home({
   searchParams,
 }: {

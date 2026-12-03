@@ -6,6 +6,7 @@ import { adminLanding } from "@/lib/admin/admin-landing";
 import { headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { OfferMutationError } from "@/lib/offers/offer-mutation-error";
 import type { ZodIssue } from "zod";
@@ -42,6 +43,7 @@ export async function signOut() {
   return redirect({ href: "/admin/login", locale: await getLocale() });
 }
 async function refreshOffers(id: string) {
+  revalidatePublicOffers();
   const key = encodeURIComponent(id);
   await revalidateLocalized([
     "/",

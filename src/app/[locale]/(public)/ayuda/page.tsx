@@ -4,11 +4,9 @@ import { whatsapp } from "@/constants/office";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "@/i18n/navigation";
 import { MessagesSquare } from "@/assets/icons";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { PageContainer } from "@/components/ui/PageContainer";
-import { titleFromQuery } from "@/lib/cv/cv-guidance";
 import { sectionMetadata } from "@/lib/seo/localized-metadata";
 
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
@@ -22,19 +20,7 @@ export async function generateMetadata({
 }) {
   return sectionMetadata("/ayuda", (await params).locale);
 }
-export default async function Help({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ puesto?: string | string[] }>;
-}) {
-  const job = titleFromQuery((await searchParams).puesto);
-  if (job)
-    redirect({
-      href: "/ayuda/cv?puesto=" + encodeURIComponent(job),
-      locale: (await params).locale,
-    });
+export default async function Help() {
   const t = await getTranslations("help");
   const existing = await getTranslations("community");
   const modules: { title: string; action: string; steps: string[] }[] =

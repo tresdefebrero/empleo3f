@@ -1,7 +1,7 @@
 "use server";
 import { auditMutation } from "@/lib/admin/admin-audit";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
 import { getTranslations } from "next-intl/server";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { requireAdmin } from "@/lib/auth/admin-session";
@@ -28,6 +28,7 @@ export async function bulkAdminAction(
   if (!result.changed) return result;
 
   if (kind === "offers") {
+    revalidatePublicOffers();
     await revalidateLocalized([
       "/admin",
       "/",
@@ -38,7 +39,6 @@ export async function bulkAdminAction(
       "/ofertas/[id]",
       "/ofertas/[id]/postular",
     ]);
-    revalidatePath("/sitemap.xml");
   } else {
     await revalidateLocalized([
       "/admin",

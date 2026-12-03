@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
 import { auditMutation } from "@/lib/admin/admin-audit";
 import { applyAdminBatch } from "@/lib/admin/admin-bulk";
 import {
@@ -21,6 +21,7 @@ import { requireRecord, McpOperationError } from "../admin-results";
 import { adminTool } from "../admin-tool";
 
 async function refreshOffers(id?: string) {
+  revalidatePublicOffers();
   await revalidateLocalized([
     "/",
     "/admin",
@@ -35,7 +36,6 @@ async function refreshOffers(id?: string) {
         ]
       : ["/ofertas/[id]", "/ofertas/[id]/postular", "/admin/ofertas/[id]"]),
   ]);
-  revalidatePath("/sitemap.xml");
 }
 
 function normalize(value: string) {

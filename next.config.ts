@@ -6,8 +6,6 @@ import { locales } from "./src/i18n/locales";
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  // Link unfurlers read the initial HTML head, including clients with unfamiliar user agents.
-  htmlLimitedBots: /.*/,
   serverExternalPackages: ["pdfkit", "pdf-lib"],
   outputFileTracingIncludes: {
     "/*": ["./src/content/jobs.json"],
@@ -18,20 +16,18 @@ const config: NextConfig = {
   },
   devIndicators: false,
   async redirects() {
-    return ["", ...locales.map((locale) => "/" + locale)].flatMap(
-      (prefix) => [
-        {
-          source: prefix + "/ofertas",
-          destination: offersHref,
-          permanent: true,
-        },
-        {
-          source: prefix + "/alertas",
-          destination: alertsHref,
-          permanent: true,
-        },
-      ],
-    );
+    return ["", ...locales.map((locale) => "/" + locale)].flatMap((prefix) => [
+      {
+        source: prefix + "/ofertas",
+        destination: offersHref,
+        permanent: true,
+      },
+      {
+        source: prefix + "/alertas",
+        destination: alertsHref,
+        permanent: true,
+      },
+    ]);
   },
 };
 export default createNextIntlPlugin("./src/i18n/request.ts")(config);

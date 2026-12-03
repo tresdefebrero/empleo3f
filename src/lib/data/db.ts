@@ -217,6 +217,14 @@ export function getJob(id: string): Job | undefined {
     .get();
   return row && fromRow(row);
 }
+export function publishedJobRevision(id: string) {
+  const row = db()
+    .select({ revision: jobs.revision })
+    .from(jobs)
+    .where(and(eq(jobs.id, id), eq(jobs.publication, "published")))
+    .get();
+  return row ? Number(row.revision) : undefined;
+}
 export function jobDetails(id: string) {
   const detail = getAdminJobDetails(id);
   return detail?.publication === "published" ? detail : undefined;

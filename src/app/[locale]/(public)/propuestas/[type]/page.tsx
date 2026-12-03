@@ -15,6 +15,10 @@ function getType(type: string) {
   if (type === "empleo" || type === "habilidad") return type;
   notFound();
 }
+export function generateStaticParams() {
+  return [{ type: "empleo" }, { type: "habilidad" }];
+}
+
 export async function generateMetadata({ params }: { params: Params }) {
   const { locale, type: requested } = await params;
   return sectionMetadata(`/propuestas/${getType(requested)}`, locale);

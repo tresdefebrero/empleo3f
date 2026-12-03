@@ -43,3 +43,17 @@ Better Auth administra usuarios, roles y sesiones en SQLite con Drizzle. La cuen
 Los manejadores HTTP usan `src/lib/api/` para autorizar, limitar el tamaño de entrada, validar JSON y formar respuestas privadas. Los contratos compartidos viven en `src/schemas/`, agrupados por dominio y tipo de entrada o salida. Las rutas, las acciones y los componentes importan esos esquemas directamente. Las operaciones públicas sensibles tienen límites compartidos por instalación y límites por IP cuando el proxy acredita su procedencia. El protocolo MCP conserva sus credenciales Bearer. Los enlaces de confirmación conservan sus tokens individuales.
 
 El worker y las rutas comparten los módulos de `src/services/`, agrupados por funcionalidad. `src/lib/` agrupa acceso a datos, autenticación, API, SEO y otros módulos reutilizables. Las plantillas están en `src/services/mail/templates/` y toman asuntos y textos del catálogo en español, incluido el contenido HTML cuando corresponde.
+
+
+## Navegación y caché pública
+
+| Recorrido | Política |
+| --- | --- |
+| Ayuda, guía de CV, asistente y formularios de propuestas | Next.js puede generar el HTML en la compilación. El generador de CV toma en el navegador el puesto opcional de la URL. El asistente y los formularios siguen consultando sus APIs al usarlos. |
+| Portada y resultados | La portada lee los filtros de la URL en cada petición. El catálogo público y las ofertas relacionadas reutilizan la misma entrada de caché de datos durante dos horas. Se cachean los campos de las tarjetas, sin duplicar la descripción ni los formularios en el índice. Los filtros no crean entradas de caché adicionales. |
+| Ficha de oferta | Lee el estado publicado y la revisión en vivo. El contenido reutiliza una entrada por identificador y revisión durante dos horas, compartida con los metadatos de ese render. |
+| Postulación, confirmaciones, panel y APIs de administración | Las comprobaciones de vigencia, revisión, sesión y permisos se hacen en cada solicitud. Los datos de estos flujos quedan fuera de la caché pública. |
+
+Las mutaciones de ofertas del panel y de MCP expiran el catálogo al guardar, publicar, retirar o archivar. El HTML dinámico sigue pasando por Next.js. En el host actual, la caché de datos del servidor queda bajo `.next/cache`, que apunta al directorio persistente escribible por el servicio. Si se agrega otra instancia web, tendrá que coordinar la invalidación con la primera.
+
+El portal y el panel muestran un estado de carga durante la navegación dinámica. Las páginas conservan el contenido localizado en el servidor y el `Proxy` aplica la política de indexación según el dominio. La demostración incluye su aviso en el HTML generado. En una instalación municipal, un dominio alternativo muestra el aviso al cargar JavaScript y recibe `X-Robots-Tag: noindex, nofollow` desde la primera respuesta.

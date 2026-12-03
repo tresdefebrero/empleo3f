@@ -2,7 +2,7 @@ import { Link } from "@/components/ui/Link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { headers } from "next/headers";
+import { AlternateHostNotice } from "@/components/AlternateHostNotice";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { allowsIndexing, publicOrigin } from "@/lib/seo/seo";
 import localFont from "next/font/local";
@@ -35,10 +35,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const showDemoNotice = !allowsIndexing(
-    publicOrigin,
-    (await headers()).get("host"),
-  );
+  const canonicalHost = new URL(publicOrigin).host;
+  const showDemoNotice = !allowsIndexing(publicOrigin, canonicalHost);
   const seo = await getTranslations({
     locale: routing.defaultLocale,
     namespace: "seo",
@@ -47,28 +45,36 @@ export default async function RootLayout({
     locale: routing.defaultLocale,
     namespace: "demo",
   });
+  const notice = (
+    <aside
+      aria-label={t("label")}
+      className="border-b border-amber-300 bg-amber-50 py-2.5 text-sm leading-relaxed text-amber-950"
+    >
+      <PageContainer as="p">
+        <strong>{t("title")}</strong> {t("description")}{" "}
+        <Link
+          navigation="native"
+          href="https://github.com/tresdefebrero/empleo3f"
+          className="font-semibold underline underline-offset-2 focus-visible:outline-2"
+        >
+          {t("source")}
+        </Link>
+      </PageContainer>
+    </aside>
+  );
   return (
     <html
       lang={seo("languageTag")}
+      data-scroll-behavior="smooth"
       className={montserrat.variable + " motion-safe:scroll-smooth"}
     >
       <body className="bg-paper font-sans leading-normal text-ink antialiased">
-        {showDemoNotice && (
-          <aside
-            aria-label={t("label")}
-            className="border-b border-amber-300 bg-amber-50 py-2.5 text-sm leading-relaxed text-amber-950"
-          >
-            <PageContainer as="p">
-              <strong>{t("title")}</strong> {t("description")}{" "}
-              <Link
-                navigation="native"
-                href="https://github.com/tresdefebrero/empleo3f"
-                className="font-semibold underline underline-offset-2 focus-visible:outline-2"
-              >
-                {t("source")}
-              </Link>
-            </PageContainer>
-          </aside>
+        {showDemoNotice ? (
+          notice
+        ) : (
+          <AlternateHostNotice canonicalHost={canonicalHost}>
+            {notice}
+          </AlternateHostNotice>
         )}
         {children}
       </body>

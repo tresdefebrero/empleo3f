@@ -13,7 +13,7 @@ import { pageMetadata } from "@/lib/seo/localized-metadata";
 
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, CircleCheck, MapPin, Search } from "@/assets/icons";
-import { jobDetails } from "@/lib/data/db";
+import { publicOfferDetails } from "@/lib/offers/public-offers";
 import { listingCopy } from "./listing-copy";
 import { ListingTools } from "./listing-tools";
 import { PageContainer } from "@/components/ui/PageContainer";
@@ -21,7 +21,6 @@ import { SectionIndex } from "./SectionIndex";
 import { CompactOfferHeader } from "./CompactOfferHeader";
 import { ApplyCallout } from "./ApplyCallout";
 import { RelatedOffers } from "./RelatedOffers";
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -29,7 +28,7 @@ export async function generateMetadata({
   params: Promise<{ id: string; locale: string }>;
 }) {
   const { id, locale } = await params;
-  const data = jobDetails(id);
+  const data = await publicOfferDetails(id);
   if (!data) notFound();
   const { job } = data;
   const text = job.description.replace(/\s+/g, " ").trim();
@@ -51,7 +50,7 @@ export default async function JobPage({
   const { id, locale } = await params;
   if (locale !== "es") notFound();
   const offersCrumb = await offersBreadcrumb();
-  const data = jobDetails(id);
+  const data = await publicOfferDetails(id);
   if (!data) notFound();
   const { job } = data;
   const t = await getTranslations("offer");

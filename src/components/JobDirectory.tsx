@@ -1,20 +1,11 @@
 import type { DirectorySearch } from "@/schemas/offers/directory-search";
 import { CommunityOpportunities } from "./CommunityOpportunities";
 import Subscribe from "./Subscribe";
-import { directoryFacts } from "@/lib/offers/directory-facts";
 import Directory from "./Directory";
-import { listJobs } from "@/lib/data/db";
+import { publicOfferCatalog } from "@/lib/offers/public-offers";
 
-export function JobDirectory({ filters }: { filters: DirectorySearch }) {
-  const jobs = listJobs()
-    .filter((j) => j.status !== "closed")
-    .sort((a, b) => b.id.localeCompare(a.id, "es", { numeric: true }))
-    .map((job) => ({
-      id: job.id,
-      title: job.title,
-      status: job.status,
-      ...directoryFacts(job),
-    }));
+export async function JobDirectory({ filters }: { filters: DirectorySearch }) {
+  const { directory: jobs } = await publicOfferCatalog();
   return (
     <>
       <Directory key={JSON.stringify(filters)} jobs={jobs} filters={filters} />

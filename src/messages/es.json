@@ -660,6 +660,7 @@
     "featuredLink": "Ver la guía de CV"
   },
   "controls": {
+    "loadingPage": "Cargando página…",
     "selectPlaceholder": "Seleccioná una opción",
     "emptyOptions": "Sin coincidencias.",
     "requiredOption": "Seleccioná una opción de la lista.",
