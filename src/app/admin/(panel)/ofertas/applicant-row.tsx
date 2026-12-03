@@ -1,4 +1,6 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 import { mediumArgentinaDateTime } from "@/constants/date-formats";
 import { quick } from "@/constants/ui/applications";
 
@@ -92,12 +94,12 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
     }
   }
   return (
-    <form
+    <Form
       id={formId}
       onSubmit={send}
       className="mt-2 grid gap-2 rounded-lg border border-line bg-paper p-3"
     >
-      <label className="text-sm font-semibold">
+      <Label className="text-sm font-semibold">
         Correo del destinatario
         <Input
           variant="rounded"
@@ -113,7 +115,7 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
             setError("");
           }}
         />
-      </label>
+      </Label>
       <Paragraph className="text-xs leading-relaxed text-slate-700">
         El correo incluirá la ficha de la postulación y el CV en PDF.
       </Paragraph>
@@ -135,7 +137,7 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
           {error}
         </Paragraph>
       )}
-    </form>
+    </Form>
   );
 }
 export function ApplicantRow({
@@ -317,7 +319,7 @@ export function ApplicantRow({
             </Paragraph>
           )}
           {share && (
-            <label className="mt-2 block text-sm">
+            <Label className="mt-2 block text-sm">
               Enlace de la postulación
               <Input
                 variant="rounded"
@@ -325,7 +327,7 @@ export function ApplicantRow({
                 value={share}
                 onFocus={(e) => e.target.select()}
               />
-            </label>
+            </Label>
           )}
           {error && (
             <Paragraph role="alert" variant="error" className="mt-2">

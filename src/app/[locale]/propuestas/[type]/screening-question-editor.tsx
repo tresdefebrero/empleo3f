@@ -1,3 +1,4 @@
+import { Label } from "@/components/ui/Label";
 import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
@@ -45,12 +46,12 @@ export function ScreeningQuestionEditor() {
       <ol className="space-y-3">
         {questions.map((id, index) => (
           <li key={id} className="mt-3">
-            <label
+            <Label
               className="mb-1 block text-sm font-semibold text-navy"
               htmlFor={"screening-" + id}
             >
               {t("question", { number: index + 1 })}
-            </label>
+            </Label>
             <div className="flex items-start gap-2">
               <Input
                 variant="rounded"

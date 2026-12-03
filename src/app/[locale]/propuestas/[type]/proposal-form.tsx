@@ -1,4 +1,7 @@
 "use client";
+import { Card } from "@/components/ui/Card";
+import { Label } from "@/components/ui/Label";
+import { Form } from "@/components/ui/FormLayout";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -54,12 +57,9 @@ function JobLocationFields() {
       />
       {location && location !== remoteLocation && (
         <div>
-          <label
-            className="block text-sm font-semibold text-navy"
-            htmlFor="address"
-          >
+          <Label variant="field" htmlFor="address">
             {t("address")} <span className="font-normal">{t("optional")}</span>
-          </label>
+          </Label>
           <Input
             variant="rounded"
             id="address"
@@ -109,10 +109,10 @@ function TextField({
   };
   return (
     <div data-help={name.startsWith("contact") ? "contact" : name}>
-      <label htmlFor={name} className="block text-sm font-semibold text-navy">
+      <Label variant="field" htmlFor={name}>
         {label}
         {optional && <span className="font-normal"> {t("optional")}</span>}
-      </label>
+      </Label>
       {hint && (
         <Paragraph id={name + "-hint"} variant="muted" className="mt-1">
           {hint}
@@ -149,13 +149,13 @@ function ChoiceGroup({
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
-          <label
+          <Label
             key={option}
             className="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm has-checked:border-navy has-checked:bg-mint"
           >
             <ChoiceInput name={name} value={option} />
             {option}
-          </label>
+          </Label>
         ))}
       </div>
     </fieldset>
@@ -163,10 +163,10 @@ function ChoiceGroup({
 }
 function Toggle({ name, label }: { name: string; label: string }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 py-1 text-sm">
+    <Label className="flex cursor-pointer items-center justify-between gap-4 py-1 text-sm">
       {label}
       <Switch name={name} />
-    </label>
+    </Label>
   );
 }
 
@@ -267,11 +267,10 @@ export function ProposalForm({ type }: { type: ProposalType }) {
       setSending(false);
     }
   }
-  const frame =
-    "rounded-lg border border-line bg-white p-5 sm:p-7 lg:col-start-1 lg:row-start-1";
+  const frame = "p-5 sm:p-7 lg:col-start-1 lg:row-start-1";
   if (receipt)
     return (
-      <section className={frame}>
+      <Card className={frame}>
         <CheckCircle2 aria-hidden size={32} className="mb-3 text-navy" />
         <Heading
           as="h2"
@@ -303,17 +302,18 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         >
           {t("back")}
         </Link>
-      </section>
+      </Card>
     );
   return (
     <>
-      <form
+      <Form
         onSubmit={submit}
         aria-busy={sending}
         onFocus={(event) => pickHelp(event.target)}
         onPointerOver={(event) => {
           if (event.pointerType !== "touch") pickHelp(event.target);
         }}
+        variant="surface"
         className={frame}
       >
         <Paragraph variant="detail" className="mb-4">
@@ -436,7 +436,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         <Button type="submit" disabled={sending} className="mt-4">
           {sending ? t("sending") : t("submit")}
         </Button>
-      </form>
+      </Form>
       {isJob && <JobProposalHelp topic={topic} />}
     </>
   );

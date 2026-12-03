@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/Card";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
@@ -52,7 +53,10 @@ export default async function ApplicationPage({
           <Paragraph className="border-t border-white pt-3 text-xs font-semibold tracking-wider uppercase">
             {t("reference", { id: job.id })}
           </Paragraph>
-          <Heading as="h1" className="mt-2 max-w-4xl text-3xl leading-tight font-light tracking-tight sm:text-5xl">
+          <Heading
+            as="h1"
+            className="mt-2 max-w-4xl text-3xl leading-tight font-light tracking-tight sm:text-5xl"
+          >
             {job.title}
           </Heading>
         </PageContainer>
@@ -64,7 +68,7 @@ export default async function ApplicationPage({
             revision={revision}
           />
         ) : (
-          <section className="max-w-2xl rounded-lg border border-line bg-white p-6">
+          <Card className="max-w-2xl p-6">
             <Heading as="h2" className="mb-3 text-xl font-semibold">
               {job.status === "closed" ? t("closed") : t("unverified")}
             </Heading>
@@ -72,7 +76,7 @@ export default async function ApplicationPage({
             <Link className="mt-3 inline-block underline" href="/#ofertas">
               {t("seeOther")}
             </Link>
-          </section>
+          </Card>
         )}
       </PageContainer>
     </main>

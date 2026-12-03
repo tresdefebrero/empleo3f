@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/Card";
 import { fieldTypes } from "@/constants/admin/applications";
 import { applicationSteps } from "@/constants/application";
 
@@ -22,10 +23,7 @@ export function ApplicationPreview({ fields }: { fields: Job["fields"] }) {
       className="space-y-5 text-navy"
     >
       {applicationSteps.map((step, index) => (
-        <section
-          key={step}
-          className="rounded-lg border border-line bg-white px-4 py-3"
-        >
+        <Card key={step} className="px-4 py-3">
           <Heading as="h3" className="mb-2 text-base font-semibold">
             {index + 1}. {step}
           </Heading>
@@ -71,7 +69,7 @@ export function ApplicationPreview({ fields }: { fields: Job["fields"] }) {
               </ul>
             </>
           )}
-        </section>
+        </Card>
       ))}
     </section>
   );

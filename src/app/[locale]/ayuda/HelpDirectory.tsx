@@ -1,4 +1,6 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 import { sections, guideStyles, cvStyle } from "@/constants/ui/help";
 import { focus } from "@/constants/ui/municipal";
 
@@ -194,7 +196,7 @@ export function HelpDirectory(props: Props) {
     <section aria-label={t("directoryLabel")} className="text-navy">
       <div className="bg-mint py-6 sm:py-8">
         <PageContainer>
-          <form
+          <Form
             role="search"
             aria-label={t("searchLabel")}
             onSubmit={(event) => {
@@ -203,12 +205,12 @@ export function HelpDirectory(props: Props) {
             }}
             className="max-w-3xl"
           >
-            <label
+            <Label
               htmlFor="buscar-ayuda"
               className="mb-3 block text-xl leading-tight font-medium tracking-tight sm:text-2xl"
             >
               {t("searchPrompt")}
-            </label>
+            </Label>
             <div className="flex items-stretch">
               <div className="relative min-w-0 grow">
                 <Search
@@ -238,7 +240,7 @@ export function HelpDirectory(props: Props) {
                 {t("searchAction")}
               </Button>
             </div>
-          </form>
+          </Form>
         </PageContainer>
       </div>
       <PageContainer className="pb-8 sm:pb-10">

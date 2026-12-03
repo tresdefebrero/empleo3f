@@ -1,25 +1,30 @@
 "use client";
-import { tabs } from "@/constants/admin/navigation";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
+import { faqGuideSlugs, knowledgeTabs } from "@/constants/admin/knowledge";
+import { Card } from "@/components/ui/Card";
+import { useTranslations } from "next-intl";
 
 import { flipChevron } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { ArrowRight, ChevronDown, Search } from "@/assets/icons";
 import {
-  adminFaq,
-  adminGlossary,
+  localizeAdminGuides,
   matchesGuideText,
   searchAdminGuides,
-} from "@/lib/admin-guides";
+} from "@/lib/admin-guide-search";
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
 
-type Tab = (typeof tabs)[number][0];
+type Tab = (typeof knowledgeTabs)[number];
 export function AdminKnowledge() {
+  const t = useTranslations("adminKnowledge");
+  const searchId = useId();
   const [query, setQuery] = useState(""),
     [tab, setTab] = useState<Tab>("guias"),
     [expanded, setExpanded] = useState("");
@@ -44,7 +49,13 @@ export function AdminKnowledge() {
     window.addEventListener("hashchange", follow);
     return () => window.removeEventListener("hashchange", follow);
   }, [clearQuery]);
-  const guides = searchAdminGuides(query),
+  const guides = searchAdminGuides(query, localizeAdminGuides(t.raw("guides"))),
+    faqContent: Record<
+      (typeof faqGuideSlugs)[number],
+      { q: string; a: string }
+    > = t.raw("faq"),
+    adminFaq = faqGuideSlugs.map((slug) => ({ slug, ...faqContent[slug] })),
+    adminGlossary: { term: string; meaning: string }[] = t.raw("glossary"),
     faqs = adminFaq.filter((f) => matchesGuideText(query, f.q + " " + f.a)),
     terms = adminGlossary.filter((g) =>
       matchesGuideText(query, g.term + " " + g.meaning),
@@ -57,53 +68,53 @@ export function AdminKnowledge() {
       <header className="flex items-center justify-between gap-3 border-b border-line pb-5">
         <div>
           <Heading as="h1" variant="section">
-            Base de conocimiento
+            {t("title")}
           </Heading>
           <Paragraph
             variant="detail"
             className="mt-2 max-w-prose  sm:text-base"
           >
-            Guías para administrar el portal de empleo. En esta demostración,
-            usá datos ficticios al practicar.
+            {t("intro")}
           </Paragraph>
         </div>
         <HelpIllustration kind="hero" className="hidden !w-44 sm:block" />
       </header>
-      <form
+      <Form
+        variant="search"
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
           search.flush();
         }}
-        className="rounded-xl bg-mint p-4 sm:p-6"
       >
-        <label htmlFor="knowledge-query" className="font-semibold">
-          ¿Qué necesitás hacer?
-        </label>
+        <Label variant="emphasized" htmlFor={searchId}>
+          {t("searchLabel")}
+        </Label>
         <div className="mt-2 flex max-w-2xl">
           <div className="relative grow">
             <Search aria-hidden size={17} className="absolute left-3 top-3.5" />
             <SearchInput
               variant="custom"
-              id="knowledge-query"
-              clearLabel="Limpiar búsqueda de ayuda"
+              id={searchId}
+              clearLabel={t("clearSearch")}
               search={search}
-              placeholder="Buscar por tarea o módulo"
+              placeholder={t("searchPlaceholder")}
               className="h-11 w-full rounded-l border border-line bg-white pr-10 pl-10 [&::-webkit-search-cancel-button]:hidden"
             />
           </div>
-          <Button variant="filled" className="rounded-l-none">
-            Buscar
+          <Button variant="filled" type="submit" className="rounded-l-none">
+            {t("search")}
           </Button>
         </div>
-      </form>
+      </Form>
       <nav
-        aria-label="Secciones de ayuda"
+        aria-label={t("navigation")}
         className="flex flex-wrap gap-x-5 border-b border-line"
       >
-        {tabs.map(([key, label]) => (
+        {knowledgeTabs.map((key) => (
           <Button
             variant="custom"
+            type="button"
             key={key}
             aria-pressed={tab === key}
             onClick={() => {
@@ -112,23 +123,20 @@ export function AdminKnowledge() {
             }}
             className="border-b-4 border-transparent py-2 text-sm font-medium aria-pressed:border-teal-600 aria-pressed:font-bold"
           >
-            {label}
+            {t(`tabs.${key}`)}
           </Button>
         ))}
       </nav>
-      {empty && (
-        <Paragraph role="status">
-          No encontramos resultados en esta sección. Probá con el nombre del
-          módulo o buscá en otra sección.
-        </Paragraph>
-      )}
+      {empty && <Paragraph role="status">{t("empty")}</Paragraph>}
       {tab === "guias" && (
         <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
           {guides.map((g) => (
-            <article
+            <Card
+              as="article"
+              variant="raised"
               id={g.slug}
               key={g.slug}
-              className="scroll-mt-5 rounded-lg border border-line border-b-4 border-b-teal-600 bg-white shadow-sm"
+              className="scroll-mt-5 border-b-4 border-b-teal-600"
             >
               <Heading as="h2">
                 <Button
@@ -166,7 +174,7 @@ export function AdminKnowledge() {
                   className="mt-4 inline-flex items-center gap-1 font-semibold underline"
                   href={g.href}
                 >
-                  Abrir módulo <ArrowRight size={14} aria-hidden />
+                  {t("openModule")} <ArrowRight size={14} aria-hidden />
                 </Link>
                 {g.slug === "mcp" && (
                   <Link
@@ -174,11 +182,11 @@ export function AdminKnowledge() {
                     className="ml-3 underline"
                     href="/api/mcp/docs"
                   >
-                    Documentación MCP
+                    {t("mcpDocs")}
                   </Link>
                 )}
               </div>
-            </article>
+            </Card>
           ))}
         </div>
       )}
@@ -198,7 +206,7 @@ export function AdminKnowledge() {
                   search.flush("");
                 }}
               >
-                Ver guía
+                {t("viewGuide")}
               </Link>
             </details>
           ))}

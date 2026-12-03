@@ -1,4 +1,5 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
 import { sections } from "@/constants/admin/navigation";
 
 import { Link } from "@/components/ui/Link";
@@ -6,12 +7,15 @@ import { Button } from "@/components/ui/Controls";
 
 import Image from "next/image";
 
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { LogOut, Menu, UserRound, X } from "@/assets/icons";
 import { signOut } from "../actions";
 
 export function AdminSidebar({ username }: { username: string }) {
+  const t = useTranslations("adminNavigation");
+  const knowledge = useTranslations("adminKnowledge");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -30,12 +34,12 @@ export function AdminSidebar({ username }: { username: string }) {
         <Link
           navigation="next"
           href="/"
-          aria-label="Ir al portal público de empleo de Tres de Febrero"
+          aria-label={t("home")}
           className="inline-flex min-h-11 min-w-0 items-center rounded"
         >
           <Image
             src="/marca-municipal.png"
-            alt="Municipalidad de Tres de Febrero"
+            alt={t("municipalLogo")}
             width={900}
             height={191}
             priority
@@ -52,7 +56,7 @@ export function AdminSidebar({ username }: { username: string }) {
           className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-3 text-sm font-semibold hover:bg-mint lg:hidden"
         >
           {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}{" "}
-          Menú
+          {t("menu")}
         </Button>
       </div>
       <div
@@ -62,9 +66,9 @@ export function AdminSidebar({ username }: { username: string }) {
           " min-h-0 flex-col lg:flex lg:flex-1 lg:overflow-y-auto"
         }
       >
-        <nav aria-label="Administración" className="px-3 py-3 lg:px-4 lg:py-6">
+        <nav aria-label={t("title")} className="px-3 py-3 lg:px-4 lg:py-6">
           <ul className="grid gap-1">
-            {sections.map(({ href, label, icon: Icon }) => {
+            {sections.map(({ href, key, icon: Icon }) => {
               const current =
                 pathname === href
                   ? "page"
@@ -81,7 +85,9 @@ export function AdminSidebar({ username }: { username: string }) {
                     className="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-paper aria-[current]:bg-mint aria-[current]:font-bold aria-[current]:text-navy"
                   >
                     <Icon size={19} aria-hidden />
-                    {label}
+                    {key === "knowledge"
+                      ? knowledge("title")
+                      : t(`sections.${key}`)}
                   </Link>
                 </li>
               );
@@ -100,23 +106,23 @@ export function AdminSidebar({ username }: { username: string }) {
               <UserRound size={18} aria-hidden />
             </span>
             <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
-              <span className="sr-only">Usuario conectado: </span>
+              <span className="sr-only">{t("signedIn")} </span>
               {username}
               <span className="block text-xs font-medium text-blue">
-                Mi perfil
+                {t("profile")}
               </span>
             </span>
           </Link>
-          <form action={signOut}>
+          <Form action={signOut}>
             <Button
               variant="custom"
               type="submit"
               className="inline-flex min-h-11 items-center gap-2 rounded-md px-2.5 text-sm font-semibold text-navy hover:bg-paper"
             >
               <LogOut size={17} aria-hidden />
-              Cerrar sesión
+              {t("signOut")}
             </Button>
-          </form>
+          </Form>
         </div>
       </div>
     </aside>

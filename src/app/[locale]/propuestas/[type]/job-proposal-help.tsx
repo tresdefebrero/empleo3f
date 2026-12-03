@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/Card";
 import { topics } from "@/constants/ui/proposal";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -14,9 +15,10 @@ export function topicFromTarget(target: EventTarget | null) {
 export function JobProposalHelp({ topic }: { topic: HelpTopic }) {
   const t = useTranslations("proposalHelp");
   return (
-    <aside
+    <Card
+      as="aside"
       aria-label={t("label")}
-      className="sticky top-6 hidden self-start rounded-lg border border-line bg-white p-5 lg:col-start-2 lg:row-start-1 lg:block"
+      className="sticky top-6 hidden self-start p-5 lg:col-start-2 lg:row-start-1 lg:block"
     >
       <Heading
         as="h2"
@@ -42,6 +44,6 @@ export function JobProposalHelp({ topic }: { topic: HelpTopic }) {
           {t(`topics.${topic}.example`)}
         </Paragraph>
       </div>
-    </aside>
+    </Card>
   );
 }

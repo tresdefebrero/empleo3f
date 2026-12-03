@@ -9,21 +9,15 @@ import {
 } from "@/assets/icons";
 
 export const sections = [
-  { href: "/admin", label: "Resumen", icon: LayoutDashboard },
-  { href: "/admin/ofertas", label: "Ofertas", icon: BriefcaseBusiness },
-  { href: "/admin/postulaciones", label: "Postulaciones", icon: ClipboardList },
-  { href: "/admin/propuestas", label: "Propuestas", icon: FileText },
-  { href: "/admin/suscripciones", label: "Suscripciones", icon: Mail },
+  { href: "/admin", key: "overview", icon: LayoutDashboard },
+  { href: "/admin/ofertas", key: "offers", icon: BriefcaseBusiness },
+  { href: "/admin/postulaciones", key: "applications", icon: ClipboardList },
+  { href: "/admin/propuestas", key: "proposals", icon: FileText },
+  { href: "/admin/suscripciones", key: "subscriptions", icon: Mail },
   {
     href: "/admin/conocimiento",
-    label: "Base de conocimiento",
+    key: "knowledge",
     icon: BookOpen,
   },
-  { href: "/admin/historial", label: "Historial", icon: History },
+  { href: "/admin/historial", key: "history", icon: History },
 ];
-
-export const tabs = [
-  ["guias", "Guías"],
-  ["preguntas", "Preguntas frecuentes"],
-  ["glosario", "Glosario"],
-] as const;

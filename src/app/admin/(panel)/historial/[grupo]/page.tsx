@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/Card";
 import { fields, entityNames } from "@/constants/admin/history";
 
 import { TablePagination } from "@/components/ui/TablePagination";
@@ -112,10 +113,7 @@ export default async function Detail({
               JSON.stringify(row.after?.[k]),
           );
           return (
-            <section
-              key={row.id}
-              className="rounded-lg border border-line bg-white p-4"
-            >
+            <Card key={row.id} className="p-4">
               <Heading as="h2" className="mb-3 break-words font-semibold">
                 {entityNames[row.entity] ?? row.entity} · {row.record}
               </Heading>
@@ -182,7 +180,7 @@ export default async function Detail({
                   </div>
                 </details>
               )}
-            </section>
+            </Card>
           );
         })}
       </div>

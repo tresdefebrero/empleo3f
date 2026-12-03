@@ -1,9 +1,12 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Card } from "@/components/ui/Card";
+import { Label } from "@/components/ui/Label";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input } from "@/components/ui/Controls";
 
-import { featureCard, featureLayout, label } from "@/constants/ui/municipal";
+import { featureLayout } from "@/constants/ui/municipal";
 import { sectorNames } from "@/constants/job-sectors";
 import { ArrowLeft, ArrowRight, Mail } from "@/assets/icons";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -122,7 +125,11 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
           </Paragraph>
         </header>
         {step === "sent" ? (
-          <div className={inline ? "min-w-0" : featureCard}>
+          <Card
+            as="div"
+            variant={inline ? "plain" : "feature"}
+            className={inline ? "min-w-0" : undefined}
+          >
             <Heading
               as={inline ? "h3" : "h2"}
               tabIndex={-1}
@@ -146,26 +153,28 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
             >
               {t("otherEmail")}
             </Button>
-          </div>
+          </Card>
         ) : (
-          <form
+          <Form
             onSubmit={submit}
             aria-busy={busy}
-            className={inline ? "min-w-0" : featureCard}
+            variant={inline ? "plain" : "feature"}
+            className={inline ? "min-w-0" : undefined}
           >
             <Paragraph className="mb-2 text-xs font-semibold tracking-wide">
               {t("step", { step: step === "email" ? 1 : 2, total: 2 })}
             </Paragraph>
             {step === "email" ? (
               <>
-                <label
+                <Label
                   htmlFor={emailId}
+                  variant={inline ? "plain" : "uppercase"}
                   className={
-                    inline ? "mb-2 block text-sm font-semibold" : label
+                    inline ? "mb-2 block text-sm font-semibold" : undefined
                   }
                 >
                   {t("email")}
-                </label>
+                </Label>
                 <div
                   className={
                     inline ? "flex flex-col gap-2 sm:flex-row sm:gap-0" : ""
@@ -228,7 +237,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                 </Paragraph>
                 <fieldset disabled={busy} className="mt-3">
                   <legend className="sr-only">{t("sectorLegend")}</legend>
-                  <label className="mb-2 flex min-h-10 cursor-pointer items-center gap-2 border-b border-navy/20 pb-2 font-semibold">
+                  <Label className="mb-2 flex min-h-10 cursor-pointer items-center gap-2 border-b border-navy/20 pb-2 font-semibold">
                     <ChoiceInput
                       ref={allRef}
                       checked={all}
@@ -238,10 +247,10 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                       }}
                     />
                     {t("allSectors")}
-                  </label>
+                  </Label>
                   <div className="grid gap-x-4 sm:grid-cols-2">
                     {sectorNames.map((name) => (
-                      <label
+                      <Label
                         key={name}
                         className="flex min-h-10 cursor-pointer items-center gap-2 text-sm"
                       >
@@ -250,7 +259,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                           onChange={() => toggle(name)}
                         />
                         {name}
-                      </label>
+                      </Label>
                     ))}
                   </div>
                 </fieldset>
@@ -292,7 +301,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                 </div>
               </>
             )}
-          </form>
+          </Form>
         )}
       </PageContainer>
     </section>

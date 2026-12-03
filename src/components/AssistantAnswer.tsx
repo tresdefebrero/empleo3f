@@ -1,4 +1,5 @@
 "use client";
+import { Label } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -30,12 +31,12 @@ function CopyField({ label, value, notify }: CopyDetail) {
   }
   return (
     <div>
-      <label
+      <Label
         htmlFor={id}
         className="mb-1 block text-xs font-semibold text-navy"
       >
         {label}
-      </label>
+      </Label>
       <div className="flex min-w-0 items-stretch rounded-md border border-line bg-white focus-within:border-blue">
         <Input
           variant="custom"
@@ -79,7 +80,8 @@ export function AssistantAnswer({
         <ul className="mt-3 divide-y divide-line overflow-hidden rounded-md border border-line bg-white">
           {answer.links.map((item, index) => (
             <li key={item.href + index}>
-              <Link navigation="native"
+              <Link
+                navigation="native"
                 href={item.href}
                 className="group flex items-start justify-between gap-2 px-3 py-2.5 hover:bg-paper focus-visible:outline-offset-[-3px]"
               >

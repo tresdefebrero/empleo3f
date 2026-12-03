@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/components/ui/Link";
 import { AdminHelpBubble } from "@/components/AdminHelpBubble";
 import { AdminToast } from "@/app/admin/AdminToast";
@@ -13,13 +14,15 @@ export default async function PanelLayout({
   children: ReactNode;
 }) {
   const username = await requireAdmin();
+  const t = await getTranslations("nav");
   return (
     <div className="min-h-dvh bg-paper text-navy lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block print:bg-white">
-      <Link navigation="native"
+      <Link
+        navigation="native"
         href="#panel-contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-3 focus:z-50 focus:rounded focus:bg-white focus:p-3"
       >
-        Saltar al contenido
+        {t("skip")}
       </Link>
       <Suspense>
         <AdminToast />

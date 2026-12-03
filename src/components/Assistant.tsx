@@ -1,4 +1,6 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 import { officeEmail, whatsapp } from "@/constants/office";
 import { featureLayout } from "@/constants/ui/municipal";
 import { suggestions } from "@/constants/assistant/questions";
@@ -337,12 +339,12 @@ export default function Assistant({
             </div>
           </section>
         ) : (
-          <form
+          <Form
             onSubmit={submit}
             aria-busy={busy}
             className="flex shrink-0 items-end gap-2 border-t border-line bg-white p-3 sm:px-4"
           >
-            <label className="min-w-0 flex-1">
+            <Label className="min-w-0 flex-1">
               <span className="sr-only">{t("yourQuestion")}</span>
               <Textarea
                 variant="custom"
@@ -367,7 +369,7 @@ export default function Assistant({
                 placeholder={t("placeholder")}
                 className="block max-h-[calc(3lh+1.25rem+2px)] w-full resize-none field-sizing-content overflow-y-auto rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-base leading-6 text-ink"
               />
-            </label>
+            </Label>
             <Button
               variant="icon"
               disabled={busy || !question.trim()}
@@ -378,7 +380,7 @@ export default function Assistant({
             >
               <Send size={19} aria-hidden />
             </Button>
-          </form>
+          </Form>
         )}
       </div>
     </section>

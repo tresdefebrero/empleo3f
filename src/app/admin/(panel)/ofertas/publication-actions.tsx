@@ -1,4 +1,5 @@
 "use client";
+import { Label } from "@/components/ui/Label";
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
 
@@ -6,7 +7,7 @@ import { withErrorNotice } from "@/app/admin/AdminToast";
 import { useActionState } from "react";
 import { Archive, ArchiveRestore, EyeOff } from "@/assets/icons";
 
-import { ChoiceLabel } from "@/components/ui/FormLayout";
+import { Form } from "@/components/ui/FormLayout";
 import type { Publication } from "@/lib/job-model";
 import { changePublication, removeJob } from "../../actions";
 
@@ -24,7 +25,7 @@ export function PublicationActions({
     "",
   );
   return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
+    <Form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="revision" value={revision} />
       {publication === "archived" ? (
@@ -69,7 +70,7 @@ export function PublicationActions({
           {error}
         </Paragraph>
       )}
-    </form>
+    </Form>
   );
 }
 export function DeleteOffer({
@@ -88,14 +89,14 @@ export function DeleteOffer({
       <summary className="w-fit cursor-pointer text-slate-700 underline">
         Eliminar definitivamente esta oferta
       </summary>
-      <form action={action} className="mt-3 grid justify-items-start gap-3">
+      <Form action={action} className="mt-3 grid justify-items-start gap-3">
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="revision" value={revision} />
-        <ChoiceLabel>
+        <Label variant="choice">
           <ChoiceInput required name="confirmar" value="si" />
           Confirmo la eliminación definitiva de la oferta. Las postulaciones
           recibidas se conservarán.
-        </ChoiceLabel>
+        </Label>
         <Button
           variant="custom"
           className="rounded-lg border border-red-700 px-3 py-2 font-semibold text-red-800"
@@ -108,7 +109,7 @@ export function DeleteOffer({
             {error}
           </Paragraph>
         )}
-      </form>
+      </Form>
     </details>
   );
 }

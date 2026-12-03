@@ -1,5 +1,6 @@
 "use client";
-import { labelStyle, check } from "@/constants/ui/application";
+import { Label } from "@/components/ui/Label";
+import { Form } from "@/components/ui/FormLayout";
 import { MAX_CV, applicationSteps as steps } from "@/constants/application";
 
 import { Link } from "@/components/ui/Link";
@@ -56,10 +57,10 @@ function Question({
     );
   if (type === "checkbox" && !options?.length)
     return (
-      <label className={check}>
+      <Label variant="choiceRow">
         <ChoiceInput name={name} value="Sí" required={required} />
         {text}
-      </label>
+      </Label>
     );
   if (type === "radio" || type === "multiselect" || type === "checkbox") {
     return (
@@ -71,7 +72,7 @@ function Question({
           {text}
         </legend>
         {options?.map((option) => (
-          <label className={check} key={option}>
+          <Label variant="choiceRow" key={option}>
             <ChoiceInput
               type={type === "radio" ? "radio" : "checkbox"}
               name={name}
@@ -79,7 +80,7 @@ function Question({
               required={required && type === "radio"}
             />
             {option}
-          </label>
+          </Label>
         ))}
       </fieldset>
     );
@@ -87,9 +88,9 @@ function Question({
   if (type === "file")
     return (
       <div className="grid gap-2">
-        <label className={labelStyle} htmlFor={"archivo-" + name}>
+        <Label variant="application" htmlFor={"archivo-" + name}>
           {text}
-        </label>
+        </Label>
         <Input
           id={"archivo-" + name}
           type="file"
@@ -126,7 +127,7 @@ function Question({
       </div>
     );
   return (
-    <label className={labelStyle}>
+    <Label variant="application">
       {text}
       {type === "textarea" ? (
         <Textarea rows={4} name={name} required={required} maxLength={4000} />
@@ -156,7 +157,7 @@ function Question({
           step={type === "number" ? "any" : undefined}
         />
       )}
-    </label>
+    </Label>
   );
 }
 
@@ -362,7 +363,7 @@ export function ApplyForm({
         </span>
         {steps[step]}
       </Heading>
-      <form onSubmit={submit} noValidate>
+      <Form onSubmit={submit} noValidate>
         <Paragraph variant="detail" className="mb-4">
           {t("privacy")}
         </Paragraph>
@@ -417,7 +418,7 @@ export function ApplyForm({
                   : t("next")}
           </Button>
         </div>
-      </form>
+      </Form>
     </section>
   );
 }

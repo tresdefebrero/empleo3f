@@ -1,4 +1,5 @@
 "use client";
+import { StatusLabel } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { useTranslations } from "next-intl";
 
@@ -57,9 +58,9 @@ export function CompactOfferHeader({ id, title, status }: Props) {
             {t("apply")}
           </Link>
         ) : (
-          <span className="shrink-0 rounded-full bg-paper px-2.5 py-1.5 text-xs font-semibold text-navy sm:text-sm">
+          <StatusLabel variant="neutral">
             {t(status === "closed" ? "closedShort" : "unverified")}
-          </span>
+          </StatusLabel>
         )}
       </PageContainer>
     </nav>

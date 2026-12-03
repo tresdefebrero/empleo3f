@@ -1,3 +1,4 @@
+import { StatusLabel } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
@@ -91,7 +92,10 @@ export default async function JobPage({
           <JobSchema job={job} location={place} />
           <div className="grid items-start gap-5 pt-6 md:grid-cols-[minmax(0,1fr)_auto] lg:gap-14 print:block">
             <div>
-              <Heading as="h1" className="m-0 text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1.08] font-light tracking-[-.045em] text-balance print:text-3xl">
+              <Heading
+                as="h1"
+                className="m-0 text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1.08] font-light tracking-[-.045em] text-balance print:text-3xl"
+              >
                 {job.title}
               </Heading>
               {intro && (
@@ -99,14 +103,16 @@ export default async function JobPage({
                   {intro}
                 </Paragraph>
               )}
-              <div className="mt-4 flex flex-wrap gap-2 [&_span]:inline-flex [&_span]:min-h-7 [&_span]:items-center [&_span]:gap-1 [&_span]:rounded-full [&_span]:border [&_span]:border-[#669b93] [&_span]:px-3 [&_span]:text-xs [&_span]:font-medium">
-                <span>{status}</span>
-                <span>{t("referenceShort", { id: job.id })}</span>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <StatusLabel variant="outline">{status}</StatusLabel>
+                <StatusLabel variant="outline">
+                  {t("referenceShort", { id: job.id })}
+                </StatusLabel>
                 {place && (
-                  <span>
+                  <StatusLabel variant="outline">
                     <MapPin size={13} />
                     {place}
-                  </span>
+                  </StatusLabel>
                 )}
               </div>
             </div>

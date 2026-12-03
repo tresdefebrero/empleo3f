@@ -1,19 +1,13 @@
 import type { ComponentProps } from "react";
-import {
-  choiceLabelClass,
-  formGridClass,
-  toolbarClass,
-} from "@/constants/ui/forms";
+import { forms, toolbarClass } from "@/constants/ui/forms";
 
-export function FormGrid({ className = "", ...props }: ComponentProps<"form">) {
-  return <form {...props} className={formGridClass + " " + className} />;
-}
-
-export function ChoiceLabel({
-  className = "",
+export function Form({
+  variant = "plain",
+  className,
   ...props
-}: ComponentProps<"label">) {
-  return <label {...props} className={choiceLabelClass + " " + className} />;
+}: ComponentProps<"form"> & { variant?: keyof typeof forms }) {
+  const classes = [forms[variant], className].filter(Boolean).join(" ");
+  return <form {...props} className={classes || undefined} />;
 }
 
 export function Toolbar({ className = "", ...props }: ComponentProps<"div">) {

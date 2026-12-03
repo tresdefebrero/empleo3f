@@ -1,3 +1,5 @@
+import { Card } from "@/components/ui/Card";
+import { Form } from "@/components/ui/FormLayout";
 import { alertStatuses } from "@/constants/subscriptions";
 
 import { Link } from "@/components/ui/Link";
@@ -44,7 +46,7 @@ export default async function ManageAlert({
   const actionLabel = t(`actions.${accion}`);
   const valid = typeof token === "string" && /^[0-9a-f]{64}$/.test(token);
   return (
-    <main className="mx-auto my-12 max-w-xl border-b-4 border-aqua bg-white p-6 shadow-sm sm:p-10">
+    <Card as="main" variant="confirmation">
       <PublicBreadcrumbs
         schema={false}
         items={[
@@ -62,7 +64,7 @@ export default async function ManageAlert({
       ) : message || !valid ? (
         <Paragraph role="status">{message ?? t("status.invalido")}</Paragraph>
       ) : (
-        <form
+        <Form
           action={"/api/suscripciones/" + accion + "?token=" + token}
           method="post"
         >
@@ -72,7 +74,7 @@ export default async function ManageAlert({
           <Button type="submit">
             {accion === "baja" ? t("confirmCancellation") : actionLabel}
           </Button>
-        </form>
+        </Form>
       )}
       <Link
         href="/alertas"
@@ -80,6 +82,6 @@ export default async function ManageAlert({
       >
         {t("back")}
       </Link>
-    </main>
+    </Card>
   );
 }

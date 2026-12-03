@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/Card";
 import { checks } from "@/constants/ui/proposal";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -48,7 +49,7 @@ export default async function ProposalPage({ params }: { params: Params }) {
       </header>
       <PageContainer className="mt-6 grid items-start gap-6 lg:mt-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {type === "habilidad" && (
-          <aside className="rounded-lg border border-line bg-white p-5 lg:col-start-2 lg:row-start-1">
+          <Card as="aside" className="p-5 lg:col-start-2 lg:row-start-1">
             <Heading
               as="h2"
               className="flex items-center gap-2 text-lg font-semibold text-navy"
@@ -64,7 +65,7 @@ export default async function ProposalPage({ params }: { params: Params }) {
             <Paragraph className="mt-4 border-t border-line pt-3 text-sm leading-relaxed">
               {t("review")}
             </Paragraph>
-          </aside>
+          </Card>
         )}
         <ProposalForm key={type} type={type} />
       </PageContainer>

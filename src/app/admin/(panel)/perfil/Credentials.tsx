@@ -1,6 +1,7 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 import { shortArgentinaDateTime } from "@/constants/date-formats";
-import { label } from "@/constants/ui/municipal";
 
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
@@ -40,7 +41,7 @@ export function Credentials({
   const [pending, start] = useTransition();
   return (
     <div className="grid gap-5">
-      <form
+      <Form
         className="flex flex-wrap items-end gap-3"
         action={async (form) => {
           const result = await createCredential(form);
@@ -55,7 +56,7 @@ export function Credentials({
           notifyAdmin({ tone: "success", message: "Se creó la credencial." });
         }}
       >
-        <label className={label}>
+        <Label variant="uppercase">
           Nombre de la conexión
           <Input
             required
@@ -63,12 +64,12 @@ export function Credentials({
             name="label"
             placeholder="Por ejemplo, asistente de la oficina"
           />
-        </label>
+        </Label>
         <CreateButton />
-      </form>
+      </Form>
       {secret && (
         <div className="rounded-lg border border-line bg-mint p-4">
-          <label className={label}>
+          <Label variant="uppercase">
             Copiá tu token ahora. Se muestra una sola vez.
             <Input
               className="font-mono"
@@ -76,7 +77,7 @@ export function Credentials({
               value={secret}
               onFocus={(event) => event.target.select()}
             />
-          </label>
+          </Label>
           <div className="mt-2 flex flex-wrap gap-3">
             <Button
               variant="secondary"

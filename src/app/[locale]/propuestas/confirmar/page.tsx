@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/Card";
 import { Link } from "@/components/ui/Link";
 import { getTranslations } from "next-intl/server";
 import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
@@ -32,7 +33,7 @@ export default async function ConfirmProposalPage({
   const t = await getTranslations("proposalConfirmation");
   const state = inspectProposal(value);
   return (
-    <main className="mx-auto my-12 max-w-xl border-b-4 border-aqua bg-white p-6 shadow-sm sm:p-10">
+    <Card as="main" variant="confirmation">
       <PublicBreadcrumbs
         schema={false}
         items={[
@@ -49,6 +50,6 @@ export default async function ConfirmProposalPage({
       >
         {t("back")}
       </Link>
-    </main>
+    </Card>
   );
 }

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { adminLanding } from "@/lib/admin-landing";
@@ -16,6 +17,7 @@ export default async function LoginPage({
 }) {
   const { oferta, postulacion } = await searchParams;
   if (await authenticated()) redirect(adminLanding(oferta, postulacion));
+  const t = await getTranslations("adminLogin");
   return (
     <main className="grid min-h-svh place-items-center bg-[linear-gradient(100deg,rgba(19,39,58,0.56),rgba(20,45,54,0.29)),url('/equipo.webp')] bg-cover bg-position-[center_48%] bg-no-repeat p-[clamp(1rem,5vw,5rem)]">
       <section
@@ -23,23 +25,28 @@ export default async function LoginPage({
         aria-labelledby="login-title"
       >
         <div className="p-[clamp(1.5rem,5vw,3.3rem)]">
-          <Heading as="h1"
+          <Heading
+            as="h1"
             className="text-[clamp(1.7rem,4.5vw,2.24rem)] leading-[1.22] tracking-[-0.045em]"
             id="login-title"
           >
-            Ingresá a <strong className="font-[750]">Empleo 3F</strong>
+            {t.rich("title", {
+              strong: (text) => <strong className="font-[750]">{text}</strong>,
+            })}
           </Heading>
           <Paragraph className="mt-[0.55rem] mb-[1.9rem] text-[0.9rem] leading-[1.55] text-[#4c5660]">
-            Acceso de administración
+            {t("intro")}
           </Paragraph>
           <LoginForm oferta={oferta} postulacion={postulacion} />
         </div>
         <footer className="bg-[#f0f1f2] px-[clamp(1.5rem,5vw,3.3rem)] py-[1.1rem] text-center">
-          <Link navigation="next"
-            variant="inline" className="inline-flex min-h-[34px] items-center gap-[0.4rem] text-[0.87rem] font-semibold"
+          <Link
+            navigation="next"
+            variant="inline"
+            className="inline-flex min-h-[34px] items-center gap-[0.4rem] text-[0.87rem] font-semibold"
             href="/"
           >
-            <ArrowLeft size={16} aria-hidden /> Volver al portal de empleo
+            <ArrowLeft size={16} aria-hidden /> {t("back")}
           </Link>
         </footer>
       </section>

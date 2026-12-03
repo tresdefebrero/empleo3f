@@ -1,3 +1,5 @@
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { Button, Textarea } from "@/components/ui/Controls";
@@ -5,7 +7,6 @@ import { Button, Textarea } from "@/components/ui/Controls";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-session";
 import { statusLabels, typeLabels } from "@/constants/proposals";
-import { label } from "@/constants/ui/municipal";
 import { getProposal } from "@/lib/proposals";
 
 import { decide } from "../actions";
@@ -76,7 +77,7 @@ export default async function ProposalDetail({
           ))}
       </dl>
       {status === "pending" && (
-        <form
+        <Form
           action={decide}
           className="my-7 grid max-w-2xl gap-4 rounded-lg border border-line p-5"
         >
@@ -84,10 +85,10 @@ export default async function ProposalDetail({
             Revisar propuesta
           </Heading>
           <input type="hidden" name="id" value={p.requestId} />
-          <label className={label}>
+          <Label variant="uppercase">
             Nota interna (opcional)
             <Textarea rows={3} name="note" maxLength={2000} />
-          </label>
+          </Label>
           <div className="flex flex-wrap gap-3">
             <Button name="decision" value="approved">
               Aprobar
@@ -96,7 +97,7 @@ export default async function ProposalDetail({
               Rechazar
             </Button>
           </div>
-        </form>
+        </Form>
       )}
     </>
   );

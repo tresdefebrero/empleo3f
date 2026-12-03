@@ -1,7 +1,8 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 
-import { label as labelClass } from "@/constants/ui/municipal";
-import { filterBarClass, filterFieldClass } from "@/constants/ui/forms";
+import { filterFieldClass } from "@/constants/ui/forms";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -79,10 +80,10 @@ export function FilterSearchForm({
     return () => window.removeEventListener("popstate", restore);
   }, [reset]);
   return (
-    <form
+    <Form
+      variant="filters"
       ref={form}
       action={action}
-      className={filterBarClass}
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
@@ -104,9 +105,9 @@ export function FilterSearchForm({
       }}
     >
       <div className={filterFieldClass}>
-        <label className={labelClass} htmlFor={id}>
+        <Label variant="uppercase" htmlFor={id}>
           {label}
-        </label>
+        </Label>
         <div className="relative mt-1.5">
           <SearchInput
             id={id}
@@ -119,6 +120,6 @@ export function FilterSearchForm({
         </div>
       </div>
       {children}
-    </form>
+    </Form>
   );
 }

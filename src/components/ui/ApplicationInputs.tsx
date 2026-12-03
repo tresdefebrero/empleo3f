@@ -1,6 +1,7 @@
 "use client";
+import { Label } from "@/components/ui/Label";
 import { fullDate, months } from "@/constants/date-formats";
-import { field, popup, labelStyle, iconButton } from "@/constants/ui/inputs";
+import { field, popup, iconButton } from "@/constants/ui/inputs";
 
 import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -215,20 +216,20 @@ export function SelectInput(
         .filter(Boolean)
         .join(" ")}
     >
-      <label
-        className={
+      <Label
+        variant={
           variant === "search"
-            ? "sr-only"
+            ? "hidden"
             : variant === "toolbar"
-              ? "text-sm text-navy"
-              : labelStyle
+              ? "muted"
+              : "control"
         }
+        required={required}
         id={id + "-label"}
         htmlFor={id}
       >
         {label}
-        {required && " *"}
-      </label>
+      </Label>
       <div className={variant === "toolbar" ? "relative w-44" : "relative"}>
         <select
           ref={native}
@@ -449,10 +450,9 @@ export function CalendarInput(
   const offset = (new Date(year, month, 1).getDay() + 6) % 7;
   return (
     <div ref={container} lang="es-AR">
-      <label htmlFor={id} className={labelStyle}>
+      <Label variant="control" htmlFor={id} required={required}>
         {label}
-        {required && " *"}
-      </label>
+      </Label>
       <div className="relative">
         <Input
           variant="custom"

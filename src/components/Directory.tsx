@@ -1,4 +1,6 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 import { directoryPageSize } from "@/constants/pagination";
 import { grid, chip, tabStyle } from "@/constants/ui/directory";
 
@@ -119,7 +121,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
     >
       <div className="bg-mint">
         <PageContainer className="pt-[clamp(1.5rem,3.2vw,2.7rem)] pb-[1.7rem] max-[500px]:pt-[1.45rem] max-[500px]:pb-[1.2rem]">
-          <form
+          <Form
             className="w-full"
             role="search"
             onSubmit={(e) => {
@@ -132,7 +134,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
               as="h2"
               className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy"
             >
-              <label htmlFor="jobdir-search">{t("searchPrompt")}</label>
+              <Label htmlFor="jobdir-search">{t("searchPrompt")}</Label>
             </Heading>
             <div className="flex min-w-0 items-stretch rounded-md border border-[#96a8b1] bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
               <div className="relative w-[9.75rem] shrink-0 border-r border-line sm:w-[min(30%,17rem)]">
@@ -176,7 +178,7 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
                 <span className="hidden sm:inline">{t("searchButton")}</span>
               </Button>
             </div>
-          </form>
+          </Form>
           <div
             className="mt-4 flex flex-wrap gap-[0.47rem] max-[500px]:gap-[0.38rem]"
             role="group"

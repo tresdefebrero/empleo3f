@@ -1,3 +1,4 @@
+import { StatusLabel } from "@/components/ui/Label";
 import { shortArgentinaDateTime } from "@/constants/date-formats";
 import { adminCookie } from "@/constants/admin/session";
 
@@ -69,9 +70,7 @@ export default async function SessionsTable() {
               <TableHeader scope="row">
                 <span className="block">{s.device}</span>
                 {s.current && (
-                  <span className="inline-flex rounded-full bg-mint px-2 py-1 text-xs font-semibold text-navy">
-                    Esta sesión
-                  </span>
+                  <StatusLabel variant="highlight">Esta sesión</StatusLabel>
                 )}
               </TableHeader>
               <TableCell>

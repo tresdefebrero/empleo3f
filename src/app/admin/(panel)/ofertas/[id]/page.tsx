@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/Card";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
@@ -31,7 +32,7 @@ export default async function EditJob({
       <Heading as="h1" variant="page">
         {archived ? job.title : "Editar oferta"}
       </Heading>
-      <section className="mb-6 max-w-2xl rounded-lg border border-line bg-white p-4">
+      <Card className="mb-6 max-w-2xl p-4">
         <Heading as="h2" className="mb-2 font-semibold">
           Publicación: {publicationLabels[publication]}
         </Heading>
@@ -41,7 +42,7 @@ export default async function EditJob({
             : "Archivar conserva la oferta y sus postulaciones. Podés restaurarla desde el archivo."}
         </Paragraph>
         <PublicationActions {...{ id: job.id, revision, publication }} />
-      </section>
+      </Card>
       {!archived && (
         <Editor
           key={revision}

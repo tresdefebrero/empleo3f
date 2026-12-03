@@ -1,4 +1,4 @@
-import { Panel } from "@/components/ui/Panel";
+import { Card } from "@/components/ui/Card";
 import { action } from "@/constants/ui/admin-dashboard";
 
 import { Link } from "@/components/ui/Link";
@@ -79,7 +79,7 @@ export default async function AdminHome({
           </Link>
         </div>
       </header>
-      <Panel aria-labelledby="pending">
+      <Card variant="panel" aria-labelledby="pending">
         <Heading as="h2" id="pending" variant="panelSection">
           Pendientes de atención
         </Heading>
@@ -115,7 +115,7 @@ export default async function AdminHome({
             </Link>
           ))}
         </div>
-      </Panel>
+      </Card>
       <section aria-labelledby="activity">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <Heading as="h2" id="activity" variant="panelSection">
@@ -145,7 +145,7 @@ export default async function AdminHome({
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {stats.map(({ label, value, Icon }) => (
-            <Panel as="div" key={label}>
+            <Card variant="panel" as="div" key={label}>
               <div className="flex items-start justify-between gap-2 text-sm font-semibold text-navy">
                 {label}
                 <Icon
@@ -160,12 +160,12 @@ export default async function AdminHome({
               <Paragraph className="mt-1 text-xs text-slate-600">
                 {value.previous} en los {days} días anteriores
               </Paragraph>
-            </Panel>
+            </Card>
           ))}
         </div>
       </section>
       <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
-        <Panel>
+        <Card variant="panel">
           <Heading as="h2" variant="panelSection">
             Postulaciones por día
           </Heading>
@@ -210,8 +210,8 @@ export default async function AdminHome({
               Todavía no hay postulaciones en este período.
             </Paragraph>
           )}
-        </Panel>
-        <Panel>
+        </Card>
+        <Card variant="panel">
           <Heading as="h2" variant="panelSection">
             Ofertas con más postulaciones
           </Heading>
@@ -238,7 +238,7 @@ export default async function AdminHome({
               Aún no hay ofertas con postulaciones en este período.
             </Paragraph>
           )}
-        </Panel>
+        </Card>
       </div>
     </div>
   );

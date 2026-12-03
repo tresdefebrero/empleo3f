@@ -1,10 +1,10 @@
 "use client";
+import { Label } from "@/components/ui/Label";
 import {
   narrativeFields,
   hints,
   skillPresets,
 } from "@/constants/admin/offer-editor";
-import { label } from "@/constants/ui/municipal";
 import {
   timeSlots,
   workSchedules,
@@ -75,7 +75,7 @@ export function OfferDetails({ job }: { job?: Job }) {
     <div className="grid min-w-0 gap-5">
       <input type="hidden" name="detailsFormat" value="sections" />
       <input type="hidden" name="description" value={description} />
-      <label className={label}>
+      <Label variant="uppercase">
         Título del puesto
         <Input
           name="title"
@@ -84,8 +84,8 @@ export function OfferDetails({ job }: { job?: Job }) {
           required
           maxLength={180}
         />
-      </label>
-      <label className={label}>
+      </Label>
+      <Label variant="uppercase">
         Organización
         <Input
           name="source"
@@ -94,7 +94,7 @@ export function OfferDetails({ job }: { job?: Job }) {
           required
           maxLength={300}
         />
-      </label>
+      </Label>
       <SelectInput
         id="offer-location"
         name="location"
@@ -107,7 +107,7 @@ export function OfferDetails({ job }: { job?: Job }) {
         onChange={setLocality}
       />
       {locality === otherLocality && (
-        <label className={label}>
+        <Label variant="uppercase">
           Nombre de la localidad
           <Input
             ref={localityRef}
@@ -118,7 +118,7 @@ export function OfferDetails({ job }: { job?: Job }) {
             value={other}
             onChange={(event) => setOther(event.target.value)}
           />
-        </label>
+        </Label>
       )}
       <SelectInput
         label="Estado de la convocatoria"
@@ -140,7 +140,7 @@ export function OfferDetails({ job }: { job?: Job }) {
           detalles que correspondan a la búsqueda.
         </Paragraph>
         {narrativeFields.map((key) => (
-          <label key={key} className={label}>
+          <Label variant="uppercase" key={key}>
             {offerHeadings[key]}
             <span className="text-sm font-normal tracking-normal text-slate-600 normal-case">
               {hints[key]}
@@ -156,7 +156,7 @@ export function OfferDetails({ job }: { job?: Job }) {
                 setParts((prev) => ({ ...prev, [key]: event.target.value }))
               }
             />
-          </label>
+          </Label>
         ))}
         <PresetTerms
           name="requirements"
@@ -207,7 +207,7 @@ export function OfferDetails({ job }: { job?: Job }) {
           value={parts.contract}
           onChange={update("contract")}
         />
-        <label className={label}>
+        <Label variant="uppercase">
           {offerHeadings.conditions}
           <Textarea
             name="offer_conditions"
@@ -216,7 +216,7 @@ export function OfferDetails({ job }: { job?: Job }) {
             value={parts.conditions}
             onChange={(e) => update("conditions")(e.target.value)}
           />
-        </label>
+        </Label>
         <fieldset className="grid gap-3 rounded-lg bg-mint p-4">
           <legend className="px-1 text-sm font-semibold text-navy">
             {offerHeadings.inclusion}
@@ -234,7 +234,7 @@ export function OfferDetails({ job }: { job?: Job }) {
               ],
             ] as const
           ).map(([term, text]) => (
-            <label
+            <Label
               key={term}
               className="flex items-center justify-between gap-4 text-sm"
             >
@@ -247,7 +247,7 @@ export function OfferDetails({ job }: { job?: Job }) {
                   )
                 }
               />
-            </label>
+            </Label>
           ))}
         </fieldset>
         {description.length > 20000 && (

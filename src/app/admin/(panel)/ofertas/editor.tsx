@@ -1,4 +1,5 @@
 "use client";
+import { Label } from "@/components/ui/Label";
 import {
   typeLabels,
   type DraftField,
@@ -13,7 +14,7 @@ import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 import { withErrorNotice } from "@/app/admin/AdminToast";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 
-import { ChoiceLabel, FormGrid } from "@/components/ui/FormLayout";
+import { Form } from "@/components/ui/FormLayout";
 import { useState, useActionState, useRef } from "react";
 import { writeJob } from "../../actions";
 import { type Job, type Publication } from "@/lib/job-model";
@@ -69,7 +70,8 @@ export function Editor({
   );
   return (
     <>
-      <FormGrid
+      <Form
+        variant="grid"
         action={action}
         onSubmit={(event) => {
           if (step === 1) {
@@ -152,7 +154,7 @@ export function Editor({
                   className="mb-4 grid gap-[0.6rem] border-b border-[#c7d3cf] py-4"
                   key={i}
                 >
-                  <label className={label}>
+                  <Label variant="uppercase">
                     Pregunta {i + 1}
                     <Input
                       value={f.label}
@@ -160,7 +162,7 @@ export function Editor({
                       maxLength={200}
                       required
                     />
-                  </label>
+                  </Label>
                   <SelectInput
                     label="Tipo"
                     value={f.type}
@@ -173,16 +175,16 @@ export function Editor({
                   {["select", "radio", "multiselect", "checkbox"].includes(
                     f.type,
                   ) && (
-                    <label className={label}>
+                    <Label variant="uppercase">
                       Opciones, una por línea
                       <Textarea
                         value={f.choices}
                         onChange={(e) => change(i, { choices: e.target.value })}
                         required={f.type !== "checkbox"}
                       />
-                    </label>
+                    </Label>
                   )}
-                  <ChoiceLabel>
+                  <Label variant="choice">
                     <ChoiceInput
                       checked={f.required}
                       onChange={(e) =>
@@ -190,7 +192,7 @@ export function Editor({
                       }
                     />
                     Obligatoria
-                  </ChoiceLabel>
+                  </Label>
                   <Button
                     variant="secondary"
                     type="button"
@@ -260,7 +262,7 @@ export function Editor({
             </div>
           </>
         )}
-      </FormGrid>
+      </Form>
     </>
   );
 }

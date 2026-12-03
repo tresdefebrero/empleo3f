@@ -1,4 +1,5 @@
 "use client";
+import { Card } from "@/components/ui/Card";
 import { eventName, actionNotices } from "@/constants/admin/notices";
 
 import { Paragraph } from "@/components/ui/Typography";
@@ -109,12 +110,13 @@ function ToastItem({
         ? CircleAlert
         : Info;
   return (
-    <div
+    <Card
+      as="div"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="pointer-events-auto flex items-start gap-3 rounded-lg border border-line bg-white px-4 py-3 text-left text-sm font-semibold text-navy shadow-lg"
+      className="pointer-events-auto flex items-start gap-3 px-4 py-3 text-left text-sm font-semibold text-navy shadow-lg"
     >
       <Icon
         aria-hidden
@@ -142,6 +144,6 @@ function ToastItem({
       >
         <X size={17} />
       </Button>
-    </div>
+    </Card>
   );
 }

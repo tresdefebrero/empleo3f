@@ -10,7 +10,5 @@ export const secondary = `${button} bg-white text-navy`;
 
 export const featureLayout =
   "mx-auto w-full max-w-[45rem] py-[clamp(2rem,5vw,4rem)] text-navy";
-export const featureCard =
-  "my-4 rounded-[0.6rem] border border-[#b9d7ca] bg-white p-[clamp(1.25rem,4vw,2.4rem)] shadow-[0_3px_16px_#132a3610]";
 export const featureStatus =
   "mt-4 rounded-sm bg-[#f0f1f2] px-4 py-3 leading-normal empty:m-0 empty:p-0";

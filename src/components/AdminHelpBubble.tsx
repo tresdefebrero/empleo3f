@@ -1,19 +1,25 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 import { Dialog, DialogClose } from "@/components/ui/Dialog";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { BookOpen, MessageCircleQuestion } from "@/assets/icons";
 import {
-  adminGuides,
+  localizeAdminGuides,
   searchAdminGuides,
   type AdminGuide,
-} from "@/lib/admin-guides";
+} from "@/lib/admin-guide-search";
 
 export function AdminHelpBubble() {
+  const t = useTranslations("adminKnowledge.quickHelp");
+  const content = useTranslations("adminKnowledge");
+  const guides = localizeAdminGuides(content.raw("guides"));
   const dialog = useRef<HTMLDialogElement>(null),
     input = useRef<HTMLInputElement>(null);
   const [question, setQuestion] = useState(""),
@@ -25,12 +31,12 @@ export function AdminHelpBubble() {
     setQuestion("");
     setMatches(null);
   }, [path]);
-  const here = adminGuides.filter((g) => g.href === path);
+  const here = guides.filter((g) => g.href === path);
   const shortcuts = [
     ...new Set([
       ...here,
-      adminGuides.find((g) => g.slug === "mcp")!,
-      adminGuides.find((g) => g.slug === "sesiones")!,
+      guides.find((g) => g.slug === "mcp")!,
+      guides.find((g) => g.slug === "sesiones")!,
     ]),
   ].slice(0, 3);
   return (
@@ -38,7 +44,7 @@ export function AdminHelpBubble() {
       <Button
         variant="custom"
         type="button"
-        aria-label="Abrir ayuda administrativa"
+        aria-label={t("open")}
         aria-haspopup="dialog"
         aria-expanded={visible}
         onClick={() => {
@@ -63,26 +69,26 @@ export function AdminHelpBubble() {
             className="flex items-center gap-2 font-semibold"
           >
             <BookOpen size={19} aria-hidden />
-            Ayuda administrativa
+            {t("title")}
           </Heading>
           <DialogClose
-            label="Cerrar ayuda"
+            label={t("close")}
             size={18}
             className="hover:bg-white"
             onClick={() => dialog.current?.close()}
           />
         </header>
         <div className="space-y-4 p-4 text-sm">
-          <form
+          <Form
             onSubmit={(e) => {
               e.preventDefault();
               if (question.trim())
-                setMatches(searchAdminGuides(question).slice(0, 3));
+                setMatches(searchAdminGuides(question, guides).slice(0, 3));
             }}
           >
-            <label className="font-semibold" htmlFor="admin-help-question">
-              ¿Qué necesitás hacer en el panel?
-            </label>
+            <Label variant="emphasized" htmlFor="admin-help-question">
+              {t("question")}
+            </Label>
             <div className="mt-2 flex gap-2">
               <Input
                 variant="custom"
@@ -92,16 +98,18 @@ export function AdminHelpBubble() {
                 ref={input}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Por ejemplo, conectar MCP"
+                placeholder={t("example")}
                 className="h-11 min-w-0 grow rounded border border-line px-3"
               />
-              <Button variant="filled">Consultar</Button>
+              <Button variant="filled" type="submit">
+                {t("submit")}
+              </Button>
             </div>
-          </form>
+          </Form>
           {matches === null ? (
             <div>
               <Paragraph className="mb-2 font-semibold">
-                Consultas frecuentes
+                {t("shortcuts")}
               </Paragraph>
               <div className="grid gap-2">
                 {shortcuts.map((g) => (
@@ -147,10 +155,7 @@ export function AdminHelpBubble() {
                   </div>
                 </>
               ) : (
-                <Paragraph>
-                  No encontré una guía para esa consulta. Probá con el nombre de
-                  la tarea o del módulo.
-                </Paragraph>
+                <Paragraph>{t("empty")}</Paragraph>
               )}
             </div>
           )}
@@ -160,7 +165,7 @@ export function AdminHelpBubble() {
             className="block border-t border-line pt-3 font-semibold underline"
             onClick={() => dialog.current?.close()}
           >
-            Ver la base de conocimiento
+            {t("viewAll")}
           </Link>
         </div>
       </Dialog>

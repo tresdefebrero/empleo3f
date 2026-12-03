@@ -1,9 +1,10 @@
+import { getTranslations } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
-export const metadata = {
-  title: "Administración | Portal de empleo",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const t = await getTranslations("adminNavigation");
+  return { title: t("pageTitle"), robots: { index: false, follow: false } };
+}
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return <NextIntlClientProvider>{children}</NextIntlClientProvider>;
 }

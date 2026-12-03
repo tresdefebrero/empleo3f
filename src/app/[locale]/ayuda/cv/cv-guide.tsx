@@ -1,4 +1,6 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 import {
   goals,
   background,
@@ -219,7 +221,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             {headings[step]}
           </Heading>
           {step < 2 ? (
-            <form
+            <Form
               onSubmit={(e) => {
                 e.preventDefault();
                 move(step + 1);
@@ -252,7 +254,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                         <legend className={label}>¿Qué querés hacer?</legend>
                         <div className="mt-2 grid gap-1">
                           {goals.map(([key, text]) => (
-                            <label
+                            <Label
                               key={key}
                               className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-line px-3 py-2 has-checked:border-blue has-checked:bg-mint/60 motion-safe:transition-colors"
                             >
@@ -263,7 +265,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                                 onChange={() => setGoal(key)}
                               />
                               {text}
-                            </label>
+                            </Label>
                           ))}
                         </div>
                       </fieldset>
@@ -277,9 +279,9 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                       hint="Podés poner un puesto del portal o el tipo de trabajo que buscás. Si todavía no lo sabés, dejalo vacío."
                       example="Auxiliar de depósito."
                     >
-                      <label className={label} htmlFor="cv-puesto">
+                      <Label variant="uppercase" htmlFor="cv-puesto">
                         Puesto que te interesa (opcional)
-                      </label>
+                      </Label>
                       <Input
                         id="cv-puesto"
                         aria-describedby="cv-ayuda-puesto"
@@ -302,9 +304,9 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                       hint={f.hint}
                       example={f.example}
                     >
-                      <label htmlFor={"cv-" + f.key} className={label}>
+                      <Label variant="uppercase" htmlFor={"cv-" + f.key}>
                         {f.title} (opcional)
-                      </label>
+                      </Label>
                       <Textarea
                         id={"cv-" + f.key}
                         className="mt-2 w-full"
@@ -337,7 +339,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                   <ArrowRight size={16} aria-hidden />
                 </Button>
               </div>
-            </form>
+            </Form>
           ) : (
             <>
               <div className="flex items-center gap-3 rounded-lg border-l-4 border-teal-600 bg-mint p-3 sm:p-4">
@@ -346,9 +348,13 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                   {t("copyHint")}
                 </Paragraph>
               </div>
-              <label className={label + " mt-4"} htmlFor="cv-instruccion">
+              <Label
+                variant="uppercase"
+                className="mt-4"
+                htmlFor="cv-instruccion"
+              >
                 {t("copyLabel")}
-              </label>
+              </Label>
               <Textarea
                 id="cv-instruccion"
                 ref={output}

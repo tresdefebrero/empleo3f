@@ -1,6 +1,5 @@
 "use client";
-import { pill } from "@/constants/ui/offer-editor";
-import { label } from "@/constants/ui/municipal";
+import { Label } from "@/components/ui/Label";
 
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput, Textarea } from "@/components/ui/Controls";
@@ -54,7 +53,7 @@ export function SingleTerm({
         ]}
       />
       {selected && (
-        <label className={label}>
+        <Label variant="uppercase">
           {selected === "other" ? "Especificar" : "Detalles adicionales"} ·{" "}
           {title.toLocaleLowerCase("es-AR")}
           <Textarea
@@ -69,7 +68,7 @@ export function SingleTerm({
               )
             }
           />
-        </label>
+        </Label>
       )}
     </div>
   );
@@ -92,7 +91,7 @@ export function PresetTerms({
   const checks = (
     <div className="flex flex-wrap gap-2">
       {options.map((option) => (
-        <label className={pill} key={option}>
+        <Label variant="pill" key={option}>
           <ChoiceInput
             checked={hasOfferTerm(value, option)}
             onChange={(e) =>
@@ -100,7 +99,7 @@ export function PresetTerms({
             }
           />
           {option}
-        </label>
+        </Label>
       ))}
     </div>
   );
@@ -127,10 +126,10 @@ export function PresetTerms({
       )}
       {custom || customText ? (
         <div className="grid gap-1">
-          <label className={label} htmlFor={"offer-custom-" + name}>
+          <Label variant="uppercase" htmlFor={"offer-custom-" + name}>
             {dropdown ? "Otro turno u horario" : "Otros detalles"} ·{" "}
             {title.toLocaleLowerCase("es-AR")}
-          </label>
+          </Label>
           {name === "requirements" && (
             <Paragraph id="offer-requirements-hint" variant="muted">
               Escribí un requisito por línea.

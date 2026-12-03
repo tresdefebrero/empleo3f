@@ -1,4 +1,6 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
+import { Label } from "@/components/ui/Label";
 import { Dialog, DialogClose } from "@/components/ui/Dialog";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
@@ -64,7 +66,7 @@ function FrequencyForm({ current }: Props) {
     null,
   );
   return (
-    <form action={action} className="grid gap-2">
+    <Form action={action} className="grid gap-2">
       <fieldset disabled={pending} aria-describedby="frecuencia-hora">
         <legend className="text-lg font-semibold">
           Frecuencia de las alertas
@@ -88,7 +90,7 @@ function FrequencyForm({ current }: Props) {
               },
             ] as const
           ).map(({ value, label, time }) => (
-            <label
+            <Label
               key={value}
               className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 has-checked:border-navy has-checked:bg-mint"
             >
@@ -103,7 +105,7 @@ function FrequencyForm({ current }: Props) {
                 <strong className="block text-sm">{label}</strong>
                 <span className="block text-xs">{time}</span>
               </span>
-            </label>
+            </Label>
           ))}
         </div>
       </fieldset>
@@ -112,6 +114,6 @@ function FrequencyForm({ current }: Props) {
           {pending ? "Guardando…" : "Guardar frecuencia"}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { Form } from "@/components/ui/FormLayout";
 import { states } from "@/constants/ui/proposal";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -26,12 +27,12 @@ export function Confirmation({
       </Heading>
       <Paragraph>{t(`states.${status}.body`)}</Paragraph>
       {state === "valid" && (
-        <form action={action} className="mt-6">
+        <Form action={action} className="mt-6">
           <input type="hidden" name="token" value={token} />
           <Button type="submit" disabled={pending}>
             {pending ? t("pending") : t("submit")}
           </Button>
-        </form>
+        </Form>
       )}
     </section>
   );

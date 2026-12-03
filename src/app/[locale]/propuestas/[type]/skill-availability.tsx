@@ -1,4 +1,4 @@
-import { choice } from "@/constants/ui/proposal";
+import { Label } from "@/components/ui/Label";
 import { timeSlots, workSchedules } from "@/constants/proposals";
 
 import { Paragraph } from "@/components/ui/Typography";
@@ -33,10 +33,10 @@ export function SkillAvailability() {
             ...workSchedules.map((value) => ({ value, label: value })),
             { value: "", label: t("unspecified") },
           ].map(({ value, label }) => (
-            <label key={value} className={choice}>
+            <Label variant="option" key={value}>
               <ChoiceInput type="radio" name="workSchedule" value={value} />
               {label}
-            </label>
+            </Label>
           ))}
         </div>
       </fieldset>
@@ -46,14 +46,14 @@ export function SkillAvailability() {
         </legend>
         <div className="flex flex-wrap gap-2">
           {timeSlots.map((slot) => (
-            <label key={slot} className={choice}>
+            <Label variant="option" key={slot}>
               <ChoiceInput name="timeSlots" value={slot} />
               {slot}
-            </label>
+            </Label>
           ))}
         </div>
       </fieldset>
-      <label className="block text-sm font-semibold text-navy">
+      <Label variant="field">
         {t("frequency")}
         <Input
           variant="rounded"
@@ -63,7 +63,7 @@ export function SkillAvailability() {
           placeholder={t("example")}
           className="mt-1.5"
         />
-      </label>
+      </Label>
     </fieldset>
   );
 }
