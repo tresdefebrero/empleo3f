@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import {
   queueApplicationEmail,
+  queueApplicationEmailResult,
   drainApplicationEmails,
   emailRequest,
 } from "../src/services/application-email";
@@ -23,8 +24,14 @@ test("El informe sólo se prepara para el destinatario elegido y los reintentos 
       }).success,
       false,
     );
-    assert.equal(queueApplicationEmail(db, "c", input), "queued");
-    assert.equal(queueApplicationEmail(db, "c", input), "queued");
+    assert.deepEqual(queueApplicationEmailResult(db, "c", input), {
+      status: "queued",
+      changed: true,
+    });
+    assert.deepEqual(queueApplicationEmailResult(db, "c", input), {
+      status: "queued",
+      changed: false,
+    });
     assert.equal(
       queueApplicationEmail(db, "c", { ...input, to: "otro@example.org" }),
       "conflict",

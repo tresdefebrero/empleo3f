@@ -1,5 +1,6 @@
 "use client";
 
+import { withErrorNotice } from "@/app/admin/AdminToast";
 import { useActionState } from "react";
 import { Archive, ArchiveRestore, EyeOff } from "lucide-react";
 import { secondary } from "@/components/municipal-styles";
@@ -16,7 +17,7 @@ export function PublicationActions({
   revision: number;
   publication: Publication;
 }) {
-  const [error, action, pending] = useActionState(changePublication, "");
+  const [error, action, pending] = useActionState(withErrorNotice(changePublication), "");
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={id} />
@@ -73,7 +74,7 @@ export function DeleteOffer({
   id: string;
   revision: number;
 }) {
-  const [error, action, pending] = useActionState(removeJob, "");
+  const [error, action, pending] = useActionState(withErrorNotice(removeJob), "");
   return (
     <details className="mt-8 border-t border-line pt-4 text-sm">
       <summary className="w-fit cursor-pointer text-slate-700 underline">

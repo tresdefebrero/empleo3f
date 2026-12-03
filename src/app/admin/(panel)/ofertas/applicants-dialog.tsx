@@ -1,4 +1,5 @@
 "use client";
+import { trackAccess } from "@/app/admin/track-access";
 import { SortHeader } from "@/app/admin/SortHeader";
 import {
   applicantSortColumns,
@@ -101,6 +102,7 @@ function ApplicantsDialog({
 }) {
   const { job, applicationId } = target;
   const ref = useRef<HTMLDialogElement>(null);
+  const recordedOpen = useRef(false);
   const selected = useRef<HTMLTableRowElement>(null);
   const endpoint =
     "/api/admin/ofertas/" + encodeURIComponent(job.id) + "/postulaciones";
@@ -164,7 +166,13 @@ function ApplicantsDialog({
                 : "No se pudieron cargar las postulaciones.",
           );
         const result: ResponsePage = await response.json();
-        if (!controller.signal.aborted) setData(result);
+        if (!controller.signal.aborted) {
+          setData(result);
+          if (!recordedOpen.current) {
+            recordedOpen.current = true;
+            trackAccess({ action: "applications.open", id: job.id });
+          }
+        }
       } catch (err) {
         if (!controller.signal.aborted)
           setError(
@@ -176,7 +184,7 @@ function ApplicantsDialog({
     }
     void load();
     return () => controller.abort();
-  }, [endpoint, request, sort]);
+  }, [endpoint, job.id, request, sort]);
   useEffect(() => {
     if (data && request.app)
       selected.current?.scrollIntoView({ block: "nearest" });

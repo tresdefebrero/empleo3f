@@ -14,17 +14,14 @@ import { decide } from "../actions";
 
 export default async function ProposalDetail({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ resultado?: string }>;
 }) {
   await requireAdmin();
   const { id } = await params,
     data = getProposal(id);
   if (!data) notFound();
   const { proposal: p, status, created, reviewed, note } = data;
-  const result = (await searchParams).resultado;
   const rows = [
     ["Tipo", typeLabels[p.type]],
     ["Estado", statusLabels[status]],
@@ -65,13 +62,6 @@ export default async function ProposalDetail({
         Volver a propuestas
       </Link>
       <h1 className={title}>{p.title}</h1>
-      {result && (
-        <p role="status" className="mb-4 rounded bg-mint p-4">
-          {result === "revisada"
-            ? "Esta propuesta ya fue revisada. Se conservó la decisión registrada."
-            : "Decisión guardada."}
-        </p>
-      )}
       <dl className="max-w-3xl divide-y divide-line">
         {rows
           .filter(([, v]) => v)

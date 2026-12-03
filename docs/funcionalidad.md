@@ -63,3 +63,9 @@ Las páginas públicas declaran URL canónica, título, descripción y metadatos
 ## Operación de la instalación
 
 El catálogo inicial, las ofertas editadas, los CV, las propuestas, las preferencias y las colas se almacenan en SQLite. El proceso web y el trabajador de correo necesitan el mismo volumen persistente. El trabajador procesa confirmaciones, boletines y envíos de postulaciones. La interfaz distingue un mensaje en cola de una entrega completada. Para un diagnóstico de correo, verificá la configuración de transporte y la ejecución del trabajador. [Instalación y comandos](../README.md) · [Trabajador de correo](../src/services/mail-worker.ts) · [Configuración de entrega y pruebas](asistente-alertas.md)
+
+## Historial de actividad
+
+En Administración → Historial se puede buscar por cuenta o identificador de registro, filtrar por acción y abrir el detalle de cada operación. Los cambios masivos aparecen juntos. Las filas modificadas incluyen las derivadas de la operación, como el alta de un evento de publicación. Los accesos tienen cero filas modificadas.
+
+La comparación resalta los campos modificados y permite desplegar todos los valores registrados. El historial comienza al instalar esta versión. Cada evento identifica la cuenta administrativa utilizada. Si varias personas comparten una credencial, figuran con el mismo usuario. Se excluyen contraseñas, tokens, CV, datos de contacto de postulantes y respuestas privadas. La base SQLite y sus copias de seguridad contienen el historial.

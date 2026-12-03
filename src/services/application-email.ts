@@ -15,7 +15,7 @@ export const emailRequest = z
   })
   .strict();
 
-function setup(db: DatabaseSync) {
+export function setupApplicationEmail(db: DatabaseSync) {
   db.exec(`CREATE TABLE IF NOT EXISTS application_email_queue (
     id TEXT PRIMARY KEY, application_id TEXT NOT NULL REFERENCES applications(id), recipient TEXT NOT NULL,
     available INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, lease TEXT, sent_at TEXT
@@ -28,20 +28,33 @@ export function queueApplicationEmail(
   id: string,
   input: z.infer<typeof emailRequest>,
 ) {
-  setup(db);
+  return queueApplicationEmailResult(db, id, input).status;
+}
+
+export function queueApplicationEmailResult(
+  db: DatabaseSync,
+  id: string,
+  input: z.infer<typeof emailRequest>,
+) {
+  setupApplicationEmail(db);
   if (!db.prepare("SELECT 1 FROM applications WHERE id=?").get(id))
-    return "missing";
-  db.prepare(
-    "INSERT INTO application_email_queue(id,application_id,recipient) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING",
-  ).run(input.requestId, id, input.to);
+    return { status: "missing", changed: false } as const;
+  const inserted = db
+    .prepare(
+      "INSERT INTO application_email_queue(id,application_id,recipient) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING",
+    )
+    .run(input.requestId, id, input.to);
   const row = db
     .prepare(
       "SELECT application_id,recipient,sent_at FROM application_email_queue WHERE id=?",
     )
     .get(input.requestId)!;
   if (row.application_id !== id || row.recipient !== input.to)
-    return "conflict";
-  return row.sent_at ? "sent" : "queued";
+    return { status: "conflict", changed: false } as const;
+  return {
+    status: row.sent_at ? "sent" : "queued",
+    changed: inserted.changes > 0,
+  } as const;
 }
 
 const escapeHtml = (s: string) =>
@@ -101,7 +114,7 @@ export async function drainApplicationEmails(
   now = Date.now(),
   limit = 10,
 ) {
-  setup(db);
+  setupApplicationEmail(db);
   let sent = 0,
     failed = 0;
   for (let i = 0; i < limit; i++) {

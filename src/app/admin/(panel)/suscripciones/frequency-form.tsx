@@ -1,5 +1,7 @@
 "use client";
 
+import { notifyAdmin } from "@/app/admin/AdminToast";
+import type { AdminNotice } from "@/lib/admin-notices";
 import { useActionState, useRef, useState } from "react";
 import { Settings, X } from "lucide-react";
 import { focus, primary, secondary } from "@/components/municipal-styles";
@@ -55,7 +57,14 @@ export function FrequencySettings({ current }: Props) {
 }
 
 function FrequencyForm({ current }: Props) {
-  const [message, action, pending] = useActionState(saveFrequency, "");
+  const [, action, pending] = useActionState(
+    async (previous: AdminNotice | null, form: FormData) => {
+      const result = await saveFrequency(previous, form);
+      notifyAdmin(result);
+      return result;
+    },
+    null,
+  );
   return (
     <form action={action} className="grid gap-2">
       <fieldset disabled={pending} aria-describedby="frecuencia-hora">
@@ -105,9 +114,6 @@ function FrequencyForm({ current }: Props) {
         <button type="submit" disabled={pending} className={primary}>
           {pending ? "Guardando…" : "Guardar frecuencia"}
         </button>
-        <p role="status" className="text-sm">
-          {message}
-        </p>
       </div>
     </form>
   );

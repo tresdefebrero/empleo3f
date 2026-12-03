@@ -107,6 +107,7 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
     assert.deepEqual(await (await post("app-1", true)).json(), {
       id: "app-1",
       dismissed: true,
+      changed: true,
     });
     assert.equal(
       database

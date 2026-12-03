@@ -1,9 +1,15 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminCookie, isSessionValid } from "./admin-auth";
+import { adminCookie, authenticatedAdmin } from "./admin-auth";
+
+export async function authenticatedUsername() {
+  return authenticatedAdmin((await cookies()).get(adminCookie)?.value);
+}
 export async function authenticated() {
-  return isSessionValid((await cookies()).get(adminCookie)?.value);
+  return !!(await authenticatedUsername());
 }
 export async function requireAdmin() {
-  if (!(await authenticated())) redirect("/admin/login");
+  const actor = await authenticatedUsername();
+  if (!actor) redirect("/admin/login");
+  return actor;
 }

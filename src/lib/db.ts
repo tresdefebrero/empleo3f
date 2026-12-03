@@ -1,9 +1,12 @@
+import { transaction } from "./sqlite-transaction";
+import { setupAudit } from "./admin-audit";
 import {
   sqlOrder,
   tableSort,
   applicantSortColumns,
   type SortQuery,
 } from "./admin-sort";
+import { isDeepStrictEqual } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync, chmodSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -19,21 +22,7 @@ export type { Job, Publication } from "./job-model";
 
 let connection: DatabaseSync | undefined;
 
-export function transaction<T>(
-  database: DatabaseSync,
-  work: () => T,
-  mode: "read" | "write" = "write",
-): T {
-  database.exec(mode === "read" ? "BEGIN" : "BEGIN IMMEDIATE");
-  try {
-    const result = work();
-    database.exec("COMMIT");
-    return result;
-  } catch (error) {
-    database.exec("ROLLBACK");
-    throw error;
-  }
-}
+export { transaction } from "./sqlite-transaction";
 
 export function setupProposalConfirmations(database: DatabaseSync) {
   database.exec(`CREATE TABLE IF NOT EXISTS proposal_submission_queue (
@@ -94,6 +83,7 @@ export function db(): DatabaseSync {
       );
     `);
     setupProposalConfirmations(database);
+    setupAudit(database);
     transaction(database, () => {
       if (
         !database
@@ -238,16 +228,23 @@ export function saveJob(
   input: JobInput,
   revision?: number,
 ) {
+  return saveJobWithResult(id, input, revision).id;
+}
+
+export function saveJobWithResult(
+  id: string | undefined,
+  input: JobInput,
+  revision?: number,
+) {
   const data = jobSchema.parse(input);
   const database = db();
   return transaction(database, () => {
     const key = id || randomUUID();
+    let previousPublication: Publication | undefined;
     let wasOpenPublished = false;
     let publication: Publication = data.publication ?? "published";
     if (id) {
-      const prior = database
-        .prepare("SELECT status,publication,revision FROM jobs WHERE id=?")
-        .get(id);
+      const prior = database.prepare("SELECT * FROM jobs WHERE id=?").get(id);
       if (!prior || Number(prior.revision) !== revision)
         throw Error("La oferta cambió. Recargá la página.");
       if (prior.publication === "archived")
@@ -255,6 +252,21 @@ export function saveJob(
           "La oferta está archivada. Restaurala como borrador antes de editarla.",
         );
       publication = data.publication ?? (prior.publication as Publication);
+      previousPublication = prior.publication as Publication;
+      const previous = fromRow(prior);
+      const sourceUrl = data.sourceUrl || officialUrl(data.source);
+      if (
+        prior.title === data.title &&
+        prior.description === data.description &&
+        prior.location === data.location &&
+        (prior.source === data.source || previous.source === data.source) &&
+        prior.status === data.status &&
+        isDeepStrictEqual(previous.fields, data.fields) &&
+        (!sourceUrl || prior.source_url === sourceUrl) &&
+        publication === previousPublication
+      ) {
+        return { id: key, changed: false, previousPublication };
+      }
       wasOpenPublished =
         prior.status === "open" && prior.publication === "published";
       database
@@ -283,7 +295,7 @@ export function saveJob(
       data.status,
       publication,
     );
-    return key;
+    return { id: key, changed: true, previousPublication };
   });
 }
 
@@ -303,8 +315,7 @@ function recordPublication(
 }
 
 export type JobStateChange =
-  | { publication: Publication; from?: Publication }
-  | { status: Job["status"] };
+  { publication: Publication; from?: Publication } | { status: Job["status"] };
 
 // Caller holds a write transaction so the state change and publication event commit together.
 export function applyJobStateChange(
@@ -360,6 +371,7 @@ export function setJobPublication(
     throw Error("La oferta cambió. Recargá la página.");
   if (result === "archived")
     throw Error("Restaurá la oferta como borrador antes de publicarla.");
+  return result;
 }
 
 export function deleteJob(id: string, revision: number) {
@@ -485,15 +497,24 @@ export function setApplicationDismissed(
   dismissed: boolean,
 ) {
   const database = db();
-  const row = database
-    .prepare(
-      `UPDATE applications SET
+  return transaction(database, () => {
+    const prior = database
+      .prepare("SELECT dismissed_at FROM applications WHERE id=? AND job_id=?")
+      .get(applicationId, jobId);
+    const row = database
+      .prepare(
+        `UPDATE applications SET
     dismissed_at=CASE WHEN ?=1 THEN COALESCE(dismissed_at,CURRENT_TIMESTAMP) ELSE NULL END,
     reviewed_at=CASE WHEN ?=1 THEN COALESCE(reviewed_at,CURRENT_TIMESTAMP) ELSE reviewed_at END
     WHERE id=? AND job_id=? RETURNING id,dismissed_at`,
-    )
-    .get(+dismissed, +dismissed, applicationId, jobId);
-  return row
-    ? { id: String(row.id), dismissed: row.dismissed_at !== null }
-    : null;
+      )
+      .get(+dismissed, +dismissed, applicationId, jobId);
+    return row
+      ? {
+          id: String(row.id),
+          dismissed: row.dismissed_at !== null,
+          changed: prior?.dismissed_at !== row.dismissed_at,
+        }
+      : null;
+  });
 }

@@ -1,11 +1,14 @@
 "use server";
+import { auditMutation } from "@/lib/admin-audit";
+import { withNotice } from "@/lib/admin-notices";
 import { requireAdmin } from "@/lib/admin-session";
+import { db } from "@/lib/db";
 import { reviewProposal } from "@/lib/proposals";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 export async function decide(form: FormData) {
-  await requireAdmin();
+  const actor = await requireAdmin();
   const id = String(form.get("id") || ""),
     decision = form.get("decision"),
     note = String(form.get("note") || "").trim();
@@ -13,13 +16,29 @@ export async function decide(form: FormData) {
     (decision !== "approved" && decision !== "rejected") ||
     note.length > 2000
   )
-    redirect("/admin/propuestas");
+    redirect(withNotice("/admin/propuestas", "invalidProposal"));
   const path = "/admin/propuestas/" + encodeURIComponent(id);
-  const result = reviewProposal(id, decision, note);
+  let result;
+  try {
+    result = auditMutation(
+      db(),
+      actor,
+      decision === "approved" ? "proposal.approve" : "proposal.reject",
+      () => reviewProposal(id, decision, note),
+    );
+  } catch {
+    redirect(withNotice(path, "failedProposal"));
+  }
   revalidatePath("/admin");
   revalidatePath("/admin/propuestas");
   revalidatePath(path);
-  redirect(
-    path + "?resultado=" + (result === "conflict" ? "revisada" : "guardada"),
-  );
+  const code =
+    result === "conflict"
+      ? "conflictProposal"
+      : result === "unchanged"
+        ? "unchangedProposal"
+        : decision === "approved"
+          ? "approved"
+          : "rejected";
+  redirect(withNotice(path, code));
 }

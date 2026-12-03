@@ -1,9 +1,11 @@
+import { auditMutation } from "@/lib/admin-audit";
 import { isSameOriginRequest } from "@/lib/request-origin";
-import { authenticated } from "@/lib/admin-session";
+import { authenticatedUsername } from "@/lib/admin-session";
 import { db } from "@/lib/db";
 import {
   emailRequest,
-  queueApplicationEmail,
+  queueApplicationEmailResult,
+  setupApplicationEmail,
 } from "@/services/application-email";
 
 export async function POST(
@@ -15,7 +17,8 @@ export async function POST(
       status,
       headers: { "Cache-Control": "private, no-store" },
     });
-  if (!(await authenticated())) return reply(401, { error: "Iniciá sesión." });
+  const actor = await authenticatedUsername();
+  if (!actor) return reply(401, { error: "Iniciá sesión." });
   if (!isSameOriginRequest(request))
     return reply(403, { error: "Origen inválido." });
   if (!request.headers.get("content-type")?.startsWith("application/json"))
@@ -23,10 +26,14 @@ export async function POST(
   const parsed = emailRequest.safeParse(await request.json().catch(() => null));
   if (!parsed.success)
     return reply(400, { error: "Revisá el correo de destino." });
-  const result = queueApplicationEmail(db(), (await params).id, parsed.data);
-  if (result === "missing")
+  const id = (await params).id;
+  setupApplicationEmail(db());
+  const result = auditMutation(db(), actor, "application.email", () =>
+    queueApplicationEmailResult(db(), id, parsed.data),
+  );
+  if (result.status === "missing")
     return reply(404, { error: "Postulación no encontrada." });
-  if (result === "conflict")
+  if (result.status === "conflict")
     return reply(409, { error: "El envío cambió. Volvé a intentarlo." });
-  return reply(result === "sent" ? 200 : 202, { status: result });
+  return reply(result.status === "sent" ? 200 : 202, result);
 }

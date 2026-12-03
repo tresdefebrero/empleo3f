@@ -16,7 +16,7 @@ import { listAdminJobs } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-session";
 
 import { PublicationActions } from "./publication-actions";
-import { publicationLabels, feedback } from "./publication-labels";
+import { publicationLabels } from "./publication-labels";
 import { Archive } from "lucide-react";
 
 import { ApplicantsProvider, ApplicantCount } from "./applicants-dialog";
@@ -35,7 +35,6 @@ export type JobsQuery = SortQuery & {
   q?: string;
   estado?: string;
   publicacion?: string;
-  accion?: string;
   postulaciones?: string;
   app?: string;
 };
@@ -51,7 +50,6 @@ export async function JobsTable({
     q = "",
     estado = "",
     publicacion = "",
-    accion = "",
     orden,
     dir,
     postulaciones,
@@ -118,11 +116,6 @@ export async function JobsTable({
           </div>
         )}
       </div>
-      {Object.hasOwn(feedback, accion) && (
-        <p role="status" className="mt-3 rounded bg-mint p-3">
-          {feedback[accion]}
-        </p>
-      )}
       {archived && (
         <p className="mt-4 text-sm">
           Al restaurar una oferta, vuelve a la lista de ofertas como borrador.

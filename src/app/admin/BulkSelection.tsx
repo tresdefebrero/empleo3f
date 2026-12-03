@@ -8,6 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { notifyAdmin } from "./AdminToast";
+import { batchNotice } from "@/lib/admin-notices";
 import { useRouter } from "next/navigation";
 import { Archive, ArchiveRestore, Check, Eye, EyeOff, X } from "lucide-react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
@@ -47,7 +49,6 @@ export function BulkSelection({
   children: ReactNode;
 }) {
   const [checked, setChecked] = useState<Map<string, Entry>>(new Map());
-  const [feedback, setFeedback] = useState("");
   const [intent, setIntent] = useState<{
     action: string;
     label: string;
@@ -63,7 +64,7 @@ export function BulkSelection({
   function toggle(entry: Entry) {
     if (lock.current) return;
     setIntent(null);
-    setFeedback("");
+
     setChecked((prev) => {
       const next = new Map(prev);
       if (next.has(entry.id)) next.delete(entry.id);
@@ -76,7 +77,7 @@ export function BulkSelection({
   function toggleAll() {
     if (lock.current) return;
     setIntent(null);
-    setFeedback("");
+
     setChecked(
       allSelected
         ? new Map()
@@ -94,22 +95,20 @@ export function BulkSelection({
         ...checked.values(),
       ]);
       if (result.error) {
-        setFeedback(result.error);
+        notifyAdmin({ tone: "error", message: result.error });
         return;
       }
       setChecked(new Map());
-      setFeedback(
-        "Registros modificados: " +
-          result.changed +
-          ". Sin cambios: " +
-          result.skipped +
-          ".",
+      notifyAdmin(
+        batchNotice(kind, intent.action, result.changed, result.skipped),
       );
       router.refresh();
     } catch {
-      setFeedback(
-        "No se pudo confirmar la operación. Actualizá el listado antes de volver a intentarlo.",
-      );
+      notifyAdmin({
+        tone: "error",
+        message:
+          "No se pudo confirmar la operación. Actualizá el listado antes de volver a intentarlo.",
+      });
     } finally {
       lock.current = false;
       setBusy(false);
@@ -205,7 +204,6 @@ export function BulkSelection({
               onClick={() => {
                 setChecked(new Map());
                 setIntent(null);
-                setFeedback("");
               }}
             >
               Limpiar selección
@@ -236,9 +234,6 @@ export function BulkSelection({
           )}
         </section>
       )}
-      <p role="status" className="mb-2 text-sm empty:hidden">
-        {feedback}
-      </p>
       {children}
     </Context.Provider>
   );

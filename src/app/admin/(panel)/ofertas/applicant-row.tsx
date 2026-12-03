@@ -1,5 +1,7 @@
 "use client";
+import { trackAccess } from "@/app/admin/track-access";
 
+import { notifyAdmin } from "@/app/admin/AdminToast";
 import { useId, useRef, useState, type Ref, type FormEvent } from "react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 import { cell } from "@/app/admin/styles";
@@ -67,19 +69,25 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
             ? body.error
             : "No se pudo enviar el correo.",
         );
-      setResult(
+      const message =
         body.status === "sent"
-          ? "Correo enviado a " + recipient + "."
-          : "Correo en cola para " + recipient + ".",
-      );
+          ? "La ficha ya se envió a " + recipient + "."
+          : body.changed === false
+            ? "El correo con la ficha ya estaba en cola para " + recipient + "."
+            : "Correo con la ficha en cola para " + recipient + ".";
+      setResult(message);
+      notifyAdmin({
+        tone:
+          body.changed === false || body.status === "sent" ? "info" : "success",
+        message,
+      });
     } catch (err) {
-      setError(
-        err instanceof TypeError
-          ? "No pudimos confirmar el envío. Volvé a intentarlo."
-          : err instanceof Error
-            ? err.message
-            : "No se pudo confirmar el envío.",
-      );
+      const message =
+        err instanceof Error && !(err instanceof TypeError)
+          ? err.message
+          : "No se pudo confirmar el envío. Volvé a intentarlo.";
+      setError(message);
+      notifyAdmin({ tone: "error", message });
     } finally {
       pending.current = false;
       setBusy(false);
@@ -173,15 +181,28 @@ export function ApplicantRow({
             "No se pudo actualizar la postulación. Volvé a intentarlo.",
         );
       onChanged(body.dismissed);
-      setFeedback(
-        body.dismissed ? "Postulación descartada." : "Postulación restaurada.",
-      );
+      const message =
+        body.changed === false
+          ? "La postulación de " +
+            name +
+            " ya estaba " +
+            (body.dismissed ? "descartada." : "activa.")
+          : "Se " +
+            (body.dismissed ? "descartó" : "restauró") +
+            " la postulación de " +
+            name +
+            ".";
+      notifyAdmin({
+        tone: body.changed === false ? "info" : "success",
+        message,
+      });
     } catch (error) {
-      setError(
+      const message =
         error instanceof Error && !(error instanceof TypeError)
           ? error.message
-          : "No se pudo actualizar la postulación. Volvé a intentarlo.",
-      );
+          : "No se pudo actualizar la postulación. Volvé a intentarlo.";
+      setError(message);
+      notifyAdmin({ tone: "error", message });
     } finally {
       pending.current = false;
       setBusy(false);
@@ -193,6 +214,7 @@ export function ApplicantRow({
     setError("");
     try {
       await navigator.clipboard.writeText(href);
+      trackAccess({ action: "application.link_copy", id });
       setShare("");
       setFeedback(
         "Enlace copiado. Se necesita acceso administrativo para abrirlo.",

@@ -9,6 +9,7 @@ import {
   ClipboardList,
   FileText,
   LayoutDashboard,
+  History,
   LogOut,
   Mail,
   Menu,
@@ -23,6 +24,7 @@ const sections = [
   { href: "/admin/postulaciones", label: "Postulaciones", icon: ClipboardList },
   { href: "/admin/propuestas", label: "Propuestas", icon: FileText },
   { href: "/admin/suscripciones", label: "Suscripciones", icon: Mail },
+  { href: "/admin/historial", label: "Historial", icon: History },
 ];
 
 export function AdminSidebar({ username }: { username: string }) {

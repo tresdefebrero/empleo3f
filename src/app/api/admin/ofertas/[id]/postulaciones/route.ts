@@ -1,7 +1,12 @@
+import { auditMutation } from "@/lib/admin-audit";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { NextRequest } from "next/server";
-import { adminCookie, isSessionValid } from "@/lib/admin-auth";
-import { listJobApplications, setApplicationDismissed } from "@/lib/db";
+import {
+  adminCookie,
+  authenticatedAdmin,
+  isSessionValid,
+} from "@/lib/admin-auth";
+import { db, listJobApplications, setApplicationDismissed } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +35,8 @@ export async function GET(request: NextRequest, { params }: Context) {
     : result({ error: "No se encontró la oferta o la postulación." }, 404);
 }
 export async function POST(request: NextRequest, { params }: Context) {
-  if (!isSessionValid(request.cookies.get(adminCookie)?.value))
+  const actor = authenticatedAdmin(request.cookies.get(adminCookie)?.value);
+  if (!actor)
     return result(
       { error: "Ingresá para administrar las postulaciones." },
       401,
@@ -53,10 +59,12 @@ export async function POST(request: NextRequest, { params }: Context) {
       { error: "Revisá la postulación y el estado solicitado." },
       400,
     );
-  const updated = setApplicationDismissed(
-    (await params).id,
-    data.applicationId,
-    data.dismissed,
+  const jobId = (await params).id;
+  const updated = auditMutation(
+    db(),
+    actor,
+    data.dismissed ? "application.dismiss" : "application.restore",
+    () => setApplicationDismissed(jobId, data.applicationId, data.dismissed),
   );
   return updated
     ? result(updated)

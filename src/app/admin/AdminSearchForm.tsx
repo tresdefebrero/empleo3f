@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { trackAccess } from "./track-access";
+import { adminSection } from "@/lib/admin-access-events";
 import { useRouter } from "next/navigation";
 import { control, label as labelClass } from "@/components/municipal-styles";
 import { filters, filterItem } from "./styles";
@@ -56,6 +58,8 @@ export function AdminSearchForm({
     )
       return;
     issued.current.add(params.get("q") || "");
+    const section = adminSection(action);
+    if (section) trackAccess({ action: "search.run", id: section });
     router.push(href, { scroll: false });
   }
   const reset = search.reset;

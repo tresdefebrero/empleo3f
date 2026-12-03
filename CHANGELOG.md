@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.5.0 · 2026-12-03
+
+- El panel confirma los cambios con avisos y agrupa en el historial los registros afectados por cada acción. El detalle permite comparar los valores anteriores y posteriores.
+
 ## 0.4.0 · 2026-12-03
 
 - El panel unifica los selectores y permite ordenar desde los encabezados. En ofertas y propuestas, la selección por filtro y las acciones masivas muestran el alcance y el resultado de cada operación.

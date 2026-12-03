@@ -5,24 +5,16 @@ import { requireAdmin } from "@/lib/admin-session";
 import Link from "next/link";
 import { Editor } from "../editor";
 import { PublicationActions, DeleteOffer } from "../publication-actions";
-import { publicationLabels, feedback } from "../publication-labels";
+import { publicationLabels } from "../publication-labels";
 export default async function EditJob({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ guardada?: string; accion?: string }>;
 }) {
   await requireAdmin();
   const data = getAdminJobDetails((await params).id);
   if (!data) notFound();
   const { job, revision, publication } = data;
-  const { guardada, accion } = await searchParams;
-  const message = guardada
-    ? "Oferta guardada."
-    : accion && Object.hasOwn(feedback, accion)
-      ? feedback[accion]
-      : "";
   const archived = publication === "archived";
   return (
     <>
@@ -33,11 +25,6 @@ export default async function EditJob({
         {archived ? "Volver al archivo" : "Volver a ofertas"}
       </Link>
       <h1 className={title}>{archived ? job.title : "Editar oferta"}</h1>
-      {message && (
-        <p role="status" className="mb-4 rounded-lg bg-mint p-3">
-          {message}
-        </p>
-      )}
       <section className="mb-6 max-w-2xl rounded-lg border border-line bg-white p-4">
         <h2 className="mb-2 font-semibold">
           Publicación: {publicationLabels[publication]}

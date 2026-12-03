@@ -1,4 +1,5 @@
 "use client";
+import { withErrorNotice } from "@/app/admin/AdminToast";
 import { AdminSelect } from "@/app/admin/AdminSelect";
 import {
   control,
@@ -79,7 +80,7 @@ export function Editor({
     setStep(next);
     requestAnimationFrame(() => stepTitle.current?.focus());
   }
-  const [error, action, pending] = useActionState(writeJob, "");
+  const [error, action, pending] = useActionState(withErrorNotice(writeJob), "");
   const [fields, setFields] = useState<DraftField[]>(
     (job?.fields || []).map((f) => ({
       ...f,

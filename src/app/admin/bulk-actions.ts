@@ -1,4 +1,5 @@
 "use server";
+import { auditMutation } from "@/lib/admin-audit";
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-session";
@@ -14,8 +15,13 @@ export async function bulkAdminAction(
   action: string,
   entries: BatchEntry[],
 ): Promise<BatchResult> {
-  await requireAdmin();
-  const result = applyAdminBatch(db(), { kind, action, entries });
+  const actor = await requireAdmin();
+  const result = auditMutation(
+    db(),
+    actor,
+    "batch." + kind + "." + action,
+    () => applyAdminBatch(db(), { kind, action, entries }),
+  );
   if (!result.changed) return result;
 
   revalidatePath("/admin");

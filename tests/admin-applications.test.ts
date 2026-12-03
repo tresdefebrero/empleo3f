@@ -18,6 +18,7 @@ import {
   getSourceUrl,
   setJobPublication,
   saveJob,
+  saveJobWithResult,
   jobDetails,
   deleteJob,
   saveApplication,
@@ -90,6 +91,26 @@ test("una semilla se conserva y las transiciones a abierta generan exactamente u
   assert.throws(() => deleteJob(key, 4), /cambió/);
   deleteJob(key, 5);
   assert.equal(jobDetails(key), undefined);
+});
+
+test("guardar una oferta idéntica conserva la revisión y no duplica publicaciones", () => {
+  const first = saveJobWithResult(undefined, sample);
+  const saved = saveJobWithResult(first.id, sample, 1);
+  assert.equal(first.changed, true);
+  assert.deepEqual(saved, {
+    id: first.id,
+    changed: false,
+    previousPublication: "published",
+  });
+  assert.equal(getAdminJobDetails(first.id)?.revision, 1);
+  assert.equal(
+    db()
+      .prepare("SELECT count(*) n FROM job_publications WHERE job_id=?")
+      .get(first.id)?.n,
+    1,
+  );
+  assert.equal(setJobPublication(first.id, "published", 1), "unchanged");
+  assert.throws(() => saveJobWithResult(first.id, sample, 22), /cambió/);
 });
 
 test("credenciales, vencimiento, cierre y rotación de sesión", () => {

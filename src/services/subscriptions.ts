@@ -1,3 +1,4 @@
+import { transaction } from "../lib/sqlite-transaction";
 import { newsletterMessage } from "./newsletter-message";
 import { deliverWithSendmail } from "./sendmail";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -50,9 +51,13 @@ export function setNewsletterFrequency(
   if (frequency !== "daily" && frequency !== "weekly")
     throw Error("Frecuencia inválida.");
   setupMail(database);
-  database
-    .prepare("UPDATE newsletter_schedule SET frequency=? WHERE id=1")
-    .run(frequency);
+  return (
+    database
+      .prepare(
+        "UPDATE newsletter_schedule SET frequency=? WHERE id=1 AND frequency<>?",
+      )
+      .run(frequency, frequency).changes > 0
+  );
 }
 
 const day = 86400000;
@@ -139,17 +144,6 @@ function enqueue(database: DatabaseSync, now: number) {
       .run(slot);
   });
 }
-function transaction<T>(database: DatabaseSync, work: () => T) {
-  database.exec("BEGIN IMMEDIATE");
-  try {
-    const result = work();
-    database.exec("COMMIT");
-    return result;
-  } catch (error) {
-    database.exec("ROLLBACK");
-    throw error;
-  }
-}
 export function subscribe(
   database: DatabaseSync,
   email: string,
@@ -231,7 +225,11 @@ export function confirm(
 }
 export function unsubscribe(database: DatabaseSync, value: string) {
   setupMail(database);
-  return database.prepare("DELETE FROM subscribers WHERE unsubscribe=? AND verified=1").run(value).changes > 0;
+  return (
+    database
+      .prepare("DELETE FROM subscribers WHERE unsubscribe=? AND verified=1")
+      .run(value).changes > 0
+  );
 }
 export function appBase() {
   const base = new URL(process.env.APP_BASE_URL || "http://localhost:3000");
