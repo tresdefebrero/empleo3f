@@ -1,6 +1,5 @@
 import { historyPath as base } from "@/constants/admin/routes";
 import { historyColumns } from "@/constants/admin/history";
-import { filterFieldClass } from "@/constants/ui/forms";
 
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
@@ -56,7 +55,7 @@ export default async function History({
         <SortInputs sort={sort} />
         <SelectInput
           name="accion"
-          className={filterFieldClass}
+          variant="filter"
           label="Acción"
           defaultValue={filters.accion}
           options={[

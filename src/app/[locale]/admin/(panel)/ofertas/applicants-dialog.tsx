@@ -5,7 +5,6 @@ import {
   applicantsResponse,
   type ApplicantPage,
 } from "@/schemas/api/applications";
-import { control } from "@/constants/ui/applications";
 import { applicantSortColumns } from "@/constants/admin/sort";
 
 import {
@@ -248,7 +247,7 @@ function ApplicantsDialog({
         ) : (
           <>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <Paragraph role="status" className="font-semibold text-navy">
+              <Paragraph role="status" variant="emphasis">
                 {data.total}{" "}
                 {data.total === 1 ? "postulación" : "postulaciones"}
               </Paragraph>
@@ -262,7 +261,7 @@ function ApplicantsDialog({
                       "/pdf"
                     }
                     download
-                    className={control}
+                    variant="compact"
                   >
                     <Download size={15} aria-hidden />
                   </Link>

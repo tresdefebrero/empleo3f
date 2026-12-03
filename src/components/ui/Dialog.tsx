@@ -3,7 +3,7 @@ import {
   dialogBodyClass,
   dialogHeaderClass,
   tableDialogClass,
-} from "@/constants/ui/dialog";
+} from "./Dialog.styles";
 import { X } from "@/assets/icons";
 
 import { Button } from "./Controls";

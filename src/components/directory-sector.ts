@@ -1,4 +1,4 @@
-import { sectorStyles } from "@/constants/ui/directory";
+import { sectorStyles } from "./Directory.styles";
 
 import { sectorName } from "@/lib/offers/job-sectors";
 

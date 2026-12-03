@@ -9,11 +9,11 @@ import {
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { officeEmail, whatsapp } from "@/constants/office";
-import { featureLayout } from "@/constants/ui/municipal";
 import { suggestions } from "@/constants/assistant/questions";
 
 import { flipChevron } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, Textarea } from "@/components/ui/Controls";
@@ -193,11 +193,12 @@ export default function Assistant({
     void ask(question);
   }
   return (
-    <section
+    <PageContainer
+      as="section"
+      constrained={false}
+      variant={compact ? "page" : "feature"}
       className={
-        compact
-          ? "flex h-full min-h-0 flex-col text-sm text-navy"
-          : featureLayout
+        compact ? "flex h-full min-h-0 flex-col text-sm text-navy" : undefined
       }
     >
       {!compact && (
@@ -299,7 +300,7 @@ export default function Assistant({
             className="border-t border-line bg-paper p-4 motion-safe:animate-portal-enter sm:p-5"
             aria-label={t("contact")}
           >
-            <Heading as="h2" className="text-lg font-semibold">
+            <Heading as="h2" variant="small">
               {t("contactTitle")}
             </Heading>
             <Paragraph className="mt-1 text-sm">{t("contactHint")}</Paragraph>
@@ -363,6 +364,6 @@ export default function Assistant({
           </Form>
         )}
       </div>
-    </section>
+    </PageContainer>
   );
 }

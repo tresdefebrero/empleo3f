@@ -1,7 +1,8 @@
 "use client";
 import { Label } from "@/components/ui/Label";
 import { fullDate, months } from "@/constants/date-formats";
-import { field, popup, iconButton } from "@/constants/ui/inputs";
+import { filterFieldClass } from "./FormLayout.styles";
+import { field, popup, iconButton } from "./ApplicationInputs.styles";
 
 import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -43,7 +44,7 @@ export function SelectInput(
     className?: string;
     options: readonly (string | SelectOption)[];
     autocomplete?: boolean;
-    variant?: "field" | "search" | "toolbar";
+    variant?: "field" | "filter" | "search" | "toolbar";
     placeholder?: string;
   },
 ) {
@@ -181,6 +182,7 @@ export function SelectInput(
       className={[
         props.className,
         variant === "toolbar" && "flex items-center gap-2",
+        variant === "filter" && filterFieldClass,
       ]
         .filter(Boolean)
         .join(" ")}

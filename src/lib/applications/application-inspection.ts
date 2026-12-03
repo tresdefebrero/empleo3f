@@ -3,6 +3,7 @@ import { applications } from "@/lib/data/schema";
 import { db, transaction } from "@/lib/data/db";
 import { adminSessionKey, authenticatedAdmin } from "@/lib/auth/admin-auth";
 import type { AdminIdentity } from "@/lib/auth/session";
+import { mcpCvReceipts } from "@/lib/mcp/schema";
 import { auditMutation } from "@/lib/admin/admin-audit";
 
 type Answer = { label: string; answer: string | string[] };
@@ -33,23 +34,48 @@ function summary(answers: Answer[]) {
           : answer.slice(0, 4).map(excerpt),
     }));
 }
-type ReviewAccess = AdminIdentity | string;
+type ReviewAccess =
+  | AdminIdentity
+  | { channel: "mcp"; username: string; tokenId: string }
+  | string;
 
 function reviewAccess(access: ReviewAccess) {
-  if (typeof access !== "string")
-    return { actor: access.username, session: access.sessionId, legacy: false };
+  if (typeof access !== "string") {
+    return "channel" in access
+      ? {
+          actor: access.username,
+          session: access.tokenId,
+          channel: "mcp" as const,
+        }
+      : {
+          actor: access.username,
+          session: access.sessionId,
+          channel: "browser" as const,
+        };
+  }
   const actor = authenticatedAdmin(access),
     session = adminSessionKey(access);
-  return actor && session ? { actor, session, legacy: true } : null;
+  return actor && session
+    ? { actor, session, channel: "legacy" as const }
+    : null;
 }
 
 function state(
   id: string,
   access: NonNullable<ReturnType<typeof reviewAccess>>,
 ) {
-  const receipt = access.legacy
-    ? sql`SELECT 1 FROM application_cv_receipts WHERE application_id=applications.id AND session_hash=${access.session}`
-    : sql`SELECT 1 FROM auth_cv_receipts WHERE application_id=applications.id AND session_id=${access.session}`;
+  let receipt;
+  switch (access.channel) {
+    case "mcp":
+      receipt = sql`SELECT 1 FROM ${mcpCvReceipts} WHERE ${mcpCvReceipts.applicationId}=${applications.id} AND ${mcpCvReceipts.tokenId}=${access.session}`;
+      break;
+    case "legacy":
+      receipt = sql`SELECT 1 FROM application_cv_receipts WHERE application_id=applications.id AND session_hash=${access.session}`;
+      break;
+    case "browser":
+      receipt = sql`SELECT 1 FROM auth_cv_receipts WHERE application_id=applications.id AND session_id=${access.session}`;
+      break;
+  }
 
   return db().get(sql`SELECT reviewed_at,dismissed_at,length(cv)>0 has_cv,
  EXISTS(${receipt}) downloaded
@@ -116,11 +142,25 @@ export function readApplicationCv(id: string, access: ReviewAccess) {
       .where(and(eq(applications.id, id), sql`length(${applications.cv}) > 0`))
       .get();
     if (!row) return null;
-    database.run(
-      identity.legacy
-        ? sql`INSERT OR IGNORE INTO application_cv_receipts(session_hash,application_id) VALUES(${identity.session},${id})`
-        : sql`INSERT INTO auth_cv_receipts(session_id,application_id) SELECT id,${id} FROM auth_sessions WHERE id=${identity.session} ON CONFLICT DO NOTHING`,
-    );
+    switch (identity.channel) {
+      case "mcp":
+        database
+          .insert(mcpCvReceipts)
+          .values({ tokenId: identity.session, applicationId: id })
+          .onConflictDoNothing()
+          .run();
+        break;
+      case "legacy":
+        database.run(
+          sql`INSERT OR IGNORE INTO application_cv_receipts(session_hash,application_id) VALUES(${identity.session},${id})`,
+        );
+        break;
+      case "browser":
+        database.run(
+          sql`INSERT INTO auth_cv_receipts(session_id,application_id) SELECT id,${id} FROM auth_sessions WHERE id=${identity.session} ON CONFLICT DO NOTHING`,
+        );
+        break;
+    }
     return new Uint8Array(row.cv as Uint8Array);
   });
 }

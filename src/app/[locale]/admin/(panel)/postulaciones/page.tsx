@@ -1,6 +1,5 @@
 import { adminApplicationPageSize } from "@/constants/pagination";
 import { applicationSortColumns } from "@/constants/admin/sort";
-import { filterFieldClass } from "@/constants/ui/forms";
 
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
@@ -107,7 +106,7 @@ export default async function Applications({
       >
         <SortInputs sort={sort} />
         <SelectInput
-          className={filterFieldClass}
+          variant="filter"
           label="Oferta"
           name="oferta"
           defaultValue={oferta}
@@ -120,7 +119,7 @@ export default async function Applications({
           ]}
         />
         <SelectInput
-          className={filterFieldClass}
+          variant="filter"
           label="Estado"
           name="estado"
           defaultValue={estado}

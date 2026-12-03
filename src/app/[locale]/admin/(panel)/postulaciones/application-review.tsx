@@ -28,7 +28,7 @@ import {
   type ApplicationAnswer as Answer,
   type Review,
 } from "@/schemas/api/applications";
-import { focus, link } from "@/constants/ui/municipal";
+import { focus } from "@/components/ui/focus.styles";
 import { Check, ChevronDown, Download, X } from "@/assets/icons";
 import { useToast } from "@/hooks/feedback/useToast";
 
@@ -319,7 +319,8 @@ function ReviewDialog({
           <Heading
             as="h2"
             id={title}
-            className="mt-1 text-xl font-semibold wrap-anywhere text-navy"
+            variant="card"
+            className="mt-1 wrap-anywhere"
           >
             {record?.name ?? name}
           </Heading>
@@ -334,11 +335,7 @@ function ReviewDialog({
         {loadError ? (
           <div>
             <Paragraph role="alert">{loadError}</Paragraph>
-            <Button
-              variant="custom"
-              className={link}
-              onClick={() => retry((n) => n + 1)}
-            >
+            <Button variant="text" onClick={() => retry((n) => n + 1)}>
               Volver a intentar
             </Button>
           </div>

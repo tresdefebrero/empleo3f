@@ -1,6 +1,6 @@
 "use client";
 import { Form } from "@/components/ui/FormLayout";
-import { Label } from "@/components/ui/Label";
+import { Label, Legend } from "@/components/ui/Label";
 import {
   goals,
   background,
@@ -8,8 +8,7 @@ import {
   headings,
   type ContextArt,
   contextColors,
-} from "@/constants/ui/cv-guide";
-import { label } from "@/constants/ui/municipal";
+} from "./cv-guide.content";
 
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -195,7 +194,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
           <Heading
             as="h2"
             id="generador-cv-title"
-            className="text-2xl font-semibold tracking-tight sm:text-3xl"
+            variant="subsectionResponsive"
           >
             ¿Una ayuda para armar tu CV con IA?
           </Heading>
@@ -213,7 +212,8 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             as="h3"
             tabIndex={-1}
             ref={heading}
-            className="mb-4 scroll-mt-5 text-xl font-semibold sm:text-2xl"
+            variant="dialogResponsive"
+            className="mb-4 scroll-mt-5"
           >
             <span className="sr-only">
               {step < 2 ? "Paso " + (step + 1) + " de 2. " : "Resultado. "}
@@ -227,7 +227,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                 move(step + 1);
               }}
             >
-              <Paragraph className="mb-5 max-w-prose text-sm leading-relaxed text-slate-700">
+              <Paragraph variant="detailRelaxed" className="mb-5 max-w-prose">
                 La instrucción se arma en este navegador. Omití DNI, domicilio,
                 teléfono y correo. Vos decidís qué copiar y con quién
                 compartirlo.
@@ -251,7 +251,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                       }
                     >
                       <fieldset aria-describedby="cv-ayuda-objetivo">
-                        <legend className={label}>¿Qué querés hacer?</legend>
+                        <Legend variant="uppercase">¿Qué querés hacer?</Legend>
                         <div className="mt-2 grid gap-1">
                           {goals.map(([key, text]) => (
                             <Label
@@ -344,9 +344,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             <>
               <div className="flex items-center gap-3 rounded-lg border-l-4 border-teal-600 bg-mint p-3 sm:p-4">
                 <HelpIllustration kind="assistant" className="!w-14 sm:!w-20" />
-                <Paragraph className="text-sm leading-relaxed sm:text-base">
-                  {t("copyHint")}
-                </Paragraph>
+                <Paragraph variant="reading">{t("copyHint")}</Paragraph>
               </div>
               <Label
                 variant="uppercase"
@@ -396,7 +394,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     : ""}
               </Paragraph>
               <div className="mt-6 border-t border-line pt-4">
-                <Paragraph className="max-w-prose text-sm leading-relaxed">
+                <Paragraph variant="supporting" className="max-w-prose">
                   {t("reviewHint")}
                 </Paragraph>
                 <div className="mt-2 flex flex-wrap gap-x-5">

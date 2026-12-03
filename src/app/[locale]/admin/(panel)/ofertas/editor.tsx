@@ -1,11 +1,10 @@
 "use client";
-import { Label } from "@/components/ui/Label";
+import { Label, Legend } from "@/components/ui/Label";
 import {
   typeLabels,
   type DraftField,
   presets,
 } from "@/constants/admin/offer-editor";
-import { label } from "@/constants/ui/municipal";
 import { fieldTypes } from "@/constants/application";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -95,7 +94,8 @@ export function Editor({
           as="h2"
           tabIndex={-1}
           ref={stepTitle}
-          className="text-2xl font-semibold text-navy"
+          variant="subsection"
+          className="text-navy"
         >
           {" "}
           {step === 1 ? "Ficha del puesto" : "Formulario de postulación"}
@@ -116,9 +116,9 @@ export function Editor({
         {step === 2 && (
           <>
             <fieldset className="min-w-0 rounded-[0.4rem] border border-[#bdcec7] p-4">
-              <legend className={`${label} px-[0.4rem]`}>
+              <Legend variant="uppercase" className="px-[0.4rem]">
                 Preguntas adicionales
-              </legend>
+              </Legend>
               <Paragraph>
                 Las preguntas de nombre completo, correo, teléfono y CV que ya
                 figuren acá se usan como datos de contacto, sin repetirlas.

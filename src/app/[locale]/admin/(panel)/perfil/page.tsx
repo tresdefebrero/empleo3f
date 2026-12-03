@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import { Card } from "@/components/ui/Card";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
@@ -12,56 +14,61 @@ import SessionsTable from "./SessionsTable";
 
 export default async function ProfilePage() {
   const username = await requireAdmin();
+  const t = await getTranslations("adminProfile");
   return (
     <>
-      <nav aria-label="Ruta de navegación" className="pt-3 text-sm">
+      <nav aria-label={t("breadcrumb")} className="pt-3 text-sm">
         <Link variant="inline" href="/admin">
-          Administración
+          {t("admin")}
         </Link>{" "}
-        / Mi perfil
+        / {t("title")}
       </nav>
       <Heading as="h1" variant="page">
-        Mi perfil
+        {t("title")}
       </Heading>
       <Paragraph className="mb-7">
-        Cuenta de administración de <strong>{username}</strong>.
+        {t.rich("account", {
+          username,
+          strong: (text) => <strong>{text}</strong>,
+        })}
       </Paragraph>
       <SessionsTable />
-      <section
+      <Card
         id="integraciones"
         aria-labelledby="mcp-title"
-        className="my-7 grid gap-5 rounded-xl border border-line bg-white p-5 sm:p-7"
+        variant="panel"
+        className="my-7 grid gap-5"
       >
         <Heading
           as="h2"
           id="mcp-title"
-          className="flex items-center gap-3 text-2xl font-bold"
+          variant="card"
+          className="flex items-center gap-3"
         >
           <Cable aria-hidden />
-          Integraciones MCP
+          {t("integrations")}
         </Heading>
         <Paragraph className="max-w-3xl">
-          Conectá tu asistente al catálogo de ofertas publicadas y a las guías
-          de administración. Cada conexión tiene una credencial de lectura que
-          vence a los {tokenLifetimeDays} días y que podés revocar desde acá.
+          {t("description", { days: tokenLifetimeDays })}
         </Paragraph>
         <ol className="list-decimal space-y-2 pl-6">
+          <li>{t("create")}</li>
           <li>
-            Creá una credencial con el nombre del cliente que vas a conectar.
+            {t.rich("connect", {
+              url: absolute("/api/mcp"),
+              code: (text) => <code className="break-all">{text}</code>,
+            })}
           </li>
           <li>
-            En el cliente, elegí un servidor MCP remoto con transporte HTTP e
-            ingresá <code className="break-all">{absolute("/api/mcp")}</code>.
-          </li>
-          <li>
-            Configurá el encabezado{" "}
-            <code>Authorization: Bearer &lt;tu token&gt;</code> y consultá las
-            herramientas disponibles.
+            {t.rich("authenticate", {
+              bearer: "Authorization: Bearer <tu token>",
+              code: (text) => <code>{text}</code>,
+            })}
           </li>
         </ol>
         <div className="flex flex-wrap gap-4">
           <Link variant="inline" href="/admin/conocimiento">
-            Consultar las guías del panel
+            {t("guides")}
           </Link>
           <Link
             navigation="native"
@@ -70,11 +77,11 @@ export default async function ProfilePage() {
             target="_blank"
             rel="noreferrer"
           >
-            Ver documentación de la API (JSON)
+            {t("apiDocs")}
           </Link>
         </div>
         <Credentials items={listMcpTokens(username)} now={Date.now()} />
-      </section>
+      </Card>
     </>
   );
 }

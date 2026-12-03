@@ -1,7 +1,9 @@
 import { subscriberPageSize } from "@/constants/pagination";
 import { subscriberSortColumns } from "@/constants/admin/sort";
 
-import { sql, type SQL } from "drizzle-orm";
+import { and, count, eq, isNotNull, sql, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
+import { subscriberPreferences, subscribers } from "@/lib/data/schema";
 import { sqlOrder, tableSort, type SortQuery } from "./admin-sort";
 import type { Database } from "@/lib/data/database";
 import { setupMail } from "@/services/subscriptions/subscriptions";
@@ -21,19 +23,23 @@ export function listAdminSubscribers(
   sortQuery: SortQuery = {},
 ) {
   setupMail(database);
+  const subscriber = alias(subscribers, "s");
+  const preferences = alias(subscriberPreferences, "p");
   const terms: SQL[] = [];
   if (query.trim())
-    terms.push(sql`instr(lower(s.email), lower(${query.trim()})) > 0`);
-  if (filter === "verificadas") terms.push(sql`s.verified=1`);
-  if (filter === "pendientes") terms.push(sql`s.verified=0`);
-  if (filter === "cambios")
-    terms.push(sql`s.verified=1 AND s.confirmation IS NOT NULL`);
-  const where = terms.length
-    ? sql`WHERE ${sql.join(terms, sql` AND `)}`
-    : sql.empty();
-  const total = Number(
-    database.get(sql`SELECT COUNT(*) AS n FROM subscribers s ${where}`)?.n ?? 0,
-  );
+    terms.push(
+      sql`instr(lower(${subscriber.email}), lower(${query.trim()})) > 0`,
+    );
+  if (filter === "verificadas" || filter === "cambios")
+    terms.push(eq(subscriber.verified, 1));
+  if (filter === "pendientes") terms.push(eq(subscriber.verified, 0));
+  if (filter === "cambios") terms.push(isNotNull(subscriber.confirmation));
+  const where = and(...terms);
+  const { n: total } = database
+    .select({ n: count() })
+    .from(subscriber)
+    .where(where)
+    .get()!;
   const pages = Math.max(1, Math.ceil(total / subscriberPageSize));
   const page = Math.max(
     1,
@@ -44,17 +50,28 @@ export function listAdminSubscribers(
     tableSort(sortQuery, subscriberSortColumns, "correo"),
     "s.id",
   );
-  const records = database.all(sql`
-    SELECT s.id,s.email,s.verified,s.requested_at,s.confirmation IS NOT NULL AS awaiting,
-      p.active,p.pending
-    FROM subscribers s LEFT JOIN subscriber_preferences p ON p.subscriber=s.id
-    ${where} ORDER BY ${sql.raw(order)} LIMIT ${subscriberPageSize} OFFSET ${(page - 1) * subscriberPageSize}
-  `);
+  const records = database
+    .select({
+      id: subscriber.id,
+      email: subscriber.email,
+      verified: subscriber.verified,
+      requestedAt: subscriber.requested_at,
+      awaiting: isNotNull(subscriber.confirmation),
+      active: preferences.active,
+      pending: preferences.pending,
+    })
+    .from(subscriber)
+    .leftJoin(preferences, eq(preferences.subscriber, subscriber.id))
+    .where(where)
+    .orderBy(sql.raw(order))
+    .limit(subscriberPageSize)
+    .offset((page - 1) * subscriberPageSize)
+    .all();
   const rows = records.map((row) => ({
-    id: Number(row.id),
-    email: String(row.email),
+    id: row.id,
+    email: row.email,
     verified: Boolean(row.verified),
-    requestedAt: Number(row.requested_at),
+    requestedAt: row.requestedAt,
     active: row.verified ? sectors(row.active) : null,
     pending: row.awaiting ? sectors(row.pending) : null,
   }));

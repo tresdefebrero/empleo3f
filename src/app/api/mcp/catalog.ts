@@ -5,6 +5,8 @@ import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { getJob, listJobs } from "@/lib/data/db";
 import { adminGuides } from "@/lib/admin/admin-guides";
+import { adminTools } from "@/lib/mcp/admin/catalog";
+import type { McpAdminIdentity } from "@/lib/mcp/mcp-tokens";
 import { absolute } from "@/lib/seo/seo";
 import messages from "@/messages/es.json";
 import pkg from "../../../../package.json";
@@ -34,6 +36,7 @@ function entry<S extends z.ZodObject>(
     name,
     description,
     uri,
+    requiredScope: "read" as const,
     inputSchema: z.toJSONSchema(schema, { io: "input" }),
   };
   const invoke = (args: unknown) => JSON.stringify(read(schema.parse(args)));
@@ -197,7 +200,12 @@ export const mcpDocs = {
   transport: "Streamable HTTP",
   endpoint: "/api/mcp",
   authentication: "Bearer token desde Administración → Perfil",
-  scope: "Sólo lectura",
+  scope: "Lectura o administración según la credencial",
+  scopes: {
+    read: "Consultar guías y ofertas públicas.",
+    admin:
+      "Administrar el portal con una cuenta habilitada y una credencial con alcance Administración.",
+  },
   changes:
     "Las herramientas y guías corresponden a la versión desplegada. Las ofertas se leen de la base en cada consulta.",
   usage,
@@ -206,10 +214,11 @@ export const mcpDocs = {
     description: meta.description,
     mimeType: "application/json",
   })),
-  tools: catalog.map((entry) => entry.meta),
+  tools: [...catalog, ...adminTools].map((entry) => entry.meta),
 };
-export function createPortalMcp() {
+export function createPortalMcp(admin?: McpAdminIdentity) {
   const server = new McpServer({ name: mcpDocs.name, version: pkg.version });
   for (const item of catalog) item.register(server);
+  if (admin) for (const tool of adminTools) tool.register(server, admin);
   return server;
 }

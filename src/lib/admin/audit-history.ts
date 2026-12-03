@@ -6,7 +6,18 @@ export {
   auditActions,
   entityNames,
 } from "@/constants/admin/history";
-import { eq, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  countDistinct,
+  eq,
+  inArray,
+  max,
+  min,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { adminChanges } from "@/lib/data/schema";
 import type { Database } from "@/lib/data/database";
 import { setupAudit } from "./admin-audit";
@@ -46,29 +57,43 @@ export function historyList(
     .all()
     .map((row) => String(row.action));
   const terms: SQL[] = [];
-  if (filter) terms.push(sql`a.action=${filter}`);
+  if (filter) terms.push(eq(adminChanges.action, filter));
   const text = query.trim();
   if (text) {
-    terms.push(sql`(instr(lower(a.actor),lower(${text}))>0 OR a.group_id IN (
-      SELECT group_id FROM admin_changes WHERE instr(lower(entity_id),lower(${text}))>0
-    ))`);
+    const matchingRecords = database
+      .select({ group: adminChanges.group_id })
+      .from(adminChanges)
+      .where(sql`instr(lower(${adminChanges.entity_id}), lower(${text})) > 0`);
+    terms.push(
+      or(
+        sql`instr(lower(${adminChanges.actor}), lower(${text})) > 0`,
+        inArray(adminChanges.group_id, matchingRecords),
+      )!,
+    );
   }
-  const where = terms.length
-    ? sql`WHERE ${sql.join(terms, sql` AND `)}`
-    : sql.empty();
-  const total = Number(
-    database.get(
-      sql`SELECT COUNT(DISTINCT a.group_id) AS n FROM admin_changes a ${where}`,
-    )?.n,
-  );
+  const where = and(...terms);
+  const { n: total } = database
+    .select({ n: countDistinct(adminChanges.group_id) })
+    .from(adminChanges)
+    .where(where)
+    .get()!;
   const bounds = pageBounds(total, requested);
-  const rows = database.all(sql`
-    SELECT a.group_id,MIN(a.occurred_at) AS fecha,MIN(a.actor) AS actor,MIN(a.action) AS action,
-      COUNT(*) AS affected, MAX(a.id) AS last_id
-    FROM admin_changes a ${where}
-    GROUP BY a.group_id ORDER BY ${sql.raw(sqlOrder(historyColumns, sort, "last_id DESC"))}
-    LIMIT ${auditPageSize} OFFSET ${bounds.offset}
-  `);
+  const rows = database
+    .select({
+      group_id: adminChanges.group_id,
+      fecha: min(adminChanges.occurred_at).as("fecha"),
+      actor: min(adminChanges.actor).as("actor"),
+      action: min(adminChanges.action).as("action"),
+      affected: count().as("affected"),
+      last_id: max(adminChanges.id).as("last_id"),
+    })
+    .from(adminChanges)
+    .where(where)
+    .groupBy(adminChanges.group_id)
+    .orderBy(sql.raw(sqlOrder(historyColumns, sort, "last_id DESC")))
+    .limit(auditPageSize)
+    .offset(bounds.offset)
+    .all();
   return {
     actions,
     ...bounds,
@@ -87,11 +112,18 @@ export function historyDetail(
   requested: number,
 ) {
   setupAudit(database);
-  const summary = database.get(
-    sql`SELECT COUNT(*) n, MIN(actor) actor, MIN(action) action,MIN(occurred_at) fecha FROM admin_changes WHERE group_id=${group}`,
-  )!;
+  const summary = database
+    .select({
+      n: count(),
+      actor: min(adminChanges.actor),
+      action: min(adminChanges.action),
+      fecha: min(adminChanges.occurred_at),
+    })
+    .from(adminChanges)
+    .where(eq(adminChanges.group_id, group))
+    .get()!;
   if (!summary.n) return null;
-  const bounds = pageBounds(Number(summary.n), requested);
+  const bounds = pageBounds(summary.n, requested);
   const rows = database
     .select({
       id: adminChanges.id,

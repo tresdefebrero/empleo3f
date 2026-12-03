@@ -1,7 +1,8 @@
-import { sql } from "drizzle-orm";
+import { lt, lte, sql } from "drizzle-orm";
 import { createHmac } from "node:crypto";
 import { sessionContext } from "@/lib/auth/admin-session-inventory";
 import { db } from "@/lib/data/db";
+import { apiRateLimits } from "@/lib/data/schema";
 
 type Bucket = { limit: number; seconds: number };
 const limits = {
@@ -36,15 +37,20 @@ export function retryAfter(request: Request, scope: keyof typeof limits) {
   const identity =
     ip && secret ? createHmac("sha256", secret).update(ip).digest("hex") : null;
 
-  database.run(sql`DELETE FROM api_rate_limits WHERE expires <= ${now}`);
+  database.delete(apiRateLimits).where(lte(apiRateLimits.expires, now)).run();
   function reserve(key: string, { limit, seconds }: Bucket) {
     const start = now - (now % seconds);
     const expires = start + seconds;
-    const row =
-      database.get(sql`INSERT INTO api_rate_limits(key, expires, count)
-      VALUES(${key},${expires},1)
-      ON CONFLICT(key, expires) DO UPDATE SET count=count+1 WHERE count < ${limit}
-      RETURNING count`);
+    const row = database
+      .insert(apiRateLimits)
+      .values({ key, expires, count: 1 })
+      .onConflictDoUpdate({
+        target: [apiRateLimits.key, apiRateLimits.expires],
+        set: { count: sql`${apiRateLimits.count} + 1` },
+        setWhere: lt(apiRateLimits.count, limit),
+      })
+      .returning({ count: apiRateLimits.count })
+      .get();
     return row ? 0 : expires - now;
   }
   const personalDelay = identity ? reserve(scope + ":" + identity, client) : 0;

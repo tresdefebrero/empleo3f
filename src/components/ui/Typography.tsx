@@ -1,4 +1,4 @@
-import { headings, paragraphs } from "@/constants/ui/typography";
+import { headings, paragraphs } from "./Typography.styles";
 
 import type { ComponentProps } from "react";
 

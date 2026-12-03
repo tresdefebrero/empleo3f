@@ -859,12 +859,12 @@
       },
       "mcp": {
         "title": "Conectar un cliente MCP",
-        "summary": "Habilitá consultas de lectura con una credencial personal.",
+        "summary": "Conectá el cliente con una credencial de lectura o de administración.",
         "keywords": "mcp api integracion conectar agente herramientas generar revocar token tokens bearer autorización credencial servidor cliente docs",
         "steps": [
-          "En Perfil generá un token personal para el cliente que va a consultar el portal.",
+          "En Perfil generá un token para el cliente. Elegí Lectura para consultar el catálogo y las guías, o Administración si la integración debe operar el panel.",
           "Configurá en el cliente la URL HTTPS de este portal seguida de /api/mcp. Enviá el token en la cabecera Authorization con el esquema Bearer.",
-          "Consultá GET /api/mcp/docs para ver la documentación disponible. El MCP es de sólo lectura. Si dejás de usar la integración, revocá su token en Perfil."
+          "Consultá GET /api/mcp/docs para ver el contrato. Cada credencial habilita las herramientas de su permiso. Si dejás de usar la integración, revocá su token en Perfil."
         ]
       }
     },
@@ -887,7 +887,7 @@
       },
       "mcp": {
         "q": "¿El cliente MCP puede modificar ofertas?",
-        "a": "El acceso MCP permite consultas de lectura. Los cambios se realizan desde los módulos administrativos."
+        "a": "Una credencial de Administración habilita las herramientas de gestión de ofertas. Una credencial de Lectura da acceso al catálogo publicado y a las guías."
       }
     },
     "glossary": [
@@ -1057,6 +1057,7 @@
       "data": "Datos"
     },
     "invalidSelection": "Revisá la selección y la acción solicitada.",
+    "credentialScope": "Elegí un permiso válido para la credencial.",
     "credentialLabel": "Escribí un nombre de hasta 80 caracteres."
   },
   "adminNotices": {
@@ -1117,7 +1118,43 @@
     "changedApprove": "{count, plural, one {# propuesta aprobada.} other {# propuestas aprobadas.}}",
     "changedReject": "{count, plural, one {# propuesta rechazada.} other {# propuestas rechazadas.}}"
   },
+  "adminProfile": {
+    "breadcrumb": "Ruta de navegación",
+    "admin": "Administración",
+    "title": "Mi perfil",
+    "account": "Cuenta de administración de <strong>{username}</strong>.",
+    "integrations": "Integraciones MCP",
+    "description": "Conectá tu asistente al catálogo y a las guías. Elegí Administración para habilitar operaciones del panel. Las credenciales vencen a los {days} días y podés revocarlas desde esta sección.",
+    "create": "Creá una credencial para el cliente que vas a conectar y elegí su permiso.",
+    "connect": "En el cliente, configurá un servidor MCP remoto con transporte HTTP e ingresá <code>{url}</code>.",
+    "authenticate": "Configurá el encabezado <code>{bearer}</code> y consultá las herramientas disponibles.",
+    "guides": "Consultar las guías del panel",
+    "apiDocs": "Ver documentación de la API (JSON)"
+  },
   "adminCredentialFeedback": {
+    "connection": "Nombre de la conexión",
+    "connectionExample": "Por ejemplo, asistente de la oficina",
+    "scope": "Permiso",
+    "readScope": "Lectura",
+    "adminScope": "Administración",
+    "scopeDescription": "Lectura permite consultar el catálogo y las guías. Administración también permite acceder a datos privados y realizar cambios en el panel.",
+    "creating": "Creando…",
+    "create": "Crear credencial",
+    "copyOnce": "Copiá tu token ahora. Se muestra una sola vez.",
+    "copy": "Copiar",
+    "saved": "Ya lo guardé",
+    "table": "Credenciales MCP",
+    "state": "Estado",
+    "createdAt": "Creación",
+    "expiresAt": "Vencimiento",
+    "lastUsedAt": "Último uso",
+    "action": "Acción",
+    "revokedState": "Revocada",
+    "expiredState": "Vencida",
+    "activeState": "Activa",
+    "unused": "Sin uso",
+    "revoke": "Revocar",
+    "empty": "Todavía no creaste credenciales para conectar un cliente.",
     "created": "Se creó la credencial.",
     "copied": "Token copiado.",
     "manualCopy": "Seleccioná el token y copialo manualmente.",

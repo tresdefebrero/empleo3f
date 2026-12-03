@@ -2,16 +2,17 @@
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { directoryPageSize } from "@/constants/pagination";
-import { grid, chip, tabStyle } from "@/constants/ui/directory";
+import { grid, chip } from "./Directory.styles";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowDown, LayoutGrid, List, Search, MapPin } from "@/assets/icons";
 import { useTranslations } from "next-intl";
 
 import { PageContainer } from "@/components/ui/PageContainer";
+import { Tabs, TabPanel } from "@/components/ui/Tabs";
 import { sector } from "./directory-sector";
 import { DirectoryJobCard } from "./DirectoryJobCard";
 import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
@@ -58,8 +59,6 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
     setQuery(value);
     setLimit(directoryPageSize);
   });
-  const resultTab = useRef<HTMLButtonElement>(null);
-  const groupTab = useRef<HTMLButtonElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const allSectors = useMemo(
     () =>
@@ -101,20 +100,20 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
     setMode(next);
     setLimit(directoryPageSize);
   };
-  function tabKey(event: KeyboardEvent<HTMLButtonElement>) {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const next =
-      event.key === "Home"
-        ? "all"
-        : event.key === "End"
-          ? "grouped"
-          : mode === "all"
-            ? "grouped"
-            : "all";
-    switchMode(next);
-    (next === "all" ? resultTab : groupTab).current?.focus();
-  }
+  const tabs = [
+    {
+      value: "all",
+      label: t("allOffers"),
+      triggerId: "jobdir-tab-all",
+      panelId: "jobdir-panel-all",
+    },
+    {
+      value: "grouped",
+      label: t("groupBySector"),
+      triggerId: "jobdir-tab-grouped",
+      panelId: "jobdir-panel-grouped",
+    },
+  ] as const;
   return (
     <section
       id="ofertas"
@@ -210,128 +209,84 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
         </PageContainer>
       </div>
       <div className="bg-white shadow-[0_1px_0_#dce4e2]">
-        <PageContainer
-          className="flex gap-[clamp(1.2rem,3.5vw,3.25rem)]"
-          role="tablist"
-          aria-label={t("viewLabel")}
-        >
-          <Button
-            variant="custom"
-            ref={resultTab}
-            id="jobdir-tab-all"
-            className={tabStyle}
-            role="tab"
-            type="button"
-            aria-controls="jobdir-results"
-            aria-selected={mode === "all"}
-            tabIndex={mode === "all" ? 0 : -1}
-            onKeyDown={tabKey}
-            onClick={() => switchMode("all")}
-          >
-            {t("allOffers")}
-          </Button>
-          <Button
-            variant="custom"
-            ref={groupTab}
-            id="jobdir-tab-grouped"
-            className={tabStyle}
-            role="tab"
-            type="button"
-            aria-controls="jobdir-results"
-            aria-selected={mode === "grouped"}
-            tabIndex={mode === "grouped" ? 0 : -1}
-            onKeyDown={tabKey}
-            onClick={() => switchMode("grouped")}
-          >
-            {t("groupBySector")}
-          </Button>
-        </PageContainer>
+        <Tabs
+          variant="directory"
+          constrained
+          label={t("viewLabel")}
+          items={tabs}
+          value={mode}
+          onChange={switchMode}
+        />
       </div>
-      <PageContainer
-        className="pt-[1.15rem] pb-[2.8rem] outline-offset-[-2px]"
-        ref={results}
-        tabIndex={-1}
-        role="tabpanel"
-        id="jobdir-results"
-        aria-labelledby={"jobdir-tab-" + mode}
-      >
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-          <Paragraph className="font-semibold text-navy" aria-live="polite">
-            {t("availableCount", { count: available })}
-            {matches.length > available && (
-              <span className="ml-2 text-sm font-normal">
-                {t("unverifiedCount", { count: matches.length - available })}
-              </span>
-            )}
-          </Paragraph>
-          <div className="flex flex-wrap items-center gap-3">
-            <SelectInput
-              id="jobdir-order"
-              label={t("order")}
-              variant="toolbar"
-              value={order}
-              options={[
-                { value: "reference", label: t("largestReference") },
-                { value: "title", label: t("titleSort") },
-                { value: "location", label: t("locationSort") },
-              ]}
-              onChange={(next) => {
-                setOrder(next);
-                setLimit(directoryPageSize);
-              }}
-            />
-            <div
-              role="group"
-              aria-label={t("layoutLabel")}
-              className="inline-flex overflow-hidden rounded border border-line"
-            >
-              {(
-                [
-                  { key: "grid", label: t("grid"), icon: LayoutGrid },
-                  { key: "list", label: t("list"), icon: List },
-                ] as const
-              ).map(({ key, label, icon: Icon }) => (
-                <Button
-                  variant="custom"
-                  key={key}
-                  type="button"
-                  title={label}
-                  aria-label={label}
-                  aria-pressed={view === key}
-                  onClick={() => setView(key)}
-                  className="grid size-10 place-items-center text-navy hover:bg-mint aria-pressed:bg-navy aria-pressed:text-white focus-visible:-outline-offset-4!"
-                >
-                  <Icon size={18} aria-hidden />
-                </Button>
-              ))}
-            </div>
-          </div>
-        </div>
-        {mode === "all" ? (
-          <div className={layout}>
-            {visible.map((job) => (
-              <DirectoryJobCard
-                key={job.id}
-                job={job}
-                sector={sector(job)}
-                list={view === "list"}
-              />
-            ))}
-          </div>
-        ) : (
-          allSectors.map((s) => {
-            const group = visible.filter((job) => sector(job).name === s);
-            return (
-              group.length > 0 && (
-                <section className="[section+&]:mt-[1.7rem]" key={s}>
-                  <Heading
-                    as="h2"
-                    className="mb-[0.6rem] text-xl font-[650] text-navy"
-                  >
-                    {s}
-                  </Heading>
+      <div id="jobdir-results">
+        {tabs.map((tab) => (
+          <TabPanel
+            key={tab.value}
+            tab={tab}
+            constrained
+            hidden={mode !== tab.value}
+            className="pt-[1.15rem] pb-[2.8rem] outline-offset-[-2px]"
+            ref={mode === tab.value ? results : undefined}
+          >
+            {mode === tab.value && (
+              <>
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+                  <Paragraph variant="emphasis" aria-live="polite">
+                    {t("availableCount", { count: available })}
+                    {matches.length > available && (
+                      <span className="ml-2 text-sm font-normal">
+                        {t("unverifiedCount", {
+                          count: matches.length - available,
+                        })}
+                      </span>
+                    )}
+                  </Paragraph>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <SelectInput
+                      id="jobdir-order"
+                      label={t("order")}
+                      variant="toolbar"
+                      value={order}
+                      options={[
+                        { value: "reference", label: t("largestReference") },
+                        { value: "title", label: t("titleSort") },
+                        { value: "location", label: t("locationSort") },
+                      ]}
+                      onChange={(next) => {
+                        setOrder(next);
+                        setLimit(directoryPageSize);
+                      }}
+                    />
+                    <div
+                      role="group"
+                      aria-label={t("layoutLabel")}
+                      className="inline-flex overflow-hidden rounded border border-line"
+                    >
+                      {(
+                        [
+                          { key: "grid", label: t("grid"), icon: LayoutGrid },
+                          { key: "list", label: t("list"), icon: List },
+                        ] as const
+                      ).map(({ key, label, icon: Icon }) => (
+                        <Button
+                          variant="custom"
+                          key={key}
+                          type="button"
+                          title={label}
+                          aria-label={label}
+                          aria-pressed={view === key}
+                          onClick={() => setView(key)}
+                          className="grid size-10 place-items-center text-navy hover:bg-mint aria-pressed:bg-navy aria-pressed:text-white focus-visible:-outline-offset-4!"
+                        >
+                          <Icon size={18} aria-hidden />
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                {mode === "all" ? (
                   <div className={layout}>
-                    {group.map((job) => (
+                    {visible.map((job) => (
                       <DirectoryJobCard
                         key={job.id}
                         job={job}
@@ -340,38 +295,66 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
                       />
                     ))}
                   </div>
-                </section>
-              )
-            );
-          })
-        )}
-        {!matches.length && (
-          <div className="py-4">
-            <Paragraph className="mb-[0.7rem]">{t("empty")}</Paragraph>
-            <Button
-              variant="secondary"
-              type="button"
-              onClick={() => {
-                search.flush("");
-                setLocation("");
-                chooseArea("");
-              }}
-            >
-              {t("reset")}
-            </Button>
-          </div>
-        )}
-        {matches.length > limit && (
-          <Button
-            variant="secondary"
-            type="button"
-            className="mx-auto mt-[1.6rem] flex"
-            onClick={() => setLimit((n) => n + directoryPageSize)}
-          >
-            {t("more")} <ArrowDown size={17} aria-hidden />
-          </Button>
-        )}
-      </PageContainer>
+                ) : (
+                  allSectors.map((s) => {
+                    const group = visible.filter(
+                      (job) => sector(job).name === s,
+                    );
+                    return (
+                      group.length > 0 && (
+                        <section className="[section+&]:mt-[1.7rem]" key={s}>
+                          <Heading
+                            as="h2"
+                            className="mb-[0.6rem] text-xl font-[650] text-navy"
+                          >
+                            {s}
+                          </Heading>
+                          <div className={layout}>
+                            {group.map((job) => (
+                              <DirectoryJobCard
+                                key={job.id}
+                                job={job}
+                                sector={sector(job)}
+                                list={view === "list"}
+                              />
+                            ))}
+                          </div>
+                        </section>
+                      )
+                    );
+                  })
+                )}
+                {!matches.length && (
+                  <div className="py-4">
+                    <Paragraph className="mb-[0.7rem]">{t("empty")}</Paragraph>
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      onClick={() => {
+                        search.flush("");
+                        setLocation("");
+                        chooseArea("");
+                      }}
+                    >
+                      {t("reset")}
+                    </Button>
+                  </div>
+                )}
+                {matches.length > limit && (
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    className="mx-auto mt-[1.6rem] flex"
+                    onClick={() => setLimit((n) => n + directoryPageSize)}
+                  >
+                    {t("more")} <ArrowDown size={17} aria-hidden />
+                  </Button>
+                )}
+              </>
+            )}
+          </TabPanel>
+        ))}
+      </div>
     </section>
   );
 }

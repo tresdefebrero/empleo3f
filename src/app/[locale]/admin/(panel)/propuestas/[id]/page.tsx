@@ -81,7 +81,7 @@ export default async function ProposalDetail({
           action={decide}
           className="my-7 grid max-w-2xl gap-4 rounded-lg border border-line p-5"
         >
-          <Heading as="h2" className="text-xl font-semibold">
+          <Heading as="h2" variant="dialog">
             Revisar propuesta
           </Heading>
           <input type="hidden" name="id" value={p.requestId} />

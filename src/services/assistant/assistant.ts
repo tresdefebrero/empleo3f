@@ -189,9 +189,12 @@ export async function ask(
     ]),
   );
   const now = Date.now();
-  database.run(
-    sql`DELETE FROM assistant_answers WHERE COALESCE(json_extract(answer, '$.expires'),0)<=${now}`,
-  );
+  database
+    .delete(assistantAnswers)
+    .where(
+      sql`COALESCE(json_extract(${assistantAnswers.answer}, '$.expires'), 0) <= ${now}`,
+    )
+    .run();
   const cached =
     publicQuestion &&
     database
@@ -231,9 +234,14 @@ export async function ask(
   const answer = generated ?? fallback;
   if (publicQuestion) {
     const ttl = useGemini && !generated ? localFallbackMs : cacheDays;
-    database.run(
-      sql`INSERT OR IGNORE INTO assistant_answers VALUES(${cacheKey},${JSON.stringify({ expires: Date.now() + ttl, result: answer })})`,
-    );
+    database
+      .insert(assistantAnswers)
+      .values({
+        key: cacheKey,
+        answer: JSON.stringify({ expires: Date.now() + ttl, result: answer }),
+      })
+      .onConflictDoNothing({ target: assistantAnswers.key })
+      .run();
   }
   return { answer, ...quotaStatus(database, id) };
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { iconButton } from "@/constants/ui/bulk-selection";
+import { iconButton } from "./BulkSelection.styles";
 import {
   BulkSelectionContext,
   type SelectionEntry,

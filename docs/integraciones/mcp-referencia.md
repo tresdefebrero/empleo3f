@@ -1,6 +1,8 @@
 # Referencia del MCP de Empleo 3F
 
-Usá `/api/mcp` para las solicitudes MCP y `GET /api/mcp/docs` para descargar el contrato con sus esquemas. La lista de herramientas y plantillas también está disponible por el protocolo. Consultá el contrato de la instalación a la que te conectás para conocer su versión.
+Usá `/api/mcp` para las solicitudes MCP y `GET /api/mcp/docs` para descargar el contrato, con los esquemas y el alcance de cada herramienta. El contrato de la instalación indica las operaciones disponibles para su versión.
+
+## Lectura
 
 | Herramienta | Cuándo usarla | Entrada |
 | --- | --- | --- |
@@ -11,13 +13,34 @@ Usá `/api/mcp` para las solicitudes MCP y `GET /api/mcp/docs` para descargar el
 | `list_admin_guides` | Obtener el índice de guías del personal | Sin parámetros |
 | `get_admin_guide` | Leer los pasos de una guía | `id` de la guía |
 
-La búsqueda permite `open`, `closed` y `unverified`. Usá `nextOffset` como `offset` en la siguiente llamada. Un valor nulo indica la última página. Las ofertas archivadas o retiradas de publicación dejan de estar disponibles. La credencial permite lectura de fichas públicas y guías administrativas.
+La búsqueda de ofertas permite `open`, `closed` y `unverified`. Usá `nextOffset` como `offset` en la siguiente llamada. Un valor nulo indica la última página. Las ofertas archivadas o retiradas de publicación dejan de estar disponibles.
+
+## Administración
+
+Cada herramienta de esta sección requiere una credencial con alcance Administración. Los cambios del panel se registran en el historial con la cuenta titular de la credencial.
+
+| Módulo | Herramientas |
+| --- | --- |
+| Resumen | `admin_get_dashboard` |
+| Ofertas | `admin_list_offers`, `admin_get_offer`, `admin_create_offer`, `admin_update_offer`, `admin_set_offer_publication`, `admin_delete_offer`, `admin_batch_offers` |
+| Postulaciones | `admin_search_applications`, `admin_list_offer_applications`, `admin_get_application`, `admin_dismiss_application`, `admin_review_application` |
+| CV e informes | `admin_download_application_cv`, `admin_get_application_pdf`, `admin_get_offer_applications_pdf`, `admin_email_application` |
+| Propuestas | `admin_list_proposals`, `admin_get_proposal`, `admin_review_proposal`, `admin_batch_proposals` |
+| Suscripciones | `admin_list_subscriptions`, `admin_get_newsletter_frequency`, `admin_set_newsletter_frequency` |
+| Historial | `admin_list_audit_history`, `admin_get_audit_entry` |
+| Credenciales propias | `admin_list_mcp_credentials`, `admin_revoke_mcp_credential` |
+
+- Pasá la `revision` vigente de una oferta al editarla, cambiar su publicación o eliminarla. Cada entrada del lote de ofertas incluye también su revisión. Si hay un conflicto, volvé a consultar el registro.
+- Los lotes admiten hasta 100 registros y devuelven cuántos cambiaron y cuántos se omitieron. La eliminación de una oferta y la revocación de una credencial requieren `confirm: true`.
+- Descargá el CV con `admin_download_application_cv` antes de marcar la candidatura como revisada. La descarga queda registrada para esa credencial y los informes PDF se devuelven como recursos embebidos.
+- `admin_email_application` requiere un destinatario confirmado con `confirm: true` y un UUID en `requestId`. Reutilizá ese UUID al reintentar el mismo envío.
+- La emisión de credenciales, el inicio y cierre de sesión del navegador y la gestión de roles se realizan desde los flujos de cuenta del servidor. Las herramientas de credenciales sólo operan sobre las conexiones de la cuenta autenticada.
 
 ## Gestionar credenciales
 
-1. Abrí **Administración → Mi perfil → Integraciones MCP** y creá una credencial por cliente.
-2. Guardá el token cuando se muestra. Dura 90 días y se comprueba en cada solicitud.
+1. Abrí **Administración → Mi perfil → Integraciones MCP** y creá una credencial por cliente. Elegí **Lectura** para consultas de guías y ofertas públicas o **Administración** para acceder a los registros y operaciones del panel.
+2. Guardá el token cuando se muestra. Dura 90 días y se comprueba en cada solicitud. Las credenciales previas siguen con alcance Lectura.
 3. Para reemplazarlo, creá otro token, probá la nueva conexión y revocá el anterior.
-4. Si recibís `401`, revisá la vigencia y el encabezado Bearer. Si recibís `403` desde un navegador, revisá el origen permitido de la instalación.
+4. Si recibís `401`, revisá la vigencia, el rol y el encabezado Bearer. Si recibís `403` desde un navegador, revisá el origen permitido de la instalación.
 
 [Instrucciones de conexión](../mcp.md) · [Contrato de la demo](https://empleo3f.vacainteligente.com/api/mcp/docs)

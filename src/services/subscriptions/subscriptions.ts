@@ -4,8 +4,26 @@ import { argentinaTimeZone } from "@/constants/date-formats";
 import { dayMs } from "@/constants/time";
 import { sectorNames } from "@/constants/job-sectors";
 
-import { and, eq, gte, inArray, lt, lte, ne, sql } from "drizzle-orm";
 import {
+  and,
+  eq,
+  exists,
+  gt,
+  gte,
+  inArray,
+  lt,
+  lte,
+  ne,
+  notExists,
+  or,
+  sql,
+} from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
+import {
+  jobPublications,
+  jobs,
+  localMail,
+  localMailReports,
   mailOutbox,
   newsletterSchedule,
   subscriberPreferences,
@@ -43,9 +61,11 @@ export function setupMail(database: Database) {
     database.$client.exec(`CREATE TABLE IF NOT EXISTS newsletter_schedule(
       id INTEGER PRIMARY KEY CHECK(id=1), frequency TEXT NOT NULL CHECK(frequency IN ('daily','weekly')), last_slot INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS digest_publication_cutoff ON job_publications(created_at,id);`);
-    database.run(
-      sql`INSERT OR IGNORE INTO newsletter_schedule VALUES(1,'daily',0)`,
-    );
+    database
+      .insert(newsletterSchedule)
+      .values({ id: 1, frequency: "daily", last_slot: 0 })
+      .onConflictDoNothing({ target: newsletterSchedule.id })
+      .run();
   });
   registered.add(database);
 }
@@ -141,20 +161,67 @@ function enqueue(database: Database, now: number) {
     const slot = latestSlot(now, frequency);
     if (slot <= Number(schedule.last_slot)) return;
     const cutoff = new Date(slot).toISOString().slice(0, 19).replace("T", " ");
-    const end = Number(
-      database.get(
-        sql`SELECT COALESCE(MAX(id),0) n FROM job_publications WHERE created_at<=${cutoff}`,
-      )!.n,
+    const { id: end } = database
+      .select({
+        id: sql<number>`coalesce(max(${jobPublications.id}), 0)`.mapWith(
+          Number,
+        ),
+      })
+      .from(jobPublications)
+      .where(lte(jobPublications.created_at, cutoff))
+      .get()!;
+    const pendingAlerts = and(
+      eq(mailOutbox.subscriber, subscribers.id),
+      eq(mailOutbox.kind, "job"),
+      eq(mailOutbox.sent, 0),
+      lte(mailOutbox.event, end),
     );
-    database.run(sql`INSERT INTO mail_outbox(subscriber,kind,event,secret)
-      SELECT s.id,'digest',${slot},json_object('start',s.after_publication,'end',${end},'frequency',${frequency},
-        'carried',json((SELECT json_group_array(o.event) FROM mail_outbox o
-          WHERE o.subscriber=s.id AND o.kind='job' AND o.sent=0 AND o.event<=${end})))
-      FROM subscribers s WHERE s.verified=1 AND (s.after_publication<${end} OR EXISTS(
-        SELECT 1 FROM mail_outbox o WHERE o.subscriber=s.id AND o.kind='job' AND o.sent=0 AND o.event<=${end}))`);
+    const carriedEvents = database
+      .select({ events: sql<string>`json_group_array(${mailOutbox.event})` })
+      .from(mailOutbox)
+      .where(pendingAlerts);
+    const alertsExist = database
+      .select({ id: mailOutbox.id })
+      .from(mailOutbox)
+      .where(pendingAlerts);
+    database
+      .insert(mailOutbox)
+      .select(
+        database
+          .select({
+            subscriber: subscribers.id,
+            kind: sql<string>`'digest'`,
+            event: sql<number>`${slot}`,
+            secret: sql<string>`json_object(
+              'start', ${subscribers.after_publication}, 'end', ${end}, 'frequency', ${frequency},
+              'carried', json((${carriedEvents}))
+            )`,
+          })
+          .from(subscribers)
+          .where(
+            and(
+              eq(subscribers.verified, 1),
+              or(lt(subscribers.after_publication, end), exists(alertsExist)),
+            ),
+          ),
+      )
+      .run();
     // Unsent alerts from before the migration now belong to this durable digest.
-    database.run(sql`DELETE FROM mail_outbox WHERE kind='job' AND sent=0 AND event<=${end}
-      AND subscriber IN (SELECT id FROM subscribers WHERE verified=1)`);
+    const verified = database
+      .select({ id: subscribers.id })
+      .from(subscribers)
+      .where(eq(subscribers.verified, 1));
+    database
+      .delete(mailOutbox)
+      .where(
+        and(
+          eq(mailOutbox.kind, "job"),
+          eq(mailOutbox.sent, 0),
+          lte(mailOutbox.event, end),
+          inArray(mailOutbox.subscriber, verified),
+        ),
+      )
+      .run();
     database
       .update(subscribers)
       .set({ after_publication: end })
@@ -172,6 +239,25 @@ function enqueue(database: Database, now: number) {
       .run();
   });
 }
+function subscriberSelection(database: Database) {
+  return database
+    .select({
+      id: subscribers.id,
+      email: subscribers.email,
+      verified: subscribers.verified,
+      confirmation: subscribers.confirmation,
+      requested_at: subscribers.requested_at,
+      unsubscribe: subscribers.unsubscribe,
+      active: sql<string>`coalesce(${subscriberPreferences.active}, '[]')`,
+      pending: sql<string>`coalesce(${subscriberPreferences.pending}, '[]')`,
+    })
+    .from(subscribers)
+    .leftJoin(
+      subscriberPreferences,
+      eq(subscriberPreferences.subscriber, subscribers.id),
+    );
+}
+
 export function subscribe(
   database: Database,
   email: string,
@@ -187,9 +273,9 @@ export function subscribe(
   const selection = JSON.stringify([...new Set(categories)].sort());
   setupMail(database);
   transaction(database, () => {
-    const existing = database.get(
-      sql`SELECT s.*,COALESCE(pref.active,'[]') active FROM subscribers s LEFT JOIN subscriber_preferences pref ON pref.subscriber=s.id WHERE s.email=${email}`,
-    );
+    const existing = subscriberSelection(database)
+      .where(eq(subscribers.email, email))
+      .get();
     if (
       existing &&
       ((existing.verified && existing.active === selection) ||
@@ -251,9 +337,18 @@ export function confirm(database: Database, value: string, now = Date.now()) {
       .set({ active: sql`${subscriberPreferences.pending}` })
       .where(eq(subscriberPreferences.subscriber, sub.id))
       .run();
-    database.run(
-      sql`UPDATE subscribers SET verified=1,confirmation=NULL,after_publication=CASE WHEN verified=0 THEN (SELECT COALESCE(MAX(id),0) FROM job_publications) ELSE after_publication END WHERE id=${sub.id}`,
-    );
+    const publication = database
+      .select({ id: sql<number>`coalesce(max(${jobPublications.id}), 0)` })
+      .from(jobPublications);
+    database
+      .update(subscribers)
+      .set({
+        verified: 1,
+        confirmation: null,
+        after_publication: sql`CASE WHEN ${subscribers.verified} = 0 THEN (${publication}) ELSE ${subscribers.after_publication} END`,
+      })
+      .where(eq(subscribers.id, sub.id))
+      .run();
     return true;
   });
 }
@@ -286,13 +381,22 @@ export function mailDelivery(database: Database): Delivery {
         database.$client.exec(
           "CREATE TABLE IF NOT EXISTS local_mail_reports (id TEXT PRIMARY KEY, html TEXT NOT NULL, pdf BLOB NOT NULL)",
         );
-        database.run(
-          sql`INSERT OR IGNORE INTO local_mail_reports VALUES(${id},${message.html ?? ""},${message.report})`,
-        );
+        database
+          .insert(localMailReports)
+          .values({ id, html: message.html ?? "", pdf: message.report })
+          .onConflictDoNothing({ target: localMailReports.id })
+          .run();
       }
-      database.run(
-        sql`INSERT OR IGNORE INTO local_mail VALUES(${id},${message.to},${message.subject},${message.text})`,
-      );
+      database
+        .insert(localMail)
+        .values({
+          id,
+          recipient: message.to,
+          subject: message.subject,
+          body: message.text,
+        })
+        .onConflictDoNothing({ target: localMail.id })
+        .run();
       return;
     }
     if (process.env.MAIL_TRANSPORT === "sendmail")
@@ -325,6 +429,50 @@ export function mailDelivery(database: Database): Delivery {
     });
     if (!response.ok) throw Error("Falló la entrega de correo.");
   };
+}
+
+function digestOffers(
+  database: Database,
+  subscriber: number,
+  active: string,
+  batch: { start: number; end: number; carried?: number[] },
+) {
+  const latest = alias(jobPublications, "latest");
+  const latestPublication = database
+    .select({ id: sql<number>`max(${latest.id})` })
+    .from(latest)
+    .where(eq(latest.job_id, jobs.id));
+  const previouslySent = database
+    .select({ id: mailOutbox.id })
+    .from(mailOutbox)
+    .where(
+      and(
+        eq(mailOutbox.subscriber, subscriber),
+        eq(mailOutbox.kind, "job"),
+        eq(mailOutbox.event, jobPublications.id),
+        eq(mailOutbox.sent, 1),
+      ),
+    );
+  return database
+    .select({ id: jobs.id, title: jobs.title, location: jobs.location })
+    .from(jobPublications)
+    .innerJoin(jobs, eq(jobs.id, jobPublications.job_id))
+    .where(
+      and(
+        or(
+          gt(jobPublications.id, batch.start),
+          sql`${jobPublications.id} IN (SELECT value FROM json_each(${JSON.stringify(batch.carried || [])}))`,
+        ),
+        lte(jobPublications.id, batch.end),
+        notExists(previouslySent),
+        eq(jobs.status, "open"),
+        eq(jobs.publication, "published"),
+        eq(jobPublications.id, latestPublication),
+        sql`(${active} = '[]' OR employment_sector(${jobs.title}) IN (SELECT value FROM json_each(${active})))`,
+      ),
+    )
+    .orderBy(jobPublications.id)
+    .all();
 }
 
 export async function drain(
@@ -368,31 +516,21 @@ export async function drain(
       eq(mailOutbox.id, row.id),
       eq(mailOutbox.lease, claim),
     );
-    const sub = database.get(
-      sql`SELECT s.*,COALESCE(pref.active,'[]') active,COALESCE(pref.pending,'[]') pending FROM subscribers s LEFT JOIN subscriber_preferences pref ON pref.subscriber=s.id WHERE s.id=${row.subscriber}`,
-    );
+    const sub =
+      row.subscriber === null
+        ? undefined
+        : subscriberSelection(database)
+            .where(eq(subscribers.id, row.subscriber))
+            .get();
     const verification = row.kind === "verify";
     const pending: string[] = JSON.parse(String(sub?.pending || "[]"));
     const batch =
       row.kind === "digest" && row.secret
         ? JSON.parse(String(row.secret))
         : undefined;
-    const jobs =
+    const offers =
       batch && sub?.verified
-        ? database
-            .all(
-              sql`SELECT j.id,j.title,j.location FROM job_publications p
-      JOIN jobs j ON j.id=p.job_id WHERE (p.id>${batch.start} OR p.id IN (SELECT value FROM json_each(${JSON.stringify(batch.carried || [])}))) AND p.id<=${batch.end}
-        AND NOT EXISTS(SELECT 1 FROM mail_outbox previous WHERE previous.subscriber=${sub.id} AND previous.kind='job' AND previous.event=p.id AND previous.sent=1)
-        AND j.status='open' AND j.publication='published'
-        AND p.id=(SELECT MAX(latest.id) FROM job_publications latest WHERE latest.job_id=j.id)
-        AND (${sub.active}='[]' OR employment_sector(j.title) IN (SELECT value FROM json_each(${sub.active}))) ORDER BY p.id`,
-            )
-            .map((r) => ({
-              id: String(r.id),
-              title: String(r.title),
-              location: String(r.location || ""),
-            }))
+        ? digestOffers(database, sub.id, sub.active, batch)
         : [];
     const skip =
       !sub ||
@@ -400,7 +538,7 @@ export async function drain(
         ? !sub.confirmation ||
           sub.confirmation !== hash(String(row.secret)) ||
           Number(sub.requested_at) < now - dayMs
-        : !jobs.length);
+        : !offers.length);
     try {
       if (!skip) {
         const message: Message = verification
@@ -414,7 +552,7 @@ export async function drain(
           : newsletterMessage({
               to: String(sub.email),
               frequency: batch.frequency,
-              jobs,
+              jobs: offers,
               base,
               unsubscribeToken: String(sub.unsubscribe),
             });

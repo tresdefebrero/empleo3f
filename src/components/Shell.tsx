@@ -1,6 +1,6 @@
 "use client";
 import { officeDirections, officeEmail, whatsapp } from "@/constants/office";
-import { footerLinks, contactButton } from "@/constants/ui/shell";
+import { footerLinks, contactButton } from "./Shell.styles";
 
 import { arrowForward } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
@@ -124,7 +124,7 @@ export function Footer() {
               aria-hidden="true"
               className="my-5 h-px w-full max-w-64 bg-white"
             />
-            <Heading as="h2" className="mb-3 text-lg font-bold">
+            <Heading as="h2" variant="smallStrong" className="mb-3">
               {t("channels")}
             </Heading>
             <div className="flex gap-3">
@@ -194,7 +194,7 @@ export function Footer() {
             </div>
             <div className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-5">
               <div>
-                <Heading as="h2" className="mb-1 text-lg font-bold">
+                <Heading as="h2" variant="smallStrong" className="mb-1">
                   {t("office")}
                 </Heading>
                 <address className="not-italic leading-relaxed">

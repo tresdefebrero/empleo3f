@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { forms, toolbarClass } from "@/constants/ui/forms";
+import { forms, toolbarClass } from "./FormLayout.styles";
 
 export function Form({
   variant = "plain",

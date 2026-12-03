@@ -1,6 +1,6 @@
 "use client";
 import { Form } from "@/components/ui/FormLayout";
-import { states } from "@/constants/ui/proposal";
+import { states } from "../content";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";

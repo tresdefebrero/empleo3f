@@ -1,7 +1,7 @@
 import { windowMs, limit } from "@/constants/assistant/quota";
 
-import { lte, sql } from "drizzle-orm";
-import { assistantQueryTimes } from "@/lib/data/schema";
+import { and, count, eq, gt, lte, min, sql } from "drizzle-orm";
+import { assistantQueryTimes, assistantVisitors } from "@/lib/data/schema";
 import type { Database } from "@/lib/data/database";
 
 export function setupAssistantQuota(database: Database, now: number) {
@@ -15,14 +15,21 @@ export function setupAssistantQuota(database: Database, now: number) {
     .run();
 }
 
+function recentQuestions(id: string, now: number) {
+  return and(
+    eq(assistantQueryTimes.visitor_id, id),
+    gt(assistantQueryTimes.asked_at, now - windowMs),
+  );
+}
+
 export function quotaStatus(database: Database, id: string, now = Date.now()) {
-  const window = database.get(
-    sql`SELECT COUNT(*) AS n,MIN(asked_at) AS oldest FROM assistant_query_times WHERE visitor_id=${id} AND asked_at>${now - windowMs}`,
-  )!;
+  const window = database
+    .select({ n: count(), oldest: min(assistantQueryTimes.asked_at) })
+    .from(assistantQueryTimes)
+    .where(recentQuestions(id, now))
+    .get()!;
   const retryAfterMs =
-    Number(window.n) >= limit
-      ? Math.max(0, Number(window.oldest) + windowMs - now)
-      : 0;
+    window.n >= limit ? Math.max(0, Number(window.oldest) + windowMs - now) : 0;
   return { handoff: retryAfterMs > 0, retryAfterMs };
 }
 
@@ -32,9 +39,27 @@ export function reserveQuestion(
   now = Date.now(),
 ) {
   // A single SQLite write statement serializes reservations across workers and tabs.
-  const result =
-    database.run(sql`INSERT INTO assistant_query_times(visitor_id,asked_at)
-    SELECT token_hash,${now} FROM assistant_visitors WHERE token_hash=${id} AND expires>${now}
-    AND (SELECT COUNT(*) FROM assistant_query_times WHERE visitor_id=${id} AND asked_at>${now - windowMs})<${limit}`);
+  const used = database
+    .select({ n: count() })
+    .from(assistantQueryTimes)
+    .where(recentQuestions(id, now));
+  const result = database
+    .insert(assistantQueryTimes)
+    .select(
+      database
+        .select({
+          visitor_id: assistantVisitors.token_hash,
+          asked_at: sql<number>`${now}`,
+        })
+        .from(assistantVisitors)
+        .where(
+          and(
+            eq(assistantVisitors.token_hash, id),
+            gt(assistantVisitors.expires, now),
+            sql`(${used}) < ${limit}`,
+          ),
+        ),
+    )
+    .run();
   return result.changes > 0;
 }

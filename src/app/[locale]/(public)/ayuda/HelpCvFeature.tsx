@@ -1,7 +1,7 @@
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
-import { focus } from "@/constants/ui/municipal";
+import { focus } from "@/components/ui/focus.styles";
 import { ArrowRight } from "@/assets/icons";
 
 import { CvArtPanel } from "./CvArtPanel";

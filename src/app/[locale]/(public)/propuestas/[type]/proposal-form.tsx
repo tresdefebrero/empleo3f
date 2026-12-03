@@ -283,7 +283,8 @@ export function ProposalForm({ type }: { type: ProposalType }) {
           as="h2"
           tabIndex={-1}
           ref={success}
-          className="text-2xl font-semibold text-navy"
+          variant="subsection"
+          className="text-navy"
         >
           {alreadyConfirmed ? t("alreadyConfirmed") : t("confirm")}
         </Heading>
@@ -428,7 +429,10 @@ export function ProposalForm({ type }: { type: ProposalType }) {
           />
         </fieldset>
 
-        <Paragraph className="mt-5 rounded-lg bg-mint p-3 text-sm leading-relaxed text-navy">
+        <Paragraph
+          variant="supporting"
+          className="mt-5 rounded-lg bg-mint p-3 text-navy"
+        >
           {t("beforeSubmit")}
         </Paragraph>
         {error && (

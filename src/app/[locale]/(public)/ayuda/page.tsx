@@ -1,4 +1,4 @@
-import { destinations } from "@/constants/ui/help";
+import { destinations } from "./HelpDirectory.styles";
 import { whatsapp } from "@/constants/office";
 
 import { Link } from "@/components/ui/Link";
@@ -98,7 +98,7 @@ export default async function Help({
         <aside className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line py-6">
           <div className="flex items-center gap-3">
             <MessagesSquare aria-hidden className="size-6" />
-            <Heading as="h2" className="text-lg font-semibold">
+            <Heading as="h2" variant="small">
               {t("contactTitle")}
             </Heading>
           </div>

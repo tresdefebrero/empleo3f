@@ -2,7 +2,7 @@ import { arrowDown } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
-import { focus } from "@/constants/ui/municipal";
+import { focus } from "@/components/ui/focus.styles";
 import { ArrowDown, ArrowLeft } from "@/assets/icons";
 import { PageSchema, PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 

@@ -1,6 +1,5 @@
 import { statuses, publicationLabels } from "@/constants/admin/publication";
 import { jobSortColumns } from "@/constants/admin/sort";
-import { filterFieldClass } from "@/constants/ui/forms";
 
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -141,7 +140,7 @@ export async function JobsTable({
       >
         {sort.orden && <SortInputs sort={sort} />}
         <SelectInput
-          className={filterFieldClass}
+          variant="filter"
           label="Estado de la convocatoria"
           name="estado"
           defaultValue={estado}
@@ -155,7 +154,7 @@ export async function JobsTable({
         />
         {!archived && (
           <SelectInput
-            className={filterFieldClass}
+            variant="filter"
             label="Publicación"
             name="publicacion"
             defaultValue={publicacion}

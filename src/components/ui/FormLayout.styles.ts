@@ -1,6 +1,6 @@
-import { cards } from "./cards";
+import { cards } from "./Card.styles";
 
-export const filterBarClass = "flex min-w-0 flex-wrap items-end gap-4 py-5";
+const filterBarClass = "flex min-w-0 flex-wrap items-end gap-4 py-5";
 export const filterFieldClass =
   "max-w-full min-w-48 flex-1 max-[600px]:min-w-full";
 export const toolbarClass =

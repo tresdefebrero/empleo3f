@@ -101,10 +101,7 @@ function Question({
           required
           aria-describedby={"ayuda-archivo-" + name}
         />
-        <Paragraph
-          id={"ayuda-archivo-" + name}
-          className="text-xs text-slate-600"
-        >
+        <Paragraph id={"ayuda-archivo-" + name} variant="helper">
           {t("pdfHint")}
         </Paragraph>
         {name === "cv" && (
@@ -307,7 +304,8 @@ export function ApplyForm({
           as="h2"
           ref={heading}
           tabIndex={-1}
-          className="mb-3 text-2xl font-semibold"
+          variant="subsection"
+          className="mb-3"
         >
           {t("received")}
         </Heading>
@@ -351,7 +349,8 @@ export function ApplyForm({
         as="h2"
         ref={heading}
         tabIndex={-1}
-        className="mb-5 text-xl font-semibold sm:text-2xl"
+        variant="dialogResponsive"
+        className="mb-5"
       >
         <span className="sr-only">
           {t("step", { step: step + 1, total: steps.length })}{" "}

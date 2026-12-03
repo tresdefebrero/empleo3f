@@ -1,4 +1,5 @@
 "use client";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Controls";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -7,8 +8,8 @@ import { useTranslations } from "next-intl";
 export default function AdminError({ retry }: { retry: () => void }) {
   const t = useTranslations("adminErrors");
   return (
-    <main className="mx-auto max-w-lg px-4 py-10">
-      <Card className="grid gap-4 p-5" aria-labelledby="admin-error-title">
+    <PageContainer as="main" variant="message">
+      <Card variant="feedback" aria-labelledby="admin-error-title">
         <Heading as="h1" id="admin-error-title">
           {t("pageFailed")}
         </Heading>
@@ -17,6 +18,6 @@ export default function AdminError({ retry }: { retry: () => void }) {
           {t("retry")}
         </Button>
       </Card>
-    </main>
+    </PageContainer>
   );
 }

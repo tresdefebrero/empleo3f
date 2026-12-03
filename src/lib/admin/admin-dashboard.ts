@@ -1,6 +1,6 @@
 import { buenosAiresOffset, dayMs } from "@/constants/time";
 
-import { and, count, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, lt, ne, sql } from "drizzle-orm";
 import { applications, jobs, proposals } from "@/lib/data/schema";
 import type { Database } from "@/lib/data/database";
 
@@ -21,16 +21,34 @@ export function adminDashboard(
   const periods = (
     table: typeof jobs | typeof applications | typeof proposals,
   ) => {
-    const row =
-      db.get(sql`SELECT count(*) FILTER (WHERE created_at >= ${start}) AS current,
-      count(*) FILTER (WHERE created_at < ${start}) AS previous FROM ${table}
-      WHERE created_at >= ${previous} AND created_at < ${until}`);
-    return { current: Number(row?.current), previous: Number(row?.previous) };
+    const created = table.created_at;
+    return db
+      .select({
+        current:
+          sql<number>`count(*) FILTER (WHERE ${created} >= ${start})`.mapWith(
+            Number,
+          ),
+        previous:
+          sql<number>`count(*) FILTER (WHERE ${created} < ${start})`.mapWith(
+            Number,
+          ),
+      })
+      .from(table)
+      .where(and(gte(created, previous), lt(created, until)))
+      .get()!;
   };
-  const rows =
-    db.all(sql`SELECT date(created_at,'-3 hours') AS date,count(*) AS n FROM applications
-    WHERE created_at >= ${start} AND created_at < ${until} GROUP BY 1`);
-  const totals = new Map(rows.map((row) => [String(row.date), Number(row.n)]));
+  const withinPeriod = and(
+    gte(applications.created_at, start),
+    lt(applications.created_at, until),
+  );
+  const date = sql<string>`date(${applications.created_at}, '-3 hours')`;
+  const rows = db
+    .select({ date, n: count() })
+    .from(applications)
+    .where(withinPeriod)
+    .groupBy(date)
+    .all();
+  const totals = new Map(rows.map((row) => [row.date, row.n]));
   const daily = Array.from({ length: days }, (_, i) => {
     const date = sqlTimestamp(first - buenosAiresOffset + i * dayMs).slice(
       0,
@@ -38,17 +56,20 @@ export function adminDashboard(
     );
     return { date, count: totals.get(date) ?? 0 };
   });
+  const title =
+    sql<string>`coalesce(${jobs.title}, max(${applications.job_title}))`.as(
+      "title",
+    );
+  const applicationCount = count().as("total");
   const top = db
-    .all(
-      sql`SELECT job_key, coalesce(j.title, max(a.job_title)) AS title, count(*) AS n
-    FROM applications a LEFT JOIN jobs j ON j.id=a.job_key WHERE a.created_at>=${start} AND a.created_at<${until}
-    GROUP BY a.job_key ORDER BY n DESC,title,job_key LIMIT 5`,
-    )
-    .map((row) => ({
-      id: String(row.job_key),
-      title: String(row.title),
-      count: Number(row.n),
-    }));
+    .select({ id: applications.job_key, title, count: applicationCount })
+    .from(applications)
+    .leftJoin(jobs, eq(jobs.id, applications.job_key))
+    .where(withinPeriod)
+    .groupBy(applications.job_key)
+    .orderBy(desc(applicationCount), title, applications.job_key)
+    .limit(5)
+    .all();
   return {
     jobs: periods(jobs),
     applications: periods(applications),

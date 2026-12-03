@@ -1,6 +1,7 @@
 import { definitions } from "@/constants/admin/audit";
 
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { createHash, randomUUID } from "node:crypto";
 import type { Database } from "@/lib/data/database";
 import { transaction } from "@/lib/data/sqlite-transaction";
@@ -15,6 +16,12 @@ export function setupAudit(database: Database) {
  CREATE INDEX IF NOT EXISTS audit_by_entity ON admin_audit(entity_type,entity_id,id);
  CREATE VIEW IF NOT EXISTS admin_changes AS SELECT * FROM admin_audit WHERE before_json IS NOT after_json;`);
 }
+const auditContext = sqliteTable("audit_context", {
+  group_id: text().primaryKey(),
+  actor: text(),
+  action: text(),
+});
+
 const installed = new WeakSet<Database>();
 
 function redactEditorial(value: string) {
@@ -115,11 +122,12 @@ export function auditMutation<T>(
     setupAudit(database);
     activateTriggers(database);
     const group = randomUUID();
-    database.run(
-      sql`INSERT INTO audit_context VALUES(${group},${actor},${action})`,
-    );
+    database
+      .insert(auditContext)
+      .values({ group_id: group, actor, action })
+      .run();
     const result = work();
-    database.run(sql`DELETE FROM audit_context WHERE group_id=${group}`);
+    database.delete(auditContext).where(eq(auditContext.group_id, group)).run();
     return result;
   });
 }

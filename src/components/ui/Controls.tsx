@@ -1,5 +1,5 @@
-import { buttons, fields } from "@/constants/ui/controls";
-import { focus } from "@/constants/ui/municipal";
+import { buttons, fields } from "./Controls.styles";
+import { focus } from "./focus.styles";
 
 import type { ComponentProps } from "react";
 

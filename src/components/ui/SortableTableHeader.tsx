@@ -1,4 +1,4 @@
-import { sortControlClass } from "@/constants/ui/table";
+import { sortControlClass } from "./DataTable.styles";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "@/assets/icons";
 
 import { useTranslations } from "next-intl";

@@ -1,5 +1,5 @@
-import { sections, previewColors } from "@/constants/ui/cv-workbook";
-import { focus } from "@/constants/ui/municipal";
+import { sections, previewColors } from "./CvWorkbook.styles";
+import { focus } from "@/components/ui/focus.styles";
 
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -47,7 +47,10 @@ export async function CvWorkbook() {
                 <Paragraph className="mt-2 leading-relaxed text-slate-700">
                   {t(`sections.${art}.text`)}
                 </Paragraph>
-                <Paragraph className="mt-2 border-l-[3px] border-aqua pl-3 text-sm leading-relaxed text-slate-700">
+                <Paragraph
+                  variant="detailRelaxed"
+                  className="mt-2 border-l-[3px] border-aqua pl-3"
+                >
                   {t(`sections.${art}.example`)}
                 </Paragraph>
               </div>
@@ -59,14 +62,10 @@ export async function CvWorkbook() {
         aria-labelledby="cv-ejemplos"
         className="min-w-0 bg-mint p-4 sm:p-6"
       >
-        <Heading
-          as="h2"
-          id="cv-ejemplos"
-          className="text-2xl font-semibold tracking-tight"
-        >
+        <Heading as="h2" id="cv-ejemplos" variant="subsection">
           {t("examples")}
         </Heading>
-        <Paragraph className="mt-2 text-sm leading-relaxed">
+        <Paragraph variant="supporting" className="mt-2">
           {t("examplesHint")}
         </Paragraph>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -100,7 +99,7 @@ export async function CvWorkbook() {
                 >
                   {role}
                 </Heading>
-                <Paragraph className="mt-2 mb-4 text-sm leading-relaxed text-slate-700">
+                <Paragraph variant="detailRelaxed" className="mt-2 mb-4">
                   {summary}
                 </Paragraph>
                 <span className="mt-auto inline-flex items-center gap-2 text-sm font-bold text-navy group-hover:underline">

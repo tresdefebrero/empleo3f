@@ -16,9 +16,6 @@ export const grid =
 export const chip =
   "rounded-full border border-transparent bg-aqua px-[0.85rem] py-[0.32rem] text-[0.76rem] leading-[1.45] font-semibold text-[#123f5a] transition-colors duration-150 hover:bg-[#92cde5] aria-pressed:bg-[#215674] aria-pressed:text-white";
 
-export const tabStyle =
-  "border-b-4 border-transparent px-[0.05rem] pt-[0.98rem] pb-[0.74rem] text-[clamp(0.91rem,1.4vw,1.02rem)] leading-[1.35] font-[550] text-[#496172] aria-selected:border-aqua aria-selected:font-bold aria-selected:text-navy max-[500px]:pt-[0.8rem]";
-
 export const sectorStyles = {
   Industria: {
     icon: Boxes,

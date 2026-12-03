@@ -1,7 +1,6 @@
 import { subscriptionsPath as base } from "@/constants/admin/routes";
 import { states } from "@/constants/admin/subscriptions";
 import { subscriberSortColumns } from "@/constants/admin/sort";
-import { filterFieldClass } from "@/constants/ui/forms";
 
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
@@ -74,7 +73,7 @@ export default async function Subscriptions({
       >
         <SortInputs sort={sort} />
         <SelectInput
-          className={filterFieldClass}
+          variant="filter"
           label="Estado"
           name="estado"
           defaultValue={state}

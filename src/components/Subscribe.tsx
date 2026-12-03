@@ -8,7 +8,6 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button, ChoiceInput, Input } from "@/components/ui/Controls";
 
-import { featureLayout } from "@/constants/ui/municipal";
 import { sectorNames } from "@/constants/job-sectors";
 import { ArrowLeft, ArrowRight, Mail } from "@/assets/icons";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -97,9 +96,12 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
     }
   }
   return (
-    <section
+    <PageContainer
+      as="section"
+      constrained={false}
+      variant={inline ? "page" : "feature"}
       id={inline ? "suscripcion" : undefined}
-      className={inline ? "bg-aqua py-7 text-navy sm:py-10" : featureLayout}
+      className={inline ? "bg-aqua py-7 text-navy sm:py-10" : undefined}
     >
       <PageContainer
         constrained={inline}
@@ -137,11 +139,11 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
               as={inline ? "h3" : "h2"}
               tabIndex={-1}
               ref={headingRef}
-              className="text-xl font-semibold"
+              variant="dialog"
             >
               {t("received")}
             </Heading>
-            <Paragraph className="mt-2 text-sm leading-relaxed">
+            <Paragraph variant="supporting" className="mt-2">
               {receipt}
             </Paragraph>
             <Button
@@ -228,7 +230,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                   as={inline ? "h3" : "h2"}
                   ref={headingRef}
                   tabIndex={-1}
-                  className="text-xl font-semibold"
+                  variant="dialog"
                 >
                   {t("chooseSectors")}
                 </Heading>
@@ -307,6 +309,6 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
           </Form>
         )}
       </PageContainer>
-    </section>
+    </PageContainer>
   );
 }

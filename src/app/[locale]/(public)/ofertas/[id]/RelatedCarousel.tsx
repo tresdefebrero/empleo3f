@@ -45,9 +45,11 @@ export function RelatedCarousel({ children }: { children: ReactNode }) {
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <Heading as="h2"
+        <Heading
+          as="h2"
           id="related-offers-heading"
-          className="text-2xl font-semibold text-navy sm:text-3xl"
+          variant="subsectionResponsive"
+          className="text-navy"
         >
           {t("related")}
         </Heading>

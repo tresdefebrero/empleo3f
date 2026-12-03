@@ -1,5 +1,5 @@
 "use client";
-import { iconButton } from "@/constants/ui/listing-tools";
+import { iconButton } from "./listing-tools.styles";
 
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";

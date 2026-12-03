@@ -1,6 +1,8 @@
 "use client";
 import { Form } from "@/components/ui/FormLayout";
-import { Label } from "@/components/ui/Label";
+import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { Card } from "@/components/ui/Card";
+import { Label, StatusLabel } from "@/components/ui/Label";
 import { shortArgentinaDateTime } from "@/constants/date-formats";
 
 import { Paragraph } from "@/components/ui/Typography";
@@ -19,15 +21,16 @@ import {
 import { useTranslations } from "next-intl";
 import { useToast } from "@/hooks/feedback/useToast";
 
-import type { McpCredential } from "@/lib/mcp/mcp-tokens";
+import type { McpCredential, McpScope } from "@/lib/mcp/mcp-tokens";
 import { createCredential, revokeCredential } from "./actions";
 
 function CreateButton() {
+  const t = useTranslations("adminCredentialFeedback");
   const { pending } = useFormStatus();
   return (
     <Button disabled={pending} type="submit">
       <KeyRound size={16} />
-      {pending ? "Creando…" : "Crear credencial"}
+      {t(pending ? "creating" : "create")}
     </Button>
   );
 }
@@ -41,6 +44,7 @@ export function Credentials({
   const notify = useToast();
   const t = useTranslations("adminCredentialFeedback");
   const [secret, setSecret] = useState("");
+  const [scope, setScope] = useState<McpScope>("read");
   const [pending, start] = useTransition();
   return (
     <div className="grid gap-5">
@@ -55,6 +59,7 @@ export function Credentials({
             }
             if (result.token) {
               setSecret(result.token);
+              setScope("read");
               notify({ tone: "success", message: t("created") });
             }
           } catch {
@@ -63,20 +68,43 @@ export function Credentials({
         }}
       >
         <Label variant="uppercase">
-          Nombre de la conexión
+          {t("connection")}
           <Input
             required
             maxLength={80}
             name="label"
-            placeholder="Por ejemplo, asistente de la oficina"
+            placeholder={t("connectionExample")}
           />
         </Label>
+        <SelectInput
+          label={t("scope")}
+          name="scope"
+          options={[
+            { value: "read", label: t("readScope") },
+            { value: "admin", label: t("adminScope") },
+          ]}
+          value={scope}
+          onChange={(value) => setScope(value === "admin" ? "admin" : "read")}
+          aria-describedby="mcp-scope-description"
+          required
+        />
         <CreateButton />
+        <Paragraph
+          id="mcp-scope-description"
+          variant="muted"
+          className="w-full"
+        >
+          {t("scopeDescription")}
+        </Paragraph>
       </Form>
       {secret && (
-        <div className="rounded-lg border border-line bg-mint p-4">
+        <Card
+          as="div"
+          variant="plain"
+          className="rounded-lg border border-line bg-mint p-4"
+        >
           <Label variant="uppercase">
-            Copiá tu token ahora. Se muestra una sola vez.
+            {t("copyOnce")}
             <Input
               className="font-mono"
               readOnly
@@ -100,32 +128,35 @@ export function Credentials({
               }}
             >
               <Copy size={16} />
-              Copiar
+              {t("copy")}
             </Button>
             <Button
               variant="custom"
               className="text-sm underline"
               onClick={() => setSecret("")}
             >
-              Ya lo guardé
+              {t("saved")}
             </Button>
           </div>
-        </div>
+        </Card>
       )}
       {items.length > 0 ? (
-        <DataTable label="Credenciales MCP">
+        <DataTable label={t("table")}>
           <TableHead tone="plain">
             <TableRow>
-              {[
-                "Conexión",
-                "Estado",
-                "Creación",
-                "Vencimiento",
-                "Último uso",
-                "Acción",
-              ].map((t) => (
-                <TableHeader key={t} scope="col">
-                  {t}
+              {(
+                [
+                  "connection",
+                  "scope",
+                  "state",
+                  "createdAt",
+                  "expiresAt",
+                  "lastUsedAt",
+                  "action",
+                ] as const
+              ).map((key) => (
+                <TableHeader key={key} scope="col">
+                  {t(key)}
                 </TableHeader>
               ))}
             </TableRow>
@@ -133,14 +164,25 @@ export function Credentials({
           <tbody>
             {items.map((item) => {
               const state = item.revoked_at
-                ? "Revocada"
+                ? "revokedState"
                 : item.expires_at <= now
-                  ? "Vencida"
-                  : "Activa";
+                  ? "expiredState"
+                  : "activeState";
               return (
                 <TableRow key={item.id}>
                   <TableHeader scope="row">{item.label}</TableHeader>
-                  <TableCell>{state}</TableCell>
+                  <TableCell>
+                    {t(item.scope === "admin" ? "adminScope" : "readScope")}
+                  </TableCell>
+                  <TableCell>
+                    <StatusLabel
+                      variant={
+                        state === "activeState" ? "highlight" : "neutral"
+                      }
+                    >
+                      {t(state)}
+                    </StatusLabel>
+                  </TableCell>
                   <TableCell>
                     {shortArgentinaDateTime.format(item.created_at)}
                   </TableCell>
@@ -150,10 +192,10 @@ export function Credentials({
                   <TableCell>
                     {item.last_used_at
                       ? shortArgentinaDateTime.format(item.last_used_at)
-                      : "Sin uso"}
+                      : t("unused")}
                   </TableCell>
                   <TableCell>
-                    {state === "Activa" && (
+                    {state === "activeState" && (
                       <Button
                         variant="custom"
                         disabled={pending}
@@ -180,7 +222,7 @@ export function Credentials({
                         }}
                       >
                         <Unplug size={16} />
-                        Revocar
+                        {t("revoke")}
                       </Button>
                     )}
                   </TableCell>
@@ -190,9 +232,7 @@ export function Credentials({
           </tbody>
         </DataTable>
       ) : (
-        <Paragraph variant="muted">
-          Todavía no creaste credenciales para conectar un cliente.
-        </Paragraph>
+        <Paragraph variant="muted">{t("empty")}</Paragraph>
       )}
     </div>
   );

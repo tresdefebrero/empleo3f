@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/Card";
-import { topics } from "@/constants/ui/proposal";
+import { topics } from "../content";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -18,11 +18,13 @@ export function JobProposalHelp({ topic }: { topic: HelpTopic }) {
     <Card
       as="aside"
       aria-label={t("label")}
-      className="sticky top-6 hidden self-start p-5 lg:col-start-2 lg:row-start-1 lg:block"
+      padding="standard"
+      className="sticky top-6 hidden self-start lg:col-start-2 lg:row-start-1 lg:block"
     >
       <Heading
         as="h2"
-        className="flex items-center gap-2 text-lg font-semibold text-navy"
+        variant="small"
+        className="flex items-center gap-2 text-navy"
       >
         <Lightbulb aria-hidden size={20} />
         {t("title")}
@@ -31,10 +33,10 @@ export function JobProposalHelp({ topic }: { topic: HelpTopic }) {
         key={topic}
         className="mt-4 border-l-4 border-aqua pl-4 motion-safe:animate-portal-enter"
       >
-        <Heading as="h3" className="text-base font-semibold text-navy">
+        <Heading as="h3" variant="label" className="text-navy">
           {t(`topics.${topic}.title`)}
         </Heading>
-        <Paragraph className="mt-1 text-sm leading-relaxed">
+        <Paragraph variant="supporting" className="mt-1">
           {t(`topics.${topic}.tip`)}
         </Paragraph>
         <Paragraph className="mt-3 rounded bg-mint px-3 py-2 text-sm leading-relaxed">

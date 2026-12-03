@@ -530,11 +530,24 @@ export function listJobApplications(
         ),
       );
       if (applicationId) {
-        const rank = database.get(
-          sql`SELECT pos FROM (SELECT id, ROW_NUMBER() OVER(ORDER BY ${sql.raw(order)}) AS pos FROM applications WHERE job_id=${jobId}) WHERE id=${applicationId}`,
-        );
+        const ranks = database
+          .select({
+            id: applications.id,
+            position:
+              sql<number>`row_number() OVER (ORDER BY ${sql.raw(order)})`.as(
+                "position",
+              ),
+          })
+          .from(applications)
+          .where(eq(applications.job_id, jobId))
+          .as("application_ranks");
+        const rank = database
+          .select({ position: ranks.position })
+          .from(ranks)
+          .where(eq(ranks.id, applicationId))
+          .get();
         if (!rank) return null;
-        page = Math.floor((Number(rank.pos) - 1) / applicationPageSize) + 1;
+        page = Math.floor((rank.position - 1) / applicationPageSize) + 1;
       }
       const items = database
         .select({

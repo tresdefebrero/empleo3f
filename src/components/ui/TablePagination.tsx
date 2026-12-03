@@ -1,4 +1,4 @@
-import { paginationClass } from "@/constants/ui/table";
+import { paginationClass } from "./DataTable.styles";
 import { ChevronLeft, ChevronRight } from "@/assets/icons";
 
 import { useTranslations } from "next-intl";

@@ -5,7 +5,7 @@ import {
   tableCellClass,
   tableFrameClass,
   tableHeadClass,
-} from "@/constants/ui/table";
+} from "./DataTable.styles";
 
 export function DataTable({
   label,

@@ -117,7 +117,7 @@ export default async function Detail({
               JSON.stringify(row.after?.[k]),
           );
           return (
-            <Card key={row.id} className="p-4">
+            <Card key={row.id} padding="compact">
               <Heading as="h2" className="mb-3 break-words font-semibold">
                 {entityNames[row.entity] ?? row.entity} · {row.record}
               </Heading>

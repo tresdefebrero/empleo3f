@@ -1,7 +1,7 @@
 import { sessionSeconds } from "@/constants/admin/session";
 
 export { adminCookie, sessionSeconds } from "@/constants/admin/session";
-import { and, eq, lt, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gt, lt, lte, sql } from "drizzle-orm";
 import {
   adminLoginTimes,
   adminSessionDetails,
@@ -136,9 +136,20 @@ export function isSessionValid(token?: string, now = Date.now()) {
   const key = adminSessionKey(token);
   if (!key) return false;
   const database = db();
-  const session = database.get(
-    sql`SELECT s.expires,d.last_seen FROM admin_sessions s LEFT JOIN admin_session_details d USING(token_hash) WHERE s.token_hash=${key} AND s.expires>${now}`,
-  );
+  const session = database
+    .select({
+      expires: adminSessions.expires,
+      last_seen: adminSessionDetails.last_seen,
+    })
+    .from(adminSessions)
+    .leftJoin(
+      adminSessionDetails,
+      eq(adminSessionDetails.token_hash, adminSessions.token_hash),
+    )
+    .where(
+      and(eq(adminSessions.token_hash, key), gt(adminSessions.expires, now)),
+    )
+    .get();
   if (!session) return false;
   if (session.last_seen === null) {
     recordSession(
@@ -185,10 +196,35 @@ export function browserSessionInventory(
   const database = db();
   const key = adminSessionKey(token)!;
   const scope = credentialScope(credentials()!);
-  const rows =
-    database.all(sql`SELECT d.token_hash=${key} AS current,d.login_at,d.last_seen,d.user_agent,d.client_ip,d.client_location,s.expires
-    FROM admin_session_details d JOIN admin_sessions s USING(token_hash)
-    WHERE d.username=${username} AND d.credential_scope=${scope} AND s.expires>${now} ORDER BY current DESC,d.last_seen DESC,d.login_at DESC`);
+  const current = eq(adminSessionDetails.token_hash, key);
+  const rows = database
+    .select({
+      current,
+      login_at: adminSessionDetails.login_at,
+      last_seen: adminSessionDetails.last_seen,
+      user_agent: adminSessionDetails.user_agent,
+      client_ip: adminSessionDetails.client_ip,
+      client_location: adminSessionDetails.client_location,
+      expires: adminSessions.expires,
+    })
+    .from(adminSessionDetails)
+    .innerJoin(
+      adminSessions,
+      eq(adminSessions.token_hash, adminSessionDetails.token_hash),
+    )
+    .where(
+      and(
+        eq(adminSessionDetails.username, username),
+        eq(adminSessionDetails.credential_scope, scope),
+        gt(adminSessions.expires, now),
+      ),
+    )
+    .orderBy(
+      desc(current),
+      desc(adminSessionDetails.last_seen),
+      desc(adminSessionDetails.login_at),
+    )
+    .all();
   return {
     lastLogin:
       Number(

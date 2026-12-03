@@ -1,10 +1,10 @@
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
+import { TabNavigation } from "@/components/ui/TabNavigation";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { SortHeader } from "@/app/[locale]/admin/SortHeader";
 import { proposalSortColumns } from "@/constants/admin/sort";
 import { statusLabels, typeLabels } from "@/constants/proposals";
-import { link } from "@/constants/ui/municipal";
 import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
 import { AdminBulkSelection } from "../AdminBulkSelection";
@@ -46,21 +46,16 @@ export default async function ProposalList({
       <Heading as="h1" variant="page">
         Propuestas recibidas
       </Heading>
-      <nav
-        aria-label="Estado de revisión"
-        className="my-5 flex flex-wrap gap-4"
-      >
-        {Object.entries(statusLabels).map(([key, label]) => (
-          <Link
-            key={key}
-            href={tableUrl(base, { estado: key }, sort)}
-            aria-current={status === key ? "page" : undefined}
-            className={status === key ? "font-bold" : link}
-          >
-            {label}s
-          </Link>
-        ))}
-      </nav>
+      <TabNavigation
+        label="Estado de revisión"
+        className="my-5"
+        current={status}
+        items={Object.entries(statusLabels).map(([value, label]) => ({
+          value,
+          label: label + "s",
+          href: tableUrl(base, { estado: value }, sort),
+        }))}
+      />
       <AdminBulkSelection
         key={status}
         kind="proposals"

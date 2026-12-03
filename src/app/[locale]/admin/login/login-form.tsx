@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/Label";
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
 
-import { focus } from "@/constants/ui/municipal";
+import { focus } from "@/components/ui/focus.styles";
 
 import { useTranslations } from "next-intl";
 import { useState, useActionState } from "react";

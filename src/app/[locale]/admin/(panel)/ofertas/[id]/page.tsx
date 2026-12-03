@@ -31,7 +31,7 @@ export default async function EditJob({
       <Heading as="h1" variant="page">
         {archived ? job.title : "Editar oferta"}
       </Heading>
-      <Card className="mb-6 max-w-2xl p-4">
+      <Card padding="compact" className="mb-6 max-w-2xl">
         <Heading as="h2" className="mb-2 font-semibold">
           Publicación: {publicationLabels[publication]}
         </Heading>

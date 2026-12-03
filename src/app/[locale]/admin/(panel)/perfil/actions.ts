@@ -1,21 +1,44 @@
 "use server";
 import { getTranslations } from "next-intl/server";
 import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
-import { requireAdmin } from "@/lib/auth/admin-session";
-import { issueMcpToken, revokeMcpToken } from "@/lib/mcp/mcp-tokens";
+import { requireAdminIdentity } from "@/lib/auth/admin-session";
+import {
+  issueAdminMcpToken,
+  issueMcpToken,
+  revokeMcpToken,
+} from "@/lib/mcp/mcp-tokens";
+import { credentialForm, credentialId } from "@/schemas/mcp/credentials";
 
 export async function createCredential(form: FormData) {
-  const owner = await requireAdmin();
-  const label = String(form.get("label") ?? "").trim();
-  if (!label || label.length > 80)
-    return { error: (await getTranslations("adminErrors"))("credentialLabel") };
-  const token = issueMcpToken(owner, label);
+  const owner = await requireAdminIdentity();
+  const input = credentialForm.safeParse({
+    label: form.get("label"),
+    scope: form.get("scope") ?? undefined,
+  });
+  if (!input.success) {
+    const t = await getTranslations("adminErrors");
+    return {
+      error: t(
+        input.error.issues[0]?.path[0] === "scope"
+          ? "credentialScope"
+          : "credentialLabel",
+      ),
+    };
+  }
+  const { label, scope } = input.data;
+  const token =
+    scope === "admin"
+      ? issueAdminMcpToken(owner, label)
+      : issueMcpToken(owner.username, label);
   await revalidateLocalized(["/admin/perfil"]);
   return { token };
 }
+
 export async function revokeCredential(id: string) {
-  const owner = await requireAdmin();
-  const revoked = revokeMcpToken(owner, id);
+  const owner = await requireAdminIdentity();
+  const parsed = credentialId.safeParse(id);
+  if (!parsed.success) return false;
+  const revoked = revokeMcpToken(owner.username, parsed.data);
   await revalidateLocalized(["/admin/perfil"]);
   return revoked;
 }

@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/Card";
-import { action } from "@/constants/ui/admin-dashboard";
 
 import { Link } from "@/components/ui/Link";
+import { TabNavigation } from "@/components/ui/TabNavigation";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import {
@@ -46,10 +46,7 @@ export default async function AdminHome({
     <div className="space-y-7 text-slate-800">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Heading
-            as="h1"
-            className="text-3xl font-bold tracking-tight text-navy sm:text-4xl"
-          >
+          <Heading as="h1" variant="sectionStrong">
             Panel de empleo
           </Heading>
           <Paragraph variant="muted" className="mt-2">
@@ -61,14 +58,11 @@ export default async function AdminHome({
           aria-label="Acciones rápidas"
           className="flex flex-wrap gap-2"
         >
-          <Link
-            href="/admin/ofertas/nueva"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy px-4 text-sm font-semibold text-white hover:bg-blue"
-          >
+          <Link href="/admin/ofertas/nueva" variant="actionPrimary">
             <Plus size={17} />
             Crear oferta
           </Link>
-          <Link href="/admin/postulaciones" className={action}>
+          <Link href="/admin/postulaciones" variant="action">
             <Search size={17} />
             Buscar postulaciones
           </Link>
@@ -115,26 +109,16 @@ export default async function AdminHome({
           <Heading as="h2" id="activity" variant="panelSection">
             Actividad del período
           </Heading>
-          <nav
-            aria-label="Período de estadísticas"
-            className="inline-flex gap-1 rounded-lg border border-line bg-white p-1"
-          >
-            {([7, 30, 90] as const).map((n) => (
-              <Link
-                href={"?dias=" + n}
-                key={n}
-                aria-current={n === days ? "page" : undefined}
-                className={
-                  "rounded-md px-3 py-1.5 text-sm font-semibold " +
-                  (n === days
-                    ? "bg-navy text-white"
-                    : "text-navy hover:bg-mint")
-                }
-              >
-                {n} días
-              </Link>
-            ))}
-          </nav>
+          <TabNavigation
+            label="Período de estadísticas"
+            variant="segmented"
+            current={String(days)}
+            items={[7, 30, 90].map((n) => ({
+              value: String(n),
+              href: "?dias=" + n,
+              label: n + " días",
+            }))}
+          />
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {stats.map(({ label, value, Icon }) => (
@@ -150,7 +134,7 @@ export default async function AdminHome({
               <strong className="mt-3 block text-4xl tabular-nums text-navy">
                 {value.current}
               </strong>
-              <Paragraph className="mt-1 text-xs text-slate-600">
+              <Paragraph variant="helper" className="mt-1">
                 {value.previous} en los {days} días anteriores
               </Paragraph>
             </Card>
@@ -181,7 +165,7 @@ export default async function AdminHome({
                   />
                 ))}
               </div>
-              <Paragraph className="mt-2 text-xs text-slate-600">
+              <Paragraph variant="helper" className="mt-2">
                 Máximo diario: {peak}
               </Paragraph>
               <details className="mt-4 text-sm">

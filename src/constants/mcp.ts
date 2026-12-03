@@ -17,9 +17,9 @@ export const exampleMeta = {
 
 export const usage = {
   setup: [
-    "En Administración → Perfil, creá un token con un nombre reconocible. Guardalo al emitirlo.",
+    "En Administración → Perfil, creá un token con un nombre reconocible y elegí el alcance Lectura o Administración. Guardalo al emitirlo.",
     "Configurá el cliente con la URL absoluta del endpoint, el transporte Streamable HTTP y la cabecera Authorization: Bearer seguida del token. En el portal de demostración, usá únicamente datos ficticios.",
-    "Enviá server/discover y luego tools/list o resources/list. Para los patrones de URI, consultá resources/templates/list.",
+    "Enviá server/discover y luego tools/list o resources/list. El listado de herramientas depende del alcance de tu credencial. Para los patrones de URI, consultá resources/templates/list.",
   ],
   requestHeaders: {
     Authorization: "Bearer <TOKEN>",

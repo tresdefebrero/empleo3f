@@ -2,7 +2,7 @@
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 
-import { filterFieldClass } from "@/constants/ui/forms";
+import { filterFieldClass } from "./FormLayout.styles";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useRouter } from "@/i18n/navigation";

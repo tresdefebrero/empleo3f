@@ -6,6 +6,7 @@ export const defaultMessages = messages;
 
 export function apiTranslator<
   Namespace extends
+    | "adminErrors"
     | "adminApplicationFeedback"
     | "api"
     | "mail"

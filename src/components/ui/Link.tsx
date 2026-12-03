@@ -1,4 +1,4 @@
-import { variants } from "@/constants/ui/controls";
+import { links } from "./Link.styles";
 
 import type { ComponentProps } from "react";
 import NextLink from "next/link";
@@ -9,11 +9,11 @@ type LinkProps = (
   | ({ navigation: "next" } & ComponentProps<typeof NextLink>)
   | ({ navigation: "native" } & ComponentProps<"a">)
 ) & {
-  variant?: keyof typeof variants;
+  variant?: keyof typeof links;
 };
 
 export function Link({ variant = "plain", className, ...props }: LinkProps) {
-  const classes = [variants[variant], className].filter(Boolean).join(" ");
+  const classes = [links[variant], className].filter(Boolean).join(" ");
   if (props.navigation === "native") {
     const { navigation, ...anchor } = props;
     return <a {...anchor} className={classes || undefined} />;

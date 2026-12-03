@@ -15,6 +15,19 @@ const bytes = customType<{ data: Uint8Array; driverData: Uint8Array }>({
   dataType: () => "blob",
 });
 
+export const apiRateLimits = sqliteTable(
+  "api_rate_limits",
+  {
+    key: text().notNull(),
+    expires: integer().notNull(),
+    count: integer().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.key, table.expires] }),
+    index("api_rate_limit_expiry").on(table.expires),
+  ],
+);
+
 export const appMeta = sqliteTable("app_meta", {
   key: text().primaryKey(),
   value: text().notNull(),

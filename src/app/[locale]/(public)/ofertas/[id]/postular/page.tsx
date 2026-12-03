@@ -53,10 +53,7 @@ export default async function ApplicationPage({
           <Paragraph className="border-t border-white pt-3 text-xs font-semibold tracking-wider uppercase">
             {t("reference", { id: job.id })}
           </Paragraph>
-          <Heading
-            as="h1"
-            className="mt-2 max-w-4xl text-3xl leading-tight font-light tracking-tight sm:text-5xl"
-          >
+          <Heading as="h1" variant="displayQuiet" className="mt-2 max-w-4xl">
             {job.title}
           </Heading>
         </PageContainer>
@@ -68,8 +65,8 @@ export default async function ApplicationPage({
             revision={revision}
           />
         ) : (
-          <Card className="max-w-2xl p-6">
-            <Heading as="h2" className="mb-3 text-xl font-semibold">
+          <Card padding="spacious" className="max-w-2xl">
+            <Heading as="h2" variant="dialog" className="mb-3">
               {job.status === "closed" ? t("closed") : t("unverified")}
             </Heading>
             <Paragraph>{t("unavailable")}</Paragraph>

@@ -55,10 +55,21 @@ export function saveProposal(proposal: Proposal, now = Date.now()) {
     )
       return "duplicate";
     const recipient = digest(proposal.contactEmail);
-    const recent = database.get(
-      sql`SELECT count(*) AS n FROM proposal_confirmation_mail m JOIN proposal_submission_queue q ON q.id=m.proposal_id WHERE q.recipient_hash=${recipient} AND m.issued>${now - 3600000}`,
-    );
-    if (Number(recent?.n) >= 5) return "limited";
+    const recent = database
+      .select({ n: count() })
+      .from(proposalConfirmationMail)
+      .innerJoin(
+        proposalSubmissionQueue,
+        eq(proposalSubmissionQueue.id, proposalConfirmationMail.proposal_id),
+      )
+      .where(
+        and(
+          eq(proposalSubmissionQueue.recipient_hash, recipient),
+          gt(proposalConfirmationMail.issued, now - 3600000),
+        ),
+      )
+      .get()!;
+    if (recent.n >= 5) return "limited";
     if (!staged)
       database
         .insert(proposalSubmissionQueue)

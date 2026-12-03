@@ -24,7 +24,7 @@ export function ApplicationPreview({ fields }: { fields: Job["fields"] }) {
     >
       {applicationSteps.map((step, index) => (
         <Card key={step} className="px-4 py-3">
-          <Heading as="h3" className="mb-2 text-base font-semibold">
+          <Heading as="h3" variant="label" className="mb-2">
             {index + 1}. {step}
           </Heading>
           {index < 2 ? (

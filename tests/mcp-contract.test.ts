@@ -4,9 +4,13 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { authSchema } from "@/lib/auth/schema";
 import { db, listJobs } from "../src/lib/data/db";
 import { revision } from "@/constants/mcp";
 import {
+  issueAdminMcpToken,
   issueMcpToken,
   listMcpTokens,
   revokeMcpToken,
@@ -67,8 +71,9 @@ test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a l
     method: string,
     params: Record<string, unknown> = {},
     modern = false,
+    bearer = token,
   ) => {
-    const response = await call(method, params, token, {}, modern);
+    const response = await call(method, params, bearer, {}, modern);
     const body = await response.text();
     assert.equal(response.status, 200, body);
     const event = response.headers
@@ -131,7 +136,12 @@ test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a l
   const listing = await rpc("tools/list", {}, true);
   assert.deepEqual(
     listing.tools.map((tool: { name: string }) => tool.name).sort(),
-    metadata.tools.map((tool: { name: string }) => tool.name).sort(),
+    metadata.tools
+      .filter(
+        (tool: { requiredScope: string }) => tool.requiredScope === "read",
+      )
+      .map((tool: { name: string }) => tool.name)
+      .sort(),
   );
   assert.ok(
     listing.tools.every(
@@ -170,6 +180,63 @@ test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a l
     JSON.parse(
       (await read("get_admin_guide", { id: guides[0].id })).content[0].text,
     ).steps.length,
+  );
+  const userId = randomUUID();
+  const sessionId = randomUUID();
+  const username = "gestion-prueba";
+  const now = new Date();
+  database
+    .insert(authSchema.user)
+    .values({
+      id: userId,
+      username,
+      email: "gestion@example.test",
+      name: "Cuenta de prueba",
+      role: "admin",
+      createdAt: now,
+      updatedAt: now,
+    })
+    .run();
+  database
+    .insert(authSchema.session)
+    .values({
+      id: sessionId,
+      userId,
+      token: randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+      expiresAt: new Date(now.getTime() + 3600000),
+    })
+    .run();
+  const adminToken = issueAdminMcpToken(
+    { userId, sessionId, username },
+    "Prueba administrativa",
+  );
+  assert.equal(listMcpTokens(username)[0].scope, "admin");
+  const adminListing = await rpc("tools/list", {}, true, adminToken);
+  assert.deepEqual(
+    adminListing.tools.map((tool: { name: string }) => tool.name).sort(),
+    metadata.tools.map((tool: { name: string }) => tool.name).sort(),
+  );
+  const offers = await rpc(
+    "tools/call",
+    { name: "admin_list_offers", arguments: { publication: "draft" } },
+    true,
+    adminToken,
+  );
+  assert.ok(
+    JSON.parse(offers.content[0].text).offers.some(
+      (offer: { id: string }) => offer.id === id,
+    ),
+  );
+  database
+    .update(authSchema.user)
+    .set({ role: "user" })
+    .where(eq(authSchema.user.id, userId))
+    .run();
+  assert.equal(
+    (await call("tools/list", {}, adminToken, {}, true)).status,
+    401,
   );
   const record = listMcpTokens("equipo-prueba")[0];
   revokeMcpToken("equipo-prueba", record.id);

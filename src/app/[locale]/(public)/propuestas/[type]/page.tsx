@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/Card";
-import { checks } from "@/constants/ui/proposal";
+import { checks } from "../content";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
@@ -36,10 +36,7 @@ export default async function ProposalPage({ params }: { params: Params }) {
             items={[{ name: title, path: "/propuestas/" + type }]}
           />
           <PageSchema path={"/propuestas/" + type} name={title} />
-          <Heading
-            as="h1"
-            className="mt-5 max-w-3xl text-3xl leading-tight font-semibold tracking-tight sm:text-5xl"
-          >
+          <Heading as="h1" variant="display" className="mt-5 max-w-3xl">
             {title}
           </Heading>
           <Paragraph className="mt-3 max-w-2xl leading-relaxed">
@@ -49,10 +46,15 @@ export default async function ProposalPage({ params }: { params: Params }) {
       </header>
       <PageContainer className="mt-6 grid items-start gap-6 lg:mt-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {type === "habilidad" && (
-          <Card as="aside" className="p-5 lg:col-start-2 lg:row-start-1">
+          <Card
+            as="aside"
+            padding="standard"
+            className="lg:col-start-2 lg:row-start-1"
+          >
             <Heading
               as="h2"
-              className="flex items-center gap-2 text-lg font-semibold text-navy"
+              variant="small"
+              className="flex items-center gap-2 text-navy"
             >
               <Lightbulb aria-hidden size={20} />
               {t("reviewTitle")}
@@ -62,7 +64,10 @@ export default async function ProposalPage({ params }: { params: Params }) {
                 <li key={check}>{t(`checks.${check}`)}</li>
               ))}
             </ul>
-            <Paragraph className="mt-4 border-t border-line pt-3 text-sm leading-relaxed">
+            <Paragraph
+              variant="supporting"
+              className="mt-4 border-t border-line pt-3"
+            >
               {t("review")}
             </Paragraph>
           </Card>

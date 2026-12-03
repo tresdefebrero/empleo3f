@@ -12,7 +12,7 @@ export async function generateMetadata({
 export default async function Page() {
   const { title } = await sectionCopy("/asistente");
   return (
-    <PageContainer as="main" className="min-h-[65vh] py-6 sm:py-10">
+    <PageContainer as="main" variant="featurePage">
       <PublicBreadcrumbs items={[{ name: title, path: "/asistente" }]} />
       <PageSchema path="/asistente" name={title} />
       <Assistant />

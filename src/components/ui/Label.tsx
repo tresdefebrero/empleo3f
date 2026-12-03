@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { labels, statusLabels } from "@/constants/ui/labels";
+import { labels, statusLabels } from "./Label.styles";
 
 export function Label({
   variant = "plain",
@@ -18,6 +18,15 @@ export function Label({
       {required && " *"}
     </label>
   );
+}
+
+export function Legend({
+  variant = "plain",
+  className,
+  ...props
+}: ComponentProps<"legend"> & { variant?: keyof typeof labels }) {
+  const classes = [labels[variant], className].filter(Boolean).join(" ");
+  return <legend {...props} className={classes || undefined} />;
 }
 
 export function StatusLabel({

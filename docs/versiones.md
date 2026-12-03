@@ -17,9 +17,9 @@ Empezá las ramas habituales desde `main` actualizado en un worktree de este rep
 
 ## Integrar cambios sin release
 
-Cuando el usuario autoriza incorporar una rama a `main`, integrá únicamente los cambios indicados. Si además pide subirlos al remoto, usá un push normal a `main`. Una integración local y su push admiten autorización individual. Si el remoto diverge, conservá ambos historiales y resolvé la divergencia antes de subir.
+Al terminar cada tarea, integrá sus cambios a `main` y subilos a `origin` mediante un push normal. Si el remoto diverge, conservá ambos historiales y resolvé la divergencia antes de subir.
 
-Los cambios integrados quedan disponibles para preparar una entrega posterior. El último tag y la revisión activa del servidor siguen identificando lo publicado. Reservá pruebas, typecheck, lint, revisión de código, comprobaciones visuales, build, etiquetado, publicación en GitHub Releases y despliegue para un pedido explícito de `release` de los cambios actuales. Una autorización anterior corresponde sólo a la operación que indicaba.
+Los cambios integrados quedan disponibles para preparar una entrega posterior. El último tag y la revisión activa del servidor siguen identificando lo publicado. Reservá pruebas, typecheck, lint, revisión de código, comprobaciones visuales, build, etiquetado, publicación en GitHub Releases y despliegue para un pedido explícito de `release` de los cambios actuales.
 
 ## Preparar una entrega
 

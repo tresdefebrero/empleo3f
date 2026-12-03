@@ -1,8 +1,8 @@
 "use client";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
-import { sections, guideStyles, cvStyle } from "@/constants/ui/help";
-import { focus } from "@/constants/ui/municipal";
+import { sections, guideStyles, cvStyle } from "./HelpDirectory.styles";
+import { focus } from "@/components/ui/focus.styles";
 
 import { disclosureChevron, openChevron } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
@@ -10,10 +10,11 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Search } from "@/assets/icons";
 
 import { PageContainer } from "@/components/ui/PageContainer";
+import { Tabs, TabPanel } from "@/components/ui/Tabs";
 import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
 import { SearchInput } from "@/components/ui/search";
 
@@ -133,7 +134,6 @@ export function HelpDirectory(props: Props) {
   };
   const results = filterHelp(query, props, cvGuide);
   const input = useRef<HTMLInputElement>(null);
-  const tabList = useRef<HTMLDivElement>(null);
   const searching = Boolean(query.trim());
 
   function select(next: Section, historyMode: "pushState" | "replaceState") {
@@ -168,31 +168,25 @@ export function HelpDirectory(props: Props) {
       window.removeEventListener("popstate", restore);
     };
   }, []);
-  function move(event: KeyboardEvent<HTMLButtonElement>, i: number) {
-    const n = sections.length;
-    const next =
-      event.key === "Home"
-        ? 0
-        : event.key === "End"
-          ? n - 1
-          : event.key === "ArrowLeft"
-            ? (i + n - 1) % n
-            : event.key === "ArrowRight"
-              ? (i + 1) % n
-              : undefined;
-    if (next === undefined) return;
-    event.preventDefault();
-    select(sections[next], "pushState");
-    tabList.current
-      ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
-      [next]?.focus();
-  }
   function clear() {
     search.flush("");
     input.current?.focus();
   }
   const count = results[section].length;
   const total = sections.reduce((sum, item) => sum + results[item].length, 0);
+  const tabs = sections.map((id) => ({
+    value: id,
+    triggerId: id,
+    panelId: "panel-" + id,
+    label: (
+      <>
+        {t(`tabs.${id}`)}
+        {searching && (
+          <span className="ml-1 tabular-nums">({results[id].length})</span>
+        )}
+      </>
+    ),
+  }));
   return (
     <section aria-label={t("directoryLabel")} className="text-navy">
       <div className="bg-mint py-6 sm:py-8">
@@ -245,41 +239,13 @@ export function HelpDirectory(props: Props) {
         </PageContainer>
       </div>
       <PageContainer className="pb-8 sm:pb-10">
-        <div
-          ref={tabList}
-          role="tablist"
-          aria-label={t("sectionsLabel")}
-          className="mb-6 flex border-b border-line"
-        >
-          {sections.map((id, i) => (
-            <Button
-              variant="custom"
-              type="button"
-              key={id}
-              id={id}
-              role="tab"
-              tabIndex={id === section ? 0 : -1}
-              aria-selected={id === section}
-              aria-controls={"panel-" + id}
-              onKeyDown={(e) => move(e, i)}
-              onClick={() => select(id, "pushState")}
-              className={
-                focus +
-                " min-h-14 min-w-0 scroll-mt-20 border-b-4 px-2 py-3 text-xs font-semibold sm:px-6 sm:text-base " +
-                (id === section
-                  ? "border-aqua text-navy"
-                  : "border-transparent text-slate-600 hover:text-navy")
-              }
-            >
-              {t(`tabs.${id}`)}
-              {searching && (
-                <span className="ml-1 tabular-nums">
-                  ({results[id].length})
-                </span>
-              )}
-            </Button>
-          ))}
-        </div>
+        <Tabs
+          label={t("sectionsLabel")}
+          items={tabs}
+          value={section}
+          onChange={(id) => select(id, "pushState")}
+          variant="roomy"
+        />
         <Paragraph
           role="status"
           aria-live="polite"
@@ -287,17 +253,14 @@ export function HelpDirectory(props: Props) {
         >
           {searching && t("results", { count: total, query: query.trim() })}
         </Paragraph>
-        {sections.map((id) => (
-          <div
-            key={id}
-            id={"panel-" + id}
-            role="tabpanel"
-            aria-labelledby={id}
-            hidden={id !== section}
-            tabIndex={0}
+        {tabs.map((tab) => (
+          <TabPanel
+            key={tab.value}
+            tab={tab}
+            hidden={tab.value !== section}
             className="focus-visible:outline-navy"
           >
-            {id === section &&
+            {tab.value === section &&
               (!count ? (
                 <div className="border-l-4 border-aqua bg-paper p-5">
                   <Paragraph>
@@ -314,7 +277,7 @@ export function HelpDirectory(props: Props) {
                     {t("reset")}
                   </Button>
                 </div>
-              ) : id === "guias" ? (
+              ) : tab.value === "guias" ? (
                 <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {results.guias.map(({ guide, style }) =>
                     style.kind === "cv" ? (
@@ -348,7 +311,7 @@ export function HelpDirectory(props: Props) {
                     ),
                   )}
                 </div>
-              ) : id === "preguntas" ? (
+              ) : tab.value === "preguntas" ? (
                 <div className="max-w-4xl divide-y divide-line border-y border-line">
                   {results.preguntas.map(([q, a]) => (
                     <details key={q} className="group">
@@ -386,7 +349,7 @@ export function HelpDirectory(props: Props) {
                   ))}
                 </dl>
               ))}
-          </div>
+          </TabPanel>
         ))}
       </PageContainer>
     </section>

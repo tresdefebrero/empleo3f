@@ -1,5 +1,9 @@
-import { sql } from "drizzle-orm";
-import { adminLoginTimes } from "@/lib/data/schema";
+import { and, eq, gt, sql } from "drizzle-orm";
+import {
+  adminLoginTimes,
+  adminSessionDetails,
+  adminSessions,
+} from "@/lib/data/schema";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 import type { Database } from "@/lib/data/database";
@@ -55,8 +59,30 @@ export function recordSession(
   context?: SessionContext,
 ) {
   // Selecting the live parent also handles a concurrent logout during adoption of an older session.
-  database.run(sql`INSERT INTO admin_session_details(token_hash,username,credential_scope,login_at,last_seen,user_agent,client_ip,client_location)
-  SELECT token_hash,${username},${scope},${created},${seen},${context?.agent ?? null},${context?.ip ?? null},${context?.location ?? null} FROM admin_sessions WHERE token_hash=${key} AND expires>${seen} ON CONFLICT(token_hash) DO NOTHING`);
+  database
+    .insert(adminSessionDetails)
+    .select(
+      database
+        .select({
+          token_hash: adminSessions.token_hash,
+          username: sql<string>`${username}`,
+          credential_scope: sql<string>`${scope}`,
+          login_at: sql<number>`${created}`,
+          last_seen: sql<number>`${seen}`,
+          user_agent: sql<string | null>`${context?.agent ?? null}`,
+          client_ip: sql<string | null>`${context?.ip ?? null}`,
+          client_location: sql<string | null>`${context?.location ?? null}`,
+        })
+        .from(adminSessions)
+        .where(
+          and(
+            eq(adminSessions.token_hash, key),
+            gt(adminSessions.expires, seen),
+          ),
+        ),
+    )
+    .onConflictDoNothing({ target: adminSessionDetails.token_hash })
+    .run();
   database
     .insert(adminLoginTimes)
     .values({ username, last_login: created })

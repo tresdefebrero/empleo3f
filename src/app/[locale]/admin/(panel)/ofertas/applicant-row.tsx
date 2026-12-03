@@ -2,7 +2,6 @@
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { mediumArgentinaDateTime } from "@/constants/date-formats";
-import { quick } from "@/constants/ui/applications";
 
 import { Link } from "@/components/ui/Link";
 import { Paragraph } from "@/components/ui/Typography";
@@ -245,11 +244,10 @@ export function ApplicantRow({
           <div className="flex gap-1">
             <ActionTooltip label={dismissed ? "Restaurar" : "Descartar"}>
               <Button
-                variant="custom"
+                variant="square"
                 type="button"
                 onClick={change}
                 aria-disabled={busy}
-                className={quick}
               >
                 {dismissed ? (
                   <RotateCcw size={16} aria-hidden />
@@ -259,19 +257,14 @@ export function ApplicantRow({
               </Button>
             </ActionTooltip>
             <ActionTooltip label="Copiar enlace">
-              <Button
-                variant="custom"
-                type="button"
-                className={quick}
-                onClick={copyLink}
-              >
+              <Button variant="square" type="button" onClick={copyLink}>
                 <LinkIcon size={16} aria-hidden />
               </Button>
             </ActionTooltip>
             <ActionTooltip label="Descargar PDF">
               <Link
                 navigation="native"
-                className={quick}
+                variant="square"
                 href={
                   "/api/admin/postulaciones/" + encodeURIComponent(id) + "/pdf"
                 }
@@ -282,8 +275,7 @@ export function ApplicantRow({
             </ActionTooltip>
             <ActionTooltip label="Enviar por correo">
               <Button
-                variant="custom"
-                className={quick}
+                variant="square"
                 type="button"
                 aria-controls={formId}
                 aria-expanded={emailOpen}
