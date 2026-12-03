@@ -1,3 +1,4 @@
+import { quickRequirements, screeningQuestions } from "./proposal-requirements";
 import { z } from "zod";
 import { db } from "./db";
 
@@ -30,6 +31,16 @@ export const proposalSchema = z.discriminatedUnion("type", [
       organization: line(160),
       location: line(160),
       modality: line(120),
+      quickRequirements: z
+        .array(z.enum(quickRequirements))
+        .max(quickRequirements.length)
+        .optional(),
+      screeningQuestions: z
+        .array(z.enum(screeningQuestions))
+        .max(screeningQuestions.length)
+        .optional(),
+      cudOutreach: z.boolean().optional(),
+      offersAdjustments: z.boolean().optional(),
     })
     .strict(),
   z

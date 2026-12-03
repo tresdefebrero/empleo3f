@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import {
+  quickRequirements,
+  screeningQuestions,
+} from "@/lib/proposal-requirements";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 
 type ProposalType = "empleo" | "habilidad";
@@ -56,6 +60,53 @@ function TextField({
   );
 }
 
+function ChoiceGroup({
+  name,
+  legend,
+  options,
+}: {
+  name: string;
+  legend: string;
+  options: readonly string[];
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-semibold text-navy">
+        {legend} <span className="font-normal">(opcional)</span>
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <label
+            key={option}
+            className="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm has-checked:border-navy has-checked:bg-mint"
+          >
+            <input
+              type="checkbox"
+              name={name}
+              value={option}
+              className="size-4 shrink-0 accent-navy"
+            />
+            {option}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+function Toggle({ name, label }: { name: string; label: string }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-4 py-1 text-sm">
+      {label}
+      <input
+        type="checkbox"
+        role="switch"
+        name={name}
+        className="relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-500 before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:bg-white checked:bg-navy checked:before:translate-x-5 motion-safe:transition-colors motion-safe:before:transition-transform"
+      />
+    </label>
+  );
+}
+
 export function ProposalForm({ type }: { type: ProposalType }) {
   const isJob = type === "empleo";
   const [sending, setSending] = useState(false);
@@ -71,12 +122,18 @@ export function ProposalForm({ type }: { type: ProposalType }) {
     event.preventDefault();
     if (lock.current) return;
     const form = event.currentTarget;
-    const data = Object.fromEntries(
-      Array.from(new FormData(form), ([name, value]) => [
-        name,
-        String(value).trim(),
-      ]),
-    );
+    const fields = new FormData(form);
+    const data = {
+      ...Object.fromEntries(
+        Array.from(fields, ([name, value]) => [name, String(value).trim()]),
+      ),
+      ...(isJob && {
+        quickRequirements: fields.getAll("quickRequirements"),
+        screeningQuestions: fields.getAll("screeningQuestions"),
+        cudOutreach: fields.has("cudOutreach"),
+        offersAdjustments: fields.has("offersAdjustments"),
+      }),
+    };
     for (const item of form.elements) {
       if (
         (item instanceof HTMLInputElement ||
@@ -208,13 +265,39 @@ export function ProposalForm({ type }: { type: ProposalType }) {
           options={["Presencial", "Remota", "Híbrida"]}
         />
         {isJob ? (
-          <TextField
-            name="requirements"
-            label="Requisitos del puesto"
-            multiline
-            optional
-            maxLength={5000}
-          />
+          <>
+            <ChoiceGroup
+              name="quickRequirements"
+              legend="Requisitos rápidos"
+              options={quickRequirements}
+            />
+            <TextField
+              name="requirements"
+              label="Otros requisitos o detalles"
+              hint="Por ejemplo, los años de experiencia o la categoría de licencia."
+              multiline
+              optional
+              maxLength={5000}
+            />
+            <ChoiceGroup
+              name="screeningQuestions"
+              legend="Preguntas para quienes se postulen"
+              options={screeningQuestions}
+            />
+            <fieldset className="grid gap-2 rounded-lg bg-mint px-4 pb-4">
+              <legend className="px-1 text-sm font-semibold text-navy">
+                Inclusión y accesibilidad
+              </legend>
+              <Toggle
+                name="cudOutreach"
+                label="Quiero difundir esta vacante entre personas con Certificado Único de Discapacidad (CUD)"
+              />
+              <Toggle
+                name="offersAdjustments"
+                label="Podemos ofrecer ajustes en el proceso de selección"
+              />
+            </fieldset>
+          </>
         ) : (
           <TextField
             name="availability"

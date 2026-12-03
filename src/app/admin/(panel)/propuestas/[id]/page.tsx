@@ -33,6 +33,20 @@ export default async function ProposalDetail({
     ["Organización", p.organization],
     ["Ubicación", p.location],
     ["Modalidad", p.modality],
+    ...(p.type === "empleo"
+      ? [
+          ["Requisitos seleccionados", p.quickRequirements?.join("\n")],
+          ["Preguntas para la postulación", p.screeningQuestions?.join("\n")],
+          [
+            "Difusión a personas con CUD",
+            p.cudOutreach ? "Solicitada" : undefined,
+          ],
+          [
+            "Ajustes en el proceso de selección",
+            p.offersAdjustments ? "Disponibles" : undefined,
+          ],
+        ]
+      : []),
     ["Requisitos", p.requirements],
     ["Destinatarios", p.audience],
     ["Disponibilidad", p.availability],
