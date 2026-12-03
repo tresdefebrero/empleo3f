@@ -14,7 +14,10 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "@/assets/icons";
-import { ClearSearch, useDebouncedSearch } from "./search";
+import { ClearSearch } from "./search";
+import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
+import { useInput } from "@/hooks/forms/useInput";
+import { useDisclosure } from "@/hooks/forms/useDisclosure";
 import { useId, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 type InputProps = {
@@ -29,43 +32,9 @@ type InputProps = {
   "aria-describedby"?: string;
 };
 
-function useInput(
-  props: Pick<InputProps, "value" | "defaultValue" | "onChange">,
-) {
-  const [local, setLocal] = useState(props.defaultValue ?? "");
-  return [
-    props.value ?? local,
-    (next: string) => {
-      setLocal(next);
-      props.onChange?.(next);
-    },
-  ] as const;
-}
-
-function useDisclosure() {
-  const [open, setOpen] = useState(false);
-  const container = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (event: Event) => {
-      if (
-        event.target instanceof Node &&
-        !container.current?.contains(event.target)
-      )
-        setOpen(false);
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("focusin", outside);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("focusin", outside);
-    };
-  }, [open]);
-  return { open, setOpen, container };
-}
-
 const folding = (value: string) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es-AR");
+
 export type SelectOption = { value: string; label: string };
 
 export function SelectInput(

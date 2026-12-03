@@ -6,7 +6,7 @@ La revisión del código del portal y del panel encontró tres patrones repetido
 | --- | --- | --- |
 | Mostrar encabezados | `Heading` | Indicá el nivel semántico con `as` y elegí la variante visual según el contexto. Las pantallas comparten títulos de página, secciones y encabezados de tarjetas. |
 | Mostrar un párrafo | `Paragraph` | Usá las variantes para introducciones, texto auxiliar y errores. Podés extender el espaciado con `className` y conservar atributos como `role` y `aria-live`. |
-| Navegar o abrir un recurso | `Link` | La navegación predeterminada usa next-intl. Usá `navigation="next"` para rutas del panel y `navigation="native"` para anclas, descargas, correo y enlaces externos. Las variantes `inline`, `primary` y `secondary` reutilizan los estilos municipales. |
+| Navegar o abrir un recurso | `Link` | La navegación predeterminada usa next-intl en el portal y el panel. Usá `navigation="native"` para anclas locales, descargas, correo y enlaces externos. Las variantes `inline`, `primary` y `secondary` reutilizan los estilos municipales. |
 | Ejecutar una acción | `Button` en `Controls.tsx` | Acciones principales y secundarias, controles compactos, botones de ícono y acciones con presentación propia. Indicá `type="button"` para acciones internas de un formulario. Los enlaces de navegación conservan su destino y semántica de enlace. |
 | Etiquetar un campo o mostrar un estado | `Label` y `StatusLabel` | Las etiquetas de formulario mantienen la asociación con el campo y pueden mostrar su obligatoriedad. Los indicadores de estado comparten variantes para texto breve. |
 | Mostrar contenido en una tarjeta | `Card` | Reutilizá los estilos de superficie, tarjeta elevada, tarjeta de formulario o panel. Elegí la semántica con `as` y el espaciado local con `className`. |
@@ -19,9 +19,11 @@ La revisión del código del portal y del panel encontró tres patrones repetido
 | Mostrar datos tabulares | `DataTable`, `TableHead`, `TableRow`, `TableHeader`, `TableCell`, `TableCaption` y `TableEmptyRow` | El panel comparte la región desplazable con nombre accesible, los encabezados y el espaciado de las celdas. Cada vista determina sus columnas, orden y acciones. |
 | Ordenar y paginar | `SortableTableHeader` y `TablePagination` | Comparten etiquetas y navegación accesibles. Las páginas del panel generan URLs con sus filtros y su orden. Los diálogos pasan una función para cambiar de página en el lugar. |
 | Armar filtros y formularios | `Form`, `FilterSearchForm`, `Toolbar` y `Label` | Reutilizan el layout y los controles. Las pantallas conservan sus parámetros de búsqueda y las acciones de cada formulario. |
+| Seleccionar filas y aplicar acciones masivas | `BulkSelection`, `BulkHeader` y `BulkCell` | Comparten la selección total y parcial, el contador y la confirmación. La pantalla indica qué resultados integran la selección y qué operación corresponde a cada acción. |
+| Mostrar avisos transitorios | `ToastProvider` y `useToast` | El panel y el asistente comparten la presentación y el cierre. Los errores permanecen visibles hasta que se cierran. Los avisos de confirmación tras una redirección del panel se convierten en toasts mediante `ActionNotices`. |
 | Mostrar paneles y diálogos | `Card`, `Dialog`, `DialogHeader`, `DialogBody` y `DialogClose` | Comparten los contenedores, encabezados y el botón de cierre. Cada diálogo conserva su título accesible y su ciclo de apertura y cierre. |
 
-Los componentes viven en `src/components/ui/`. Los estilos municipales de botones también se pueden aplicar a enlaces. Los campos ocultos de los formularios siguen usando HTML nativo.
+`src/components/ui/` contiene el kit transversal. `src/components/<funcionalidad>/` reúne piezas de un mismo módulo que se usan desde varias rutas, como el asistente. Las piezas de una sola pantalla viven junto a esa ruta. Los hooks propios viven en `src/hooks/` y se agrupan por módulo. Los campos ocultos de los formularios usan HTML nativo.
 
 
 ## Íconos, ilustraciones y animaciones

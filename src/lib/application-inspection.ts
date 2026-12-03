@@ -113,20 +113,18 @@ export function setApplicationReview(
     const actor = authenticatedAdmin(token),
       session = adminSessionKey(token);
     if (!actor || !session)
-      return { status: 401, error: "Iniciá sesión." } as const;
+      return { status: 401, error: "sessionRequired" } as const;
     const flags = state(id, session);
-    if (!flags)
-      return { status: 404, error: "Postulación no encontrada." } as const;
+    if (!flags) return { status: 404, error: "notFound" } as const;
     if (flags.dismissed_at)
       return {
         status: 409,
-        error: "Restaurá la postulación antes de cambiar su revisión.",
+        error: "restoreBeforeReview",
       } as const;
     if (reviewed && !flags.reviewed_at && (!flags.downloaded || !flags.has_cv))
       return {
         status: 409,
-        error:
-          "Descargá el CV de esta postulación antes de marcarla como revisada.",
+        error: "downloadBeforeReview",
       } as const;
     const changed = !!flags.reviewed_at !== reviewed;
     const reviewedAt = changed

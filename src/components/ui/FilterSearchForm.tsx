@@ -5,10 +5,11 @@ import { Label } from "@/components/ui/Label";
 import { filterFieldClass } from "@/constants/ui/forms";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 import { useTranslations } from "next-intl";
-import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
+import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
+import { SearchInput } from "@/components/ui/search";
 
 export function FilterSearchForm({
   action,

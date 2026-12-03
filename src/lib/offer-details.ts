@@ -135,15 +135,21 @@ export function detailsContentError(
   const legacyOnly =
     legacy && !legacy.overview && !legacy.duties && description === original;
   if (!parts.overview.trim() && !parts.duties.trim() && !legacyOnly)
-    return "Describí el puesto o indicá sus tareas principales.";
+    return "describeOffer" as const;
   if (!description.trim() || description.length > 20000)
-    return "La descripción completa debe tener entre 1 y 20.000 caracteres.";
-  return "";
+    return "descriptionLength" as const;
+  return null;
 }
 export function validateOfferDetails(
   form: FormData,
   prior?: Job,
-): { description: string; location: string } | { error: string } {
+):
+  | { description: string; location: string }
+  | {
+      error:
+        | "offerLocality"
+        | NonNullable<ReturnType<typeof detailsContentError>>;
+    } {
   const selection = String(form.get("location") ?? "").trim();
   const isOther = selection === otherLocality;
   const location = isOther
@@ -157,10 +163,7 @@ export function validateOfferDetails(
       !offerLocations.includes(selection) &&
       selection !== prior?.location)
   )
-    return {
-      error:
-        "Seleccioná la localidad del puesto. Si elegís Otra localidad, escribí su nombre.",
-    };
+    return { error: "offerLocality" };
   const original = prior?.description ?? "";
   const parts = readOfferParts(original);
   for (const key of keys) {

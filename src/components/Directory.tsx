@@ -14,7 +14,8 @@ import { useTranslations } from "next-intl";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { sector } from "./directory-sector";
 import { DirectoryJobCard } from "./DirectoryJobCard";
-import { SearchInput, useDebouncedSearch } from "./ui/search";
+import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
+import { SearchInput } from "./ui/search";
 import { SelectInput } from "./ui/ApplicationInputs";
 
 type CardJob = {

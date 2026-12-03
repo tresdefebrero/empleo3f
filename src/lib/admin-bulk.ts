@@ -23,7 +23,8 @@ const batch = z.discriminatedUnion("kind", [
 ]);
 
 export type BatchEntry = z.input<typeof entry>;
-export type BatchResult = { changed: number; skipped: number; error?: string };
+type BatchCounts = { changed: number; skipped: number };
+export type BatchResult = BatchCounts & { error?: "invalidSelection" };
 
 export function applyAdminBatch(
   database: Database,
@@ -34,7 +35,7 @@ export function applyAdminBatch(
     return {
       changed: 0,
       skipped: 0,
-      error: "Revisá la selección y la acción solicitada.",
+      error: "invalidSelection",
     };
   const request = parsed.data;
   return transaction(database, () => {

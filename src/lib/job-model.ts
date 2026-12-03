@@ -15,13 +15,13 @@ export const fieldSchema = z
     if (optionTypes.has(field.type) && !field.options?.length) {
       ctx.addIssue({
         code: "custom",
-        message: "Las preguntas de selección necesitan opciones.",
+        params: { translationKey: "missingOptions" },
       });
     }
     if (field.options && new Set(field.options).size !== field.options.length) {
       ctx.addIssue({
         code: "custom",
-        message: "Las opciones deben ser diferentes.",
+        params: { translationKey: "uniqueOptions" },
       });
     }
   });
@@ -67,16 +67,17 @@ export const jobSchema = z.object({
     .string()
     .trim()
     .max(1500)
-    .refine((v) => !v || !!officialUrl(v), "Ingresá una URL http o https.")
+    .refine((v) => !v || !!officialUrl(v), {
+      params: { translationKey: "invalidSourceUrl" },
+    })
     .optional(),
   status: z.enum(["open", "closed", "unverified"]),
   fields: z
     .array(fieldSchema)
     .max(80)
-    .refine(
-      (fields) => fields.filter((f) => f.type === "file").length <= 1,
-      "Se admite un CV en PDF por postulación.",
-    ),
+    .refine((fields) => fields.filter((f) => f.type === "file").length <= 1, {
+      params: { translationKey: "singleCv" },
+    }),
 });
 export type JobInput = z.infer<typeof jobSchema>;
 

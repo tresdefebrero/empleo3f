@@ -23,6 +23,6 @@ Cada visitante puede hacer tres preguntas libres en una ventana móvil de 60 seg
 - `src/services/gemini-answer.ts` reúne las fuentes y valida la salida del modelo.
 - `src/services/question-cache.ts` define equivalencias conservadoras por idioma.
 - `src/services/conversation-intent.ts` conserva respuestas rápidas y seguimiento local.
-- `src/components/Assistant.tsx` controla el historial visible y el regreso del campo tras la pausa.
+- `src/components/assistant/Assistant.tsx` controla el historial visible y el regreso del campo tras la pausa.
 
 [API del asistente](asistente-api.md) · [Desarrollo local](../desarrollo/guia-local.md)

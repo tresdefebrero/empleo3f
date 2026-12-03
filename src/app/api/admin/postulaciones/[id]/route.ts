@@ -1,3 +1,4 @@
+import { apiTranslator } from "@/i18n/messages";
 import { type NextRequest } from "next/server";
 import { adminCookie } from "@/constants/admin/session";
 import { authenticatedAdmin } from "@/lib/admin-auth";
@@ -20,6 +21,8 @@ function response(data: unknown, status = 200) {
     },
   });
 }
+const t = apiTranslator("adminApplicationFeedback");
+
 export async function GET(request: NextRequest, { params }: Context) {
   const access = downloadAccess(request);
   if (access.response) return access.response;
@@ -28,28 +31,29 @@ export async function GET(request: NextRequest, { params }: Context) {
     request.cookies.get(adminCookie)!.value,
     request.nextUrl.searchParams.get("details") === "1",
   );
-  return detail
-    ? response(detail)
-    : response({ error: "Postulación no encontrada." }, 404);
+  return detail ? response(detail) : response({ error: t("notFound") }, 404);
 }
 export async function POST(request: NextRequest, { params }: Context) {
   const token = request.cookies.get(adminCookie)?.value;
   if (!token || !authenticatedAdmin(token))
-    return response({ error: "Iniciá sesión." }, 401);
+    return response({ error: t("sessionRequired") }, 401);
   if (!isSameOriginRequest(request))
-    return response({ error: "Origen inválido." }, 403);
+    return response({ error: t("invalidOrigin") }, 403);
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
   )
-    return response({ error: "Formato inválido." }, 415);
+    return response({ error: t("invalidFormat") }, 415);
   const data = await request.json().catch(() => null);
   if (typeof data?.reviewed !== "boolean")
-    return response({ error: "Indicá un estado válido." }, 400);
+    return response({ error: t("invalidReviewStatus") }, 400);
   const { status, ...body } = setApplicationReview(
     (await params).id,
     token,
     data.reviewed,
   );
-  return response(body, status);
+  return response(
+    "error" in body && body.error ? { error: t(body.error) } : body,
+    status,
+  );
 }

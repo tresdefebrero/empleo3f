@@ -1,3 +1,4 @@
+import { OfferMutationError } from "./offer-mutation-error";
 import { applicationPageSize } from "@/constants/pagination";
 import { applicantSortColumns } from "@/constants/admin/sort";
 
@@ -281,9 +282,13 @@ export function saveJobWithResult(
     if (id) {
       const prior = database.select().from(jobs).where(eq(jobs.id, id)).get();
       if (!prior || Number(prior.revision) !== revision)
-        throw Error("La oferta cambió. Recargá la página.");
+        throw new OfferMutationError(
+          "staleOffer",
+          "La oferta cambió. Recargá la página.",
+        );
       if (prior.publication === "archived")
-        throw Error(
+        throw new OfferMutationError(
+          "editArchivedOffer",
           "La oferta está archivada. Restaurala como borrador antes de editarla.",
         );
       publication = data.publication ?? (prior.publication as Publication);
@@ -413,9 +418,15 @@ export function setJobPublication(
     applyJobStateChange(database, id, revision, { publication: target }),
   );
   if (result === "conflict")
-    throw Error("La oferta cambió. Recargá la página.");
+    throw new OfferMutationError(
+      "staleOffer",
+      "La oferta cambió. Recargá la página.",
+    );
   if (result === "archived")
-    throw Error("Restaurá la oferta como borrador antes de publicarla.");
+    throw new OfferMutationError(
+      "publishArchivedOffer",
+      "Restaurá la oferta como borrador antes de publicarla.",
+    );
   return result;
 }
 
@@ -424,7 +435,11 @@ export function deleteJob(id: string, revision: number) {
     .delete(jobs)
     .where(and(eq(jobs.id, id), eq(jobs.revision, revision)))
     .run();
-  if (!result.changes) throw new Error("La oferta cambió. Recargá la página.");
+  if (!result.changes)
+    throw new OfferMutationError(
+      "staleOffer",
+      "La oferta cambió. Recargá la página.",
+    );
 }
 
 export function saveApplication(

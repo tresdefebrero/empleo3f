@@ -6,8 +6,8 @@ Empleo 3F combina una aplicación Next.js App Router con un proceso Node.js que 
 
 | Área | Entrada | Responsabilidad |
 | --- | --- | --- |
-| Sitio público | [Páginas por idioma](../../src/app/%5Blocale%5D/) | Ofertas, ficha de puesto, formulario de postulación, alertas, propuestas, asistente y centro de ayuda. La interfaz pública se presenta en español sin prefijo en la URL. |
-| Panel | [Páginas administrativas](../../src/app/admin/) | Inicio de sesión, resumen, gestión y revisión de registros. Las rutas privadas se agrupan bajo `(panel)`. Cuando cambia un procedimiento, actualizá también las [guías de administración](../../src/lib/admin-guides.ts). |
+| Sitio público | [Páginas por idioma](../../src/app/%5Blocale%5D/(public)/) | Ofertas, ficha de puesto, formulario de postulación, alertas, propuestas, asistente y centro de ayuda. La interfaz pública se presenta en español sin prefijo en la URL. |
+| Panel | [Páginas administrativas](../../src/app/%5Blocale%5D/admin/) | Inicio de sesión, resumen, gestión y revisión de registros. Las rutas privadas se agrupan bajo `(panel)`. Cuando cambia un procedimiento, actualizá también las [guías de administración](../../src/lib/admin-guides.ts). |
 | Interfaz compartida | [Componentes](../../src/components/) y [mensajes](../../src/messages/es.json) | Estructura pública, buscadores, controles, formularios y textos. Los componentes cliente gestionan interacciones como seleccionar, filtrar o copiar. |
 | Constantes | [Módulos de constantes](../../src/constants/) | Valores estáticos por dominio, con módulos propios para panel, interfaz y asistente. |
 | Entradas HTTP | [Route Handlers](../../src/app/api/) | Reciben formularios y consultas, comprueban las condiciones de acceso y llaman al modelo o al servicio pertinente. El panel también utiliza acciones de servidor dentro de su árbol de rutas. |
@@ -18,6 +18,8 @@ Empleo 3F combina una aplicación Next.js App Router con un proceso Node.js que 
 ## Fronteras de proceso y datos
 
 **Navegador y servidor web.** Las páginas del catálogo consultan ofertas publicadas. Una persona puede abrir una ficha visible y completar sus pasos en el navegador. Al enviar el formulario, el servidor verifica nuevamente la oferta, el estado de su convocatoria, las respuestas y el archivo recibido. Así, cerrar una convocatoria mientras alguien tiene abierta la ficha surte efecto al enviar. La visibilidad de publicación y la vigencia de la convocatoria son campos independientes. [API de postulación](../../src/app/api/ofertas/%5Bid%5D/postular/route.ts) · [Modelo de ofertas](../../src/lib/job-model.ts)
+
+**Rutas localizadas.** El layout en `src/app/[locale]/` aporta el idioma a los dos recorridos. El grupo `(public)` monta la cabecera, el pie y el asistente del portal. El panel mantiene su propio layout de sesión bajo `admin/(panel)`. El middleware de next-intl conserva `/admin` y `/admin/login` sin el prefijo del idioma predeterminado.
 
 **Panel y recursos privados.** El layout privado y las acciones administrativas verifican la sesión en el servidor. Los archivos y los informes se entregan desde rutas privadas que también comprueban el acceso. El historial reúne las modificaciones efectivas y agrupa las filas afectadas por una misma operación, incluidas las acciones masivas. Para modificar este recorrido, empezá en la acción administrativa y seguí la llamada hasta la transacción que guarda el cambio. [Sesión](../../src/lib/admin-session.ts) · [Historial de cambios](../../src/lib/admin-audit.ts) · [Rutas privadas de archivos](../../src/app/api/admin/)
 

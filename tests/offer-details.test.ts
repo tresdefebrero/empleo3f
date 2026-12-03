@@ -7,7 +7,7 @@ import {
   writeOfferParts,
   validateOfferDetails,
 } from "../src/lib/offer-details";
-import { listingCopy } from "../src/app/[locale]/ofertas/[id]/listing-copy";
+import { listingCopy } from "../src/app/[locale]/(public)/ofertas/[id]/listing-copy";
 
 test("el catálogo existente conserva cada descripción original al abrir y guardar", () => {
   const jobs: { description: string }[] = JSON.parse(

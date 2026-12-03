@@ -1,3 +1,4 @@
+import { apiTranslator } from "@/i18n/messages";
 import { auditMutation } from "@/lib/admin-audit";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { NextRequest } from "next/server";
@@ -17,9 +18,11 @@ function result(payload: unknown, status = 200) {
     },
   });
 }
+const t = apiTranslator("adminApplicationFeedback");
+
 export async function GET(request: NextRequest, { params }: Context) {
   if (!isSessionValid(request.cookies.get(adminCookie)?.value))
-    return result({ error: "Ingresá para ver las postulaciones." }, 401);
+    return result({ error: t("readAuthRequired") }, 401);
   const query = request.nextUrl.searchParams;
   const rows = listJobApplications(
     (await params).id,
@@ -29,22 +32,18 @@ export async function GET(request: NextRequest, { params }: Context) {
   );
   return rows
     ? result(rows)
-    : result({ error: "No se encontró la oferta o la postulación." }, 404);
+    : result({ error: t("jobOrApplicationMissing") }, 404);
 }
 export async function POST(request: NextRequest, { params }: Context) {
   const actor = authenticatedAdmin(request.cookies.get(adminCookie)?.value);
-  if (!actor)
-    return result(
-      { error: "Ingresá para administrar las postulaciones." },
-      401,
-    );
+  if (!actor) return result({ error: t("editAuthRequired") }, 401);
   if (!isSameOriginRequest(request))
-    return result({ error: "El origen de la solicitud es inválido." }, 403);
+    return result({ error: t("invalidOrigin") }, 403);
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
   )
-    return result({ error: "Enviá los datos como JSON." }, 415);
+    return result({ error: t("requireJson") }, 415);
   const data = await request.json().catch(() => null);
   if (
     typeof data?.applicationId !== "string" ||
@@ -52,10 +51,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     data.applicationId.length > 200 ||
     typeof data.dismissed !== "boolean"
   )
-    return result(
-      { error: "Revisá la postulación y el estado solicitado." },
-      400,
-    );
+    return result({ error: t("invalidApplicationStatus") }, 400);
   const jobId = (await params).id;
   const updated = auditMutation(
     db(),
@@ -63,7 +59,5 @@ export async function POST(request: NextRequest, { params }: Context) {
     data.dismissed ? "application.dismiss" : "application.restore",
     () => setApplicationDismissed(jobId, data.applicationId, data.dismissed),
   );
-  return updated
-    ? result(updated)
-    : result({ error: "No se encontró la postulación en esta oferta." }, 404);
+  return updated ? result(updated) : result({ error: t("notInOffer") }, 404);
 }
