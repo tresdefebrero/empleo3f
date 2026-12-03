@@ -1,5 +1,5 @@
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
-import { sectionCopy, sectionMetadata } from "@/lib/localized-metadata";
+import { sectionCopy, sectionMetadata } from "@/lib/seo/localized-metadata";
 import { PageContainer } from "@/components/ui/PageContainer";
 import Subscribe from "@/components/Subscribe";
 export async function generateMetadata({

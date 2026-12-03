@@ -8,7 +8,7 @@ import { useActionState } from "react";
 import { Archive, ArchiveRestore, EyeOff } from "@/assets/icons";
 
 import { Form } from "@/components/ui/FormLayout";
-import type { Publication } from "@/lib/job-model";
+import type { Publication } from "@/lib/offers/job-model";
 import { changePublication, removeJob } from "../../actions";
 
 export function PublicationActions({

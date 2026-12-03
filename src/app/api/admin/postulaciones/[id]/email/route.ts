@@ -1,40 +1,41 @@
+import { auditMutation } from "@/lib/admin/admin-audit";
+import { authorizeAdmin } from "@/lib/api/admin";
+import { readJson } from "@/lib/api/request";
+import { apiData, apiError } from "@/lib/api/response";
 import { apiTranslator } from "@/i18n/messages";
-import { auditMutation } from "@/lib/admin-audit";
-import { isSameOriginRequest } from "@/lib/request-origin";
-import { authenticatedUsername } from "@/lib/admin-session";
-import { db } from "@/lib/db";
+import { db } from "@/lib/data/db";
 import {
   emailRequest,
+  emailResponse,
+  idParams,
+} from "@/schemas/api/applications";
+import {
   queueApplicationEmailResult,
   setupApplicationEmail,
-} from "@/services/application-email";
+} from "@/services/applications/application-email";
 
 const t = apiTranslator("adminApplicationFeedback");
-
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const reply = (status: number, body: object) =>
-    Response.json(body, {
-      status,
-      headers: { "Cache-Control": "private, no-store" },
-    });
-  const actor = await authenticatedUsername();
-  if (!actor) return reply(401, { error: t("sessionRequired") });
-  if (!isSameOriginRequest(request))
-    return reply(403, { error: t("invalidOrigin") });
-  if (!request.headers.get("content-type")?.startsWith("application/json"))
-    return reply(415, { error: t("invalidFormat") });
-  const parsed = emailRequest.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return reply(400, { error: t("invalidRecipient") });
-  const id = (await params).id;
-  setupApplicationEmail(db());
-  const result = auditMutation(db(), actor, "application.email", () =>
-    queueApplicationEmailResult(db(), id, parsed.data),
+  const access = await authorizeAdmin(request, { write: true });
+  if (access.response) return access.response;
+  const route = idParams.safeParse(await params);
+  if (!route.success) return apiError(t("notFound"), 404);
+  const body = await readJson(request, emailRequest, {
+    validationMessage: t("invalidRecipient"),
+  });
+  if (body.response) return body.response;
+  const database = db();
+  setupApplicationEmail(database);
+  const result = auditMutation(
+    database,
+    access.admin.username,
+    "application.email",
+    () => queueApplicationEmailResult(database, route.data.id, body.data),
   );
-  if (result.status === "missing") return reply(404, { error: t("notFound") });
-  if (result.status === "conflict")
-    return reply(409, { error: t("emailConflict") });
-  return reply(result.status === "sent" ? 200 : 202, result);
+  if (result.status === "missing") return apiError(t("notFound"), 404);
+  if (result.status === "conflict") return apiError(t("emailConflict"), 409);
+  return apiData(emailResponse, result, result.status === "sent" ? 200 : 202);
 }

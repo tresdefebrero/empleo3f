@@ -1,0 +1,59 @@
+import { createHash, randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { hashPassword } from "better-auth/crypto";
+import { appMeta } from "@/lib/data/schema";
+import { db, transaction } from "@/lib/data/db";
+import { passwordSchema, usernameSchema } from "@/schemas/auth/accounts";
+import { authSchema } from "./schema";
+
+const marker = "better_auth_bootstrap";
+
+export async function bootstrapAdmin(username: string) {
+  if (
+    username !== process.env.ADMIN_USERNAME ||
+    !usernameSchema.safeParse(username).success
+  )
+    return;
+  const password = passwordSchema.safeParse(process.env.ADMIN_PASSWORD);
+  if (!password.success) return;
+  const database = db();
+  const { user, account } = authSchema;
+  const id = "bootstrap_" + createHash("sha256").update(username).digest("hex");
+  if (database.select().from(appMeta).where(eq(appMeta.key, marker)).get())
+    return;
+
+  const hash = await hashPassword(password.data);
+  const now = new Date();
+  transaction(database, () => {
+    if (database.select().from(appMeta).where(eq(appMeta.key, marker)).get())
+      return;
+    const inserted = database
+      .insert(user)
+      .values({
+        id,
+        username,
+        displayUsername: username,
+        name: username,
+        role: "admin",
+        email: id + "@empleo3f.invalid",
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing()
+      .run();
+    if (!inserted.changes) return;
+    database
+      .insert(account)
+      .values({
+        id: randomUUID(),
+        accountId: id,
+        providerId: "credential",
+        userId: id,
+        password: hash,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .run();
+    database.insert(appMeta).values({ key: marker, value: id }).run();
+  });
+}

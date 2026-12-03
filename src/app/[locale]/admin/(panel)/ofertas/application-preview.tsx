@@ -6,8 +6,8 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import {
   applicationSections,
   type ApplicationField,
-} from "@/lib/application-sections";
-import type { Job } from "@/lib/job-model";
+} from "@/lib/applications/application-sections";
+import type { Job } from "@/lib/offers/job-model";
 
 function controlName(field: ApplicationField) {
   if (field.autocomplete) return "Lista con autocompletado";

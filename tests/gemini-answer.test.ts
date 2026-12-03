@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { generateAnswer } from "../src/services/gemini-answer";
-import type { Job } from "../src/lib/job-model";
+import { generateAnswer } from "../src/services/assistant/gemini-answer";
+import type { Job } from "../src/lib/offers/job-model";
 
 test("Gemini sólo admite referencias conocidas, citas literales y navegación generada por el portal", async (t) => {
   const old = process.env.GEMINI_API_KEY;

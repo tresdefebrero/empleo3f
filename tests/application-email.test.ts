@@ -6,9 +6,9 @@ import {
   queueApplicationEmail,
   queueApplicationEmailResult,
   drainApplicationEmails,
-  emailRequest,
-} from "../src/services/application-email";
-import { formatMail } from "../src/services/sendmail";
+} from "../src/services/applications/application-email";
+import { emailRequest } from "../src/schemas/api/applications";
+import { formatMail } from "../src/services/mail/sendmail";
 
 test("El informe sólo se prepara para el destinatario elegido y los reintentos conservan un único envío", async () => {
   const db = drizzle(":memory:");

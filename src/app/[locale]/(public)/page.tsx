@@ -1,7 +1,7 @@
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
-import { sectionMetadata } from "@/lib/localized-metadata";
+import { sectionMetadata } from "@/lib/seo/localized-metadata";
 import Image from "next/image";
 import { MapPin, Bell, ArrowUpRight } from "@/assets/icons";
 import { getTranslations } from "next-intl/server";
@@ -30,7 +30,10 @@ export default async function Home() {
             <Paragraph className="mb-3 flex items-center gap-2 text-sm font-semibold sm:mb-5">
               <MapPin size={16} /> {t("location")}
             </Paragraph>
-            <Heading as="h1" className="max-w-[10em] text-balance text-[clamp(2.6rem,4.5vw,4.5rem)] leading-[1.04] font-semibold tracking-tight">
+            <Heading
+              as="h1"
+              className="max-w-[10em] text-balance text-[clamp(2.6rem,4.5vw,4.5rem)] leading-[1.04] font-semibold tracking-tight"
+            >
               {t("headline")}
             </Heading>
             <Paragraph className="my-3 max-w-[48ch] text-base sm:my-4 sm:text-lg">

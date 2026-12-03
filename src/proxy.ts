@@ -1,7 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import type { NextRequest } from "next/server";
-import { allowsIndexing, publicOrigin } from "./lib/seo";
+import { allowsIndexing, publicOrigin } from "@/lib/seo/seo";
 
 const localize = createMiddleware(routing);
 const localePrefix = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);

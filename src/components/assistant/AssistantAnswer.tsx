@@ -9,7 +9,7 @@ import { Button, Input } from "@/components/ui/Controls";
 import { ArrowUpRight, Copy } from "@/assets/icons";
 import { useId, useRef } from "react";
 
-import type { Answer } from "@/services/questions";
+import type { Answer } from "@/services/assistant/questions";
 
 type CopyDetail = {
   label: string;

@@ -1,59 +1,59 @@
-import { apiTranslator } from "@/i18n/messages";
-import { type NextRequest } from "next/server";
-import { adminCookie } from "@/constants/admin/session";
-import { authenticatedAdmin } from "@/lib/admin-auth";
 import {
   applicationDetail,
   setApplicationReview,
-} from "@/lib/application-inspection";
-import { downloadAccess } from "@/lib/admin-download";
-import { isSameOriginRequest } from "@/lib/request-origin";
+} from "@/lib/applications/application-inspection";
+import { authorizeAdmin } from "@/lib/api/admin";
+import { readJson } from "@/lib/api/request";
+import { apiData, apiError } from "@/lib/api/response";
+import { downloadAccess } from "@/lib/admin/admin-download";
+import { apiTranslator } from "@/i18n/messages";
+import {
+  applicationResponse,
+  idParams,
+  reviewQuery,
+  reviewRequest,
+  reviewResponse,
+} from "@/schemas/api/applications";
 
 type Context = { params: Promise<{ id: string }> };
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-function response(data: unknown, status = 200) {
-  return Response.json(data, {
-    status,
-    headers: {
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
-}
 const t = apiTranslator("adminApplicationFeedback");
 
-export async function GET(request: NextRequest, { params }: Context) {
-  const access = downloadAccess(request);
+export async function GET(request: Request, { params }: Context) {
+  const access = await downloadAccess(request);
   if (access.response) return access.response;
+  const route = idParams.safeParse(await params);
+  const query = reviewQuery.safeParse(
+    Object.fromEntries(new URL(request.url).searchParams),
+  );
+  if (!route.success || !query.success)
+    return apiError(t("invalidReviewStatus"), 400);
   const detail = applicationDetail(
-    (await params).id,
-    request.cookies.get(adminCookie)!.value,
-    request.nextUrl.searchParams.get("details") === "1",
+    route.data.id,
+    access.admin,
+    query.data.details === "1",
   );
-  return detail ? response(detail) : response({ error: t("notFound") }, 404);
+  return detail
+    ? apiData(applicationResponse, detail)
+    : apiError(t("notFound"), 404);
 }
-export async function POST(request: NextRequest, { params }: Context) {
-  const token = request.cookies.get(adminCookie)?.value;
-  if (!token || !authenticatedAdmin(token))
-    return response({ error: t("sessionRequired") }, 401);
-  if (!isSameOriginRequest(request))
-    return response({ error: t("invalidOrigin") }, 403);
-  if (
-    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
-    "application/json"
-  )
-    return response({ error: t("invalidFormat") }, 415);
-  const data = await request.json().catch(() => null);
-  if (typeof data?.reviewed !== "boolean")
-    return response({ error: t("invalidReviewStatus") }, 400);
-  const { status, ...body } = setApplicationReview(
-    (await params).id,
-    token,
-    data.reviewed,
+
+export async function POST(request: Request, { params }: Context) {
+  const access = await authorizeAdmin(request, { write: true });
+  if (access.response) return access.response;
+  const route = idParams.safeParse(await params);
+  if (!route.success) return apiError(t("invalidReviewStatus"), 400);
+  const body = await readJson(request, reviewRequest, {
+    validationMessage: t("invalidReviewStatus"),
+  });
+  if (body.response) return body.response;
+  const result = setApplicationReview(
+    route.data.id,
+    access.admin,
+    body.data.reviewed,
   );
-  return response(
-    "error" in body && body.error ? { error: t(body.error) } : body,
-    status,
-  );
+  return result.status === 200
+    ? apiData(reviewResponse, result)
+    : apiError(t(result.error), result.status);
 }

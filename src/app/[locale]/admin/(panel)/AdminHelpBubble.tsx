@@ -14,7 +14,7 @@ import {
   localizeAdminGuides,
   searchAdminGuides,
   type AdminGuide,
-} from "@/lib/admin-guide-search";
+} from "@/lib/admin/admin-guide-search";
 
 export function AdminHelpBubble() {
   const t = useTranslations("adminKnowledge.quickHelp");

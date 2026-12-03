@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isSameOriginRequest } from "../src/lib/request-origin";
+import { isSameOriginRequest } from "../src/lib/api/request-origin";
 
 test("development accepts loopback aliases only at the same scheme and port", (t) => {
   const previous = process.env.NODE_ENV;

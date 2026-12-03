@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { proposalSortColumns } from "@/constants/admin/sort";
-import { compareTableValues, tableSort, tableUrl } from "../src/lib/admin-sort";
+import {
+  compareTableValues,
+  tableSort,
+  tableUrl,
+} from "../src/lib/admin/admin-sort";
 
 test("ordena recuentos numéricamente y conserva los filtros al ordenar o paginar", () => {
   const counts = [12, 2, 10, 0];

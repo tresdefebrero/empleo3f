@@ -1,4 +1,11 @@
 "use client";
+import { decodeJson, fetchJson, jsonBody } from "@/lib/api/client";
+import {
+  assistantQuestion,
+  assistantQuota,
+  assistantReady,
+  assistantReply,
+} from "@/schemas/api/public";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { officeEmail, whatsapp } from "@/constants/office";
@@ -20,10 +27,10 @@ import {
   Send,
 } from "@/assets/icons";
 
-import { priorFromChat } from "@/lib/assistant-context";
-import { composerKeyAction } from "@/lib/composer-key";
+import { priorFromChat } from "@/lib/assistant/assistant-context";
+import { composerKeyAction } from "@/lib/assistant/composer-key";
 import { AssistantAnswer } from "./AssistantAnswer";
-import { type Answer } from "@/services/questions";
+import { type Answer } from "@/services/assistant/questions";
 
 type Turn = { question: string; answer: Answer };
 
@@ -119,12 +126,13 @@ export default function Assistant({
   const transcript = useRef<HTMLDivElement>(null);
   function initialize() {
     if (!session.current)
-      session.current = fetch("/api/asistente", { cache: "no-store" })
-        .then(async (response) => {
-          if (!response.ok) throw new Error();
-          const data = await response.json();
-          applyQuota(data);
-        })
+      session.current = fetchJson(
+        "/api/asistente",
+        { cache: "no-store" },
+        assistantReady,
+        t("error"),
+      )
+        .then(applyQuota)
         .catch((err) => {
           session.current = null;
           throw err;
@@ -151,20 +159,18 @@ export default function Assistant({
       if (latestCooldown.current > Date.now() && !suggested) return;
       const response = await fetch("/api/asistente", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text, prior: priorFromChat(turns) }),
+        ...jsonBody(
+          assistantQuestion.parse({
+            question: text,
+            prior: priorFromChat(turns),
+          }),
+        ),
       });
       if (response.status === 429) {
-        applyQuota(await response.json());
+        applyQuota(assistantQuota.parse(await response.json()));
         return;
       }
-      if (!response.ok) throw new Error();
-      const data = await response.json();
-      if (
-        typeof data.answer?.text !== "string" ||
-        !Array.isArray(data.answer.links)
-      )
-        throw new Error();
+      const data = await decodeJson(response, assistantReply, t("error"));
       setTurns((previous) => [
         ...previous,
         { question: text, answer: data.answer },

@@ -1,11 +1,7 @@
-import { getLocale } from "next-intl/server";
 import { StatusLabel } from "@/components/ui/Label";
 import { shortArgentinaDateTime } from "@/constants/date-formats";
-import { adminCookie } from "@/constants/admin/session";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { cookies } from "next/headers";
-import { redirect } from "@/i18n/navigation";
 import {
   DataTable,
   TableCell,
@@ -15,7 +11,8 @@ import {
   TableRow,
 } from "@/components/ui/DataTable";
 
-import { browserSessionInventory } from "@/lib/admin-auth";
+import { browserSessions } from "@/lib/auth/session";
+import { requireAdminIdentity } from "@/lib/auth/admin-session";
 
 function Moment({ value }: { value: number }) {
   return (
@@ -29,11 +26,7 @@ function Moment({ value }: { value: number }) {
 }
 
 export default async function SessionsTable() {
-  const inventory = browserSessionInventory(
-    (await cookies()).get(adminCookie)?.value,
-  );
-  if (!inventory)
-    return redirect({ href: "/admin/login", locale: await getLocale() });
+  const inventory = browserSessions(await requireAdminIdentity());
   return (
     <section aria-labelledby="perfil-sesiones" className="min-w-0">
       <Heading as="h2" id="perfil-sesiones" variant="card">

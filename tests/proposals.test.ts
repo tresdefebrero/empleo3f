@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db, listJobs } from "../src/lib/db";
+import { db, listJobs } from "../src/lib/data/db";
 import {
   getProposal,
   confirmProposal,
@@ -14,7 +14,7 @@ import {
   saveProposal,
   listProposals,
   reviewProposal,
-} from "../src/lib/proposals";
+} from "../src/services/proposals/proposals";
 import { POST } from "../src/app/api/propuestas/route";
 
 const dir = mkdtempSync(join(tmpdir(), "empleo-propuestas-"));

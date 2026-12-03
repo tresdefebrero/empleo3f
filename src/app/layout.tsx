@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { headers } from "next/headers";
 import { PageContainer } from "@/components/ui/PageContainer";
-import { allowsIndexing, publicOrigin } from "@/lib/seo";
+import { allowsIndexing, publicOrigin } from "@/lib/seo/seo";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -60,7 +60,8 @@ export default async function RootLayout({
           >
             <PageContainer as="p">
               <strong>{t("title")}</strong> {t("description")}{" "}
-              <Link navigation="native"
+              <Link
+                navigation="native"
                 href="https://github.com/tresdefebrero/empleo3f"
                 className="font-semibold underline underline-offset-2 focus-visible:outline-2"
               >

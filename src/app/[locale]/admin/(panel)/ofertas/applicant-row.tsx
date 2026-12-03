@@ -11,22 +11,19 @@ import { Button, Input } from "@/components/ui/Controls";
 
 import { ApplicationReview } from "../postulaciones/application-review";
 import { useTranslations } from "next-intl";
-import { readAdminResponse, responseMessage } from "@/lib/admin-response";
+import { apiMessage, decodeJson, jsonBody } from "@/lib/api/client";
+import {
+  dismissalRequest,
+  dismissalResponse,
+  emailRequest,
+  emailResponse,
+  type Applicant,
+} from "@/schemas/api/applications";
 import { useToast } from "@/hooks/feedback/useToast";
 import { useId, useRef, useState, type Ref, type FormEvent } from "react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
 import { Download, LinkIcon, Mail, RotateCcw, UserMinus } from "@/assets/icons";
-
-export type Applicant = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  createdAt: string;
-  dismissed: boolean;
-  reviewedAt: string | null;
-};
 
 function displayDate(raw: string) {
   const date = new Date(
@@ -62,14 +59,10 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
         "/api/admin/postulaciones/" + encodeURIComponent(id) + "/email",
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(request.current),
+          ...jsonBody(emailRequest.parse(request.current)),
         },
       );
-      const body = await readAdminResponse<{
-        status: string;
-        changed?: boolean;
-      }>(res, t("emailFailed"));
+      const body = await decodeJson(res, emailResponse, t("emailFailed"));
       const feedback =
         body.status === "sent"
           ? "emailSent"
@@ -84,7 +77,7 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
         message,
       });
     } catch (err) {
-      const message = responseMessage(err, t("emailUnconfirmed"));
+      const message = apiMessage(err, t("emailUnconfirmed"));
       setError(message);
       notify({ tone: "error", message });
     } finally {
@@ -175,13 +168,15 @@ export function ApplicantRow({
     try {
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ applicationId: id, dismissed: !dismissed }),
+        ...jsonBody(
+          dismissalRequest.parse({ applicationId: id, dismissed: !dismissed }),
+        ),
       });
-      const body = await readAdminResponse<{
-        dismissed: boolean;
-        changed: boolean;
-      }>(res, t("applicationUpdateFailed"));
+      const body = await decodeJson(
+        res,
+        dismissalResponse,
+        t("applicationUpdateFailed"),
+      );
       onChanged(body.dismissed);
       const key =
         body.changed === false
@@ -197,7 +192,7 @@ export function ApplicantRow({
         message,
       });
     } catch (error) {
-      const message = responseMessage(error, t("applicationUpdateFailed"));
+      const message = apiMessage(error, t("applicationUpdateFailed"));
       setError(message);
       notify({ tone: "error", message });
     } finally {

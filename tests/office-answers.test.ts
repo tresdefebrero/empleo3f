@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { officeAnswer } from "../src/services/office-answers";
+import { officeAnswer } from "../src/services/assistant/office-answers";
 import { suggestions } from "@/constants/assistant/questions";
 import { whatsapp } from "@/constants/office";
 

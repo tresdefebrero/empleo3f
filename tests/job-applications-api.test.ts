@@ -4,9 +4,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
-import { db, listAdminJobs } from "../src/lib/db";
-import { adminCookie } from "@/constants/admin/session";
-import { login } from "../src/lib/admin-auth";
+import { db, listAdminJobs } from "../src/lib/data/db";
+import { getAuth } from "../src/lib/auth/config";
+import { bootstrapAdmin } from "../src/lib/auth/bootstrap";
 import {
   GET,
   POST,
@@ -17,6 +17,8 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
   process.env.EMPLEO_DATA_DIR = dir;
   process.env.ADMIN_USERNAME = "qa";
   process.env.ADMIN_PASSWORD = "local-credencial-de-prueba";
+  process.env.BETTER_AUTH_SECRET = "local-secret-for-private-api-tests-only";
+  process.env.APP_BASE_URL = "https://empleo.example.test";
   const database = db();
   try {
     const [one, two] = listAdminJobs();
@@ -49,7 +51,17 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
     const ctx = { params: Promise.resolve({ id: one.id }) };
     const base = "https://empleo.example.test",
       uri = base + "/api/admin/ofertas/" + one.id + "/postulaciones";
-    const cookie = adminCookie + "=" + login("qa", process.env.ADMIN_PASSWORD);
+    await bootstrapAdmin("qa");
+    const response = await getAuth()!.api.signInUsername({
+      body: { username: "qa", password: process.env.ADMIN_PASSWORD! },
+      asResponse: true,
+    });
+    assert.equal(response.status, 200);
+    const cookie = response.headers
+      .getSetCookie()
+      .map((item) => item.split(";")[0])
+      .join("; ");
+    assert.ok(cookie);
     const get = async (q: string) =>
       GET(new NextRequest(uri + q, { headers: { cookie } }), ctx);
     const post = (
@@ -71,6 +83,34 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
         ctx,
       );
     assert.equal((await GET(new NextRequest(uri), ctx)).status, 401);
+    const auth = getAuth()!;
+    await auth.api.createUser({
+      body: {
+        email: "lectora@example.test",
+        password: "contraseña-lectora-larga",
+        name: "Lectora",
+        role: "user",
+        data: { username: "lectora" },
+      },
+    });
+    const userSignIn = await auth.api.signInUsername({
+      body: { username: "lectora", password: "contraseña-lectora-larga" },
+      asResponse: true,
+    });
+    assert.equal(userSignIn.status, 200);
+    const userCookie = userSignIn.headers
+      .getSetCookie()
+      .map((item) => item.split(";")[0])
+      .join("; ");
+    assert.equal(
+      (
+        await GET(
+          new NextRequest(uri, { headers: { cookie: userCookie } }),
+          ctx,
+        )
+      ).status,
+      403,
+    );
     assert.equal((await post("app-1", true, base, false)).status, 401);
     assert.equal(
       (await post("app-1", true, "https://other.example.test")).status,

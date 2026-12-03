@@ -1,31 +1,33 @@
 import { apiTranslator } from "@/i18n/messages";
+import { db } from "@/lib/data/db";
+import { crossSite, readJson } from "@/lib/api/request";
+import { retryAfter } from "@/lib/api/rate-limit";
+import { apiData, apiError } from "@/lib/api/response";
+import { subscriptionRequest, subscriptionReceipt } from "@/schemas/api/public";
+import { subscribe } from "@/services/subscriptions/subscriptions";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { sectorNames } from "@/constants/job-sectors";
 
-import { subscribe } from "@/services/subscriptions";
 export const runtime = "nodejs";
+const t = apiTranslator("subscription");
+const api = apiTranslator("api");
+
 export async function POST(request: Request) {
-  const t = apiTranslator("subscription");
-  const body = await request.json().catch(() => null);
-  const email = z.string().trim().email().max(254).safeParse(body?.email);
-  if (!email.success)
-    return Response.json({ error: t("invalidEmail") }, { status: 400 });
-  const categories = z
-    .array(
-      z.string().refine((value) => sectorNames.some((name) => name === value)),
-    )
-    .max(sectorNames.length)
-    .optional()
-    .default([])
-    .safeParse(body?.categories);
-  if (!categories.success)
-    return Response.json({ error: t("invalidSectors") }, { status: 400 });
-  subscribe(db(), email.data.toLowerCase(), Date.now(), categories.data);
-  return Response.json(
-    {
-      message: t("queued"),
-    },
-    { status: 202 },
+  if (crossSite(request)) return apiError(api("invalidOrigin"), 403);
+  const delay = retryAfter(request, "subscription");
+  if (delay)
+    return apiError(api("rateLimited"), 429, { "Retry-After": String(delay) });
+
+  const body = await readJson(
+    request,
+    z.object({ email: z.unknown(), categories: z.unknown() }).strict(),
   );
+  if (body.response) return body.response;
+  const email = subscriptionRequest.shape.email.safeParse(body.data.email);
+  if (!email.success) return apiError(t("invalidEmail"), 400);
+  const categories = subscriptionRequest.shape.categories.safeParse(
+    body.data.categories,
+  );
+  if (!categories.success) return apiError(t("invalidSectors"), 400);
+  subscribe(db(), email.data, Date.now(), categories.data);
+  return apiData(subscriptionReceipt, { message: t("queued") }, 202);
 }

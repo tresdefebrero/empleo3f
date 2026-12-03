@@ -9,8 +9,8 @@ import {
   authenticatedAdmin,
   login,
   revokeSession,
-} from "../src/lib/admin-auth";
-import { db, listAdminJobs } from "../src/lib/db";
+} from "../src/lib/auth/admin-auth";
+import { db, listAdminJobs } from "../src/lib/data/db";
 import { GET as cv } from "../src/app/api/admin/cv/[id]/route";
 import { GET as pdf } from "../src/app/api/admin/postulaciones/[id]/pdf/route";
 import { GET as allPdf } from "../src/app/api/admin/ofertas/[id]/pdf/route";

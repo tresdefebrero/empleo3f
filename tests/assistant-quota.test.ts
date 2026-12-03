@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { visitor } from "../src/services/identity";
-import { quotaStatus, reserveQuestion } from "../src/services/assistant-quota";
+import { visitor } from "../src/services/assistant/identity";
+import {
+  quotaStatus,
+  reserveQuestion,
+} from "../src/services/assistant/assistant-quota";
 
 test("each free-form spot expires exactly sixty seconds after it was used", () => {
   const db = drizzle(":memory:");

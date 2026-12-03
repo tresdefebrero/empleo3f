@@ -1,18 +1,20 @@
-import { adminCookie } from "@/constants/admin/session";
+import { idParams } from "@/schemas/api/applications";
 
-import { readApplicationCv } from "@/lib/application-inspection";
+import { readApplicationCv } from "@/lib/applications/application-inspection";
 import type { NextRequest } from "next/server";
-import { downloadAccess } from "@/lib/admin-download";
+import { downloadAccess } from "@/lib/admin/admin-download";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const access = downloadAccess(request);
+  const access = await downloadAccess(request);
   if (access.response) return access.response;
-  const { id } = await params;
-  const bytes = readApplicationCv(id, request.cookies.get(adminCookie)!.value);
+  const route = idParams.safeParse(await params);
+  const bytes = route.success
+    ? readApplicationCv(route.data.id, access.admin)
+    : null;
   if (!bytes)
     return new Response(null, {
       status: 404,

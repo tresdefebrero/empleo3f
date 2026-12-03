@@ -6,7 +6,7 @@ import { PDFDocument, PDFName, PDFString, degrees } from "pdf-lib";
 import {
   createApplicationPdf,
   createOfferApplicationsPdf,
-} from "../src/services/application-pdf";
+} from "../src/services/applications/application-pdf";
 
 test("individual and offer PDFs preserve original CV page sizes, safely export answers, and leave application state intact", async (t) => {
   const database = drizzle(":memory:");

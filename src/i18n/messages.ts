@@ -7,6 +7,8 @@ export const defaultMessages = messages;
 export function apiTranslator<
   Namespace extends
     | "adminApplicationFeedback"
+    | "api"
+    | "mail"
     | "application"
     | "assistant"
     | "proposalForm"

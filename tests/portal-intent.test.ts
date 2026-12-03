@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { ask } from "../src/services/assistant";
-import { visitor } from "../src/services/identity";
-import type { Job } from "../src/lib/job-model";
+import { ask } from "../src/services/assistant/assistant";
+import { visitor } from "../src/services/assistant/identity";
+import type { Job } from "../src/lib/offers/job-model";
 
 test("Responde sobre el portal y las búsquedas sin confundir consultas específicas o ajenas", async (t) => {
   const db = drizzle(":memory:");

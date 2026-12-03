@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
-import { applications, jobs, proposals } from "../src/lib/schema";
+import { applications, jobs, proposals } from "../src/lib/data/schema";
 import { realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { db, transaction } from "../src/lib/db";
-import { jobSchema } from "../src/lib/job-model";
-import { proposalSchema } from "../src/lib/proposals";
+import { db, transaction } from "../src/lib/data/db";
+import { jobSchema } from "../src/lib/offers/job-model";
+import { proposalSchema } from "../src/services/proposals/proposals";
 import {
   quickRequirements,
   screeningQuestions,

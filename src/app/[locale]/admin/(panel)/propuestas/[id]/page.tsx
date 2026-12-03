@@ -5,9 +5,9 @@ import { Heading } from "@/components/ui/Typography";
 import { Button, Textarea } from "@/components/ui/Controls";
 
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin-session";
+import { requireAdmin } from "@/lib/auth/admin-session";
 import { statusLabels, typeLabels } from "@/constants/proposals";
-import { getProposal } from "@/lib/proposals";
+import { getProposal } from "@/services/proposals/proposals";
 
 import { decide } from "../actions";
 

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { priorFromChat, readPrior } from "../src/lib/assistant-context";
+import {
+  priorFromChat,
+  readPrior,
+} from "../src/lib/assistant/assistant-context";
 
 test("context contains only recent questions and exact public offer links", () => {
   const turns = [

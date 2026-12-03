@@ -8,7 +8,7 @@ import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 import { SortHeader, SortInputs } from "@/app/[locale]/admin/SortHeader";
-import { tableSort, tableUrl, type SortQuery } from "@/lib/admin-sort";
+import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
@@ -22,10 +22,10 @@ import {
   TableEmptyRow,
 } from "@/components/ui/DataTable";
 
-import { listAdminSubscribers } from "@/lib/admin-subscribers";
-import { requireAdmin } from "@/lib/admin-session";
-import { db } from "@/lib/db";
-import { readNewsletterFrequency } from "@/services/subscriptions";
+import { listAdminSubscribers } from "@/lib/admin/admin-subscribers";
+import { requireAdmin } from "@/lib/auth/admin-session";
+import { db } from "@/lib/data/db";
+import { readNewsletterFrequency } from "@/services/subscriptions/subscriptions";
 import { FrequencySettings } from "./frequency-form";
 
 const sectorText = (sectors: string[]) =>

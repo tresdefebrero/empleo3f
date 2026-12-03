@@ -5,7 +5,7 @@ import {
   adminFaq,
   searchAdminGuides,
   matchesGuideText,
-} from "../src/lib/admin-guides";
+} from "../src/lib/admin/admin-guides";
 
 test("las guías privadas cubren todo el panel y las FAQ enlazan a pasos reales", () => {
   assert.equal(

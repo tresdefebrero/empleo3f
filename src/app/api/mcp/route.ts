@@ -1,5 +1,5 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { authenticateMcpToken } from "@/lib/mcp-tokens";
+import { authenticateMcpToken } from "@/lib/mcp/mcp-tokens";
 import { createPortalMcp } from "./catalog";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

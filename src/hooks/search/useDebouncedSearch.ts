@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { createSearchDebounce } from "@/lib/search-debounce";
+import { createSearchDebounce } from "@/lib/search/search-debounce";
 
 export function useDebouncedSearch(
   initial: string,

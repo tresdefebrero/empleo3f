@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { applyAdminBatch } from "../src/lib/admin-bulk";
+import { applyAdminBatch } from "../src/lib/admin/admin-bulk";
 
 function fixture() {
   const db = drizzle(":memory:");

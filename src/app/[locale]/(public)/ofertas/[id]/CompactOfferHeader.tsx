@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { ArrowLeft } from "@/assets/icons";
-import type { Job } from "@/lib/job-model";
+import type { Job } from "@/lib/offers/job-model";
 import { PageContainer } from "@/components/ui/PageContainer";
 
 type Props = { id: string; title: string; status: Job["status"] };

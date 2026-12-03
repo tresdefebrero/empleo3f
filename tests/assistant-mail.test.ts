@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { ask } from "../src/services/assistant";
+import { ask } from "../src/services/assistant/assistant";
 import { suggestions } from "@/constants/assistant/questions";
-import { visitor } from "../src/services/identity";
+import { visitor } from "../src/services/assistant/identity";
 
-import type { Job } from "../src/lib/job-model";
+import type { Job } from "../src/lib/offers/job-model";
 
 function fixture() {
   const database = drizzle(":memory:");

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { Message } from "../src/services/mail/message";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import {
   subscribe,
@@ -8,8 +9,7 @@ import {
   drain,
   readNewsletterFrequency,
   setNewsletterFrequency,
-  type Message,
-} from "../src/services/subscriptions";
+} from "../src/services/subscriptions/subscriptions";
 
 const day = 86400000;
 const monday = Date.parse("2026-12-07T09:00:00-03:00");

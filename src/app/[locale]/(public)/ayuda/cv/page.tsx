@@ -8,8 +8,8 @@ import { PageSchema, PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 
 import { PageContainer } from "@/components/ui/PageContainer";
 
-import { titleFromQuery } from "@/lib/cv-guidance";
-import { sectionCopy, sectionMetadata } from "@/lib/localized-metadata";
+import { titleFromQuery } from "@/lib/cv/cv-guidance";
+import { sectionCopy, sectionMetadata } from "@/lib/seo/localized-metadata";
 import { CvArtPanel } from "../CvArtPanel";
 import { CvWorkbook } from "./CvWorkbook";
 import { CvGuide } from "./cv-guide";

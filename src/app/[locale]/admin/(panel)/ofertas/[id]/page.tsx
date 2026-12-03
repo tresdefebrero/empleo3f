@@ -3,8 +3,8 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { notFound } from "next/navigation";
-import { getAdminJobDetails } from "@/lib/db";
-import { requireAdmin } from "@/lib/admin-session";
+import { getAdminJobDetails } from "@/lib/data/db";
+import { requireAdmin } from "@/lib/auth/admin-session";
 
 import { Editor } from "../editor";
 import { PublicationActions, DeleteOffer } from "../publication-actions";

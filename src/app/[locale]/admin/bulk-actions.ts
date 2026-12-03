@@ -1,16 +1,16 @@
 "use server";
-import { auditMutation } from "@/lib/admin-audit";
+import { auditMutation } from "@/lib/admin/admin-audit";
 
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
-import { revalidateLocalized } from "@/lib/revalidate-localized";
-import { requireAdmin } from "@/lib/admin-session";
+import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { requireAdmin } from "@/lib/auth/admin-session";
 import {
   applyAdminBatch,
   type BatchEntry,
   type BatchResult,
-} from "@/lib/admin-bulk";
-import { db } from "@/lib/db";
+} from "@/lib/admin/admin-bulk";
+import { db } from "@/lib/data/db";
 
 export async function bulkAdminAction(
   kind: "offers" | "proposals",

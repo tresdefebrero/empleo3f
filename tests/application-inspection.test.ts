@@ -4,9 +4,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
-import { db } from "../src/lib/db";
+import { db } from "../src/lib/data/db";
 import { adminCookie } from "@/constants/admin/session";
-import { login, revokeSession } from "../src/lib/admin-auth";
+import { login, revokeSession } from "../src/lib/auth/admin-auth";
 import { GET, POST } from "../src/app/api/admin/postulaciones/[id]/route";
 import { GET as cv } from "../src/app/api/admin/cv/[id]/route";
 

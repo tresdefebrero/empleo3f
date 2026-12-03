@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cvPrompt, titleFromQuery } from "../src/lib/cv-guidance";
+import { cvPrompt, titleFromQuery } from "../src/lib/cv/cv-guidance";
 
 test("Arma una instrucción útil sin datos e invita a indicar el puesto", () => {
   const result = cvPrompt("crear", " ", "", "", "");

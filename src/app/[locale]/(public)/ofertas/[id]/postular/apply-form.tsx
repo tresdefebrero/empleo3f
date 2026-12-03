@@ -1,4 +1,6 @@
 "use client";
+import { apiMessage, fetchJson } from "@/lib/api/client";
+import { applicationReceipt } from "@/schemas/api/applications";
 import { Label } from "@/components/ui/Label";
 import { Form } from "@/components/ui/FormLayout";
 import { MAX_CV, applicationSteps as steps } from "@/constants/application";
@@ -15,13 +17,13 @@ import { CalendarInput, SelectInput } from "@/components/ui/ApplicationInputs";
 import {
   applicationFieldError,
   birthDateMax,
-} from "@/lib/application-validation";
-import { parseAnswers, type Job } from "@/lib/job-model";
+} from "@/lib/applications/application-validation";
+import { parseAnswers, type Job } from "@/lib/offers/job-model";
 
 import {
   applicationSections,
   type ApplicationField,
-} from "@/lib/application-sections";
+} from "@/lib/applications/application-sections";
 type Row = { label: string; value: string };
 
 function Question({
@@ -281,22 +283,15 @@ export function ApplyForm({
     working.current = true;
     setSending(true);
     try {
-      const response = await fetch(
+      await fetchJson(
         "/api/ofertas/" + encodeURIComponent(job.id) + "/postular",
         { method: "POST", body: data },
+        applicationReceipt,
+        t("sendError"),
       );
-      const result = await response.json();
-      if (!response.ok)
-        throw Error(result.error || "No se pudo enviar la postulación.");
       setDone(true);
-    } catch (e) {
-      setError(
-        e instanceof TypeError
-          ? "No pudimos conectar. Tus datos siguen en el formulario."
-          : e instanceof Error
-            ? e.message
-            : "No se pudo enviar.",
-      );
+    } catch (error) {
+      setError(apiMessage(error, t("networkError")));
     } finally {
       working.current = false;
       setSending(false);

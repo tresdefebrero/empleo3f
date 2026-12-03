@@ -1,4 +1,6 @@
 "use client";
+import { apiMessage, fetchJson, jsonBody } from "@/lib/api/client";
+import { subscriptionReceipt, subscriptionRequest } from "@/schemas/api/public";
 import { Form } from "@/components/ui/FormLayout";
 import { Card } from "@/components/ui/Card";
 import { Label } from "@/components/ui/Label";
@@ -69,25 +71,26 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/suscripciones", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          categories: all
-            ? []
-            : sectorNames.filter((name) => selected.includes(name)),
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setError(data.error || t("sendError"));
-        return;
-      }
-      setReceipt(data.message || t("checkEmail"));
+      const data = await fetchJson(
+        "/api/suscripciones",
+        {
+          method: "POST",
+          ...jsonBody(
+            subscriptionRequest.parse({
+              email,
+              categories: all
+                ? []
+                : sectorNames.filter((name) => selected.includes(name)),
+            }),
+          ),
+        },
+        subscriptionReceipt,
+        t("sendError"),
+      );
+      setReceipt(data.message);
       changeStep("sent");
-    } catch {
-      setError(t("networkError"));
+    } catch (error) {
+      setError(apiMessage(error, t("networkError")));
     } finally {
       pending.current = false;
       setBusy(false);

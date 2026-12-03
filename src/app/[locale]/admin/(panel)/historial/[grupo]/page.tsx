@@ -6,9 +6,13 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin-session";
-import { db } from "@/lib/db";
-import { actionName, auditDate, historyDetail } from "@/lib/audit-history";
+import { requireAdmin } from "@/lib/auth/admin-session";
+import { db } from "@/lib/data/db";
+import {
+  actionName,
+  auditDate,
+  historyDetail,
+} from "@/lib/admin/audit-history";
 import {
   DataTable,
   TableCell,

@@ -12,9 +12,9 @@ import {
   Plus,
   Search,
 } from "@/assets/icons";
-import { db } from "@/lib/db";
-import { requireAdmin } from "@/lib/admin-session";
-import { adminDashboard } from "@/lib/admin-dashboard";
+import { db } from "@/lib/data/db";
+import { requireAdmin } from "@/lib/auth/admin-session";
+import { adminDashboard } from "@/lib/admin/admin-dashboard";
 
 const dateLabel = (date: string) =>
   new Intl.DateTimeFormat("es-AR", {

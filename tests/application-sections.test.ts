@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applicationSections } from "../src/lib/application-sections";
+import { applicationSections } from "../src/lib/applications/application-sections";
 
 test("comparte los datos de contacto, el CV obligatorio, los controles y el orden de revisión con la vista previa", () => {
   const [contact, questions] = applicationSections([

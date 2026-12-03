@@ -15,36 +15,25 @@ import { createPortal } from "react-dom";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
-  AdminResponseError,
-  readAdminResponse,
-  responseMessage,
-} from "@/lib/admin-response";
+  ApiResponseError,
+  apiMessage,
+  decodeJson,
+  jsonBody,
+} from "@/lib/api/client";
+import {
+  applicationResponse,
+  reviewRequest,
+  reviewResponse,
+  type ApplicationDetail as Detail,
+  type ApplicationAnswer as Answer,
+  type Review,
+} from "@/schemas/api/applications";
 import { focus, link } from "@/constants/ui/municipal";
 import { Check, ChevronDown, Download, X } from "@/assets/icons";
 import { useToast } from "@/hooks/feedback/useToast";
 
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
-type Answer = { label: string; answer: string | string[] };
-type Detail = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  jobTitle: string;
-  createdAt: string;
-  reviewedAt: string | null;
-  dismissed: boolean;
-  canReview: boolean;
-  cvUrl: string | null;
-  answers: Answer[];
-  answerCount: number;
-};
-type Review = {
-  reviewedAt: string | null;
-  changed: boolean;
-  canReview: boolean;
-};
 const endpoint = (id: string) =>
   "/api/admin/postulaciones/" + encodeURIComponent(id);
 function answerText(answer: Answer["answer"], full: boolean) {
@@ -80,11 +69,11 @@ export function ApplicationReview({
     try {
       const response = await fetch(endpoint(id), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reviewed }),
+        ...jsonBody(reviewRequest.parse({ reviewed })),
       });
-      const result = await readAdminResponse<Review>(
+      const result = await decodeJson(
         response,
+        reviewResponse,
         t(
           response.status === 401
             ? "sessionExpired"
@@ -103,7 +92,7 @@ export function ApplicationReview({
     } catch (error) {
       notify({
         tone: "error",
-        message: responseMessage(error, t("connectionFailed")),
+        message: apiMessage(error, t("connectionFailed")),
       });
     } finally {
       inflight.current = false;
@@ -225,8 +214,9 @@ function ReviewDialog({
     setLoadError("");
     fetch(endpoint(id), { cache: "no-store", signal: abort.signal })
       .then((response) =>
-        readAdminResponse<Detail>(
+        decodeJson(
           response,
+          applicationResponse,
           t(
             response.status === 401
               ? "sessionExpired"
@@ -239,7 +229,7 @@ function ReviewDialog({
       })
       .catch((e) => {
         if (!abort.signal.aborted)
-          setLoadError(responseMessage(e, t("connectionFailed")));
+          setLoadError(apiMessage(e, t("connectionFailed")));
       });
     return () => abort.abort();
   }, [id, attempt, t]);
@@ -252,8 +242,9 @@ function ReviewDialog({
       signal: abort.signal,
     })
       .then((response) =>
-        readAdminResponse<Detail>(
+        decodeJson(
           response,
+          applicationResponse,
           t(
             response.status === 401
               ? "sessionExpired"
@@ -266,7 +257,7 @@ function ReviewDialog({
       })
       .catch((e) => {
         if (!abort.signal.aborted)
-          setAnswersError(responseMessage(e, t("connectionFailed")));
+          setAnswersError(apiMessage(e, t("connectionFailed")));
       });
     return () => abort.abort();
   }, [id, more, all, t]);
@@ -283,9 +274,9 @@ function ReviewDialog({
           ?.toLowerCase()
           .includes("application/pdf")
       )
-        throw new AdminResponseError(t("cvDownloadFailed"));
+        throw new ApiResponseError(t("cvDownloadFailed"));
       const file = await res.blob();
-      if (!file.size) throw new AdminResponseError(t("emptyCv"));
+      if (!file.size) throw new ApiResponseError(t("emptyCv"));
       const url = URL.createObjectURL(file);
       const a = document.createElement("a");
       a.href = url;
@@ -301,7 +292,7 @@ function ReviewDialog({
     } catch (error) {
       notify({
         tone: "error",
-        message: responseMessage(error, t("connectionFailed")),
+        message: apiMessage(error, t("connectionFailed")),
       });
     } finally {
       setDownloading(false);

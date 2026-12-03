@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newsletterMessage } from "../src/services/newsletter-message";
-import { formatMail } from "../src/services/sendmail";
+import { newsletterMessage } from "../src/services/mail/templates/newsletter-message";
+import { formatMail } from "../src/services/mail/sendmail";
 
 test("El boletín requiere novedades y la muestra utiliza el mismo HTML y texto sin crear una suscripción", () => {
   const params = {
@@ -22,9 +22,12 @@ test("El boletín requiere novedades y la muestra utiliza el mismo HTML y texto 
   assert.ok(!sample.html?.includes("token="));
   const real = newsletterMessage({ ...params, unsubscribeToken: "abc" });
   assert.ok(real.text.includes("/alertas/baja?token=abc"));
-  assert.ok(real.html?.includes("https://portal.example.org/marca-municipal.png"));
+  assert.ok(
+    real.html?.includes("https://portal.example.org/marca-municipal.png"),
+  );
   assert.match(real.html!, /Juan Bautista Alberdi 4840/);
-  for (const network of ["Instagram", "Facebook", "X", "YouTube", "LinkedIn"]) assert.ok(real.html?.includes(">" + network + "</a>"));
+  for (const network of ["Instagram", "Facebook", "X", "YouTube", "LinkedIn"])
+    assert.ok(real.html?.includes(">" + network + "</a>"));
   const mime = formatMail(real, "prueba", "avisos@example.org");
   assert.match(mime, /multipart\/alternative/);
   assert.match(mime, /text\/html/);

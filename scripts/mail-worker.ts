@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { db } from "../src/lib/db";
-import { deliverQueuedMail } from "../src/services/mail-worker";
+import { db } from "../src/lib/data/db";
+import { deliverQueuedMail } from "../src/services/mail/mail-worker";
 
 async function run() {
   const once = process.argv.includes("--once");

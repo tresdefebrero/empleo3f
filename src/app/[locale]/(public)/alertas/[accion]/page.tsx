@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Controls";
 import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 import { notFound } from "next/navigation";
 
-import { sectionCopy } from "@/lib/localized-metadata";
+import { sectionCopy } from "@/lib/seo/localized-metadata";
 
 export async function generateMetadata({
   params,

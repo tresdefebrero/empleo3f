@@ -3,7 +3,7 @@ import { Link } from "@/components/ui/Link";
 import { getTranslations } from "next-intl/server";
 import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 
-import { inspectProposal } from "@/lib/proposals";
+import { inspectProposal } from "@/services/proposals/proposals";
 import { Confirmation } from "./confirmation";
 
 export async function generateMetadata({

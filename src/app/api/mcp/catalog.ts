@@ -3,9 +3,9 @@ import { revision, base, uriFields, usage } from "@/constants/mcp";
 export { revision } from "@/constants/mcp";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { getJob, listJobs } from "@/lib/db";
-import { adminGuides } from "@/lib/admin-guides";
-import { absolute } from "@/lib/seo";
+import { getJob, listJobs } from "@/lib/data/db";
+import { adminGuides } from "@/lib/admin/admin-guides";
+import { absolute } from "@/lib/seo/seo";
 import messages from "@/messages/es.json";
 import pkg from "../../../../package.json";
 

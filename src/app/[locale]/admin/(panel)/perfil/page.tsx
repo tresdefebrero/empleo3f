@@ -3,9 +3,9 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { tokenLifetimeDays } from "@/constants/mcp";
 import { Cable } from "@/assets/icons";
-import { requireAdmin } from "@/lib/admin-session";
-import { listMcpTokens } from "@/lib/mcp-tokens";
-import { absolute } from "@/lib/seo";
+import { requireAdmin } from "@/lib/auth/admin-session";
+import { listMcpTokens } from "@/lib/mcp/mcp-tokens";
+import { absolute } from "@/lib/seo/seo";
 
 import { Credentials } from "./Credentials";
 import SessionsTable from "./SessionsTable";

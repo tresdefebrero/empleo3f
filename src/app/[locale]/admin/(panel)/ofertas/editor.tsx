@@ -17,7 +17,7 @@ import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { Form } from "@/components/ui/FormLayout";
 import { useState, useActionState, useRef } from "react";
 import { writeJob } from "../../actions";
-import { type Job, type Publication } from "@/lib/job-model";
+import { type Job, type Publication } from "@/lib/offers/job-model";
 import { OfferDetails } from "./offer-details";
 import { ApplicationPreview } from "./application-preview";
 

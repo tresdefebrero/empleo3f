@@ -1,12 +1,12 @@
 "use server";
 import { getLocale } from "next-intl/server";
-import { auditMutation } from "@/lib/admin-audit";
-import { withNotice } from "@/lib/admin-notices";
-import { requireAdmin } from "@/lib/admin-session";
-import { db } from "@/lib/db";
-import { reviewProposal } from "@/lib/proposals";
+import { auditMutation } from "@/lib/admin/admin-audit";
+import { withNotice } from "@/lib/admin/admin-notices";
+import { requireAdmin } from "@/lib/auth/admin-session";
+import { db } from "@/lib/data/db";
+import { reviewProposal } from "@/services/proposals/proposals";
 import { redirect } from "@/i18n/navigation";
-import { revalidateLocalized } from "@/lib/revalidate-localized";
+import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 
 export async function decide(form: FormData) {
   const actor = await requireAdmin();

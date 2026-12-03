@@ -7,10 +7,10 @@ import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
-import { requireAdmin } from "@/lib/admin-session";
-import { db } from "@/lib/db";
-import { actionName, auditDate, historyList } from "@/lib/audit-history";
-import { tableSort, tableUrl, type SortQuery } from "@/lib/admin-sort";
+import { requireAdmin } from "@/lib/auth/admin-session";
+import { db } from "@/lib/data/db";
+import { actionName, auditDate, historyList } from "@/lib/admin/audit-history";
+import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import {

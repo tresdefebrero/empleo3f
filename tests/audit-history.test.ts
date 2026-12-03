@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { setupAudit } from "../src/lib/admin-audit";
-import { historyDetail, historyList } from "../src/lib/audit-history";
+import { setupAudit } from "../src/lib/admin/admin-audit";
+import { historyDetail, historyList } from "../src/lib/admin/audit-history";
 
 test("El historial agrupa cambios y omite lecturas heredadas del listado, búsqueda, filtros y detalle", () => {
   const db = drizzle(":memory:");

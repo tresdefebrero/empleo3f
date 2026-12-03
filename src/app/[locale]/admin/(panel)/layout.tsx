@@ -3,7 +3,7 @@ import { Link } from "@/components/ui/Link";
 import { AdminHelpBubble } from "./AdminHelpBubble";
 import { ActionNotices } from "./ActionNotices";
 import { Suspense, type ReactNode } from "react";
-import { requireAdmin } from "@/lib/admin-session";
+import { requireAdmin } from "@/lib/auth/admin-session";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { AdminSidebar } from "./admin-sidebar";
 

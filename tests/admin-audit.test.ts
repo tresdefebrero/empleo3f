@@ -1,25 +1,30 @@
-import { login } from "../src/lib/admin-auth";
+import { login } from "../src/lib/auth/admin-auth";
 import {
   readApplicationCv,
   setApplicationReview,
-} from "../src/lib/application-inspection";
+} from "../src/lib/applications/application-inspection";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { auditMutation } from "../src/lib/admin-audit";
-import { db, saveJob, deleteJob, setApplicationDismissed } from "../src/lib/db";
-import { applyAdminBatch } from "../src/lib/admin-bulk";
+import { auditMutation } from "../src/lib/admin/admin-audit";
+import {
+  db,
+  saveJob,
+  deleteJob,
+  setApplicationDismissed,
+} from "../src/lib/data/db";
+import { applyAdminBatch } from "../src/lib/admin/admin-bulk";
 import {
   setupApplicationEmail,
   queueApplicationEmail,
-} from "../src/services/application-email";
+} from "../src/services/applications/application-email";
 import {
   setupMail,
   setNewsletterFrequency,
-} from "../src/services/subscriptions";
-import { reviewProposal } from "../src/lib/proposals";
+} from "../src/services/subscriptions/subscriptions";
+import { reviewProposal } from "../src/services/proposals/proposals";
 
 test("Las mutaciones administrativas y sus efectos se auditan atómicamente, sin duplicados ni datos de postulantes", (t) => {
   const root = mkdtempSync(join(tmpdir(), "empleo-audit-"));

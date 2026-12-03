@@ -1,10 +1,10 @@
 import { Link } from "@/components/ui/Link";
 
 import { getTranslations } from "next-intl/server";
-import { sectionCopy } from "@/lib/localized-metadata";
+import { sectionCopy } from "@/lib/seo/localized-metadata";
 import { ChevronRight } from "@/assets/icons";
-import { absolute } from "@/lib/seo";
-import type { Job } from "@/lib/job-model";
+import { absolute } from "@/lib/seo/seo";
+import type { Job } from "@/lib/offers/job-model";
 
 type Crumb = { name: string; path: string };
 type Schema = Record<string, unknown>;

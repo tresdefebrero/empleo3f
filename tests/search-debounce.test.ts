@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createSearchDebounce } from "../src/lib/search-debounce";
+import { createSearchDebounce } from "../src/lib/search/search-debounce";
 
 test("groups keystrokes and cancels stale callbacks on clear, manual submission and unmount", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });

@@ -5,8 +5,8 @@ import { publicPages } from "@/constants/seo";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { getJob } from "@/lib/db";
-import { sectorName } from "@/lib/job-sectors";
+import { getJob } from "@/lib/data/db";
+import { sectorName } from "@/lib/offers/job-sectors";
 
 type CardData = {
   section: string;
@@ -134,183 +134,181 @@ export async function renderSocialCard(data: CardData, story: boolean) {
       : "") +
     "-historia.png";
   return new ImageResponse(
-    (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: w,
+        height: h,
+        color: navy,
+        fontFamily: "Montserrat",
+        backgroundColor: mint,
+      }}
+    >
+      <div
+        style={{
+          height: story ? 258 : 106,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingLeft: margin,
+          paddingRight: margin,
+          paddingTop: story ? 50 : 0,
+          backgroundColor: "white",
+        }}
+      >
+        <img
+          src={assets.logo}
+          alt=""
+          width={story ? 425 : 330}
+          height={story ? 90 : 70}
+        />
+        <span
+          style={{
+            fontSize: story ? 34 : 24,
+            fontWeight: 600,
+            letterSpacing: -1,
+          }}
+        >
+          Empleo 3F
+        </span>
+      </div>
       <div
         style={{
           display: "flex",
+          position: "relative",
           flexDirection: "column",
-          width: w,
-          height: h,
-          color: navy,
-          fontFamily: "Montserrat",
-          backgroundColor: mint,
+          flex: 1,
+          paddingLeft: margin,
+          paddingRight: margin,
+          justifyContent: "center",
+          overflow: "hidden",
         }}
       >
-        <div
-          style={{
-            height: story ? 258 : 106,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingLeft: margin,
-            paddingRight: margin,
-            paddingTop: story ? 50 : 0,
-            backgroundColor: "white",
-          }}
-        >
-          <img
-            src={assets.logo}
-            alt=""
-            width={story ? 425 : 330}
-            height={story ? 90 : 70}
-          />
-          <span
+        {!data.photo && (
+          <div
             style={{
-              fontSize: story ? 34 : 24,
-              fontWeight: 600,
-              letterSpacing: -1,
+              position: "absolute",
+              display: "flex",
+              right: story ? -190 : -120,
+              bottom: story ? -200 : -260,
+              width: story ? 520 : 410,
+              height: story ? 520 : 410,
+              backgroundColor: aqua,
+              borderRadius: "50%",
             }}
-          >
-            Empleo 3F
-          </span>
-        </div>
+          />
+        )}
         <div
           style={{
             display: "flex",
-            position: "relative",
-            flexDirection: "column",
-            flex: 1,
-            paddingLeft: margin,
-            paddingRight: margin,
-            justifyContent: "center",
-            overflow: "hidden",
+            flexDirection: story ? "column" : "row",
+            alignItems: story ? "stretch" : "center",
+            gap: story ? 76 : 48,
+            justifyContent: "space-between",
           }}
         >
-          {!data.photo && (
-            <div
-              style={{
-                position: "absolute",
-                display: "flex",
-                right: story ? -190 : -120,
-                bottom: story ? -200 : -260,
-                width: story ? 520 : 410,
-                height: story ? 520 : 410,
-                backgroundColor: aqua,
-                borderRadius: "50%",
-              }}
-            />
-          )}
           <div
             style={{
               display: "flex",
-              flexDirection: story ? "column" : "row",
-              alignItems: story ? "stretch" : "center",
-              gap: story ? 76 : 48,
-              justifyContent: "space-between",
+              flexDirection: "column",
+              width: data.photo && !story ? 679 : w - margin * 2,
+              flexShrink: 0,
             }}
           >
+            <span
+              style={{
+                fontSize: story ? 31 : 21,
+                fontWeight: 600,
+                letterSpacing: 2.5,
+                textTransform: "uppercase",
+              }}
+            >
+              {data.section}
+            </span>
             <div
               style={{
                 display: "flex",
-                flexDirection: "column",
-                width: data.photo && !story ? 679 : w - margin * 2,
-                flexShrink: 0,
+                height: story ? 9 : 6,
+                width: story ? 94 : 62,
+                backgroundColor: gold,
+                marginTop: story ? 26 : 14,
+                marginBottom: story ? 52 : 27,
+              }}
+            />
+            <span
+              style={{
+                fontSize: titleSize,
+                fontWeight: 600,
+                lineHeight: 1.08,
+                letterSpacing: story ? -3 : -2.3,
+                wordBreak: "break-word",
               }}
             >
+              {data.title}
+            </span>
+            <span
+              style={{
+                fontSize: story ? 39 : 27,
+                lineHeight: 1.35,
+                marginTop: story ? 42 : 20,
+                maxWidth: story ? 910 : 930,
+                wordBreak: "break-word",
+              }}
+            >
+              {data.description}
+            </span>
+            {data.status && (
               <span
                 style={{
-                  fontSize: story ? 31 : 21,
+                  alignSelf: "flex-start",
+                  marginTop: story ? 44 : 20,
+                  padding: story ? "13px 26px" : "7px 17px",
+                  fontSize: story ? 29 : 20,
                   fontWeight: 600,
-                  letterSpacing: 2.5,
-                  textTransform: "uppercase",
+                  border: "2px solid #6f9b92",
+                  borderRadius: 40,
                 }}
               >
-                {data.section}
+                {data.status}
               </span>
-              <div
-                style={{
-                  display: "flex",
-                  height: story ? 9 : 6,
-                  width: story ? 94 : 62,
-                  backgroundColor: gold,
-                  marginTop: story ? 26 : 14,
-                  marginBottom: story ? 52 : 27,
-                }}
-              />
-              <span
-                style={{
-                  fontSize: titleSize,
-                  fontWeight: 600,
-                  lineHeight: 1.08,
-                  letterSpacing: story ? -3 : -2.3,
-                  wordBreak: "break-word",
-                }}
-              >
-                {data.title}
-              </span>
-              <span
-                style={{
-                  fontSize: story ? 39 : 27,
-                  lineHeight: 1.35,
-                  marginTop: story ? 42 : 20,
-                  maxWidth: story ? 910 : 930,
-                  wordBreak: "break-word",
-                }}
-              >
-                {data.description}
-              </span>
-              {data.status && (
-                <span
-                  style={{
-                    alignSelf: "flex-start",
-                    marginTop: story ? 44 : 20,
-                    padding: story ? "13px 26px" : "7px 17px",
-                    fontSize: story ? 29 : 20,
-                    fontWeight: 600,
-                    border: "2px solid #6f9b92",
-                    borderRadius: 40,
-                  }}
-                >
-                  {data.status}
-                </span>
-              )}
-            </div>
-            {data.photo && (
-              <img
-                alt=""
-                src={assets.photo}
-                width={story ? 924 : 358}
-                height={story ? 450 : 290}
-                style={{ objectFit: "cover", objectPosition: "center" }}
-              />
             )}
           </div>
-        </div>
-        <div
-          style={{
-            height: story ? 257 : 76,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            backgroundColor: navy,
-            color: "white",
-            paddingLeft: margin,
-            paddingRight: margin,
-            paddingBottom: story ? 60 : 0,
-            gap: 20,
-          }}
-        >
-          <span style={{ fontSize: story ? 32 : 22, fontWeight: 600 }}>
-            {siteName(t("location"))}
-          </span>
-          {data.reference && (
-            <span style={{ fontSize: story ? 28 : 18 }}>
-              Ref. {data.reference}
-            </span>
+          {data.photo && (
+            <img
+              alt=""
+              src={assets.photo}
+              width={story ? 924 : 358}
+              height={story ? 450 : 290}
+              style={{ objectFit: "cover", objectPosition: "center" }}
+            />
           )}
         </div>
       </div>
-    ),
+      <div
+        style={{
+          height: story ? 257 : 76,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          backgroundColor: navy,
+          color: "white",
+          paddingLeft: margin,
+          paddingRight: margin,
+          paddingBottom: story ? 60 : 0,
+          gap: 20,
+        }}
+      >
+        <span style={{ fontSize: story ? 32 : 22, fontWeight: 600 }}>
+          {siteName(t("location"))}
+        </span>
+        {data.reference && (
+          <span style={{ fontSize: story ? 28 : 18 }}>
+            Ref. {data.reference}
+          </span>
+        )}
+      </div>
+    </div>,
     {
       width: w,
       height: h,

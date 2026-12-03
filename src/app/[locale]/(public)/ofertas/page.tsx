@@ -5,7 +5,7 @@ import {
   PageSchema,
   offersBreadcrumb,
 } from "@/components/PublicBreadcrumbs";
-import { sectionMetadata } from "@/lib/localized-metadata";
+import { sectionMetadata } from "@/lib/seo/localized-metadata";
 import { JobDirectory } from "@/components/JobDirectory";
 export async function generateMetadata({
   params,
@@ -27,7 +27,9 @@ export default async function Page() {
         name={offersCrumb.name}
         type="CollectionPage"
       />
-      <Heading as="h1" className="sr-only">{offersCrumb.name}</Heading>
+      <Heading as="h1" className="sr-only">
+        {offersCrumb.name}
+      </Heading>
       <JobDirectory />
     </main>
   );

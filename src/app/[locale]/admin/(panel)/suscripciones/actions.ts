@@ -1,12 +1,15 @@
 "use server";
-import { auditMutation } from "@/lib/admin-audit";
+import { auditMutation } from "@/lib/admin/admin-audit";
 
 import type { ToastNotice } from "@/hooks/feedback/useToast";
 import { getTranslations } from "next-intl/server";
-import { revalidateLocalized } from "@/lib/revalidate-localized";
-import { requireAdmin } from "@/lib/admin-session";
-import { db } from "@/lib/db";
-import { setupMail, setNewsletterFrequency } from "@/services/subscriptions";
+import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { requireAdmin } from "@/lib/auth/admin-session";
+import { db } from "@/lib/data/db";
+import {
+  setupMail,
+  setNewsletterFrequency,
+} from "@/services/subscriptions/subscriptions";
 
 export async function saveFrequency(
   _previous: ToastNotice | null,

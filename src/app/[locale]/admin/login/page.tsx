@@ -1,10 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { adminLanding } from "@/lib/admin-landing";
+import { adminLanding } from "@/lib/admin/admin-landing";
 
 import { LoginForm } from "./login-form";
-import { authenticated } from "@/lib/admin-session";
+import { authenticated } from "@/lib/auth/admin-session";
 import { redirect } from "@/i18n/navigation";
 
 import { ArrowLeft } from "@/assets/icons";

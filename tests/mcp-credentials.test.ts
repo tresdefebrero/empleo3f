@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db } from "../src/lib/db";
+import { db } from "../src/lib/data/db";
 import { tokenLifetimeDays } from "@/constants/mcp";
 import {
   authenticateMcpToken,
   issueMcpToken,
   listMcpTokens,
   revokeMcpToken,
-} from "../src/lib/mcp-tokens";
+} from "../src/lib/mcp/mcp-tokens";
 
 test("Las credenciales son personales, vencen, se revocan y el historial no guarda secretos", () => {
   const dir = mkdtempSync(join(tmpdir(), "empleo-mcp-"));

@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
-import { localMail } from "../src/lib/schema";
-import { db } from "../src/lib/db";
-import { deliverQueuedMail } from "../src/services/mail-worker";
+import { localMail } from "../src/lib/data/schema";
+import { db } from "../src/lib/data/db";
+import { deliverQueuedMail } from "../src/services/mail/mail-worker";
 
 async function showMailbox() {
   const email = process.argv[2]?.trim().toLowerCase();

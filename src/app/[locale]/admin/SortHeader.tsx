@@ -1,5 +1,5 @@
 import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
-import { tableUrl, type TableSort } from "@/lib/admin-sort";
+import { tableUrl, type TableSort } from "@/lib/admin/admin-sort";
 
 type Navigate =
   | { base: string; filters: Record<string, string>; onSort?: never }

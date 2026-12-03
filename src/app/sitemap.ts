@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import { jobs } from "../lib/schema";
+import { jobs } from "@/lib/data/schema";
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
-import { db } from "@/lib/db";
+import { db } from "@/lib/data/db";
 import { publicPages } from "@/constants/seo";
-import { absolute, allowsIndexing, publicOrigin } from "@/lib/seo";
+import { absolute, allowsIndexing, publicOrigin } from "@/lib/seo/seo";
 
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -11,7 +11,7 @@ import {
   hasOfferTerm,
   sameOfferTerm,
   toggleOfferTerm,
-} from "@/lib/offer-details";
+} from "@/lib/offers/offer-details";
 
 type TermProps = {
   name: string;

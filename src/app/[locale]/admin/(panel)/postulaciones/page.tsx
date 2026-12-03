@@ -13,7 +13,7 @@ import {
   tableUrl,
   sqlOrder,
   type SortQuery,
-} from "@/lib/admin-sort";
+} from "@/lib/admin/admin-sort";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import {
@@ -26,9 +26,9 @@ import {
   TableEmptyRow,
 } from "@/components/ui/DataTable";
 
-import { requireAdmin } from "@/lib/admin-session";
-import { db } from "@/lib/db";
-import { applications } from "@/lib/schema";
+import { requireAdmin } from "@/lib/auth/admin-session";
+import { db } from "@/lib/data/db";
+import { applications } from "@/lib/data/schema";
 import { ApplicationReview } from "./application-review";
 
 export default async function Applications({

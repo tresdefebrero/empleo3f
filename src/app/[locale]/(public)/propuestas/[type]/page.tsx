@@ -4,7 +4,7 @@ import { checks } from "@/constants/ui/proposal";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
-import { sectionCopy, sectionMetadata } from "@/lib/localized-metadata";
+import { sectionCopy, sectionMetadata } from "@/lib/seo/localized-metadata";
 import { notFound } from "next/navigation";
 import { Lightbulb } from "@/assets/icons";
 import { PageContainer } from "@/components/ui/PageContainer";

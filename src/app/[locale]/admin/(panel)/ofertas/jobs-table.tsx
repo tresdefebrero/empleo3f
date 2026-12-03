@@ -10,7 +10,7 @@ import {
   compareTableValues,
   tableSort,
   type SortQuery,
-} from "@/lib/admin-sort";
+} from "@/lib/admin/admin-sort";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
 import { AdminBulkSelection } from "../AdminBulkSelection";
 import { SelectInput } from "@/components/ui/ApplicationInputs";
@@ -27,8 +27,8 @@ import {
 
 import { Toolbar } from "@/components/ui/FormLayout";
 
-import { listAdminJobs } from "@/lib/db";
-import { requireAdmin } from "@/lib/admin-session";
+import { listAdminJobs } from "@/lib/data/db";
+import { requireAdmin } from "@/lib/auth/admin-session";
 
 import { PublicationActions } from "./publication-actions";
 

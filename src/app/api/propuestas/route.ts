@@ -1,70 +1,44 @@
 import { maxBytes } from "@/constants/proposals";
-
 import { apiTranslator } from "@/i18n/messages";
-import { proposalSchema, saveProposal } from "@/lib/proposals";
+import { crossSite, readJson } from "@/lib/api/request";
+import { retryAfter } from "@/lib/api/rate-limit";
+import { apiData, apiError } from "@/lib/api/response";
+import { saveProposal } from "@/services/proposals/proposals";
+import { proposalSchema } from "@/schemas/api/proposals";
+import { proposalReceipt } from "@/schemas/api/public";
+
 export const runtime = "nodejs";
+const t = apiTranslator("proposalForm");
+const api = apiTranslator("api");
 
 export async function POST(request: Request) {
-  const t = apiTranslator("proposalForm");
-  if (
-    request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !==
-    "application/json"
-  )
-    return Response.json({ error: t("jsonRequired") }, { status: 415 });
-  if (!request.body)
-    return Response.json({ error: t("emptyRequest") }, { status: 400 });
-  const reader = request.body.getReader(),
-    decoder = new TextDecoder();
-  let raw = "",
-    size = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > maxBytes) {
-        await reader.cancel();
-        return Response.json({ error: t("tooLarge") }, { status: 413 });
-      }
-      raw += decoder.decode(value, { stream: true });
-    }
-    raw += decoder.decode();
-  } finally {
-    reader.releaseLock();
-  }
-  let body: unknown;
-  try {
-    body = JSON.parse(raw);
-  } catch {
-    return Response.json({ error: t("invalidJson") }, { status: 400 });
-  }
-  const parsed = proposalSchema.safeParse(body);
-  if (!parsed.success)
-    return Response.json(
-      {
-        error: t("invalidFields"),
-        fields: parsed.error.issues.map((i) => i.path.join(".")),
-      },
-      { status: 400 },
-    );
-  const result = saveProposal(parsed.data);
+  if (crossSite(request)) return apiError(api("invalidOrigin"), 403);
+  const delay = retryAfter(request, "proposal");
+  if (delay)
+    return apiError(t("rateLimited"), 429, { "Retry-After": String(delay) });
+
+  const body = await readJson(request, proposalSchema, {
+    maxBytes,
+    validationMessage: t("invalidFields"),
+    reportFields: true,
+    messages: {
+      mediaType: t("jsonRequired"),
+      empty: t("emptyRequest"),
+      tooLarge: t("tooLarge"),
+      malformed: t("invalidJson"),
+    },
+  });
+  if (body.response) return body.response;
+  const result = saveProposal(body.data);
   if (result === "limited")
-    return Response.json(
-      {
-        error: t("rateLimited"),
-      },
-      { status: 429, headers: { "Retry-After": "3600" } },
-    );
-  if (result === "conflict")
-    return Response.json({ error: t("conflictingRequest") }, { status: 409 });
-  return Response.json(
+    return apiError(t("rateLimited"), 429, { "Retry-After": "3600" });
+  if (result === "conflict") return apiError(t("conflictingRequest"), 409);
+  return apiData(
+    proposalReceipt,
     {
-      id: parsed.data.requestId,
+      id: body.data.requestId,
       status: result === "confirmed" ? "confirmed" : "awaiting_confirmation",
     },
-    {
-      status: result === "created" ? 201 : 200,
-      headers: { "Cache-Control": "no-store" },
-    },
+    result === "created" ? 201 : 200,
   );
 }

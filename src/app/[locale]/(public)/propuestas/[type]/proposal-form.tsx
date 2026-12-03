@@ -1,4 +1,7 @@
 "use client";
+import { apiMessage, fetchJson, jsonBody } from "@/lib/api/client";
+import { proposalSchema } from "@/schemas/api/proposals";
+import { proposalReceipt } from "@/schemas/api/public";
 import { Card } from "@/components/ui/Card";
 import { Label } from "@/components/ui/Label";
 import { Form } from "@/components/ui/FormLayout";
@@ -28,7 +31,7 @@ import {
   topicFromTarget,
   type HelpTopic,
 } from "./job-proposal-help";
-import { applicationFieldError } from "@/lib/application-validation";
+import { applicationFieldError } from "@/lib/applications/application-validation";
 
 import { SelectInput } from "@/components/ui/ApplicationInputs";
 
@@ -243,25 +246,29 @@ export function ProposalForm({ type }: { type: ProposalType }) {
     setSending(true);
     setError("");
     try {
-      const response = await fetch("/api/propuestas", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, type, requestId: request.current.id }),
+      const payload = proposalSchema.safeParse({
+        ...data,
+        type,
+        requestId: request.current.id,
       });
-      if (!response.ok) {
-        const result = await response.json().catch(() => null);
-        setError(
-          typeof result?.error === "string" ? result.error : t("failed"),
-        );
+      if (!payload.success) {
+        setError(t("invalidFields"));
         return;
       }
-      const result = await response.json();
-      if (!result.id) throw new Error("missing receipt");
+      const result = await fetchJson(
+        "/api/propuestas",
+        {
+          method: "POST",
+          ...jsonBody(payload.data),
+        },
+        proposalReceipt,
+        t("failed"),
+      );
       setAlreadyConfirmed(result.status === "confirmed");
       setConfirmationEmail(String(fields.get("contactEmail") ?? "").trim());
-      setReceipt(String(result.id));
-    } catch {
-      setError(t("uncertain"));
+      setReceipt(result.id);
+    } catch (error) {
+      setError(apiMessage(error, t("uncertain")));
     } finally {
       lock.current = false;
       setSending(false);

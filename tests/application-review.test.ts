@@ -1,15 +1,15 @@
-import { login } from "../src/lib/admin-auth";
+import { login } from "../src/lib/auth/admin-auth";
 import {
   readApplicationCv,
   setApplicationReview,
-} from "../src/lib/application-inspection";
+} from "../src/lib/applications/application-inspection";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db, getAdminJobDetails, getJob } from "../src/lib/db";
+import { db, getAdminJobDetails, getJob } from "../src/lib/data/db";
 
 test("Las postulaciones existentes comienzan como nuevas y sólo la revisión explícita fija la fecha", () => {
   const dir = mkdtempSync(join(tmpdir(), "empleo-revision-"));

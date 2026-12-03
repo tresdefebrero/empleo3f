@@ -1,10 +1,10 @@
 import { DirectoryJobCard } from "@/components/DirectoryJobCard";
 import { sector } from "@/components/directory-sector";
 import { PageContainer } from "@/components/ui/PageContainer";
-import { listJobs } from "@/lib/db";
-import { directoryFacts } from "@/lib/directory-facts";
-import type { Job } from "@/lib/job-model";
-import { relatedOffers } from "@/lib/related-offers";
+import { listJobs } from "@/lib/data/db";
+import { directoryFacts } from "@/lib/offers/directory-facts";
+import type { Job } from "@/lib/offers/job-model";
+import { relatedOffers } from "@/lib/offers/related-offers";
 import { RelatedCarousel } from "./RelatedCarousel";
 
 export function RelatedOffers({ job }: { job: Job }) {

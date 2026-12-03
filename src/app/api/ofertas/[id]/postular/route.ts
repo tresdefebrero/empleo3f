@@ -1,32 +1,43 @@
+import { apiData, apiError } from "@/lib/api/response";
+import { crossSite } from "@/lib/api/request";
+import { retryAfter } from "@/lib/api/rate-limit";
+import { applicationReceipt, idParams } from "@/schemas/api/applications";
 import { apiTranslator } from "@/i18n/messages";
-import { jobDetails, saveApplication } from "@/lib/db";
+import { jobDetails, saveApplication } from "@/lib/data/db";
 import {
   FormError,
   parseApplicant,
   readApplicantForm,
-} from "@/lib/application";
+} from "@/lib/applications/application";
 export const runtime = "nodejs";
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const t = apiTranslator("application");
-  const id = (await params).id;
+  const api = apiTranslator("api");
+  if (crossSite(request)) return apiError(api("invalidOrigin"), 403);
+  const delay = retryAfter(request, "application");
+  if (delay)
+    return apiError(api("rateLimited"), 429, { "Retry-After": String(delay) });
+  const route = idParams.safeParse(await params);
+  if (!route.success) return apiError(t("unavailable"), 409);
+  const { id } = route.data;
   const data = jobDetails(id);
   if (!data || data.job.status !== "open")
-    return Response.json({ error: t("unavailable") }, { status: 409 });
+    return apiError(t("unavailable"), 409);
   try {
     const form = await readApplicantForm(request);
     if (String(data.revision) !== form.get("revision"))
       throw new FormError(t("outdated"), 409);
     const applicant = await parseApplicant(data.job, form);
     saveApplication(id, data.revision, applicant);
-    return Response.json({ ok: true }, { status: 201 });
+    return apiData(applicationReceipt, { ok: true }, 201);
   } catch (error) {
     if (error instanceof FormError)
-      return Response.json({ error: error.message }, { status: error.status });
+      return apiError(error.message, error.status);
     if (error instanceof Error && error.message.startsWith("La oferta cambió"))
-      return Response.json({ error: error.message }, { status: 409 });
+      return apiError(t("outdated"), 409);
     throw error;
   }
 }

@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db, listJobs } from "../src/lib/db";
+import { db, listJobs } from "../src/lib/data/db";
 import { revision } from "@/constants/mcp";
 import {
   issueMcpToken,
   listMcpTokens,
   revokeMcpToken,
-} from "../src/lib/mcp-tokens";
+} from "../src/lib/mcp/mcp-tokens";
 import { POST } from "../src/app/api/mcp/route";
 import { GET as docs } from "../src/app/api/mcp/docs/route";
 

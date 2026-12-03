@@ -5,7 +5,7 @@ import { SortHeader } from "@/app/[locale]/admin/SortHeader";
 import { proposalSortColumns } from "@/constants/admin/sort";
 import { statusLabels, typeLabels } from "@/constants/proposals";
 import { link } from "@/constants/ui/municipal";
-import { tableSort, tableUrl, type SortQuery } from "@/lib/admin-sort";
+import { tableSort, tableUrl, type SortQuery } from "@/lib/admin/admin-sort";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
 import { AdminBulkSelection } from "../AdminBulkSelection";
 import {
@@ -17,12 +17,12 @@ import {
   TableRow,
 } from "@/components/ui/DataTable";
 
-import { requireAdmin } from "@/lib/admin-session";
+import { requireAdmin } from "@/lib/auth/admin-session";
 import {
   listProposals,
   proposalSelection,
   type ProposalStatus,
-} from "@/lib/proposals";
+} from "@/services/proposals/proposals";
 
 export default async function ProposalList({
   searchParams,

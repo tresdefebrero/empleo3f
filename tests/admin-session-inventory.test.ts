@@ -10,12 +10,12 @@ import {
   isSessionValid,
   login,
   revokeSession,
-} from "../src/lib/admin-auth";
+} from "../src/lib/auth/admin-auth";
 import {
   sessionContext,
   deviceLabel,
-} from "../src/lib/admin-session-inventory";
-import { db } from "../src/lib/db";
+} from "../src/lib/auth/admin-session-inventory";
+import { db } from "../src/lib/data/db";
 
 test("el perfil aísla cuentas y credenciales, adopta sesiones verificadas y conserva el último ingreso", () => {
   const dir = mkdtempSync(join(tmpdir(), "sesiones-3f-"));

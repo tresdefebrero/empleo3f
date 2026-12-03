@@ -27,7 +27,7 @@ import { useEffect, useRef, useState } from "react";
 import { SingleTerm, PresetTerms } from "./offer-term-inputs";
 
 import { SelectInput } from "@/components/ui/ApplicationInputs";
-import type { Job } from "@/lib/job-model";
+import type { Job } from "@/lib/offers/job-model";
 import {
   detailsContentError,
   hasOfferTerm,
@@ -35,7 +35,7 @@ import {
   knownLocality,
   readOfferParts,
   writeOfferParts,
-} from "@/lib/offer-details";
+} from "@/lib/offers/offer-details";
 
 export function OfferDetails({ job }: { job?: Job }) {
   const t = useTranslations("adminErrors");

@@ -456,6 +456,8 @@
     "viewWithReference": "{title} · Ver oferta {id}"
   },
   "application": {
+    "sendError": "No se pudo enviar la postulación.",
+    "networkError": "No pudimos conectar. Tus datos siguen en el formulario.",
     "closed": "Convocatoria cerrada",
     "unverified": "Vigencia pendiente de confirmación",
     "unavailable": "Esta oferta no recibe postulaciones.",
@@ -954,6 +956,61 @@
     "showPassword": "Mostrar contraseña",
     "pending": "Ingresando…",
     "submit": "Ingresar"
+  },
+  "mail": {
+    "language": "es-AR",
+    "brand": "Empleo 3F",
+    "municipality": "Municipalidad de Tres de Febrero",
+    "office": "Oficina de Empleo",
+    "hours": "Lunes a viernes de 9:30 a 13:30",
+    "subscription": {
+      "subject": "Confirmá tus alertas de empleo",
+      "changeSubject": "Confirmá el cambio de tus alertas de empleo",
+      "sectors": "Sectores solicitados: {sectors}.",
+      "allSectors": "Todos los sectores",
+      "action": "Confirmá esta selección en las próximas 24 horas:",
+      "ignore": "Si no pediste esta alerta, podés ignorar el mensaje."
+    },
+    "proposal": {
+      "subject": "Confirmá tu propuesta en Empleo 3F",
+      "intro": "Recibimos tu propuesta. Referencia: {id}. Para enviarla al equipo de revisión, confirmá tu correo dentro de las próximas 24 horas.",
+      "ignore": "Si no enviaste esta propuesta, podés ignorar el mensaje."
+    },
+    "application": {
+      "subject": "Postulación para {job}",
+      "heading": "Ficha de postulación",
+      "intro": "El equipo de Empleo 3F te comparte una postulación para evaluar.",
+      "attachment": "El informe adjunto reúne los datos de contacto y las respuestas del formulario. En la sección Currículum podés ver si se incorporó el archivo presentado.",
+      "job": "Puesto",
+      "candidate": "Postulante",
+      "date": "Fecha de postulación (UTC)"
+    },
+    "newsletter": {
+      "subject": "{heading} · {total}",
+      "exampleSubject": "Ejemplo · {heading} · {total}",
+      "daily": "Boletín diario de empleo",
+      "weekly": "Boletín semanal de empleo",
+      "total": "{count, plural, one {# oferta} other {# ofertas}}",
+      "intro": "Estas son las nuevas búsquedas que coinciden con tus preferencias.",
+      "exampleIntro": "Esta edición de ejemplo muestra una selección de ofertas vigentes del portal.",
+      "footer": "Recibís este boletín porque confirmaste tus alertas de empleo.",
+      "exampleFooter": "Este ejemplo no te suscribe a las alertas.",
+      "allOffers": "Ver todas las ofertas",
+      "unsubscribe": "Cancelar mi suscripción",
+      "exampleUnsubscribe": "Ver ejemplo de baja"
+    }
+  },
+  "api": {
+    "invalidOrigin": "El origen de la solicitud es inválido.",
+    "signIn": "Iniciá sesión.",
+    "forbidden": "Tu cuenta no tiene permiso para realizar esta acción.",
+    "authUnavailable": "El acceso no está disponible. Volvé a intentarlo más tarde.",
+    "jsonRequired": "Enviá los datos como JSON.",
+    "invalidJson": "El contenido JSON es inválido.",
+    "invalidInput": "Revisá los datos de la solicitud.",
+    "tooLarge": "La solicitud supera el tamaño permitido.",
+    "rateLimited": "Hubo demasiadas solicitudes. Volvé a intentarlo más tarde.",
+    "invalidResponse": "El portal devolvió una respuesta inválida. Volvé a intentarlo."
   },
   "adminErrors": {
     "pageNotFound": "No encontramos este registro.",

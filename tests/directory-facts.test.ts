@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import jobs from "../src/content/jobs.json";
-import { directoryFacts } from "../src/lib/directory-facts";
+import { directoryFacts } from "../src/lib/offers/directory-facts";
 
 function seeded(id: string) {
   const job = jobs.find((j) => j.id === id);

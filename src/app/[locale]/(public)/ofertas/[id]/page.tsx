@@ -2,17 +2,17 @@ import { StatusLabel } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
-import { directoryFacts } from "@/lib/directory-facts";
+import { directoryFacts } from "@/lib/offers/directory-facts";
 import {
   PublicBreadcrumbs,
   JobSchema,
   offersBreadcrumb,
 } from "@/components/PublicBreadcrumbs";
-import { pageMetadata } from "@/lib/localized-metadata";
+import { pageMetadata } from "@/lib/seo/localized-metadata";
 
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, CircleCheck, MapPin, Search } from "@/assets/icons";
-import { jobDetails } from "@/lib/db";
+import { jobDetails } from "@/lib/data/db";
 import { listingCopy } from "./listing-copy";
 import { ListingTools } from "./listing-tools";
 import { PageContainer } from "@/components/ui/PageContainer";

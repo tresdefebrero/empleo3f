@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { composerKeyAction } from "../src/lib/composer-key";
+import { composerKeyAction } from "../src/lib/assistant/composer-key";
 
 test("Enter envía una vez; Shift+Enter y la composición pertenecen al editor", () => {
   const enter = {

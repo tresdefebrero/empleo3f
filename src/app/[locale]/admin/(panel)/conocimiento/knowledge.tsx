@@ -17,7 +17,7 @@ import {
   localizeAdminGuides,
   matchesGuideText,
   searchAdminGuides,
-} from "@/lib/admin-guide-search";
+} from "@/lib/admin/admin-guide-search";
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
 import { SearchInput } from "@/components/ui/search";

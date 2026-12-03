@@ -1,8 +1,8 @@
 "use server";
 import { getTranslations } from "next-intl/server";
-import { revalidateLocalized } from "@/lib/revalidate-localized";
-import { requireAdmin } from "@/lib/admin-session";
-import { issueMcpToken, revokeMcpToken } from "@/lib/mcp-tokens";
+import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { requireAdmin } from "@/lib/auth/admin-session";
+import { issueMcpToken, revokeMcpToken } from "@/lib/mcp/mcp-tokens";
 
 export async function createCredential(form: FormData) {
   const owner = await requireAdmin();

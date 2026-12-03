@@ -1,4 +1,4 @@
-import type { Publication } from "@/lib/job-model";
+import type { Publication } from "@/lib/offers/job-model";
 
 export const publicationLabels: Record<Publication, string> = {
   draft: "Borrador",

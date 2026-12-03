@@ -1,6 +1,10 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { AdminResponseError, responseMessage } from "@/lib/admin-response";
+import { apiMessage, decodeJson } from "@/lib/api/client";
+import {
+  applicantsResponse,
+  type ApplicantPage,
+} from "@/schemas/api/applications";
 import { control } from "@/constants/ui/applications";
 import { applicantSortColumns } from "@/constants/admin/sort";
 
@@ -16,7 +20,7 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
 import { SortHeader } from "@/app/[locale]/admin/SortHeader";
-import { tableSort, type TableSort } from "@/lib/admin-sort";
+import { tableSort, type TableSort } from "@/lib/admin/admin-sort";
 
 import {
   createContext,
@@ -27,7 +31,7 @@ import {
   type ReactNode,
 } from "react";
 import { Download, UsersRound } from "@/assets/icons";
-import { ApplicantRow, type Applicant } from "./applicant-row";
+import { ApplicantRow } from "./applicant-row";
 import {
   DataTable,
   TableHeader,
@@ -39,12 +43,6 @@ import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
 type JobSummary = { id: string; title: string; archived: boolean };
 type Target = { job: JobSummary; applicationId?: string };
-type ResponsePage = {
-  items: Applicant[];
-  total: number;
-  page: number;
-  pages: number;
-};
 const OpenDialog = createContext<((job: JobSummary) => void) | null>(null);
 
 export function ApplicantCount({
@@ -144,7 +142,7 @@ function ApplicantsDialog({
     url.searchParams.set("dirPostulantes", next.dir);
     window.history.replaceState(window.history.state, "", url);
   }
-  const [data, setData] = useState<ResponsePage | null>(null);
+  const [data, setData] = useState<ApplicantPage | null>(null);
   const t = useTranslations("adminApplicationFeedback");
   const [error, setError] = useState("");
   useEffect(() => {
@@ -166,22 +164,19 @@ function ApplicantsDialog({
           cache: "no-store",
           signal: controller.signal,
         });
-        if (!response.ok) {
-          const key =
-            response.status === 404
-              ? "jobOrApplicationMissing"
-              : response.status === 401 || response.status === 403
-                ? "sessionExpired"
-                : "applicationsLoadFailed";
-          throw new AdminResponseError(t(key));
-        }
-        const result: ResponsePage = await response.json();
+        const key =
+          response.status === 404
+            ? "jobOrApplicationMissing"
+            : response.status === 401 || response.status === 403
+              ? "sessionExpired"
+              : "applicationsLoadFailed";
+        const result = await decodeJson(response, applicantsResponse, t(key));
         if (!controller.signal.aborted) {
           setData(result);
         }
       } catch (err) {
         if (!controller.signal.aborted)
-          setError(responseMessage(err, t("connectionFailed")));
+          setError(apiMessage(err, t("connectionFailed")));
       }
     }
     void load();

@@ -8,8 +8,8 @@ import { redirect } from "@/i18n/navigation";
 import { MessagesSquare } from "@/assets/icons";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { PageContainer } from "@/components/ui/PageContainer";
-import { titleFromQuery } from "@/lib/cv-guidance";
-import { sectionMetadata } from "@/lib/localized-metadata";
+import { titleFromQuery } from "@/lib/cv/cv-guidance";
+import { sectionMetadata } from "@/lib/seo/localized-metadata";
 
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { HelpCvFeature } from "./HelpCvFeature";

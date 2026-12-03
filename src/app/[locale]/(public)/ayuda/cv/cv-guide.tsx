@@ -27,7 +27,7 @@ import {
 } from "@/assets/icons";
 
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
-import { cvPrompt, type CvGoal } from "@/lib/cv-guidance";
+import { cvPrompt, type CvGoal } from "@/lib/cv/cv-guidance";
 
 function StepProgress({ step }: { step: number }) {
   const names = ["Objetivo", "Trayectoria", "Resultado"];

@@ -3,7 +3,7 @@ import { Heading } from "@/components/ui/Typography";
 
 import { ArrowLeft } from "@/assets/icons";
 
-import { requireAdmin } from "@/lib/admin-session";
+import { requireAdmin } from "@/lib/auth/admin-session";
 import { Editor } from "../editor";
 export default async function NewJob() {
   await requireAdmin();

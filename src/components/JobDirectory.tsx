@@ -1,8 +1,8 @@
 import { CommunityOpportunities } from "./CommunityOpportunities";
 import Subscribe from "./Subscribe";
-import { directoryFacts } from "@/lib/directory-facts";
+import { directoryFacts } from "@/lib/offers/directory-facts";
 import Directory from "./Directory";
-import { listJobs } from "@/lib/db";
+import { listJobs } from "@/lib/data/db";
 
 export function JobDirectory() {
   const jobs = listJobs()

@@ -8,7 +8,7 @@ import {
 } from "@/components/PublicBreadcrumbs";
 
 import { notFound } from "next/navigation";
-import { jobDetails } from "@/lib/db";
+import { jobDetails } from "@/lib/data/db";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { ApplyForm } from "./apply-form";
 

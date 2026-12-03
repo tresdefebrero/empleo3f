@@ -1,15 +1,15 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import { jobs as jobsTable } from "../src/lib/schema";
+import { jobs as jobsTable } from "../src/lib/data/schema";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { db } from "../src/lib/db";
+import { db } from "../src/lib/data/db";
 import {
   appBase,
   mailDelivery,
   readNewsletterFrequency,
   setupMail,
-} from "../src/services/subscriptions";
-import { newsletterMessage } from "../src/services/newsletter-message";
+} from "../src/services/subscriptions/subscriptions";
+import { newsletterMessage } from "../src/services/mail/templates/newsletter-message";
 
 async function main() {
   const to = z.string().email().max(254).parse(process.argv[2]);

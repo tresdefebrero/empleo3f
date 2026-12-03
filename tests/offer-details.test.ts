@@ -6,7 +6,7 @@ import {
   readOfferParts,
   writeOfferParts,
   validateOfferDetails,
-} from "../src/lib/offer-details";
+} from "../src/lib/offers/offer-details";
 import { listingCopy } from "../src/app/[locale]/(public)/ofertas/[id]/listing-copy";
 
 test("el catálogo existente conserva cada descripción original al abrir y guardar", () => {
@@ -96,7 +96,7 @@ test("el servidor valida localidad, texto combinado y admite descripción sin ta
   assert(!("error" in validateOfferDetails(form)));
 });
 
-import { hasOfferTerm, toggleOfferTerm } from "../src/lib/offer-details";
+import { hasOfferTerm, toggleOfferTerm } from "../src/lib/offers/offer-details";
 
 test("requisitos y habilidades se agregan y quitan preservando detalles propios", () => {
   const original = "• Secundario completo.\nManejo de balanza electrónica";

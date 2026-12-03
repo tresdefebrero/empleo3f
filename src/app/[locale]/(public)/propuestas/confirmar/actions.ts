@@ -1,6 +1,6 @@
 "use server";
 
-import { confirmProposal } from "@/lib/proposals";
+import { confirmProposal } from "@/services/proposals/proposals";
 
 export async function submitConfirmation(_previous: string, form: FormData) {
   const token = form.get("token");

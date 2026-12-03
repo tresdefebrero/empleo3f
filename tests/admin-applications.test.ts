@@ -5,7 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sessionSeconds } from "@/constants/admin/session";
 import { MAX_MULTIPART } from "@/constants/application";
-import { login, isSessionValid, revokeSession } from "../src/lib/admin-auth";
+import {
+  login,
+  isSessionValid,
+  revokeSession,
+} from "../src/lib/auth/admin-auth";
 import {
   db,
   listJobs,
@@ -19,9 +23,12 @@ import {
   jobDetails,
   deleteJob,
   saveApplication,
-} from "../src/lib/db";
-import { parseApplicant, readApplicantForm } from "../src/lib/application";
-import type { JobInput } from "../src/lib/job-model";
+} from "../src/lib/data/db";
+import {
+  parseApplicant,
+  readApplicantForm,
+} from "../src/lib/applications/application";
+import type { JobInput } from "../src/lib/offers/job-model";
 
 const temp = mkdtempSync(join(tmpdir(), "empleo-app-test-"));
 const previous = process.cwd();
@@ -237,7 +244,7 @@ test("los errores reiterados de login tienen una ventana de espera y no crean se
 });
 
 test("valida correo, teléfono y fechas del formulario antes de guardar", async () => {
-  const { parseAnswers } = await import("../src/lib/job-model");
+  const { parseAnswers } = await import("../src/lib/offers/job-model");
   const fields = [
     { label: "Fecha de nacimiento", type: "date", required: true },
     { label: "Email", type: "text", required: true },
