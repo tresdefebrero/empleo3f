@@ -3,6 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { directoryFacts } from "../lib/directory-facts";
 import { sectorName } from "../lib/job-sectors";
 import type { Job } from "../lib/job-model";
+import { officeAnswer } from "./office-answers";
 import { suggestions, type Answer } from "./questions";
 
 const geminiModel = () => process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -95,6 +96,22 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
       ?.filter(
         (t) =>
           ![
+            "where",
+            "can",
+            "and",
+            "the",
+            "are",
+            "for",
+            "how",
+            "check",
+            "buscando",
+            "busqueda",
+            "busquedas",
+            "me",
+            "conseguir",
+            "estoy",
+            "esta",
+            "necesito",
             "una",
             "los",
             "las",
@@ -128,20 +145,22 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
             "sobre",
           ].includes(t),
       ) || [];
+  const words = (value: string) =>
+    new Set(folded(value).match(/[\p{L}\p{N}]+/gu) ?? []);
   const ranked = jobs
-    .map((job) => ({
-      job,
-      score: tokens.reduce((score, t) => {
-        if (t === job.id) return score + 20;
-        if (
-          folded(
-            [job.title, job.location, sectorName(job.title)].join(" "),
-          ).includes(t)
-        )
-          return score + 5;
-        return score + (folded(job.description).includes(t) ? 1 : 0);
-      }, 0),
-    }))
+    .map((job) => {
+      const headings = words(
+        [job.title, job.location, sectorName(job.title)].join(" "),
+      );
+      const description = words(job.description);
+      const score = [...new Set(tokens)].reduce((total, token) => {
+        if (token === job.id) return total + 20;
+        if (headings.has(token)) return total + 5;
+        return total + (description.has(token) ? 1 : 0);
+      }, 0);
+      return { job, score };
+    })
+    .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score);
   const catalog = ranked.slice(0, 30).map(({ job }) => ({
     id: job.id,
@@ -201,26 +220,35 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
           raw.candidates?.[0]?.content?.parts?.[0]?.text || "[]",
         );
         if (Array.isArray(picks)) {
-          const valid = picks.slice(0, 3).flatMap((pick) => {
-            const job = jobs.find((j) => j.id === pick?.id);
-            const quote =
-              typeof pick?.quote === "string" ? pick.quote.trim() : "";
-            return job &&
-              quote &&
-              quote.length <= 900 &&
-              [job.description, job.location, job.title].some((v) =>
-                v.includes(quote),
+          const seen = new Set<string>();
+          const valid = picks
+            .flatMap((pick) => {
+              const job =
+                catalog.some((j) => j.id === pick?.id) &&
+                jobs.find((j) => j.id === pick?.id);
+              const quote =
+                typeof pick?.quote === "string" ? pick.quote.trim() : "";
+              if (
+                !job ||
+                seen.has(job.id) ||
+                !quote ||
+                quote.length > 900 ||
+                ![job.description, job.location, job.title].some((value) =>
+                  value.includes(quote),
+                )
               )
-              ? [{ job, quote }]
-              : [];
-          });
+                return [];
+              seen.add(job.id);
+              return [
+                {
+                  ...jobLink(job),
+                  detail: quote === job.title ? undefined : quote,
+                },
+              ];
+            })
+            .slice(0, 3);
           return valid.length
-            ? {
-                text: valid
-                  .map((p) => p.job.title + " — " + p.quote)
-                  .join("\n\n"),
-                links: valid.map((p) => jobLink(p.job)),
-              }
+            ? { text: "Coincidencias en el catálogo", links: valid }
             : empty;
         }
       }
@@ -228,23 +256,21 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
       /* El catálogo local mantiene disponible la consulta. */
     }
   }
-  const matches = ranked.filter((r) => r.score > 0).slice(0, 3);
+  const matches = ranked.slice(0, 3);
   return matches.length
     ? {
-        text: matches
-          .map(({ job }) => {
-            const facts = directoryFacts(job);
-            const evidence = [
-              facts.location,
-              facts.schedule,
-              facts.jobType,
-            ].filter(Boolean);
-            return (
-              job.title + (evidence.length ? " — " + evidence.join(" · ") : "")
-            );
-          })
-          .join("\n\n"),
-        links: matches.map((r) => jobLink(r.job)),
+        text: "Coincidencias en el catálogo",
+        links: matches.map(({ job }) => {
+          const facts = directoryFacts(job);
+          return {
+            ...jobLink(job),
+            detail: [
+              ...new Set(
+                [facts.location, facts.schedule, facts.jobType].filter(Boolean),
+              ),
+            ].join(" · "),
+          };
+        }),
       }
     : empty;
 }
@@ -275,7 +301,7 @@ export async function ask(
       : process.env.GEMINI_API_KEY
         ? geminiModel()
         : "local";
-  const cacheKey = digest(JSON.stringify([7, provider, normalized, jobs]));
+  const cacheKey = digest(JSON.stringify([8, provider, normalized, jobs]));
   const now = Date.now();
   database
     .prepare(
@@ -287,9 +313,8 @@ export async function ask(
     .get(cacheKey);
   const answer: Answer = cached
     ? JSON.parse(String(cached.answer)).result
-    : index >= 0
-      ? suggested(index, jobs)
-      : await custom(question, jobs);
+    : (officeAnswer(question) ??
+      (index >= 0 ? suggested(index, jobs) : await custom(question, jobs)));
   if (!cached)
     database
       .prepare("INSERT OR IGNORE INTO assistant_answers VALUES(?,?)")

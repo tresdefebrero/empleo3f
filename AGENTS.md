@@ -1,3 +1,7 @@
+## Coding and agent context
+
+Scope repository searches, file inventories, and context collection to relevant source, configuration, documentation, and tests in the active checkout. Exclude dependency trees (including `node_modules/`), generated files and build outputs (including `.next/`, `dist/`, `build/`, `out/`, and `coverage/`), and other checkouts under `worktrees/`. This applies to the primary agent and delegated agents. Use the active checkout as the search root and respect ignore rules. Build and test commands can use their normal dependencies and outputs. For framework guidance, use the official documentation for the installed version in place of the vendored documentation referenced by the generated notice below.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

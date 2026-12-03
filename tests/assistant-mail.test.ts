@@ -136,6 +136,7 @@ test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando
               {
                 text: JSON.stringify([
                   { id: "r", quote: "Atención presencial" },
+                  { id: "r", quote: "Recepción" },
                   { id: "r", quote: "Sueldo garantizado" },
                   { id: "desconocida", quote: "Oferta inventada" },
                 ]),
@@ -151,8 +152,8 @@ test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando
   ]);
   assert.ok(first);
   assert.equal(first.answer.links.length, 1);
-  assert.match(first.answer.text, /Atención presencial/);
-  assert.doesNotMatch(first.answer.text, /garantizado|inventada/);
+  assert.equal(first.answer.links[0].detail, "Atención presencial");
+  assert.doesNotMatch(JSON.stringify(first.answer), /garantizado|inventada/);
   assert.deepEqual(
     (await ask(database, session.id, "¿Dónde queda recepción?", [job])) &&
       mock.mock.callCount(),
@@ -246,6 +247,37 @@ test("Los sectores se activan con confirmación, se conservan las alertas hereda
     );
     assert.throws(() =>
       subscribe(database, "a@example.test", now, ["Sector inventado"]),
+    );
+  } finally {
+    database.close();
+  }
+});
+
+test("Una consulta de atención presencial no devuelve vacantes aunque existan", async () => {
+  const database = fixture();
+  try {
+    const job: Job = {
+      id: "1512",
+      title: "Operario de logística",
+      location: "Caseros",
+      description: "Trabajo presencial",
+      source: "Oficina",
+      status: "open",
+      fields: [],
+    };
+    const result = await ask(
+      database,
+      visitor(database).id,
+      "where can i go and check",
+      [job],
+    );
+    assert.ok(result);
+    assert.ok(
+      result.answer.copies?.some((item) => item.value.includes("Alberdi 4840")),
+    );
+    assert.ok(result.answer.links.some((item) => item.href === "/#ofertas"));
+    assert.ok(
+      result.answer.links.every((item) => !item.href.startsWith("/ofertas/")),
     );
   } finally {
     database.close();

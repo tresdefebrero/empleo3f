@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, Mail, MessageCircle, Send } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import {
+  ChevronDown,
+  ArrowUpRight,
+  Mail,
+  MessageCircle,
+  Send,
+} from "lucide-react";
 import {
   featureIntro,
   featureLayout,
@@ -9,12 +15,54 @@ import {
   primary,
   secondary,
 } from "./municipal-styles";
+import { AssistantAnswer } from "./AssistantAnswer";
 import { suggestions, whatsapp, type Answer } from "@/services/questions";
 
 type Turn = { question: string; answer: Answer };
 const officeEmail = "oficinadeempleo@tresdefebrero.gob.ar";
 
+function SuggestedQuestions({
+  items,
+  busy,
+  onAsk,
+}: {
+  items: readonly string[];
+  busy: boolean;
+  onAsk: (question: string) => void;
+}) {
+  return (
+    <div role="group" aria-label="Preguntas sugeridas" className="grid gap-1">
+      {items.map((item) => (
+        <button
+          type="button"
+          key={item}
+          disabled={busy}
+          onClick={() => onAsk(item)}
+          className="flex min-h-10 items-center justify-between gap-2 rounded-md border border-line bg-white px-3 py-2 text-left text-sm text-navy hover:bg-mint disabled:opacity-60"
+        >
+          {item}
+          <ArrowUpRight size={15} className="shrink-0" aria-hidden />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function Assistant({ compact = false }: { compact?: boolean }) {
+  const suggestionsId = useId();
+  const suggestionsButton = useRef<HTMLButtonElement>(null);
+  const [more, setMore] = useState(false);
+  const [toast, setToast] = useState<{ message: string; id: number } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+  function notify(message: string) {
+    setToast((previous) => ({ message, id: (previous?.id ?? 0) + 1 }));
+  }
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [handoff, setHandoff] = useState(false);
@@ -51,6 +99,7 @@ export default function Assistant({ compact = false }: { compact?: boolean }) {
     const suggested = suggestions.some((item) => item === text);
     if (!text || (handoff && !suggested) || sending.current) return;
     sending.current = true;
+    setMore(false);
     setBusy(true);
     setError("");
     try {
@@ -83,6 +132,10 @@ export default function Assistant({ compact = false }: { compact?: boolean }) {
       sending.current = false;
       setBusy(false);
     }
+  }
+  function askSuggested(text: string) {
+    suggestionsButton.current?.focus();
+    void ask(text);
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -122,24 +175,15 @@ export default function Assistant({ compact = false }: { compact?: boolean }) {
               ¿En qué te puedo ayudar?
             </p>
           )}
-          <div
-            role="group"
-            aria-label="Preguntas sugeridas"
-            className="mb-4 mt-3 grid gap-1"
-          >
-            {suggestions.map((item) => (
-              <button
-                type="button"
-                key={item}
-                disabled={busy}
-                onClick={() => void ask(item)}
-                className="flex min-h-10 items-center justify-between gap-2 rounded-md border border-line px-3 py-2 text-left text-sm text-navy hover:bg-mint disabled:opacity-60"
-              >
-                {item}
-                <ArrowUpRight size={15} className="shrink-0" aria-hidden />
-              </button>
-            ))}
-          </div>
+          {!turns.length && !more && !busy && (
+            <div className="mt-3 mb-4">
+              <SuggestedQuestions
+                items={suggestions.slice(0, 3)}
+                busy={busy}
+                onAsk={askSuggested}
+              />
+            </div>
+          )}
           <div
             role="log"
             aria-label="Conversación con el asistente"
@@ -156,26 +200,7 @@ export default function Assistant({ compact = false }: { compact?: boolean }) {
                   <span className="sr-only">Tu pregunta. </span>
                   {turn.question}
                 </div>
-                <div className="max-w-[94%] justify-self-start rounded-xl rounded-bl-sm bg-mint px-3.5 py-2.5 text-ink">
-                  <p className="whitespace-pre-line">
-                    <span className="sr-only">Respuesta del asistente. </span>
-                    {turn.answer.text}
-                  </p>
-                  {turn.answer.links.length > 0 && (
-                    <ul className="mt-2 space-y-1.5">
-                      {turn.answer.links.map((item, i) => (
-                        <li key={i}>
-                          <a
-                            href={item.href}
-                            className="font-semibold text-blue underline underline-offset-2"
-                          >
-                            {item.label}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+                <AssistantAnswer answer={turn.answer} notify={notify} />
               </div>
             ))}
             {busy && (
@@ -188,6 +213,51 @@ export default function Assistant({ compact = false }: { compact?: boolean }) {
             {error}
           </p>
         )}
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="shrink-0"
+        >
+          {toast && (
+            <p
+              key={toast.id}
+              className="mx-3 mb-1 rounded-md bg-navy px-3 py-2 text-sm text-white shadow-sm motion-safe:animate-portal-enter"
+            >
+              {toast.message}
+            </p>
+          )}
+        </div>
+        <div className="shrink-0 border-t border-line bg-white px-3 sm:px-4">
+          <button
+            type="button"
+            ref={suggestionsButton}
+            aria-expanded={more}
+            aria-controls={suggestionsId}
+            onClick={() => setMore((open) => !open)}
+            className="flex min-h-10 items-center gap-1.5 text-sm font-semibold text-blue hover:underline"
+          >
+            Otras preguntas{" "}
+            <ChevronDown
+              size={15}
+              aria-hidden
+              className={more ? "rotate-180" : ""}
+            />
+          </button>
+          <div
+            hidden={!more}
+            id={suggestionsId}
+            className="max-h-[min(26dvh,13rem)] overflow-y-auto overscroll-contain pb-2"
+          >
+            {more && (
+              <SuggestedQuestions
+                items={suggestions}
+                busy={busy}
+                onAsk={askSuggested}
+              />
+            )}
+          </div>
+        </div>
         {handoff ? (
           <section
             className="border-t border-line bg-paper p-4 motion-safe:animate-portal-enter sm:p-5"

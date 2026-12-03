@@ -1,0 +1,107 @@
+"use client";
+
+import { ArrowUpRight, Copy } from "lucide-react";
+import { useId, useRef } from "react";
+
+import type { Answer } from "@/services/questions";
+
+type CopyDetail = {
+  label: string;
+  value: string;
+  notify: (message: string) => void;
+};
+function CopyField({ label, value, notify }: CopyDetail) {
+  const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      notify("Texto copiado al portapapeles.");
+    } catch {
+      input.current?.focus();
+      input.current?.select();
+      notify("Seleccionamos el texto. Usá la opción Copiar de tu dispositivo.");
+    }
+  }
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="mb-1 block text-xs font-semibold text-navy"
+      >
+        {label}
+      </label>
+      <div className="flex min-w-0 items-stretch rounded-md border border-line bg-white focus-within:border-blue">
+        <input
+          id={id}
+          ref={input}
+          type="text"
+          readOnly
+          value={value}
+          className="min-h-10 min-w-0 flex-1 rounded-l-md bg-transparent px-2.5 py-2 text-sm font-normal text-ink"
+        />
+        <button
+          type="button"
+          aria-label={"Copiar " + label}
+          onClick={copy}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-r-md border-l border-line px-2.5 text-xs font-semibold text-blue hover:bg-paper"
+        >
+          <Copy size={14} aria-hidden />
+          Copiar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AssistantAnswer({
+  answer,
+  notify,
+}: {
+  answer: Answer;
+  notify: (message: string) => void;
+}) {
+  return (
+    <div className="w-fit min-w-0 max-w-[95%] justify-self-start rounded-xl rounded-bl-sm bg-mint px-3.5 py-2.5 text-ink">
+      <p className="leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
+        <span className="sr-only">Respuesta del asistente. </span>
+        {answer.text}
+      </p>
+      {answer.links.length > 0 && (
+        <ul className="mt-3 divide-y divide-line overflow-hidden rounded-md border border-line bg-white">
+          {answer.links.map((item, index) => (
+            <li key={item.href + index}>
+              <a
+                href={item.href}
+                className="group flex items-start justify-between gap-2 px-3 py-2.5 hover:bg-paper focus-visible:outline-offset-[-3px]"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-blue underline-offset-2 group-hover:underline [overflow-wrap:anywhere]">
+                    {item.label}
+                  </span>
+                  {item.detail && (
+                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-700 [overflow-wrap:anywhere]">
+                      {item.detail}
+                    </span>
+                  )}
+                </span>
+                <ArrowUpRight
+                  size={15}
+                  aria-hidden
+                  className="mt-0.5 shrink-0 text-blue"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {answer.copies?.length ? (
+        <div className="mt-3 grid gap-2">
+          {answer.copies.map((item, i) => (
+            <CopyField key={item.label + i} {...item} notify={notify} />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
