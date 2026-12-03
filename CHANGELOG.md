@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.9.0 · 2026-12-03
+
+- La ficha de oferta destaca la sección en lectura, acompaña el desplazamiento con el acceso a la postulación y muestra ofertas relacionadas por rubro y localidad.
+
 ## 0.8.0 · 2026-12-03
 
 - El asistente se abre desde Ayuda y envía la consulta con Enter. Si no reconoce una pregunta sobre el portal o sus ofertas, ofrece atención por WhatsApp.

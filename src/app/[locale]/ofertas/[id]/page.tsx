@@ -7,21 +7,15 @@ import {
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  CircleCheck,
-  MapPin,
-  Search,
-} from "lucide-react";
+import { ArrowLeft, Check, CircleCheck, MapPin, Search } from "lucide-react";
 import { jobDetails } from "@/lib/db";
 import { listingCopy } from "./listing-copy";
 import { ListingTools } from "./listing-tools";
 import { pageWidth } from "@/components/ui/layout";
+import { SectionIndex } from "./SectionIndex";
+import { ApplyCallout } from "./ApplyCallout";
+import { RelatedOffers } from "./RelatedOffers";
 const width = pageWidth + " print:w-full";
-const action =
-  "inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm leading-tight font-semibold text-white hover:brightness-110 [&_svg]:shrink-0";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
@@ -143,19 +137,16 @@ export default async function JobPage({
           " grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(8rem,.75fr)_minmax(0,2.7fr)_minmax(12rem,1.05fr)] lg:gap-9 lg:py-14 print:block print:py-2"
         }
       >
-        <nav
-          className="order-2 flex flex-wrap items-baseline gap-3 border-l-2 border-teal-300 pl-4 md:order-none md:col-span-2 lg:col-span-1 lg:block [&_h2]:mb-2 [&_h2]:font-semibold [&_a]:block [&_a]:py-1 [&_a]:text-sm [&_a:hover]:underline print:hidden"
-          aria-label="Secciones de la ficha"
+        <SectionIndex
+          sections={[
+            ...sections.map(({ id, title }) => ({ id, title })),
+            { id: "convocatoria", title: "Convocatoria" },
+          ]}
+        />
+        <article
+          id="detalle-oferta"
+          className="order-3 min-w-0 md:order-none md:col-start-1 lg:col-start-2 [&_section]:mb-7 [&_section]:scroll-mt-4 [&_h2]:mb-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-tight lg:[&_h2]:text-2xl [&_svg]:shrink-0 [&_svg]:text-teal-700 [&_p]:my-2 [&_p]:text-[.96rem] [&_p]:leading-relaxed [&_p]:text-slate-700 print:[&_h2]:break-after-avoid print:[&_p]:text-[10pt]"
         >
-          <h2>En esta página</h2>
-          {sections.map((s) => (
-            <a key={s.id} href={"#" + s.id}>
-              {s.title}
-            </a>
-          ))}
-          <a href="#convocatoria">Convocatoria</a>
-        </nav>
-        <article className="order-3 min-w-0 md:order-none [&_section]:mb-7 [&_section]:scroll-mt-4 [&_h2]:mb-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-tight lg:[&_h2]:text-2xl [&_svg]:shrink-0 [&_svg]:text-teal-700 [&_p]:my-2 [&_p]:text-[.96rem] [&_p]:leading-relaxed [&_p]:text-slate-700 print:[&_h2]:break-after-avoid print:[&_p]:text-[10pt]">
           {sections.map((section) => (
             <section key={section.id} id={section.id}>
               <h2>
@@ -188,31 +179,9 @@ export default async function JobPage({
             )}
           </section>
         </article>
-        <aside className="order-1 self-start rounded-lg border border-[#c7e4d9] bg-[#e7f6f0] p-5 md:order-none [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-tight [&_p]:mb-4 [&_p]:text-sm [&_p]:leading-relaxed print:hidden">
-          <h2>
-            {job.status === "open" ? "¿Te interesa esta oferta?" : status}
-          </h2>
-          {job.status === "open" && (
-            <>
-              <p>Revisá los requisitos y completá tu postulación.</p>
-              <Link
-                className={action}
-                href={`/ofertas/${encodeURIComponent(id)}/postular`}
-              >
-                Iniciar postulación <ArrowRight size={16} aria-hidden />
-              </Link>
-            </>
-          )}
-          {job.status !== "open" && (
-            <>
-              <Link className={action} href="/#ofertas">
-                Ver otras búsquedas
-                <ArrowRight size={16} />
-              </Link>
-            </>
-          )}
-        </aside>
+        <ApplyCallout id={id} title={job.title} status={job.status} />
       </div>
+      <RelatedOffers job={job} />
     </main>
   );
 }

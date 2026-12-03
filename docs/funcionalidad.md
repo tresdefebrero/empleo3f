@@ -17,6 +17,8 @@ Empleo 3F reúne búsquedas laborales de Tres de Febrero, recibe postulaciones y
 
 En ambos casos, ingresá el nombre de la persona de contacto, su teléfono y un correo que pueda consultar. Después del envío, el portal muestra una referencia y encola un mensaje. Abrí el enlace dentro de las 24 horas y confirmá en la pantalla del portal para que la propuesta pase a revisión. El equipo puede aprobarla o rechazarla y guardar una nota interna. Para incorporar una propuesta aprobada al directorio, el equipo crea y publica la oferta desde el módulo Ofertas. [Formularios públicos](../src/app/%5Blocale%5D/propuestas/%5Btype%5D/proposal-form.tsx) · [Confirmación y revisión](../src/lib/proposals.ts)
 
+El índice de la ficha indica la sección en lectura. Al final se puede iniciar la postulación y explorar hasta cinco búsquedas abiertas. Se priorizan las del mismo rubro, seguidas de las de la misma localidad. Si quedan lugares, se completan con otras búsquedas disponibles.
+
 ## Suscribirse a las alertas
 
 En la portada o en `/alertas`, ingresá el correo y avanzá al segundo paso para elegir los sectores. La selección inicial abarca todos. Al pulsar **Suscribirme**, se encola un enlace de confirmación válido durante 24 horas. Las alertas se activan al confirmar en el portal. Si un correo ya verificado solicita otros sectores, sigue recibiendo el boletín según la selección activa hasta confirmar el cambio. Cada boletín incluye un enlace de baja. [Formulario de suscripción](../src/components/Subscribe.tsx) · [Preferencias y entrega](../src/services/subscriptions.ts)

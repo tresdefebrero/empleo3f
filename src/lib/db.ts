@@ -181,12 +181,14 @@ function fromRow(row: Record<string, unknown>): Job {
   };
 }
 
-export function listJobs(): Job[] {
+export function listJobs(status?: Job["status"]): Job[] {
   return db()
     .prepare(
-      "SELECT * FROM jobs WHERE publication='published' ORDER BY created_at DESC,rowid DESC",
+      "SELECT * FROM jobs WHERE publication='published' " +
+        (status ? "AND status=? " : "") +
+        "ORDER BY created_at DESC,rowid DESC",
     )
-    .all()
+    .all(...(status ? [status] : []))
     .map(fromRow);
 }
 export function getJob(id: string): Job | undefined {
@@ -320,7 +322,8 @@ function recordPublication(
 }
 
 export type JobStateChange =
-  { publication: Publication; from?: Publication } | { status: Job["status"] };
+  | { publication: Publication; from?: Publication }
+  | { status: Job["status"] };
 
 // Caller holds a write transaction so the state change and publication event commit together.
 export function applyJobStateChange(
