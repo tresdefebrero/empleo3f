@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.4.0 · 2026-12-03
+
+- El panel unifica los selectores y permite ordenar desde los encabezados. En ofertas y propuestas, la selección por filtro y las acciones masivas muestran el alcance y el resultado de cada operación.
+
 ## 0.3.1 · 2026-12-03
 
 - El campo de requisitos excluyentes personalizados indica que se debe escribir un requisito por línea.

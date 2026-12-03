@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminSelect } from "@/app/admin/AdminSelect";
 import { useEffect, useRef, useState } from "react";
 import { control, label } from "@/components/municipal-styles";
 import { SingleTerm, PresetTerms } from "./offer-term-inputs";
@@ -120,19 +121,17 @@ export function OfferDetails({ job }: { job?: Job }) {
           />
         </label>
       )}
-      <label className={label}>
-        Estado de la convocatoria
-        <select
-          name="status"
-          className={control}
-          value={status}
-          onChange={(event) => setStatus(event.target.value)}
-        >
-          <option value="unverified">Sin verificar</option>
-          <option value="open">Abierta a postulaciones</option>
-          <option value="closed">Cerrada</option>
-        </select>
-      </label>
+      <AdminSelect
+        label="Estado de la convocatoria"
+        name="status"
+        value={status}
+        onChange={setStatus}
+        options={[
+          { value: "unverified", label: "Sin verificar" },
+          { value: "open", label: "Abierta a postulaciones" },
+          { value: "closed", label: "Cerrada" },
+        ]}
+      />
       <fieldset className="grid min-w-0 gap-4 rounded-lg border border-line p-4">
         <legend className="px-1 font-semibold text-navy">
           Contenido de la oferta

@@ -1,3 +1,9 @@
+import {
+  sqlOrder,
+  tableSort,
+  subscriberSortColumns,
+  type SortQuery,
+} from "./admin-sort";
 import type { DatabaseSync } from "node:sqlite";
 import { setupMail } from "../services/subscriptions";
 
@@ -14,6 +20,7 @@ export function listAdminSubscribers(
   query: string,
   filter: string,
   requestedPage: number,
+  sortQuery: SortQuery = {},
 ) {
   setupMail(database);
   const terms: string[] = [];
@@ -42,7 +49,7 @@ export function listAdminSubscribers(
       `SELECT s.id,s.email,s.verified,s.requested_at,s.confirmation IS NOT NULL AS awaiting,
     p.active,p.pending FROM subscribers s LEFT JOIN subscriber_preferences p ON p.subscriber=s.id` +
         where +
-        " ORDER BY s.email COLLATE NOCASE,s.id LIMIT ? OFFSET ?",
+        ` ORDER BY ${sqlOrder(subscriberSortColumns, tableSort(sortQuery, subscriberSortColumns, "correo"), "s.id")} LIMIT ? OFFSET ?`,
     )
     .all(...args, pageSize, (page - 1) * pageSize);
   const rows = records.map((row) => ({

@@ -12,7 +12,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 type InputProps = {
   id: string;
-  name: string;
+  name?: string;
   label: string;
   required?: boolean;
   disabled?: boolean;
@@ -64,9 +64,11 @@ function useDisclosure() {
 
 const folding = (value: string) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es-AR");
+export type SelectOption = { value: string; label: string };
+
 export function SelectInput(
   props: InputProps & {
-    options: string[];
+    options: readonly (string | SelectOption)[];
     autocomplete?: boolean;
     variant?: "field" | "search";
     placeholder?: string;
@@ -76,14 +78,19 @@ export function SelectInput(
     id,
     name,
     label,
-    options,
+    options: rawOptions,
     required,
     disabled,
     autocomplete,
     variant = "field",
     placeholder = "Seleccioná una opción",
   } = props;
+  const options = rawOptions.map((option) =>
+    typeof option === "string" ? { value: option, label: option } : option,
+  );
   const [value, setValue] = useInput(props);
+  const selectedLabel =
+    options.find((option) => option.value === value)?.label ?? value;
   const { open, setOpen, container } = useDisclosure();
   const [query, setQuery] = useState("");
   const search = useDebouncedSearch("", setQuery);
@@ -92,18 +99,26 @@ export function SelectInput(
   const trigger = useRef<HTMLInputElement | HTMLButtonElement | null>(null);
   const native = useRef<HTMLSelectElement>(null);
   const filtered = options.filter((option) =>
-    folding(option).includes(folding(query)),
+    folding(option.label).includes(folding(query)),
   );
   const active = Math.max(0, Math.min(index, filtered.length - 1));
   const listId = id + "-options";
 
   function show() {
     search.flush("");
-    setIndex(Math.max(0, options.indexOf(value)));
+    setIndex(
+      Math.max(
+        0,
+        options.findIndex((option) => option.value === value),
+      ),
+    );
     setOpen(true);
   }
   function select(option: string) {
-    setValue(option);
+    if (native.current) {
+      native.current.value = option;
+      native.current.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     search.flush("");
     setInvalid(false);
     setOpen(false);
@@ -125,11 +140,13 @@ export function SelectInput(
       else {
         const choices =
           autocomplete && search.value !== query
-            ? options.filter((o) => folding(o).includes(folding(search.value)))
+            ? options.filter((o) =>
+                folding(o.label).includes(folding(search.value)),
+              )
             : filtered;
         const choice =
           choices[Math.max(0, Math.min(index, choices.length - 1))];
-        if (choice !== undefined) select(choice);
+        if (choice !== undefined) select(choice.value);
       }
       return;
     }
@@ -201,17 +218,19 @@ export function SelectInput(
           required={required}
           disabled={disabled}
           value={value}
-          onChange={(event) => select(event.target.value)}
+          onChange={(event) => setValue(event.target.value)}
           onInvalid={(event) => {
             event.preventDefault();
             setInvalid(true);
             trigger.current?.focus();
           }}
         >
-          <option value="">{placeholder}</option>
+          {!options.some((option) => option.value === "") && (
+            <option value="">{placeholder}</option>
+          )}
           {options.map((option) => (
-            <option key={option} value={option}>
-              {option}
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>
@@ -224,7 +243,7 @@ export function SelectInput(
             autoComplete="off"
             aria-autocomplete="list"
             placeholder={placeholder}
-            value={open ? search.value : value}
+            value={open ? search.value : selectedLabel}
             className={common.className + " pr-9!"}
             onClick={() => {
               if (!open) show();
@@ -235,8 +254,9 @@ export function SelectInput(
               setIndex(0);
               setOpen(true);
               setValue(
-                options.find((option) => folding(option) === folding(text)) ??
-                  "",
+                options.find(
+                  (option) => folding(option.label) === folding(text),
+                )?.value ?? "",
               );
             }}
           />
@@ -249,7 +269,7 @@ export function SelectInput(
             type="button"
             onClick={() => (open ? setOpen(false) : show())}
           >
-            {value || placeholder}
+            {selectedLabel || placeholder}
           </button>
         )}
         {autocomplete &&
@@ -289,25 +309,25 @@ export function SelectInput(
           <ul id={listId} role="listbox" aria-labelledby={id + "-label"}>
             {filtered.map((option, i) => (
               <li
-                key={option}
+                key={option.value}
                 id={listId + "-" + i}
                 role="option"
-                aria-selected={value === option}
+                aria-selected={value === option.value}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => {
                   if (
                     !autocomplete ||
-                    folding(option).includes(folding(search.value))
+                    folding(option.label).includes(folding(search.value))
                   )
-                    select(option);
+                    select(option.value);
                 }}
                 className={
                   "flex cursor-pointer items-center justify-between rounded px-2 py-2 hover:bg-mint " +
                   (i === active ? "bg-mint" : "")
                 }
               >
-                {option}
-                {value === option && <Check size={16} aria-hidden />}
+                {option.label}
+                {value === option.value && <Check size={16} aria-hidden />}
               </li>
             ))}
           </ul>

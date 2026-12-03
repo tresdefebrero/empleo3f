@@ -7,7 +7,14 @@ import { markApplicationReviewed } from "@/lib/db";
 
 export async function markReviewed(
   id: string,
-  filters: { q: string; oferta: string; estado: string; pagina: string },
+  filters: {
+    q: string;
+    oferta: string;
+    estado: string;
+    pagina: string;
+    orden?: string;
+    dir?: string;
+  },
 ) {
   await requireAdmin();
   markApplicationReviewed(id);

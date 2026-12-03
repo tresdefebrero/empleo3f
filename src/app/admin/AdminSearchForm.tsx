@@ -22,6 +22,20 @@ export function AdminSearchForm({
     id = useId();
   const form = useRef<HTMLFormElement>(null),
     input = useRef<HTMLInputElement>(null);
+  const restoring = useRef(false);
+  function restoreFilters(params: URLSearchParams) {
+    restoring.current = true;
+    try {
+      form.current
+        ?.querySelectorAll<HTMLSelectElement>("select[name]")
+        .forEach((select) => {
+          select.value = params.get(select.name) ?? "";
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+    } finally {
+      restoring.current = false;
+    }
+  }
   const issued = useRef(new Set<string>()),
     last = useRef<string | null>(null);
   const search = useDebouncedSearch(initialQuery, commit);
@@ -55,10 +69,7 @@ export function AdminSearchForm({
       last.current = null;
       const params = new URLSearchParams(window.location.search);
       reset(params.get("q") || "");
-      form.current?.querySelectorAll("select[name]").forEach((node) => {
-        const select = node as HTMLSelectElement;
-        select.value = params.get(select.name) || "";
-      });
+      restoreFilters(params);
     }
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
@@ -74,7 +85,8 @@ export function AdminSearchForm({
         search.flush();
       }}
       onChange={(e) => {
-        if (e.target instanceof HTMLSelectElement) search.flush();
+        if (!restoring.current && e.target instanceof HTMLSelectElement)
+          search.flush();
       }}
       onClick={(e) => {
         const target =
@@ -83,9 +95,7 @@ export function AdminSearchForm({
           reset("");
           last.current = null;
           issued.current.clear();
-          form.current
-            ?.querySelectorAll("select")
-            .forEach((s) => (s.value = ""));
+          restoreFilters(new URLSearchParams());
         }
       }}
     >

@@ -1,4 +1,10 @@
 "use client";
+import { SortHeader } from "@/app/admin/SortHeader";
+import {
+  applicantSortColumns,
+  tableSort,
+  type TableSort,
+} from "@/lib/admin-sort";
 
 import {
   createContext,
@@ -72,6 +78,8 @@ export function ApplicantsProvider({
     if (url.searchParams.has("postulaciones")) {
       url.searchParams.delete("postulaciones");
       url.searchParams.delete("app");
+      url.searchParams.delete("ordenPostulantes");
+      url.searchParams.delete("dirPostulantes");
       window.history.replaceState(window.history.state, "", url);
     }
   }
@@ -101,6 +109,31 @@ function ApplicantsDialog({
     app: applicationId,
     attempt: 0,
   });
+  const [sort, setSort] = useState<TableSort>(() => {
+    const query =
+      typeof window === "undefined"
+        ? new URLSearchParams()
+        : new URLSearchParams(window.location.search);
+    return tableSort(
+      {
+        orden: query.get("ordenPostulantes"),
+        dir: query.get("dirPostulantes"),
+      },
+      applicantSortColumns,
+      "fecha",
+      "desc",
+    );
+  });
+  function changeSort(next: TableSort) {
+    setSort(next);
+    setRequest({ page: 1, app: undefined, attempt: 0 });
+    const url = new URL(window.location.href);
+    url.searchParams.set("postulaciones", job.id);
+    url.searchParams.delete("app");
+    url.searchParams.set("ordenPostulantes", next.orden);
+    url.searchParams.set("dirPostulantes", next.dir);
+    window.history.replaceState(window.history.state, "", url);
+  }
   const [data, setData] = useState<ResponsePage | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -116,6 +149,8 @@ function ApplicantsDialog({
         const query = new URLSearchParams(
           request.app ? { app: request.app } : { page: String(request.page) },
         );
+        query.set("orden", sort.orden);
+        query.set("dir", sort.dir);
         const response = await fetch(endpoint + "?" + query, {
           cache: "no-store",
           signal: controller.signal,
@@ -141,7 +176,7 @@ function ApplicantsDialog({
     }
     void load();
     return () => controller.abort();
-  }, [endpoint, request]);
+  }, [endpoint, request, sort]);
   useEffect(() => {
     if (data && request.app)
       selected.current?.scrollIntoView({ block: "nearest" });
@@ -239,16 +274,22 @@ function ApplicantsDialog({
                 <thead className="bg-navy text-white">
                   <tr>
                     {[
-                      "Postulante",
-                      "Contacto",
-                      "Fecha",
-                      "Estado",
-                      "Acciones",
-                    ].map((label) => (
-                      <th scope="col" key={label} className={cell}>
-                        {label}
-                      </th>
+                      ["postulante", "Postulante"],
+                      ["contacto", "Contacto"],
+                      ["fecha", "Fecha"],
+                      ["estado", "Estado"],
+                    ].map(([column, label]) => (
+                      <SortHeader
+                        key={column}
+                        column={column}
+                        label={label}
+                        sort={sort}
+                        onSort={changeSort}
+                      />
                     ))}
+                    <th scope="col" className={cell}>
+                      Acciones
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -268,7 +309,14 @@ function ApplicantsDialog({
                           postulacion: application.id,
                         })
                       }
-                      onChanged={(dismissed) =>
+                      onChanged={(dismissed) => {
+                        if (sort.orden === "estado") {
+                          setRequest((prev) => ({
+                            ...prev,
+                            attempt: prev.attempt + 1,
+                          }));
+                          return;
+                        }
                         setData(
                           (prev) =>
                             prev && {
@@ -279,8 +327,8 @@ function ApplicantsDialog({
                                   : item,
                               ),
                             },
-                        )
-                      }
+                        );
+                      }}
                     />
                   ))}
                 </tbody>

@@ -1,3 +1,9 @@
+import {
+  sqlOrder,
+  tableSort,
+  proposalSortColumns,
+  type SortQuery,
+} from "./admin-sort";
 import { timeSlots, workSchedules } from "./proposal-availability";
 import {
   quickRequirements,
@@ -258,8 +264,8 @@ export function reviewProposal(
   id: string,
   status: "approved" | "rejected",
   note: string,
+  database = db(),
 ) {
-  const database = db();
   const updated = database
     .prepare(
       "UPDATE proposals SET status=?,review_note=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'",
@@ -285,7 +291,11 @@ export function getProposal(id: string) {
     }
   );
 }
-export function listProposals(status: ProposalStatus, page: number) {
+export function listProposals(
+  status: ProposalStatus,
+  page: number,
+  query: SortQuery = {},
+) {
   const database = db(),
     size = 25;
   const total = Number(
@@ -299,7 +309,7 @@ export function listProposals(status: ProposalStatus, page: number) {
   );
   const rows = database
     .prepare(
-      "SELECT id,kind,title,created_at FROM proposals WHERE status=? ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?",
+      `SELECT id,kind,title,created_at FROM proposals WHERE status=? ORDER BY ${sqlOrder(proposalSortColumns, tableSort(query, proposalSortColumns, "fecha", "desc"), "rowid DESC")} LIMIT ? OFFSET ?`,
     )
     .all(status, size, (current - 1) * size);
   return {
@@ -313,4 +323,11 @@ export function listProposals(status: ProposalStatus, page: number) {
       created: String(row.created_at),
     })),
   };
+}
+
+export function proposalSelection(status: ProposalStatus) {
+  return db()
+    .prepare("SELECT id FROM proposals WHERE status=?")
+    .all(status)
+    .map((row) => ({ id: String(row.id) }));
 }

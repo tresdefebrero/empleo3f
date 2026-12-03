@@ -1,4 +1,5 @@
 "use client";
+import { AdminSelect } from "@/app/admin/AdminSelect";
 import {
   control,
   label,
@@ -193,20 +194,15 @@ export function Editor({
                       required
                     />
                   </label>
-                  <label className={label}>
-                    Tipo
-                    <select
-                      className={control}
-                      value={f.type}
-                      onChange={(e) => change(i, { type: e.target.value })}
-                    >
-                      {fieldTypes.map((t) => (
-                        <option key={t} value={t}>
-                          {typeLabels[t]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <AdminSelect
+                    label="Tipo"
+                    value={f.type}
+                    onChange={(type) => change(i, { type })}
+                    options={fieldTypes.map((value) => ({
+                      value,
+                      label: typeLabels[value],
+                    }))}
+                  />
                   {["select", "radio", "multiselect", "checkbox"].includes(
                     f.type,
                   ) && (

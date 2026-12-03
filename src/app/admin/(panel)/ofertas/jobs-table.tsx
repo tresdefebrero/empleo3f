@@ -1,12 +1,15 @@
+import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
+import {
+  compareTableValues,
+  tableSort,
+  jobSortColumns,
+  type SortQuery,
+} from "@/lib/admin-sort";
+import { BulkCell, BulkHeader, BulkSelection } from "@/app/admin/BulkSelection";
+import { AdminSelect } from "@/app/admin/AdminSelect";
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
 import { AdminTable } from "@/app/admin/AdminTable";
-import {
-  control,
-  label,
-  link,
-  primary,
-  secondary,
-} from "@/components/municipal-styles";
+import { link, primary, secondary } from "@/components/municipal-styles";
 import { caption, cell, filterItem, title, toolbar } from "@/app/admin/styles";
 import Link from "next/link";
 import { listAdminJobs } from "@/lib/db";
@@ -28,7 +31,7 @@ const normalize = (value: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("es");
-export type JobsQuery = {
+export type JobsQuery = SortQuery & {
   q?: string;
   estado?: string;
   publicacion?: string;
@@ -49,6 +52,8 @@ export async function JobsTable({
     estado = "",
     publicacion = "",
     accion = "",
+    orden,
+    dir,
     postulaciones,
     app,
   } = await searchParams;
@@ -77,6 +82,19 @@ export async function JobsTable({
       (!estado || job.status === estado) &&
       normalize([job.title, job.location, job.id].join(" ")).includes(query),
   );
+  const sort = tableSort({ orden, dir }, jobSortColumns, "");
+  const sortFilters = { q, estado, publicacion };
+  if (sort.orden) {
+    const value = (job: (typeof jobs)[number]) =>
+      ({
+        puesto: job.title,
+        ubicacion: job.location,
+        estado: statuses[job.status],
+        publicacion: publicationLabels[job.publication],
+        postulaciones: job.applicationCount,
+      })[sort.orden as keyof typeof jobSortColumns];
+    jobs.sort((a, b) => compareTableValues(value(a), value(b), sort.dir));
+  }
   return (
     <ApplicantsProvider
       key={[base, postulaciones, app].join("|")}
@@ -116,108 +134,124 @@ export async function JobsTable({
         label="Buscar oferta"
         placeholder="Puesto o localidad"
       >
-        <label className={`${label} ${filterItem}`}>
-          Estado de la convocatoria
-          <select className={control} name="estado" defaultValue={estado}>
-            <option value="">Todos</option>
-            {Object.entries(statuses).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {sort.orden && <SortInputs sort={sort} />}
+        <AdminSelect
+          className={filterItem}
+          label="Estado de la convocatoria"
+          name="estado"
+          defaultValue={estado}
+          options={[
+            { value: "", label: "Todos" },
+            ...Object.entries(statuses).map(([value, label]) => ({
+              value,
+              label,
+            })),
+          ]}
+        />
         {!archived && (
-          <label className={label + " " + filterItem}>
-            Publicación
-            <select
-              className={control}
-              name="publicacion"
-              defaultValue={publicacion}
-            >
-              <option value="">Todas</option>
-              <option value="draft">Borrador</option>
-              <option value="published">Publicada</option>
-            </select>
-          </label>
+          <AdminSelect
+            className={filterItem}
+            label="Publicación"
+            name="publicacion"
+            defaultValue={publicacion}
+            options={[
+              { value: "", label: "Todas" },
+              { value: "draft", label: "Borrador" },
+              { value: "published", label: "Publicada" },
+            ]}
+          />
         )}
         <button className={primary}>Buscar</button>
         <Link className={`${link} py-[0.6rem]`} href={base}>
           Limpiar
         </Link>
       </AdminSearchForm>
-      <AdminTable label="Tabla de ofertas">
-        <caption className={caption}>
-          {jobs.length} {jobs.length === 1 ? "oferta" : "ofertas"}
-        </caption>
-        <thead className="bg-navy text-white">
-          <tr>
-            <th className={`${cell} whitespace-nowrap`} scope="col">
-              Puesto
-            </th>
-            <th className={`${cell} whitespace-nowrap`} scope="col">
-              Ubicación
-            </th>
-            <th className={`${cell} whitespace-nowrap`} scope="col">
-              Estado de la convocatoria
-            </th>
-            <th className={`${cell} whitespace-nowrap`} scope="col">
-              Publicación
-            </th>
-            <th className={cell} scope="col">
-              Postulaciones
-            </th>
-            <th className={`${cell} whitespace-nowrap`} scope="col">
-              Acciones
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {jobs.map((job) => (
-            <tr key={job.id}>
-              <th className={`${cell} font-semibold`} scope="row">
-                {job.title}
-              </th>
-              <td className={cell}>{job.location}</td>
-              <td className={cell}>{statuses[job.status]}</td>
-              <td className={cell}>{publicationLabels[job.publication]}</td>
-              <td className={cell}>
-                <ApplicantCount
-                  job={{ id: job.id, title: job.title, archived }}
-                  count={job.applicationCount}
-                />
-              </td>
-              <td className={cell}>
-                <Link
-                  className={link}
-                  href={"/admin/ofertas/" + encodeURIComponent(job.id)}
-                  aria-label={(archived ? "Ver " : "Editar ") + job.title}
-                >
-                  {archived ? "Ver oferta" : "Editar"}
-                </Link>
-                {archived && (
-                  <div className="mt-2">
-                    <PublicationActions
-                      id={job.id}
-                      publication={job.publication}
-                      revision={job.revision}
-                    />
-                  </div>
-                )}
-              </td>
-            </tr>
-          ))}
-          {jobs.length === 0 && (
+      <BulkSelection
+        kind="offers"
+        key={JSON.stringify([base, query, estado, publicacion])}
+        archived={archived}
+        entries={jobs.map(({ id, revision }) => ({ id, revision }))}
+      >
+        <AdminTable label="Tabla de ofertas">
+          <caption className={caption}>
+            {jobs.length} {jobs.length === 1 ? "oferta" : "ofertas"}
+          </caption>
+          <thead className="bg-navy text-white">
             <tr>
-              <td className={cell} colSpan={6}>
-                {archived
-                  ? "No se encontraron ofertas archivadas."
-                  : "No se encontraron ofertas para esta búsqueda."}
-              </td>
+              <BulkHeader />
+              {[
+                ["puesto", "Puesto"],
+                ["ubicacion", "Ubicación"],
+                ["estado", "Estado de la convocatoria"],
+                ["publicacion", "Publicación"],
+                ["postulaciones", "Postulaciones"],
+              ].map(([column, label]) => (
+                <SortHeader
+                  key={column}
+                  column={column}
+                  label={label}
+                  sort={sort}
+                  firstDirection={column === "postulaciones" ? "desc" : "asc"}
+                  base={base}
+                  filters={sortFilters}
+                />
+              ))}
+              <th className={`${cell} whitespace-nowrap`} scope="col">
+                Acciones
+              </th>
             </tr>
-          )}
-        </tbody>
-      </AdminTable>
+          </thead>
+          <tbody>
+            {jobs.map((job) => (
+              <tr key={job.id}>
+                <BulkCell
+                  entry={{ id: job.id, revision: job.revision }}
+                  label={job.title}
+                />
+                <th className={`${cell} font-semibold`} scope="row">
+                  {job.title}
+                </th>
+                <td className={cell}>{job.location}</td>
+                <td className={cell}>{statuses[job.status]}</td>
+                <td className={cell}>{publicationLabels[job.publication]}</td>
+                <td className={cell}>
+                  <ApplicantCount
+                    job={{ id: job.id, title: job.title, archived }}
+                    count={job.applicationCount}
+                  />
+                </td>
+                <td className={cell}>
+                  <Link
+                    className={link}
+                    href={"/admin/ofertas/" + encodeURIComponent(job.id)}
+                    aria-label={(archived ? "Ver " : "Editar ") + job.title}
+                  >
+                    {archived ? "Ver oferta" : "Editar"}
+                  </Link>
+                  {archived && (
+                    <div className="mt-2">
+                      <PublicationActions
+                        id={job.id}
+                        publication={job.publication}
+                        revision={job.revision}
+                      />
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {jobs.length === 0 && (
+              <tr>
+                <td className={cell} colSpan={7}>
+                  {archived
+                    ? "No se encontraron ofertas archivadas."
+                    : "No se encontraron ofertas para esta búsqueda."}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </AdminTable>
+      </BulkSelection>
     </ApplicantsProvider>
   );
 }

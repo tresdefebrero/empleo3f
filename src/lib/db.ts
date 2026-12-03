@@ -1,3 +1,9 @@
+import {
+  sqlOrder,
+  tableSort,
+  applicantSortColumns,
+  type SortQuery,
+} from "./admin-sort";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync, chmodSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -296,6 +302,49 @@ function recordPublication(
   }
 }
 
+export type JobStateChange =
+  | { publication: Publication; from?: Publication }
+  | { status: Job["status"] };
+
+// Caller holds a write transaction so the state change and publication event commit together.
+export function applyJobStateChange(
+  database: DatabaseSync,
+  id: string,
+  revision: number,
+  change: JobStateChange,
+) {
+  const row = database
+    .prepare("SELECT title,status,publication,revision FROM jobs WHERE id=?")
+    .get(id);
+  if (!row || row.revision !== revision) return "conflict";
+  if ("from" in change && change.from !== row.publication) return "conflict";
+
+  const publication =
+    "publication" in change
+      ? change.publication
+      : (row.publication as Publication);
+  const status =
+    "status" in change ? change.status : (row.status as Job["status"]);
+  if (publication === row.publication && status === row.status)
+    return "unchanged";
+  if (row.publication === "archived" && publication !== "draft")
+    return "archived";
+  database
+    .prepare(
+      "UPDATE jobs SET publication=?,status=?,revision=revision+1 WHERE id=?",
+    )
+    .run(publication, status, id);
+  recordPublication(
+    database,
+    id,
+    String(row.title),
+    row.publication === "published" && row.status === "open",
+    status,
+    publication,
+  );
+  return "updated";
+}
+
 export function setJobPublication(
   id: string,
   target: Publication,
@@ -304,27 +353,13 @@ export function setJobPublication(
   if (!["published", "draft", "archived"].includes(target))
     throw Error("Estado de publicación inválido.");
   const database = db();
-  transaction(database, () => {
-    const row = database
-      .prepare("SELECT title,status,publication,revision FROM jobs WHERE id=?")
-      .get(id);
-    if (!row || Number(row.revision) !== revision)
-      throw Error("La oferta cambió. Recargá la página.");
-    if (row.publication === target) return;
-    if (row.publication === "archived" && target !== "draft")
-      throw Error("Restaurá la oferta como borrador antes de publicarla.");
-    database
-      .prepare("UPDATE jobs SET publication=?,revision=revision+1 WHERE id=?")
-      .run(target, id);
-    recordPublication(
-      database,
-      id,
-      String(row.title),
-      row.publication === "published" && row.status === "open",
-      String(row.status),
-      target,
-    );
-  });
+  const result = transaction(database, () =>
+    applyJobStateChange(database, id, revision, { publication: target }),
+  );
+  if (result === "conflict")
+    throw Error("La oferta cambió. Recargá la página.");
+  if (result === "archived")
+    throw Error("Restaurá la oferta como borrador antes de publicarla.");
 }
 
 export function deleteJob(id: string, revision: number) {
@@ -391,7 +426,13 @@ export function listJobApplications(
   jobId: string,
   requestedPage = 1,
   applicationId?: string,
+  sortQuery: SortQuery = {},
 ) {
+  const order = sqlOrder(
+    applicantSortColumns,
+    tableSort(sortQuery, applicantSortColumns, "fecha", "desc"),
+    "rowid DESC",
+  );
   const database = db();
   return transaction(
     database,
@@ -412,22 +453,17 @@ export function listJobApplications(
         ),
       );
       if (applicationId) {
-        const selected = database
-          .prepare(
-            "SELECT rowid rid,created_at FROM applications WHERE id=? AND job_id=?",
-          )
-          .get(applicationId, jobId);
-        if (!selected) return null;
         const rank = database
           .prepare(
-            "SELECT COUNT(*) n FROM applications WHERE job_id=? AND (created_at,rowid)>(?,?)",
+            `SELECT pos FROM (SELECT id, ROW_NUMBER() OVER(ORDER BY ${order}) AS pos FROM applications WHERE job_id=?) WHERE id=?`,
           )
-          .get(jobId, selected.created_at, selected.rid);
-        page = Math.floor(Number(rank?.n || 0) / applicationPageSize) + 1;
+          .get(jobId, applicationId);
+        if (!rank) return null;
+        page = Math.floor((Number(rank.pos) - 1) / applicationPageSize) + 1;
       }
       const items = database
         .prepare(
-          `SELECT id,name,email,phone,created_at,dismissed_at FROM applications WHERE job_id=? ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?`,
+          `SELECT id,name,email,phone,created_at,dismissed_at FROM applications WHERE job_id=? ORDER BY ${order} LIMIT ? OFFSET ?`,
         )
         .all(jobId, applicationPageSize, (page - 1) * applicationPageSize)
         .map((row) => ({

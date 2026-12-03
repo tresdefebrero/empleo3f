@@ -23,6 +23,7 @@ export async function GET(request: NextRequest, { params }: Context) {
     (await params).id,
     Number(query.get("page")),
     query.get("app") || undefined,
+    { orden: query.get("orden"), dir: query.get("dir") },
   );
   return rows
     ? result(rows)

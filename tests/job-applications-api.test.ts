@@ -89,6 +89,18 @@ test("La lista privada conserva recuentos, encuentra la página correcta, valida
       Object.keys(data.items[0]).sort(),
       ["id", "name", "email", "phone", "createdAt", "dismissed"].sort(),
     );
+    const ordered = await (
+      await get("?app=app-1&orden=postulante&dir=asc")
+    ).json();
+    assert.equal(ordered.page, 1);
+    assert.equal(ordered.items[0].id, "app-1");
+    const orderedTail = await (
+      await get("?page=2&orden=postulante&dir=asc")
+    ).json();
+    assert.deepEqual(
+      orderedTail.items.map((v: { id: string }) => v.id),
+      ["app-8", "app-9"],
+    );
     const target = await (await get("?page=1&app=app-1")).json();
     assert.equal(target.page, 2);
     assert.equal(target.items.at(-1).id, "app-1");

@@ -39,6 +39,12 @@ Las consultas frecuentes sobre la oficina tienen respuestas preparadas. Las preg
 | **Propuestas** | Abrir las propuestas confirmadas, consultar los datos enviados y registrar una decisión con una nota interna opcional. El listado permite consultar pendientes, aprobadas o rechazadas. [Cola de revisión](../src/app/admin/%28panel%29/propuestas/page.tsx) |
 | **Suscripciones** | Buscar por correo, filtrar por estado y distinguir los sectores activos de los que esperan confirmación. «Todos los sectores» representa una suscripción sin filtro y «Sin activar» indica que la dirección todavía espera verificación. Desde el mismo módulo se cambia la frecuencia global. [Gestión de suscripciones](../src/app/admin/%28panel%29/suscripciones/page.tsx) |
 
+### Ordenar y trabajar con varias filas
+
+Pulsá el encabezado de una columna ordenable para cambiar el orden. En **Ofertas**, elegí **Postulaciones** para comparar el número de postulantes de cada puesto. En **Ofertas** y **Propuestas**, las casillas de la izquierda permiten seleccionar filas. La casilla del encabezado abarca todos los resultados del filtro actual, incluidas las demás páginas. Al cambiar el filtro se inicia una selección nueva.
+
+El contador sobre la tabla indica a cuántos registros se aplicará la acción. En ofertas activas podés publicar, retirar la publicación, cambiar el estado de la convocatoria o archivar. Desde el archivo se puede restaurar como borrador. En propuestas pendientes podés aprobar o rechazar la selección. Elegí la acción y revisá el total antes de confirmar. El resultado indica cuántos registros cambiaron.
+
 ### Crear una oferta
 
 1. En **Ofertas**, elegí **Crear oferta**. Las migas de pan y el botón **Volver a ofertas** llevan al listado.

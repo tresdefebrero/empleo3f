@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminSelect } from "@/app/admin/AdminSelect";
 import { useState } from "react";
 import { control, label } from "@/components/municipal-styles";
 import {
@@ -39,20 +40,16 @@ export function SingleTerm({
   return (
     <div className="grid gap-2">
       <input type="hidden" name={"offer_" + name} value={value} />
-      <label className={label}>
-        {title}
-        <select
-          className={control}
-          value={selected}
-          onChange={(e) => choose(e.target.value)}
-        >
-          <option value="">Sin especificar</option>
-          {options.map((option) => (
-            <option key={option}>{option}</option>
-          ))}
-          <option value="other">Otra opción</option>
-        </select>
-      </label>
+      <AdminSelect
+        label={title}
+        value={selected}
+        onChange={choose}
+        options={[
+          { value: "", label: "Sin especificar" },
+          ...options,
+          { value: "other", label: "Otra opción" },
+        ]}
+      />
       {selected && (
         <label className={label}>
           {selected === "other" ? "Especificar" : "Detalles adicionales"} ·{" "}
@@ -131,15 +128,19 @@ export function PresetTerms({
       {custom || customText ? (
         <div className="grid gap-1">
           <label className={label} htmlFor={"offer-custom-" + name}>
-          {dropdown ? "Otro turno u horario" : "Otros detalles"} ·{" "}
-          {title.toLocaleLowerCase("es-AR")}
+            {dropdown ? "Otro turno u horario" : "Otros detalles"} ·{" "}
+            {title.toLocaleLowerCase("es-AR")}
           </label>
           {name === "requirements" && (
-            <p id="offer-requirements-hint" className="text-sm text-slate-600">Escribí un requisito por línea.</p>
+            <p id="offer-requirements-hint" className="text-sm text-slate-600">
+              Escribí un requisito por línea.
+            </p>
           )}
           <textarea
             id={"offer-custom-" + name}
-            aria-describedby={name === "requirements" ? "offer-requirements-hint" : undefined}
+            aria-describedby={
+              name === "requirements" ? "offer-requirements-hint" : undefined
+            }
             className={control}
             rows={2}
             maxLength={20000}

@@ -1,8 +1,16 @@
+import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
+import {
+  tableSort,
+  tableUrl,
+  subscriberSortColumns,
+  type SortQuery,
+} from "@/lib/admin-sort";
+import { AdminSelect } from "@/app/admin/AdminSelect";
 import Link from "next/link";
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
 import { AdminTable } from "@/app/admin/AdminTable";
 import { caption, cell, filterItem, title } from "@/app/admin/styles";
-import { control, label, link, primary } from "@/components/municipal-styles";
+import { link, primary } from "@/components/municipal-styles";
 import { listAdminSubscribers } from "@/lib/admin-subscribers";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
@@ -20,7 +28,9 @@ const states = {
 export default async function Subscriptions({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; estado?: string; pagina?: string }>;
+  searchParams: Promise<
+    SortQuery & { q?: string; estado?: string; pagina?: string }
+  >;
 }) {
   await requireAdmin();
   const params = await searchParams;
@@ -29,18 +39,18 @@ export default async function Subscriptions({
       params.estado && Object.hasOwn(states, params.estado)
         ? params.estado
         : "";
+  const sort = tableSort(params, subscriberSortColumns, "correo");
+  const sortFilters = { q: query, estado: state };
   const database = db();
   const { rows, total, page, pages } = listAdminSubscribers(
     database,
     query,
     state,
     Number(params.pagina),
+    sort,
   );
   function pageUrl(next: number) {
-    const url = new URLSearchParams({ pagina: String(next) });
-    if (query) url.set("q", query);
-    if (state) url.set("estado", state);
-    return base + "?" + url;
+    return tableUrl(base, sortFilters, sort, next);
   }
   return (
     <>
@@ -54,17 +64,20 @@ export default async function Subscriptions({
         label="Buscar correo electrónico"
         placeholder="Correo electrónico"
       >
-        <label className={label + " " + filterItem}>
-          Estado
-          <select className={control} name="estado" defaultValue={state}>
-            <option value="">Todos</option>
-            {Object.entries(states).map(([value, text]) => (
-              <option key={value} value={value}>
-                {text}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SortInputs sort={sort} />
+        <AdminSelect
+          className={filterItem}
+          label="Estado"
+          name="estado"
+          defaultValue={state}
+          options={[
+            { value: "", label: "Todos" },
+            ...Object.entries(states).map(([value, label]) => ({
+              value,
+              label,
+            })),
+          ]}
+        />
         <button className={primary}>Buscar</button>
         <Link className={link + " py-2"} href={base}>
           Limpiar
@@ -77,14 +90,19 @@ export default async function Subscriptions({
         <thead className="bg-navy text-white">
           <tr>
             {[
-              "Correo electrónico",
-              "Estado",
-              "Sectores activos",
-              "Sectores pendientes de confirmación",
-            ].map((h) => (
-              <th className={cell} scope="col" key={h}>
-                {h}
-              </th>
+              ["correo", "Correo electrónico"],
+              ["estado", "Estado"],
+              ["activos", "Sectores activos"],
+              ["pendientes", "Sectores pendientes de confirmación"],
+            ].map(([column, label]) => (
+              <SortHeader
+                key={column}
+                column={column}
+                label={label}
+                sort={sort}
+                base={base}
+                filters={sortFilters}
+              />
             ))}
           </tr>
         </thead>

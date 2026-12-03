@@ -1,6 +1,15 @@
+import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
+import {
+  tableSort,
+  tableUrl,
+  applicationSortColumns,
+  sqlOrder,
+  type SortQuery,
+} from "@/lib/admin-sort";
+import { AdminSelect } from "@/app/admin/AdminSelect";
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
 import { AdminTable } from "@/app/admin/AdminTable";
-import { control, label, link, primary } from "@/components/municipal-styles";
+import { link, primary } from "@/components/municipal-styles";
 import { caption, cell, filterItem, title } from "@/app/admin/styles";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-session";
@@ -10,12 +19,14 @@ import { markReviewed } from "./actions";
 export default async function Applications({
   searchParams,
 }: {
-  searchParams: Promise<{
-    pagina?: string | string[];
-    q?: string | string[];
-    oferta?: string | string[];
-    estado?: string | string[];
-  }>;
+  searchParams: Promise<
+    SortQuery & {
+      pagina?: string | string[];
+      q?: string | string[];
+      oferta?: string | string[];
+      estado?: string | string[];
+    }
+  >;
 }) {
   await requireAdmin();
   const database = db();
@@ -26,6 +37,9 @@ export default async function Applications({
   const estado =
     raw.estado === "nuevas" || raw.estado === "descartadas" ? raw.estado : "";
 
+  const sort = tableSort(raw, applicationSortColumns, "fecha", "desc");
+  const base = "/admin/postulaciones";
+  const sortFilters = { q, oferta, estado };
   const query = "%" + q.trim().replace(/[\\%_]/g, "\\$&") + "%";
   const filter =
     (estado === "nuevas"
@@ -46,7 +60,7 @@ export default async function Applications({
     .prepare(
       "SELECT id,job_title,name,email,phone,created_at,reviewed_at,dismissed_at,answers FROM applications " +
         filter +
-        " ORDER BY created_at DESC,rowid DESC LIMIT 30 OFFSET ?",
+        ` ORDER BY ${sqlOrder(applicationSortColumns, sort, "rowid DESC")} LIMIT 30 OFFSET ?`,
     )
     .all(...bindings, (page - 1) * 30);
   const options = database
@@ -55,9 +69,7 @@ export default async function Applications({
     SELECT job_key AS key,MAX(job_title)||' (eliminada)' AS title FROM applications WHERE job_id IS NULL GROUP BY job_key ORDER BY title`,
     )
     .all();
-  const pageHref = (n: number) =>
-    "/admin/postulaciones?" +
-    new URLSearchParams({ q, oferta, estado, pagina: String(n) });
+  const pageHref = (n: number) => tableUrl(base, sortFilters, sort, n);
   return (
     <>
       <h1 className={title}>Postulaciones</h1>
@@ -67,25 +79,31 @@ export default async function Applications({
         label="Buscar postulante"
         placeholder="Nombre o correo"
       >
-        <label className={`${label} ${filterItem}`}>
-          Oferta
-          <select className={control} name="oferta" defaultValue={oferta}>
-            <option value="">Todas</option>
-            {options.map((o) => (
-              <option key={String(o.key)} value={String(o.key)}>
-                {String(o.title)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={`${label} ${filterItem}`}>
-          Estado
-          <select className={control} name="estado" defaultValue={estado}>
-            <option value="">Todas</option>
-            <option value="nuevas">Nuevas</option>
-            <option value="descartadas">Descartadas</option>
-          </select>
-        </label>
+        <SortInputs sort={sort} />
+        <AdminSelect
+          className={filterItem}
+          label="Oferta"
+          name="oferta"
+          defaultValue={oferta}
+          options={[
+            { value: "", label: "Todas" },
+            ...options.map((o) => ({
+              value: String(o.key),
+              label: String(o.title),
+            })),
+          ]}
+        />
+        <AdminSelect
+          className={filterItem}
+          label="Estado"
+          name="estado"
+          defaultValue={estado}
+          options={[
+            { value: "", label: "Todas" },
+            { value: "nuevas", label: "Nuevas" },
+            { value: "descartadas", label: "Descartadas" },
+          ]}
+        />
         <button className={primary}>Buscar</button>
         <Link className={`${link} py-[0.6rem]`} href="/admin/postulaciones">
           Limpiar
@@ -97,24 +115,31 @@ export default async function Applications({
         </caption>
         <thead className="bg-navy text-white">
           <tr>
-            <th className={`${cell} whitespace-nowrap`} scope="col">
-              Postulante
-            </th>
-            <th className={`${cell} whitespace-nowrap`} scope="col">
-              Oferta
-            </th>
-            <th className={`${cell} whitespace-nowrap`} scope="col">
-              Contacto
-            </th>
-            <th className={`${cell} whitespace-nowrap`} scope="col">
-              Fecha (UTC)
-            </th>
+            {[
+              ["postulante", "Postulante"],
+              ["oferta", "Oferta"],
+              ["contacto", "Contacto"],
+              ["fecha", "Fecha (UTC)"],
+            ].map(([column, label]) => (
+              <SortHeader
+                key={column}
+                column={column}
+                label={label}
+                sort={sort}
+                base={base}
+                filters={sortFilters}
+              />
+            ))}
             <th className={`${cell} whitespace-nowrap`} scope="col">
               Detalle
             </th>
-            <th className={cell} scope="col">
-              Revisión
-            </th>
+            <SortHeader
+              column="revision"
+              label="Revisión"
+              sort={sort}
+              base={base}
+              filters={sortFilters}
+            />
           </tr>
         </thead>
         <tbody>
@@ -178,6 +203,7 @@ export default async function Applications({
                         oferta,
                         estado,
                         pagina: String(page),
+                        ...sort,
                       })}
                     >
                       <button
