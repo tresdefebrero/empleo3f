@@ -129,22 +129,9 @@ export function Footer() {
             </Link>
           ))}
         </nav>
-        <div className="mt-8 grid items-start gap-8 border-t border-white/25 pt-7 text-sm md:grid-cols-[0.8fr_1.2fr]">
+        <div className="mt-8 grid items-start gap-8 border-t border-white/25 pt-7 text-sm md:grid-cols-[minmax(0,.8fr)_minmax(0,1.5fr)_auto]">
           <div>
-            <a
-              href="https://www.tresdefebrero.gov.ar/"
-              aria-label="Municipalidad de Tres de Febrero, sitio oficial"
-              className="inline-flex max-w-full rounded-sm bg-white px-3 py-2"
-            >
-              <Image
-                src="/marca-municipal.png"
-                width={900}
-                height={191}
-                alt="Municipalidad de Tres de Febrero"
-                className="h-auto w-64 max-w-full sm:w-72"
-              />
-            </a>
-            <h2 className="mt-6 mb-3 text-lg font-bold">Canales de empleo</h2>
+            <h2 className="mb-3 text-lg font-bold">Canales de empleo</h2>
             <div className="flex gap-3">
               <a
                 className={contactButton}
@@ -221,6 +208,19 @@ export function Footer() {
               </a>
             </div>
           </section>
+          <a
+            href="https://www.tresdefebrero.gov.ar/"
+            aria-label="Municipalidad de Tres de Febrero, sitio oficial"
+            className="w-fit self-center justify-self-start md:justify-self-end"
+          >
+            <Image
+              src="/logo-3f-pie.png"
+              width={141}
+              height={132}
+              alt="Municipalidad de Tres de Febrero"
+              className="h-auto w-20 sm:w-24 lg:w-28"
+            />
+          </a>
         </div>
       </div>
       <div className="bg-white text-navy">
