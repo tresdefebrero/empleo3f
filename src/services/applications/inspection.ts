@@ -147,7 +147,7 @@ export function readApplicationCv(id: string, access: ReviewAccess) {
       const receipt = database
         .select({
           sessionId: authSessions.id,
-          applicationId: sql<string>`${id}`,
+          applicationId: sql<string>`${id}`.as("application_id"),
         })
         .from(authSessions)
         .where(eq(authSessions.id, access.sessionId));

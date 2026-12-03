@@ -5,6 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MAX_MULTIPART } from "@/constants/application";
 import { db } from "@/services/database/connection";
+import { signInWithPassword } from "@/services/auth/login";
+import { loginFailures } from "@/services/auth/schema/login-failure";
+import { authSessions } from "@/services/auth/schema/session";
+import { configureTestAuth } from "./fixtures/auth";
 import { prepareTestDatabase } from "./fixtures/database";
 import {
   listJobs,
@@ -202,12 +206,24 @@ test("el formulario de origen usa un solo juego de datos de contacto y carga de 
   assert.equal(candidate.name, "Ana de Prueba");
 });
 
-test("los errores reiterados de login tienen una ventana de espera y no crean sesiones", () => {
-  const time = Date.now() + 3600_000;
-  for (let i = 0; i < 12; i++)
-    assert.equal(login("equipo", "incorrecta", time), null);
-  assert.equal(login("equipo", process.env.ADMIN_PASSWORD!, time + 1), null);
-  assert.ok(login("equipo", process.env.ADMIN_PASSWORD!, time + 5 * 60 * 1000));
+test("los errores reiterados de login tienen una ventana de espera y no crean sesiones", async () => {
+  const username = "equipo";
+  const password = "clave-sintetica-de-prueba";
+  const { origin } = configureTestAuth(username, password);
+  const headers = new Headers({ origin });
+  const database = db();
+  database
+    .insert(loginFailures)
+    .values({ scope: "better-auth", count: 11, since: Date.now() })
+    .run();
+
+  assert.equal(await signInWithPassword({ username, password: "credencial-incorrecta-de-prueba" }, headers), false);
+  assert.equal(await signInWithPassword({ username, password }, headers), false);
+  assert.equal(database.select().from(authSessions).all().length, 0);
+
+  database.update(loginFailures).set({ since: Date.now() - 5 * 60 * 1000 }).run();
+  assert.equal(await signInWithPassword({ username, password }, headers), true);
+  assert.equal(database.select().from(authSessions).all().length, 1);
 });
 
 test("valida correo, teléfono y fechas del formulario antes de guardar", async () => {

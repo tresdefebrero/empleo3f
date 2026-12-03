@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.15.0 · 2026-12-03
+
+- Ofertas y Alertas viven en la portada. Las URLs anteriores redirigen a su sección y se conservan las fichas de las ofertas.
+- El portal reutiliza la caché para el listado y las fichas públicas, invalida el catálogo cuando cambia una oferta y sirve las guías informativas como páginas estáticas.
+- El portal y el panel reutilizan tablas, encabezados ordenables y componentes con variantes. Los contratos de validación y los datos estáticos se organizan por módulo.
+- Cada entidad declara su tabla o vista de Drizzle junto a sus servicios. El esquema se instala con migraciones versionadas y el catálogo inicial se carga por separado. Consultá la guía de publicación para actualizar instalaciones anteriores.
+
 ## 0.14.0 · 2026-12-03
 
 - El asistente usa Gemini para responder consultas libres con fuentes del portal y reutiliza respuestas para preguntas equivalentes cuando coinciden el catálogo y el contexto.
