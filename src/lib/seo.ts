@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 
-export const publicOrigin = "https://empleo3f.vacainteligente.com";
+export const publicOrigin = new URL(process.env.APP_BASE_URL || "https://empleo3f.vacainteligente.com").origin;
+
+export function allowsIndexing(origin: string, host: string | null) {
+  const url = new URL(origin);
+  return url.protocol === "https:" && host?.toLowerCase() === url.host &&
+    (url.hostname === "tresdefebrero.gob.ar" || url.hostname.endsWith(".tresdefebrero.gob.ar"));
+}
 export const absolute = (path: string) => new URL(path, publicOrigin).href;
 
 export const publicPages = {
@@ -14,6 +20,7 @@ export const publicPages = {
 } as const;
 
 export function pageMetadata(path: string, title: string, description: string, indexable = true, revision?: number): Metadata {
+  const crawlable = allowsIndexing(publicOrigin, new URL(publicOrigin).host);
   const url = absolute(path);
   const image = absolute("/social" + (path === "/" ? "/inicio" : path) + ".png" + (revision === undefined ? "" : "?v=" + revision));
   const alt = title + " · Empleo 3F, Tres de Febrero";
@@ -21,7 +28,7 @@ export function pageMetadata(path: string, title: string, description: string, i
     title,
     description,
     alternates: { canonical: url },
-    robots: { index: indexable, follow: true, ...(indexable && { "max-image-preview": "large" }) },
+    robots: { index: crawlable && indexable, follow: crawlable, ...(crawlable && indexable && { "max-image-preview": "large" }) },
     openGraph: { type: "website", siteName: "Empleo 3F", locale: "es_AR", url, title, description, images: [{ url: image, secureUrl: image, type: "image/png", width: 1200, height: 630, alt }] },
     twitter: { card: "summary_large_image", title, description, images: [{ url: image, alt }] },
   };
