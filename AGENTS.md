@@ -1,6 +1,22 @@
-## Coding and agent context
+# Trabajo en Empleo 3F
 
-Scope repository searches, file inventories, and context collection to relevant source, configuration, documentation, and tests in the active checkout. Exclude dependency trees (including `node_modules/`), generated files and build outputs (including `.next/`, `dist/`, `build/`, `out/`, and `coverage/`), and other checkouts under `worktrees/`. This applies to the primary agent and delegated agents. Use the active checkout as the search root and respect ignore rules. Build and test commands can use their normal dependencies and outputs. For framework guidance, use the official documentation for the installed version in place of the vendored documentation referenced by the generated notice below.
+- Trabajá en un worktree propio bajo `worktrees/`. Antes de editar, revisá el estado, los worktrees activos y los commits locales. Preservá los cambios ajenos. Las convenciones de ramas y publicación están en [Versiones](docs/versiones.md).
+- Buscá dentro de las fuentes, configuraciones, documentos y pruebas pertinentes del checkout activo. Excluí `node_modules/`, `.next/`, `dist/`, `build/`, `out/`, `coverage/`, `worktrees/`, datos privados y archivos generados. Aplicá el mismo alcance al delegar. Los comandos de compilación y pruebas pueden usar sus dependencias y resultados normales. Consultá la documentación oficial de la versión instalada de Next.js para resolver dudas del framework.
+- En el sitio público escribí en español de Argentina. Conservá las condiciones originales de las ofertas y verificá que los cambios de visibilidad se respeten en todas las vías de acceso.
+- Usá datos sintéticos para pruebas y capturas. Para ensayar postulaciones o correo configurá un `EMPLEO_DATA_DIR` aislado y `MAIL_TRANSPORT=local` en desarrollo. Mantené fuera del repositorio los CV, la base de datos, los archivos de entorno con secretos, los enlaces con tokens y los datos personales.
+- Verificá el flujo modificado y ejecutá `npm run typecheck` y `npm test`. Antes de publicar, seguí la comprobación de la guía de versiones.
+
+## Mapa de trabajo
+
+| Cambio | Entrada en el repositorio |
+| --- | --- |
+| Experiencia pública | Rutas en `src/app/[locale]/`, UI compartida en `src/components/`, textos en `src/messages/es.json`. Usá Tailwind y los controles existentes. |
+| Panel de administración | Rutas protegidas en `src/app/admin/(panel)/`. Verificá la sesión también en cada acción que lea o modifique información privada. |
+| Persistencia y formularios | Esquema e inicialización en `src/lib/db.ts`; validación y modelos en `src/lib/`. Verificá compatibilidad con datos existentes. |
+| Asistente y boletines | Servicios en `src/services/`; el worker tiene un proceso separado. Usá transporte local para pruebas y conservá el filtro que evita boletines vacíos. |
+| SEO y enlaces compartidos | Política de dominio en `src/lib/seo.ts`, rutas `robots.ts`, `sitemap.ts` y `src/app/social/`. Comprobá tanto el host previo al lanzamiento como el municipal. |
+
+Para modificar un recorrido, cotejá los pasos con la [guía funcional](docs/funcionalidad.md). Para publicar o volver a una revisión consultá [Despliegue](docs/despliegue.md) y [Versiones](docs/versiones.md). Actualizá las guías y el [changelog](CHANGELOG.md) cuando cambie el comportamiento que describen.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -1,0 +1,12 @@
+# Historial de cambios
+
+## 0.2.0 · 2026-12-03
+
+- Las personas que buscan empleo pueden filtrar ofertas por puesto, localidad y sector, consultar las condiciones y completar la postulación por pasos con su CV.
+- El portal incluye un asistente de empleo, guías de uso, preguntas frecuentes y fichas públicas que se pueden compartir con una vista previa.
+- Los suscriptores pueden elegir sectores y confirmar su dirección de correo. El boletín reúne las novedades en una edición diaria o semanal y ofrece un enlace de baja.
+- Empresas y vecinos pueden proponer búsquedas o actividades. La Oficina de Empleo recibe las propuestas para revisión una vez confirmado el correo de contacto.
+- El equipo administrador puede publicar, guardar borradores, archivar ofertas, revisar postulaciones y gestionar la frecuencia de los boletines.
+- El rastreo está bloqueado en el dominio previo al lanzamiento. Las etiquetas SEO, el sitemap y las migas de pan están preparados para el origen municipal.
+
+El desarrollo inicial usó la versión de paquete `0.1.0` y quedó registrado en el historial de Git sin una etiqueta de lanzamiento.

@@ -25,3 +25,19 @@ En desarrollo, `MAIL_TRANSPORT=local` guarda los mensajes para probar los enlace
 ## Referencias de interfaz
 
 La [Guía de Trámites de Tres de Febrero](https://guia.tresdefebrero.gov.ar/) orienta la grilla del catálogo y la organización de las fichas. Los formularios siguen la referencia visual de Mi3F y utilizan el acceso propio de esta instalación. La [cobertura del relevamiento](docs/source-audit.md) identifica los datos verificados y los campos pendientes. La [guía del asistente y las alertas](docs/asistente-alertas.md) documenta los proveedores y el correo local.
+
+## Documentación del proyecto
+
+| Documento | Cuándo consultarlo |
+| --- | --- |
+| [Guía de funcionalidades](docs/funcionalidad.md) | Conocer el recorrido de vecinos, organizaciones y personal municipal, desde la búsqueda hasta la revisión de una propuesta. |
+| [Despliegue y operación](docs/despliegue.md) | Preparar el servidor, publicar una revisión, comprobar web y correo, recuperar datos o volver a una versión anterior. |
+| [Versiones, ramas y releases](docs/versiones.md) | Elegir la rama para una mejora o corrección, preparar el cambio de versión y etiquetar una entrega. |
+| [Historial de cambios](CHANGELOG.md) | Consultar los cambios incorporados en cada versión. |
+| [Instrucciones para agentes](AGENTS.md) | Ubicar el código, trabajar con datos de prueba y ejecutar los controles del repositorio. |
+
+### Rastreo y dominio de publicación
+
+En la instalación previa al lanzamiento, `/robots.txt` responde `Disallow: /`, el sitemap queda vacío y las páginas públicas llevan `noindex`. Los metadatos y las imágenes para compartir siguen disponibles para pruebas directas. Los servicios que respetan el bloqueo pueden omitir la vista previa del enlace. El bloqueo orienta a los rastreadores y el panel sigue protegido por autenticación.
+
+Para habilitar el rastreo institucional, configurá `APP_BASE_URL` con el origen HTTPS definitivo en `tresdefebrero.gob.ar` o un subdominio, reconstruí y reiniciá los servicios. El host que recibe la petición debe coincidir con el origen configurado. Comprobá la respuesta pública de `/robots.txt`, el sitemap y la URL canónica antes de solicitar indexación. Los formularios privados y el panel conservan sus restricciones.
