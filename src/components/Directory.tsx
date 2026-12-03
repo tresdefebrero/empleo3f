@@ -9,6 +9,7 @@ import {
   BriefcaseBusiness,
   HeartPulse,
   Search,
+  MapPin,
   Shapes,
   Store,
   Truck,
@@ -18,6 +19,7 @@ import {
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { pageWidth } from "@/components/ui/layout";
+import { sectorName, type JobSector } from "@/lib/job-sectors";
 import { DirectoryJobCard } from "./DirectoryJobCard";
 import { SelectInput } from "./ui/ApplicationInputs";
 
@@ -29,69 +31,49 @@ type CardJob = {
   schedule: string;
   jobType: string;
 };
-const groups = [
-  {
-    name: "Industria",
+const sectorStyles = {
+  Industria: {
     icon: Boxes,
     palette: "[--sector-ink:#009c98] [--sector-accent:#f5c954]",
-    pattern:
-      /produccion|ensambl|metalurg|impre|guillotin|preprensa|operador de maquina/,
   },
-  {
-    name: "Logística",
+  Logística: {
     icon: Truck,
     palette: "[--sector-ink:#487ca6] [--sector-accent:#f0a33a]",
-    pattern: /logistica|deposito|chofer|clarkista|reparto|pedidos/,
   },
-  {
-    name: "Técnica y oficios",
+  "Técnica y oficios": {
     icon: Wrench,
     palette: "[--sector-ink:#b75275] [--sector-accent:#f9ba50]",
-    pattern:
-      /tecnic|mecanic|mantenimiento|herrero|electric|refriger|torner|soldad/,
   },
-  {
-    name: "Administración",
+  Administración: {
     icon: BriefcaseBusiness,
     palette: "[--sector-ink:#735bab] [--sector-accent:#78c4c8]",
-    pattern: /administ|contab|comercio exterior|compras/,
   },
-  {
-    name: "Comercio",
+  Comercio: {
     icon: Store,
     palette: "[--sector-ink:#c2601e] [--sector-accent:#6fbace]",
-    pattern: /vended|comercial|caja|atencion al cliente/,
   },
-  {
-    name: "Salud y educación",
+  "Salud y educación": {
     icon: HeartPulse,
     palette: "[--sector-ink:#009a88] [--sector-accent:#e99cb0]",
-    pattern: /enferm|bioquim|profesor|docen|orientador|laboratorio|terapeu/,
   },
-  {
-    name: "Gastronomía",
+  Gastronomía: {
     icon: Utensils,
     palette: "[--sector-ink:#b45547] [--sector-accent:#f2b954]",
-    pattern: /cocin|carnic|bartender|gastronom|mozo|moza/,
   },
-];
-const other = {
-  name: "Otras áreas",
-  icon: Shapes,
-  palette: "[--sector-ink:#688634] [--sector-accent:#9bc9df]",
-};
-type Sector = typeof other;
+  "Otras áreas": {
+    icon: Shapes,
+    palette: "[--sector-ink:#688634] [--sector-accent:#9bc9df]",
+  },
+} satisfies Record<JobSector, { icon: typeof Shapes; palette: string }>;
+
 const normalize = (text: string) =>
   text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-function sector(job: CardJob): Sector {
-  const title = normalize(job.title);
-  return (
-    groups.find((group) => group.pattern.test(title)) ??
-    (/operari/.test(title) ? groups[0] : other)
-  );
+function sector(job: CardJob) {
+  const name = sectorName(job.title);
+  return { name, ...sectorStyles[name] };
 }
 const grid =
   "grid grid-cols-4 gap-[clamp(0.8rem,1.6vw,1.3rem)] max-[1000px]:grid-cols-3 max-[760px]:grid-cols-2 max-[500px]:grid-cols-1";
@@ -196,60 +178,63 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
           }
         >
           <form
-            className="grid items-end gap-3 md:grid-cols-[minmax(0,2fr)_minmax(13rem,1fr)]"
+            className="w-full"
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
               results.current?.focus();
             }}
           >
-            <div>
-              <h2 className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy">
-                <label htmlFor="jobdir-search">
-                  ¿Qué trabajo estás buscando?
-                </label>
-              </h2>
-              <div className="flex min-h-[2.85rem] w-full items-center overflow-hidden rounded-[3px] border border-[#96a8b1] bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
-                <Search
-                  className="ml-[0.85rem] shrink-0"
-                  size={19}
+            <h2 className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy">
+              <label htmlFor="jobdir-search">
+                ¿Qué trabajo estás buscando?
+              </label>
+            </h2>
+            <div className="flex min-w-0 items-stretch rounded-md border border-[#96a8b1] bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
+              <div className="relative w-[9.75rem] shrink-0 border-r border-line sm:w-[min(30%,17rem)]">
+                <MapPin
+                  size={17}
                   aria-hidden
+                  className="pointer-events-none absolute top-1/2 left-2 z-10 -translate-y-1/2 sm:left-3"
                 />
-                <input
-                  className="min-w-0 flex-1 self-stretch border-0 bg-white px-[0.7rem] py-[0.55rem] text-[0.9rem] text-[#182b37] placeholder:text-[#526575] max-[500px]:text-[0.83rem]"
-                  id="jobdir-search"
-                  type="search"
-                  value={query}
-                  placeholder={t("search")}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
+                <SelectInput
+                  id="jobdir-location"
+                  name="location"
+                  label="Localidad"
+                  variant="search"
+                  autocomplete
+                  options={["En todas partes", ...places]}
+                  placeholder="En todas partes"
+                  value={location || "En todas partes"}
+                  onChange={(value) => {
+                    setLocation(value === "En todas partes" ? "" : value);
                     setLimit(pageSize);
                   }}
                 />
-                <button
-                  className={
-                    action +
-                    " self-stretch px-[1.7rem] py-[0.45rem] text-[0.81rem] max-[760px]:px-[1.15rem]"
-                  }
-                  type="submit"
-                >
-                  Buscar
-                </button>
               </div>
+              <input
+                className="min-w-0 flex-1 border-0 bg-transparent px-2 py-2 text-sm text-ink placeholder:text-[#526575] sm:px-4 sm:text-base"
+                id="jobdir-search"
+                type="search"
+                value={query}
+                placeholder="Puesto o palabra clave"
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setLimit(pageSize);
+                }}
+              />
+              <button
+                className={
+                  action +
+                  " inline-flex min-w-11 shrink-0 items-center justify-center gap-2 rounded-r-[5px] px-3 text-sm sm:px-7"
+                }
+                type="submit"
+                aria-label="Buscar"
+              >
+                <Search size={18} aria-hidden />
+                <span className="hidden sm:inline">Buscar</span>
+              </button>
             </div>
-            <SelectInput
-              id="jobdir-location"
-              name="location"
-              label="Localidad"
-              autocomplete
-              options={["Todas las localidades", ...places]}
-              placeholder="Todas las localidades"
-              value={location}
-              onChange={(value) => {
-                setLocation(value === "Todas las localidades" ? "" : value);
-                setLimit(pageSize);
-              }}
-            />
           </form>
           <div
             className="mt-4 flex flex-wrap gap-[0.47rem] max-[500px]:gap-[0.38rem]"

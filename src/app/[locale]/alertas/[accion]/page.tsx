@@ -10,7 +10,7 @@ const messages: Record<string, string> = {
   invalido: "Este enlace es inválido.",
   baja: "Tu suscripción está cancelada.",
   confirmada:
-    "Tu correo quedó confirmado. Vas a recibir las próximas búsquedas.",
+    "Tus preferencias quedaron confirmadas. Vas a recibir avisos de las nuevas búsquedas que coincidan con tu selección.",
   vencido:
     "El enlace venció o ya fue utilizado. Podés volver a solicitar alertas.",
 };

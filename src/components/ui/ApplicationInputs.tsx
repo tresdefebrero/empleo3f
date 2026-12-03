@@ -67,6 +67,7 @@ export function SelectInput(
   props: InputProps & {
     options: string[];
     autocomplete?: boolean;
+    variant?: "field" | "search";
     placeholder?: string;
   },
 ) {
@@ -78,6 +79,7 @@ export function SelectInput(
     required,
     disabled,
     autocomplete,
+    variant = "field",
     placeholder = "Seleccioná una opción",
   } = props;
   const [value, setValue] = useInput(props);
@@ -164,11 +166,18 @@ export function SelectInput(
     "aria-activedescendant":
       open && filtered.length ? listId + "-" + active : undefined,
     onKeyDown: key,
-    className: field + " pr-10",
+    className:
+      variant === "search"
+        ? "h-12 w-full min-w-0 truncate border-0 bg-transparent pr-5 pl-7 text-[0.8125rem] font-medium text-navy placeholder:text-navy sm:pr-8 sm:pl-10 sm:text-base"
+        : field + " pr-10",
   };
   return (
     <div ref={container}>
-      <label className={labelStyle} id={id + "-label"} htmlFor={id}>
+      <label
+        className={variant === "search" ? "sr-only" : labelStyle}
+        id={id + "-label"}
+        htmlFor={id}
+      >
         {label}
         {required && " *"}
       </label>
@@ -235,9 +244,16 @@ export function SelectInput(
         <ChevronDown
           size={18}
           aria-hidden
-          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-navy"
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-navy ${variant === "search" ? "right-1 size-4 sm:right-2" : "right-3"}`}
         />
-        <div hidden={!open} className={popup + " max-h-56 overflow-y-auto"}>
+        <div
+          hidden={!open}
+          className={
+            popup +
+            " max-h-56 overflow-y-auto" +
+            (variant === "search" ? " min-w-52" : "")
+          }
+        >
           {!filtered.length && (
             <p role="status" className="p-2 text-sm">
               Sin coincidencias.

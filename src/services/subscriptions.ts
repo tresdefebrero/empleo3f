@@ -1,18 +1,42 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { setupIdentity } from "./identity";
+import { sectorName, sectorNames } from "../lib/job-sectors";
 import type { DatabaseSync } from "node:sqlite";
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const token = () => randomBytes(32).toString("hex");
 
+const registered = new WeakSet<DatabaseSync>();
 export function setupMail(database: DatabaseSync) {
   database.exec(`CREATE TABLE IF NOT EXISTS subscribers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT NOT NULL UNIQUE,verified INTEGER NOT NULL DEFAULT 0,
     confirmation TEXT,requested_at INTEGER NOT NULL,unsubscribe TEXT NOT NULL,after_publication INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS subscriber_preferences (
+      subscriber INTEGER PRIMARY KEY REFERENCES subscribers(id) ON DELETE CASCADE,
+      active TEXT NOT NULL DEFAULT '[]', pending TEXT NOT NULL DEFAULT '[]');
     CREATE TABLE IF NOT EXISTS mail_outbox (
     id INTEGER PRIMARY KEY AUTOINCREMENT,subscriber INTEGER REFERENCES subscribers(id) ON DELETE CASCADE,
     kind TEXT NOT NULL,event INTEGER NOT NULL,secret TEXT,available INTEGER NOT NULL DEFAULT 0,attempts INTEGER NOT NULL DEFAULT 0,
     lease TEXT,sent INTEGER NOT NULL DEFAULT 0,UNIQUE(subscriber,kind,event));
     CREATE TABLE IF NOT EXISTS local_mail (id TEXT PRIMARY KEY,recipient TEXT,subject TEXT,body TEXT);`);
+  if (!registered.has(database)) {
+    database.function("employment_sector", { deterministic: true }, (title) =>
+      sectorName(String(title)),
+    );
+    registered.add(database);
+  }
+}
+
+function enqueue(database: DatabaseSync, subscriber: number | null = null) {
+  database
+    .prepare(
+      `INSERT OR IGNORE INTO mail_outbox(subscriber,kind,event)
+    SELECT s.id,'job',p.id FROM subscribers s JOIN job_publications p ON p.id>s.after_publication
+    JOIN jobs j ON j.id=p.job_id AND j.status='open'
+    LEFT JOIN subscriber_preferences pref ON pref.subscriber=s.id
+    WHERE s.verified=1 AND (? IS NULL OR s.id=?)
+    AND (COALESCE(pref.active,'[]')='[]' OR employment_sector(j.title) IN (SELECT value FROM json_each(pref.active)))`,
+    )
+    .run(subscriber, subscriber);
 }
 function transaction<T>(database: DatabaseSync, work: () => T) {
   database.exec("BEGIN IMMEDIATE");
@@ -29,15 +53,27 @@ export function subscribe(
   database: DatabaseSync,
   email: string,
   now = Date.now(),
+  categories: readonly string[] = [],
 ) {
+  if (
+    categories.some(
+      (category) => !sectorNames.some((name) => name === category),
+    )
+  )
+    throw Error("Seleccioná un sector válido.");
+  const selection = JSON.stringify([...new Set(categories)].sort());
   setupMail(database);
   transaction(database, () => {
     const existing = database
-      .prepare("SELECT * FROM subscribers WHERE email=?")
+      .prepare(
+        "SELECT s.*,COALESCE(pref.active,'[]') active FROM subscribers s LEFT JOIN subscriber_preferences pref ON pref.subscriber=s.id WHERE s.email=?",
+      )
       .get(email);
     if (
       existing &&
-      (existing.verified || Number(existing.requested_at) > now - 3600000)
+      ((existing.verified && existing.active === selection) ||
+        (existing.confirmation &&
+          Number(existing.requested_at) > now - 3600000))
     )
       return;
     const raw = token();
@@ -50,6 +86,11 @@ export function subscribe(
     const id = database
       .prepare("SELECT id FROM subscribers WHERE email=?")
       .get(email)!.id;
+    database
+      .prepare(
+        `INSERT INTO subscriber_preferences(subscriber,pending) VALUES(?,?) ON CONFLICT(subscriber) DO UPDATE SET pending=excluded.pending`,
+      )
+      .run(id, selection);
     database
       .prepare("DELETE FROM mail_outbox WHERE subscriber=? AND kind='verify'")
       .run(id);
@@ -66,13 +107,26 @@ export function confirm(
   now = Date.now(),
 ) {
   setupMail(database);
-  return !!database
-    .prepare(
-      `UPDATE subscribers SET verified=1,confirmation=NULL,
-    after_publication=(SELECT COALESCE(MAX(id),0) FROM job_publications)
-    WHERE confirmation=? AND verified=0 AND requested_at>=?`,
-    )
-    .run(hash(value), now - 86400000).changes;
+  return transaction(database, () => {
+    const sub = database
+      .prepare(
+        "SELECT id,verified FROM subscribers WHERE confirmation=? AND requested_at>=?",
+      )
+      .get(hash(value), now - 86400000);
+    if (!sub) return false;
+    if (sub.verified) enqueue(database, Number(sub.id));
+    database
+      .prepare(
+        "UPDATE subscriber_preferences SET active=pending WHERE subscriber=?",
+      )
+      .run(sub.id);
+    database
+      .prepare(
+        `UPDATE subscribers SET verified=1,confirmation=NULL,after_publication=(SELECT COALESCE(MAX(id),0) FROM job_publications) WHERE id=?`,
+      )
+      .run(sub.id);
+    return true;
+  });
 }
 export function unsubscribe(database: DatabaseSync, value: string) {
   setupMail(database);
@@ -129,9 +183,7 @@ export async function drain(
       });
       if (!response.ok) throw Error("Falló la entrega de correo.");
     });
-  database.exec(`INSERT OR IGNORE INTO mail_outbox(subscriber,kind,event)
-    SELECT s.id,'job',p.id FROM subscribers s JOIN job_publications p ON p.id>s.after_publication
-    JOIN jobs j ON j.id=p.job_id AND j.status='open' WHERE s.verified=1;`);
+  enqueue(database);
   let sent = 0,
     failed = 0;
   database
@@ -177,7 +229,9 @@ export async function drain(
       .get(claim, now + 120000, now);
     if (!row) break;
     const sub = database
-      .prepare("SELECT * FROM subscribers WHERE id=?")
+      .prepare(
+        "SELECT s.*,COALESCE(pref.active,'[]') active,COALESCE(pref.pending,'[]') pending FROM subscribers s LEFT JOIN subscriber_preferences pref ON pref.subscriber=s.id WHERE s.id=?",
+      )
       .get(row.subscriber);
     const job =
       row.kind === "job" &&
@@ -187,19 +241,30 @@ export async function drain(
         )
         .get(row.event);
     const verification = row.kind === "verify";
+    const active: string[] = JSON.parse(String(sub?.active || "[]"));
+    const pending: string[] = JSON.parse(String(sub?.pending || "[]"));
     const skip =
       !sub ||
       (verification
-        ? sub.verified || Number(sub.requested_at) < now - 86400000
-        : !sub.verified || !job);
+        ? !sub.confirmation ||
+          sub.confirmation !== hash(String(row.secret)) ||
+          Number(sub.requested_at) < now - 86400000
+        : !sub.verified ||
+          !job ||
+          (active.length > 0 &&
+            !active.includes(sectorName(String(job.title)))));
     try {
       if (!skip) {
         const message: Message = verification
           ? {
               to: String(sub.email),
-              subject: "Confirmá tus alertas de empleo",
+              subject: sub.verified
+                ? "Confirmá el cambio de tus alertas de empleo"
+                : "Confirmá tus alertas de empleo",
               text:
-                "Para recibir las nuevas búsquedas de Tres de Febrero, confirmá tu correo en las próximas 24 horas:\n" +
+                "Sectores solicitados: " +
+                (pending.length ? pending.join(", ") : "Todos los sectores") +
+                ".\nConfirmá esta selección en las próximas 24 horas:\n" +
                 base +
                 "/api/suscripciones/confirmar?token=" +
                 row.secret +

@@ -23,7 +23,7 @@ function suggested(index: number, jobs: Job[]): Answer {
     };
   if (index === 2)
     return {
-      text: "Ingresá tu correo en Alertas de empleo y confirmá la suscripción desde el mensaje que recibas.",
+      text: "Ingresá tu correo en Alertas de empleo, elegí las categorías que te interesen y confirmá desde el mensaje que recibas. Podés elegir todas.",
       links: [{ href: "/alertas", label: "Crear mi alerta" }],
     };
   const open = jobs.filter((j) => j.status === "open");
@@ -195,7 +195,9 @@ export async function ask(
       : process.env.GEMINI_API_KEY
         ? geminiModel()
         : "local";
-  const cacheKey = digest(JSON.stringify([4, provider, normalized, jobs]));
+  const cacheKey = digest(
+    JSON.stringify([index === 2 ? 5 : 4, provider, normalized, jobs]),
+  );
   const now = Date.now();
   database
     .prepare(

@@ -22,13 +22,12 @@ function JobFact({
   icon: Icon,
   label,
   value,
-  fallback,
 }: {
   icon: LucideIcon;
   label: string;
   value: string;
-  fallback: string;
 }) {
+  if (!value) return null;
   return (
     <div className="grid min-w-0 grid-cols-[1rem_1fr] items-baseline gap-x-2">
       <dt className="contents">
@@ -36,7 +35,7 @@ function JobFact({
         <span className="sr-only">{label}</span>
       </dt>
       <dd className="min-w-0 text-pretty text-[0.79rem] leading-snug text-slate-700 [overflow-wrap:anywhere]">
-        {value || fallback}
+        {value}
       </dd>
     </div>
   );
@@ -92,37 +91,32 @@ export function DirectoryJobCard({
             </p>
           )}
         </div>
-        <dl
-          className={
-            "grid content-start rounded-sm bg-paper px-3" +
-            (list ? " gap-1.5 py-2" : " mt-3 gap-2 py-3")
-          }
-        >
-          <JobFact
-            icon={MapPin}
-            label="Lugar de trabajo"
-            value={job.location}
-            fallback="Ubicación sin informar"
-          />
-          <JobFact
-            icon={Clock3}
-            label="Jornada"
-            value={job.schedule}
-            fallback="Jornada sin informar"
-          />
-          <JobFact
-            icon={BriefcaseBusiness}
-            label="Tipo de empleo"
-            value={job.jobType}
-            fallback="Tipo de empleo sin informar"
-          />
-        </dl>
+        {(job.location || job.schedule || job.jobType) && (
+          <dl
+            className={
+              "grid content-start rounded-sm bg-paper px-3" +
+              (list ? " gap-1.5 py-2" : " mt-3 gap-2 py-3")
+            }
+          >
+            <JobFact
+              icon={MapPin}
+              label="Lugar de trabajo"
+              value={job.location}
+            />
+            <JobFact icon={Clock3} label="Jornada" value={job.schedule} />
+            <JobFact
+              icon={BriefcaseBusiness}
+              label="Tipo de empleo"
+              value={job.jobType}
+            />
+          </dl>
+        )}
         <span
           aria-hidden
           className={
             "inline-flex items-center gap-1.5 self-start text-[0.8rem] font-bold text-navy opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:transition-opacity" +
             (list
-              ? " sm:self-center sm:justify-self-end"
+              ? " sm:col-start-3 sm:self-center sm:justify-self-end"
               : " mt-auto pt-3")
           }
         >

@@ -189,3 +189,91 @@ test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando
   ]);
   assert.equal(mock.mock.callCount(), 2);
 });
+
+test("Los sectores se activan con confirmación, se conservan las alertas heredadas y se verifican reintentos", async () => {
+  const database = fixture(),
+    now = Date.now(),
+    mail: Message[] = [];
+  try {
+    database.exec(`CREATE TABLE subscribers(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT NOT NULL UNIQUE,verified INTEGER NOT NULL DEFAULT 0,confirmation TEXT,requested_at INTEGER NOT NULL,unsubscribe TEXT NOT NULL,after_publication INTEGER NOT NULL DEFAULT 0);
+      INSERT INTO subscribers(email,verified,requested_at,unsubscribe) VALUES('legacy@example.test',1,0,'legacy-token');`);
+    const send = async (m: Message) => {
+      mail.push(m);
+    };
+    const tokens = () =>
+      mail
+        .filter(
+          (m) =>
+            m.to === "target@example.test" &&
+            m.text.includes("?token=") &&
+            !m.subject.startsWith("Nueva"),
+        )
+        .map((m) => m.text.match(/token=([a-f0-9]{64})/)![1]);
+    const publish = (id: number, title: string) => {
+      database
+        .prepare("INSERT INTO jobs VALUES(?,?,'open')")
+        .run(String(id), title);
+      database
+        .prepare("INSERT INTO job_publications VALUES(?,?,?)")
+        .run(id, String(id), title);
+    };
+    subscribe(database, "target@example.test", now, ["Logística", "Industria"]);
+    await drain(database, send, now);
+    assert.match(mail[0].text, /Industria, Logística/);
+    assert.ok(confirm(database, tokens()[0], now));
+    publish(1, "Chofer");
+    publish(2, "Cocinero");
+    publish(3, "Operario de producción");
+    await drain(database, send, now);
+    const alerts = (to: string) =>
+      mail
+        .filter((m) => m.to === to && m.subject.startsWith("Nueva"))
+        .map((m) => m.subject);
+    assert.deepEqual(alerts("target@example.test"), [
+      "Nueva búsqueda: Chofer",
+      "Nueva búsqueda: Operario de producción",
+    ]);
+    assert.equal(alerts("legacy@example.test").length, 3);
+    subscribe(database, "target@example.test", now + 1, ["Gastronomía"]);
+    await drain(database, send, now + 1);
+    publish(4, "Cocinera");
+    publish(5, "Chofer de reparto");
+    await drain(database, send, now + 2);
+    assert.equal(
+      alerts("target@example.test").at(-1),
+      "Nueva búsqueda: Chofer de reparto",
+    );
+    assert.ok(
+      !alerts("target@example.test").includes("Nueva búsqueda: Cocinera"),
+    );
+    assert.equal(confirm(database, "no-valido", now + 2), false);
+    assert.ok(confirm(database, tokens()[1], now + 3));
+    publish(6, "Cocinero de turno");
+    publish(7, "Chofer de turno");
+    await drain(database, send, now + 4);
+    assert.equal(
+      alerts("target@example.test").at(-1),
+      "Nueva búsqueda: Cocinero de turno",
+    );
+    assert.ok(
+      !alerts("target@example.test").includes(
+        "Nueva búsqueda: Chofer de turno",
+      ),
+    );
+    assert.equal(alerts("legacy@example.test").length, 7);
+    subscribe(database, "target@example.test", now + 5, []);
+    await drain(database, send, now + 5);
+    assert.ok(confirm(database, tokens()[2], now + 6));
+    publish(8, "Chofer nocturno");
+    await drain(database, send, now + 7);
+    assert.equal(
+      alerts("target@example.test").at(-1),
+      "Nueva búsqueda: Chofer nocturno",
+    );
+    assert.throws(() =>
+      subscribe(database, "a@example.test", now, ["Sector inventado"]),
+    );
+  } finally {
+    database.close();
+  }
+});

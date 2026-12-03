@@ -49,7 +49,7 @@
       },
       "alerts": {
         "question": "¿Cómo activo o cancelo las alertas?",
-        "answer": "Ingresá tu correo en «Recibí alertas de empleo» y abrí el enlace de confirmación que te enviamos. Para darte de baja, usá el enlace que aparece en cada aviso."
+        "answer": "Ingresá tu correo en «Recibí alertas de empleo», elegí todas las categorías o solo las que te interesen y confirmá desde el correo que te enviamos. Para darte de baja, usá el enlace que aparece en cada aviso."
       },
       "propose": {
         "question": "¿Qué pasa después de presentar una propuesta?",
