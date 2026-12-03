@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.10.0 · 2026-12-03
+
+- Al salir de vista el encabezado de una oferta, aparece una barra fija con el puesto, la vuelta al listado y el acceso a la postulación. Los enlaces del índice dejan visible el título de la sección.
+
 ## 0.9.0 · 2026-12-03
 
 - La ficha de oferta destaca la sección en lectura, acompaña el desplazamiento con el acceso a la postulación y muestra ofertas relacionadas por rubro y localidad.

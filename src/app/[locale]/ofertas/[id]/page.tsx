@@ -13,6 +13,7 @@ import { listingCopy } from "./listing-copy";
 import { ListingTools } from "./listing-tools";
 import { pageWidth } from "@/components/ui/layout";
 import { SectionIndex } from "./SectionIndex";
+import { CompactOfferHeader } from "./CompactOfferHeader";
 import { ApplyCallout } from "./ApplyCallout";
 import { RelatedOffers } from "./RelatedOffers";
 const width = pageWidth + " print:w-full";
@@ -68,7 +69,8 @@ export default async function JobPage({
     .join("\n\n");
   return (
     <main className="min-h-[70vh] bg-white text-navy [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-cyan-700">
-      <header className="bg-[#b6e9df] pt-7 pb-9 lg:pt-10 lg:pb-12 print:bg-white print:py-0">
+      <CompactOfferHeader id={job.id} title={job.title} status={job.status} />
+      <header id="cabecera-oferta" className="bg-[#b6e9df] pt-7 pb-9 lg:pt-10 lg:pb-12 print:bg-white print:py-0">
         <div className={width}>
           <PublicBreadcrumbs
             schema={job.status === "open"}
@@ -145,7 +147,7 @@ export default async function JobPage({
         />
         <article
           id="detalle-oferta"
-          className="order-3 min-w-0 md:order-none md:col-start-1 lg:col-start-2 [&_section]:mb-7 [&_section]:scroll-mt-4 [&_h2]:mb-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-tight lg:[&_h2]:text-2xl [&_svg]:shrink-0 [&_svg]:text-teal-700 [&_p]:my-2 [&_p]:text-[.96rem] [&_p]:leading-relaxed [&_p]:text-slate-700 print:[&_h2]:break-after-avoid print:[&_p]:text-[10pt]"
+          className="order-3 min-w-0 md:order-none md:col-start-1 lg:col-start-2 [&_section]:mb-7 [&_section]:scroll-mt-[4.5rem] [&_h2]:mb-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-tight lg:[&_h2]:text-2xl [&_svg]:shrink-0 [&_svg]:text-teal-700 [&_p]:my-2 [&_p]:text-[.96rem] [&_p]:leading-relaxed [&_p]:text-slate-700 print:[&_h2]:break-after-avoid print:[&_p]:text-[10pt]"
         >
           {sections.map((section) => (
             <section key={section.id} id={section.id}>

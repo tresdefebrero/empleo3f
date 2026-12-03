@@ -90,7 +90,7 @@ export function RelatedCarousel({ children }: { children: ReactNode }) {
             move(event.key === "ArrowLeft" ? -1 : 1);
           }
         }}
-        className="relative grid min-w-0 max-w-full snap-x snap-mandatory auto-cols-[87%] grid-flow-col gap-4 overflow-x-auto overscroll-x-contain px-1 pb-2 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)]"
+        className="relative grid min-w-0 max-w-full snap-x snap-mandatory scroll-px-1 auto-cols-[87%] grid-flow-col gap-4 overflow-x-auto overscroll-x-contain px-1 pb-2 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)]"
       >
         {children}
       </ul>

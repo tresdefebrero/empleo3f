@@ -21,13 +21,21 @@ export function ApplyCallout({ id, title, status }: Props) {
     const node = card.current;
     if (!article || !node) return;
     const desktop = window.matchMedia("(min-width: 48rem)");
-    let frame = 0;
+    const firstSection = article.querySelector("section");
+    let stickyOffset = 0,
+      frame = 0;
+    function measureOffset() {
+      stickyOffset = firstSection
+        ? parseFloat(getComputedStyle(firstSection).scrollMarginTop) || 0
+        : 0;
+      schedule();
+    }
     function measure() {
       frame = 0;
       const rect = article!.getBoundingClientRect();
       const next =
         desktop.matches &&
-        rect.top <= 64 &&
+        rect.top <= stickyOffset + 1 &&
         rect.bottom <= window.innerHeight - 48;
       if (next === lastPosition.current) return;
       priorWidth.current = node!.getBoundingClientRect().width;
@@ -39,14 +47,14 @@ export function ApplyCallout({ id, title, status }: Props) {
     }
     const observer = new ResizeObserver(schedule);
     observer.observe(article);
-    measure();
+    measureOffset();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", measureOffset);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", measureOffset);
     };
   }, [id]);
 
@@ -81,7 +89,7 @@ export function ApplyCallout({ id, title, status }: Props) {
         "order-4 col-span-full self-start rounded-xl md:order-none border border-[#b7d8cb] bg-mint p-5 text-navy print:hidden sm:p-6 " +
         (atBottom
           ? "md:col-span-full md:row-start-3 lg:row-start-2"
-          : "md:sticky md:top-5 md:col-span-1 md:col-start-2 md:row-start-2 lg:col-start-3 lg:row-start-1")
+          : "md:sticky md:top-[4.5rem] md:col-span-1 md:col-start-2 md:row-start-2 lg:col-start-3 lg:row-start-1")
       }
     >
       <div

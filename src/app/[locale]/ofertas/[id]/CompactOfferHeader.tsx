@@ -1,0 +1,68 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import type { Job } from "@/lib/job-model";
+import { pageWidth } from "@/components/ui/layout";
+
+type Props = { id: string; title: string; status: Job["status"] };
+
+export function CompactOfferHeader({ id, title, status }: Props) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const hero = document.getElementById("cabecera-oferta");
+    if (!hero) return;
+    // A hero below the viewport is also nonintersecting when opening the top of the page.
+    const sync = () => setVisible(hero.getBoundingClientRect().bottom <= 0);
+    sync();
+    const observer = new IntersectionObserver(sync);
+    observer.observe(hero);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("pageshow", sync);
+    };
+  }, [id]);
+  if (!visible) return null;
+  return (
+    <nav
+      aria-label="Acciones de la oferta"
+      className="fixed inset-x-0 top-0 z-40 h-14 border-b border-line bg-white text-navy shadow-sm motion-safe:animate-portal-enter print:hidden"
+    >
+      <div
+        className={
+          pageWidth + " flex h-full min-w-0 items-center gap-2 sm:gap-3"
+        }
+      >
+        <Link
+          href="/#ofertas"
+          aria-label="Volver a las ofertas"
+          className="-ml-1 inline-flex h-11 shrink-0 items-center justify-center gap-1 rounded px-2 text-sm font-semibold hover:bg-mint focus-visible:outline-2"
+        >
+          <ArrowLeft size={18} aria-hidden />
+          <span className="hidden sm:inline">Volver</span>
+        </Link>
+        <span
+          className="min-w-0 grow truncate border-l border-line pl-2 text-sm font-semibold sm:pl-4 sm:text-base"
+          title={title}
+        >
+          {title}
+        </span>
+        {status === "open" ? (
+          <Link
+            href={"/ofertas/" + encodeURIComponent(id) + "/postular"}
+            aria-label={"Postularme a " + title}
+            className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-navy px-3.5 text-sm font-semibold text-white hover:bg-blue sm:px-5"
+          >
+            Postularme
+          </Link>
+        ) : (
+          <span className="shrink-0 rounded-full bg-paper px-2.5 py-1.5 text-xs font-semibold text-navy sm:text-sm">
+            {status === "closed" ? "Cerrada" : "Vigencia a confirmar"}
+          </span>
+        )}
+      </div>
+    </nav>
+  );
+}

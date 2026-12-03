@@ -17,7 +17,7 @@ Empleo 3F reúne búsquedas laborales de Tres de Febrero, recibe postulaciones y
 
 En ambos casos, ingresá el nombre de la persona de contacto, su teléfono y un correo que pueda consultar. Después del envío, el portal muestra una referencia y encola un mensaje. Abrí el enlace dentro de las 24 horas y confirmá en la pantalla del portal para que la propuesta pase a revisión. El equipo puede aprobarla o rechazarla y guardar una nota interna. Para incorporar una propuesta aprobada al directorio, el equipo crea y publica la oferta desde el módulo Ofertas. [Formularios públicos](../src/app/%5Blocale%5D/propuestas/%5Btype%5D/proposal-form.tsx) · [Confirmación y revisión](../src/lib/proposals.ts)
 
-El índice de la ficha indica la sección en lectura. Al final se puede iniciar la postulación y explorar hasta cinco búsquedas abiertas. Se priorizan las del mismo rubro, seguidas de las de la misma localidad. Si quedan lugares, se completan con otras búsquedas disponibles.
+Al desplazarte más allá del encabezado, la barra superior conserva el título, el regreso al listado y el botón para postularte si la convocatoria está abierta. Las opciones para compartir están en el encabezado completo. El índice de la ficha indica la sección en lectura. Al final se puede iniciar la postulación y explorar hasta cinco búsquedas abiertas. Se priorizan las del mismo rubro, seguidas de las de la misma localidad. Si quedan lugares, se completan con otras búsquedas disponibles.
 
 ## Suscribirse a las alertas
 

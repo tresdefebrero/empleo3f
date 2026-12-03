@@ -13,11 +13,18 @@ export function SectionIndex({ sections }: { sections: Section[] }) {
       return target ? [target] : [];
     });
     if (!targets.length) return;
-    let frame = 0;
+    const first = targets[0];
+    let readingLine = 0;
+    let frame = 0,
+      restoreFrame = 0;
+    function measureOffset() {
+      // The anchor margin includes the compact offer header and the gap below it.
+      readingLine =
+        (Number.parseFloat(getComputedStyle(first).scrollMarginTop) || 0) + 2;
+      schedule();
+    }
     function update() {
       frame = 0;
-      // Match the article's scroll-mt-4 anchor position, allowing for fractional pixels.
-      const readingLine = 18;
       const atBottom =
         window.scrollY > 0 &&
         window.scrollY + window.innerHeight >=
@@ -45,22 +52,28 @@ export function SectionIndex({ sections }: { sections: Section[] }) {
       }
       schedule();
     }
-    restore();
+    function restoreAfterNavigation() {
+      cancelAnimationFrame(restoreFrame);
+      restoreFrame = requestAnimationFrame(restore);
+    }
+    measureOffset();
+    restoreAfterNavigation();
     const resize = new ResizeObserver(schedule);
     for (const target of targets) resize.observe(target);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    window.addEventListener("pageshow", restore);
-    window.addEventListener("hashchange", restore);
-    window.addEventListener("popstate", restore);
+    window.addEventListener("resize", measureOffset);
+    window.addEventListener("pageshow", restoreAfterNavigation);
+    window.addEventListener("hashchange", restoreAfterNavigation);
+    window.addEventListener("popstate", restoreAfterNavigation);
     return () => {
       window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(restoreFrame);
       resize.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("pageshow", restore);
-      window.removeEventListener("hashchange", restore);
-      window.removeEventListener("popstate", restore);
+      window.removeEventListener("resize", measureOffset);
+      window.removeEventListener("pageshow", restoreAfterNavigation);
+      window.removeEventListener("hashchange", restoreAfterNavigation);
+      window.removeEventListener("popstate", restoreAfterNavigation);
     };
   }, [sections]);
 
@@ -94,7 +107,7 @@ export function SectionIndex({ sections }: { sections: Section[] }) {
   return (
     <nav
       aria-label="Secciones de la ficha"
-      className="order-2 min-w-0 self-start md:order-none md:col-span-2 lg:sticky lg:top-4 lg:col-span-1 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto print:hidden"
+      className="order-2 min-w-0 self-start md:order-none md:col-span-2 lg:sticky lg:top-[4.5rem] lg:col-span-1 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto print:hidden"
     >
       <h2 className="mb-2 font-semibold">En esta página</h2>
       <ul className="flex flex-wrap gap-x-3 gap-y-1 lg:grid lg:gap-1">
