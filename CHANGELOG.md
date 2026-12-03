@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.10.1 · 2026-12-03
+
+- La tarjeta de postulación se desplaza hasta el pie de la columna de lectura antes de ampliarse al ancho de esa columna.
+
 ## 0.10.0 · 2026-12-03
 
 - Al salir de vista el encabezado de una oferta, aparece una barra fija con el puesto, la vuelta al listado y el acceso a la postulación. Los enlaces del índice dejan visible el título de la sección.

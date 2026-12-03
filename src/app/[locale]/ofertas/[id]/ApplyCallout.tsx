@@ -14,7 +14,7 @@ export function ApplyCallout({ id, title, status }: Props) {
   const card = useRef<HTMLElement>(null);
   const [atBottom, setAtBottom] = useState(false);
   const lastPosition = useRef(false);
-  const priorWidth = useRef<number | null>(null);
+  const priorBounds = useRef<DOMRect | null>(null);
 
   useEffect(() => {
     const article = document.getElementById("detalle-oferta");
@@ -30,15 +30,19 @@ export function ApplyCallout({ id, title, status }: Props) {
         : 0;
       schedule();
     }
+    let initialized = false;
     function measure() {
       frame = 0;
       const rect = article!.getBoundingClientRect();
       const next =
         desktop.matches &&
         rect.top <= stickyOffset + 1 &&
-        rect.bottom <= window.innerHeight - 48;
+        // Leave room to see the card reach its destination and expand.
+        rect.bottom <= window.innerHeight - Math.min(200, window.innerHeight / 3);
+      const animate = initialized && desktop.matches;
+      initialized = true;
       if (next === lastPosition.current) return;
-      priorWidth.current = node!.getBoundingClientRect().width;
+      priorBounds.current = animate ? node!.getBoundingClientRect() : null;
       lastPosition.current = next;
       setAtBottom(next);
     }
@@ -60,22 +64,35 @@ export function ApplyCallout({ id, title, status }: Props) {
 
   useLayoutEffect(() => {
     const node = card.current;
-    const previous = priorWidth.current;
-    priorWidth.current = null;
+    const previous = priorBounds.current;
+    priorBounds.current = null;
     if (
       !node ||
       !previous ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
-    const width = node.getBoundingClientRect().width;
-    const inset = Math.max(0, width - previous);
+    const destination = node.getBoundingClientRect();
+    if (!destination.width) return;
+    const origin = `translate(${previous.left - destination.left}px, ${previous.top - destination.top}px)`;
+    const startWidth = previous.width + "px";
+    const endWidth = destination.width + "px";
+    const easing = "cubic-bezier(0.4, 0, 0.2, 1)";
+    // Land below the article at sidebar width, then unfold. Reverse the sequence on the way back.
     const animation = node.animate(
       [
-        { clipPath: `inset(0 0 0 ${inset}px round 12px)`, opacity: 0.65 },
-        { clipPath: "inset(0 0 0 0 round 12px)", opacity: 1 },
+        { transform: origin, width: startWidth, easing },
+        atBottom
+          ? {
+              transform: "translate(0, 0)",
+              width: startWidth,
+              offset: 0.6,
+              easing,
+            }
+          : { transform: origin, width: endWidth, offset: 0.4, easing },
+        { transform: "translate(0, 0)", width: endWidth },
       ],
-      { duration: 190, easing: "ease-out" },
+      { duration: 1050 },
     );
     return () => animation.cancel();
   }, [atBottom]);
@@ -86,17 +103,13 @@ export function ApplyCallout({ id, title, status }: Props) {
       ref={card}
       aria-labelledby="accion-oferta"
       className={
-        "order-4 col-span-full self-start rounded-xl md:order-none border border-[#b7d8cb] bg-mint p-5 text-navy print:hidden sm:p-6 " +
+        "@container relative z-10 order-4 col-span-full min-w-0 self-start justify-self-stretch rounded-xl md:order-none border border-[#b7d8cb] bg-mint p-5 text-navy print:hidden sm:p-6 " +
         (atBottom
-          ? "md:col-span-full md:row-start-3 lg:row-start-2"
+          ? "md:col-span-1 md:col-start-1 md:row-start-3 lg:col-start-2 lg:row-start-2"
           : "md:sticky md:top-[4.5rem] md:col-span-1 md:col-start-2 md:row-start-2 lg:col-start-3 lg:row-start-1")
       }
     >
-      <div
-        className={
-          atBottom ? "md:flex md:items-center md:justify-between md:gap-8" : ""
-        }
-      >
+      <div className="@min-[30rem]:flex @min-[30rem]:items-center @min-[30rem]:justify-between @min-[30rem]:gap-6">
         <div className="min-w-0">
           <h2
             id="accion-oferta"
@@ -123,9 +136,7 @@ export function ApplyCallout({ id, title, status }: Props) {
               : "/ofertas"
           }
           aria-label={open ? "Iniciar postulación para " + title : undefined}
-          className={
-            primary + " mt-4 max-w-full shrink-0 " + (atBottom ? "md:mt-0" : "")
-          }
+          className={primary + " mt-4 max-w-full shrink-0 @min-[30rem]:mt-0"}
         >
           {open ? "Iniciar postulación" : "Ver otras búsquedas"}
           <ArrowRight size={16} className="shrink-0" aria-hidden />
