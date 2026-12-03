@@ -70,7 +70,7 @@ export function SelectInput(
   props: InputProps & {
     options: readonly (string | SelectOption)[];
     autocomplete?: boolean;
-    variant?: "field" | "search";
+    variant?: "field" | "search" | "toolbar";
     placeholder?: string;
   },
 ) {
@@ -196,19 +196,30 @@ export function SelectInput(
     className:
       variant === "search"
         ? "h-12 w-full min-w-0 truncate border-0 bg-transparent pr-5 pl-7 text-[0.8125rem] font-medium text-navy placeholder:text-navy sm:pr-8 sm:pl-10 sm:text-base"
-        : field + " pr-10",
+        : variant === "toolbar"
+          ? "min-h-10 w-full rounded border border-line bg-white py-1 pr-9 pl-3 text-left text-sm font-medium text-navy"
+          : field + " pr-10",
   };
   return (
-    <div ref={container}>
+    <div
+      ref={container}
+      className={variant === "toolbar" ? "flex items-center gap-2" : undefined}
+    >
       <label
-        className={variant === "search" ? "sr-only" : labelStyle}
+        className={
+          variant === "search"
+            ? "sr-only"
+            : variant === "toolbar"
+              ? "text-sm text-navy"
+              : labelStyle
+        }
         id={id + "-label"}
         htmlFor={id}
       >
         {label}
         {required && " *"}
       </label>
-      <div className="relative">
+      <div className={variant === "toolbar" ? "relative w-44" : "relative"}>
         <select
           ref={native}
           tabIndex={-1}

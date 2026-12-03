@@ -3,6 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { directoryFacts } from "../lib/directory-facts";
 import { sectorName } from "../lib/job-sectors";
 import type { Job } from "../lib/job-model";
+import { catalogIntent, fold, uncertain } from "./catalog-intent";
 import { officeAnswer } from "./office-answers";
 import { suggestions, type Answer } from "./questions";
 
@@ -56,15 +57,10 @@ function suggested(index: number, jobs: Job[]): Answer {
 }
 
 async function custom(question: string, jobs: Job[]): Promise<Answer> {
-  const empty = {
-    text: "Las fichas disponibles no me permiten confirmar ese dato. Podés consultar las ofertas o seguir la consulta con la Oficina de Empleo.",
-    links: [official],
-  };
-  const folded = (value: string) =>
-    normalize(value).normalize("NFD").replace(/\p{M}/gu, "");
-  const query = folded(question);
+  const empty = uncertain();
+  const query = fold(question);
   if (
-    /(?:ofrecer|ensenar|dictar|proponer).*(?:habilidad|oficio|curso|taller)/.test(
+    /^(?:(?:como (?:puedo |hago para )?|quiero |puedo |me interesa )?)(?:ofrecer|ofrezco|ensenar|dictar|proponer) (?:un |una |mi |el )?(?:habilidad|oficio|curso|servicio|taller)(?: de .+| en el portal)?$/.test(
       query,
     )
   )
@@ -73,7 +69,7 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
       links: [{ href: "/propuestas/habilidad", label: "Ofrecer mi habilidad" }],
     };
   if (
-    /(?:publicar|proponer|ofrecer).*(?:puesto|vacante|empleo|oferta)/.test(
+    /^(?:(?:como (?:puedo |hago para )?|quiero |puedo |me interesa )?)(?:publicar|publico|proponer|ofrecer) (?:un |una |mi |el )?(?:puesto|vacante|empleo|oferta)(?: de (?:empleo|trabajo)| en el portal)?$/.test(
       query,
     )
   )
@@ -81,88 +77,50 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
       text: "Completá la propuesta con la organización, el puesto, las tareas, el lugar y la modalidad de trabajo. El equipo revisa los datos que envíes.",
       links: [{ href: "/propuestas/empleo", label: "Proponer una oferta" }],
     };
-  if (/(?:suscrib|alertas|avisos por correo)/.test(query))
+  if (
+    /^(?:como (?:puedo |hago para )?(?:me )?(?:suscribirme|suscribo|activar|activo|recibir|recibo)|quiero (?:recibir|activar)) (?:las? |los? |una? )?(?:alertas?|avisos)(?: de (?:nuev[oa]s? )?(?:empleos?|trabajos?|ofertas?)| por correo)?$/.test(
+      query,
+    )
+  )
     return suggested(2, jobs);
   if (
-    /como (?:me )?(?:postul|aplic)|como (?:envio|enviar|subir) (?:mi |el )?cv/.test(
+    /^(?:como (?:me )?(?:postulo|postularme|aplico)(?: (?:a|para) (?:un|una|el|la) (?:oferta|empleo|puesto|trabajo))?|como (?:envio|enviar|subir) (?:mi |el )?cv(?: (?:en|por) el portal)?)$/.test(
       query,
     )
   )
     return suggested(1, jobs);
+  if (
+    /^(?:que |cuales |cuales son las |hay |mostrar |ver |busco )?(?:empleos|ofertas|vacantes|puestos|trabajos)(?: (?:hay|abiert[oa]s?|disponibles|vigentes|ahora|hoy|de empleo|de trabajo))*$/.test(
+      query,
+    )
+  )
+    return suggested(0, jobs);
+  const helpSection = query.match(
+    /^(?:(?:donde (?:esta[n]?|(?:puedo )?(?:encuentro|encontrar|ver))|como (?:entro|accedo) a|ver|abrir) )?(?:la |el |las )?(ayuda|glosario|preguntas frecuentes|faq|guia del portal)(?: del portal)?$/,
+  )?.[1];
+  if (helpSection) {
+    if (helpSection === "glosario")
+      return {
+        text: "El glosario explica los términos que se usan en el portal.",
+        links: [{ href: "/ayuda#glosario", label: "Abrir el glosario" }],
+      };
+    if (helpSection === "preguntas frecuentes" || helpSection === "faq")
+      return {
+        text: "En el Centro de ayuda podés consultar las preguntas frecuentes.",
+        links: [
+          { href: "/ayuda#preguntas", label: "Ver preguntas frecuentes" },
+        ],
+      };
+    return {
+      text: "En el Centro de ayuda podés buscar guías, preguntas frecuentes y términos del portal.",
+      links: [{ href: "/ayuda", label: "Abrir el Centro de ayuda" }],
+    };
+  }
+  const intent = catalogIntent(query, jobs);
+  if (intent.answer) return intent.answer;
+  if (!intent.matches.length) return empty;
   const key = process.env.GEMINI_API_KEY;
-  const tokens =
-    query
-      .match(/[\p{L}\p{N}]{3,}/gu)
-      ?.filter(
-        (t) =>
-          ![
-            "where",
-            "can",
-            "and",
-            "the",
-            "are",
-            "for",
-            "how",
-            "check",
-            "buscando",
-            "busqueda",
-            "busquedas",
-            "me",
-            "conseguir",
-            "estoy",
-            "esta",
-            "necesito",
-            "una",
-            "los",
-            "las",
-            "para",
-            "que",
-            "hay",
-            "qué",
-            "con",
-            "tienen",
-            "cómo",
-            "del",
-            "por",
-            "oferta",
-            "empleo",
-            "trabajo",
-            "trabajos",
-            "ofertas",
-            "quiero",
-            "busco",
-            "horario",
-            "horarios",
-            "cual",
-            "cuales",
-            "donde",
-            "puestos",
-            "alguna",
-            "jornada",
-            "tiene",
-            "tengo",
-            "puedo",
-            "sobre",
-          ].includes(t),
-      ) || [];
-  const words = (value: string) =>
-    new Set(folded(value).match(/[\p{L}\p{N}]+/gu) ?? []);
-  const ranked = jobs
-    .map((job) => {
-      const headings = words(
-        [job.title, job.location, sectorName(job.title)].join(" "),
-      );
-      const description = words(job.description);
-      const score = [...new Set(tokens)].reduce((total, token) => {
-        if (token === job.id) return total + 20;
-        if (headings.has(token)) return total + 5;
-        return total + (description.has(token) ? 1 : 0);
-      }, 0);
-      return { job, score };
-    })
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score);
-  const catalog = ranked.slice(0, 30).map(({ job }) => ({
+  const catalog = intent.matches.slice(0, 30).map((job) => ({
     id: job.id,
     title: job.title,
     location: job.location,
@@ -256,11 +214,11 @@ async function custom(question: string, jobs: Job[]): Promise<Answer> {
       /* El catálogo local mantiene disponible la consulta. */
     }
   }
-  const matches = ranked.slice(0, 3);
+  const matches = intent.matches.slice(0, 3);
   return matches.length
     ? {
         text: "Coincidencias en el catálogo",
-        links: matches.map(({ job }) => {
+        links: matches.map((job) => {
           const facts = directoryFacts(job);
           return {
             ...jobLink(job),
@@ -301,7 +259,7 @@ export async function ask(
       : process.env.GEMINI_API_KEY
         ? geminiModel()
         : "local";
-  const cacheKey = digest(JSON.stringify([8, provider, normalized, jobs]));
+  const cacheKey = digest(JSON.stringify([10, provider, normalized, jobs]));
   const now = Date.now();
   database
     .prepare(

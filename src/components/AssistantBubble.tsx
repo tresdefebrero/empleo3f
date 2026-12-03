@@ -2,8 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { Maximize2, MessagesSquare, Minimize2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { assistantOpenEvent } from "./assistant-launch";
 import { usePathname } from "@/i18n/navigation";
 
 const Assistant = dynamic(() => import("./Assistant"), {
@@ -37,11 +38,68 @@ export function AssistantBubble() {
     setHint(null);
     sessionStorage.setItem("empleo3f-dismissed-greeting", "off");
   }
-  function launch() {
+  const launcher = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const animation = useRef<Animation | null>(null);
+  const [focusRequest, setFocusRequest] = useState(0);
+  const reducedMotion = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const launch = useCallback((source: HTMLElement) => {
+    const el = dialog.current;
+    if (!el) return;
+    animation.current?.cancel();
+    opener.current = source;
     setHint(null);
     setActivated(true);
-    dialog.current?.showModal();
+    if (!el.open) {
+      el.showModal();
+      if (!reducedMotion())
+        animation.current = el.animate(
+          [
+            { opacity: 0, transform: "translateY(10px) scale(.98)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 180, easing: "ease-out" },
+        );
+    }
     setOpen(true);
+    setFocusRequest((n) => n + 1);
+  }, []);
+  useEffect(() => {
+    function handle(event: Event) {
+      if (
+        !dialog.current ||
+        !(event instanceof CustomEvent) ||
+        !(event.detail instanceof HTMLElement)
+      )
+        return;
+      event.preventDefault();
+      launch(event.detail);
+    }
+    window.addEventListener(assistantOpenEvent, handle);
+    return () => window.removeEventListener(assistantOpenEvent, handle);
+  }, [launch]);
+  function close() {
+    const el = dialog.current;
+    if (!el?.open) return;
+    animation.current?.cancel();
+    if (reducedMotion()) {
+      el.close();
+      return;
+    }
+    const exit = el.animate(
+      [
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "translateY(10px) scale(.98)" },
+      ],
+      { duration: 140, easing: "ease-in", fill: "forwards" },
+    );
+    animation.current = exit;
+    exit.onfinish = () => {
+      el.close();
+      exit.cancel();
+      animation.current = null;
+    };
   }
   if (pathname === "/asistente") return null;
   return (
@@ -52,7 +110,11 @@ export function AssistantBubble() {
       >
         {hint && (
           <div className="flex items-center motion-safe:animate-portal-enter rounded-full border border-aqua bg-white pl-4 text-xs font-semibold text-navy shadow-md sm:text-sm">
-            <button type="button" className="py-2.5" onClick={launch}>
+            <button
+              type="button"
+              className="py-2.5"
+              onClick={(event) => launch(event.currentTarget)}
+            >
               {t(hint)}
             </button>
             <button
@@ -67,7 +129,8 @@ export function AssistantBubble() {
         )}
         <button
           type="button"
-          onClick={launch}
+          onClick={(event) => launch(event.currentTarget)}
+          ref={launcher}
           aria-label={t("open")}
           title={t("open")}
           aria-haspopup="dialog"
@@ -82,12 +145,30 @@ export function AssistantBubble() {
         id="asistente-flotante"
         ref={dialog}
         aria-labelledby="asistente-titulo"
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false);
+          (opener.current?.isConnected
+            ? opener.current
+            : launcher.current
+          )?.focus({ preventScroll: true });
+        }}
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current?.close();
+          if (e.target !== e.currentTarget) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            close();
         }}
         className={
-          "fixed inset-auto right-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] m-0 max-h-none max-w-none flex-col overflow-hidden rounded-2xl border border-aqua bg-white text-navy shadow-2xl backdrop:bg-navy/20 open:flex motion-safe:open:animate-portal-enter motion-safe:transition-[width,height] motion-safe:duration-200 sm:right-7 sm:bottom-6 print:hidden " +
+          "fixed inset-auto right-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] m-0 max-h-none max-w-none flex-col overflow-hidden rounded-2xl border border-aqua bg-white text-navy shadow-2xl backdrop:bg-navy/20 open:flex origin-bottom-right motion-safe:transition-[width,height] motion-safe:duration-200 sm:right-7 sm:bottom-6 print:hidden " +
           (expanded
             ? "h-[min(92dvh,54rem)] w-[min(51rem,calc(100vw-1rem))]"
             : "h-[min(76dvh,40rem)] w-[min(31rem,calc(100vw-1rem))]")
@@ -117,7 +198,7 @@ export function AssistantBubble() {
             </button>
             <button
               type="button"
-              onClick={() => dialog.current?.close()}
+              onClick={close}
               aria-label={t("close")}
               className="grid size-10 place-items-center rounded-full hover:bg-white/15"
             >
@@ -126,7 +207,7 @@ export function AssistantBubble() {
           </div>
         </header>
         <div className="min-h-0 flex-1 overflow-hidden">
-          {activated && <Assistant compact />}
+          {activated && <Assistant compact focusRequest={focusRequest} />}
         </div>
       </dialog>
     </>

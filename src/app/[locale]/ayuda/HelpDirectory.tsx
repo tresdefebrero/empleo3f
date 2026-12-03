@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { pageWidth } from "@/components/ui/layout";
 import { ClearSearch, useDebouncedSearch } from "@/components/ui/search";
 import { focus } from "@/components/municipal-styles";
+import { openAssistantInPlace } from "@/components/assistant-launch";
 import { HelpArt } from "./HelpArt";
 
 const sections = [
@@ -102,6 +103,13 @@ function GuideCard({
         </ol>
         <Link
           href={guide.href}
+          onClick={
+            style.kind === "assistant" ? openAssistantInPlace : undefined
+          }
+          aria-haspopup={style.kind === "assistant" ? "dialog" : undefined}
+          aria-controls={
+            style.kind === "assistant" ? "asistente-flotante" : undefined
+          }
           className={
             focus +
             " mt-4 inline-flex min-h-10 items-center gap-2 bg-navy px-4 py-2 text-sm font-semibold text-white hover:underline"

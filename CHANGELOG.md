@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.8.0 · 2026-12-03
+
+- El asistente se abre desde Ayuda y envía la consulta con Enter. Si no reconoce una pregunta sobre el portal o sus ofertas, ofrece atención por WhatsApp.
+- Las pantallas incorporan transiciones que respetan la preferencia de movimiento reducido. El directorio utiliza el selector compartido para ordenar las ofertas.
+
 ## 0.7.0 · 2026-12-03
 
 - El centro de ayuda incorpora un buscador, tarjetas ilustradas y accesos a guías, preguntas frecuentes y glosario. La guía para armar el CV tiene una página propia que conserva el puesto de la postulación.

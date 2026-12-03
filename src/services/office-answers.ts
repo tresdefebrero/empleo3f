@@ -96,9 +96,14 @@ export function officeAnswer(question: string): Answer | undefined {
     /\b(no (?:encuentro|encontre|hay|veo) (?:una? |ninguna? )?(?:oferta|vacante|busqueda)|ninguna? (?:oferta|busqueda).*(?:perfil|experiencia)|sin ofertas para mi|nothing (?:matches|fits)|no (?:jobs?|openings?|vacancies|offers?).*(?:match|fit|profile|suit)|can t find (?:a |any )?(?:job|opening)|future openings?|no (?:jobs?|openings?) for me)\b/.test(
       q,
     );
-  if (asksAboutTraining || noMatch)
+  const trainingEnquiry =
+    asksAboutTraining &&
+    /^(?:(?:como (?:consulto|pregunto|me (?:inscribo|anoto)) (?:por |en |a )?|(?:que |hay |ofrecen |tienen |dan |busco |quiero |me interesan? |do you (?:offer |have )?|what )?)(?:(?:los|las|un|una|algun|alguna|any) )?)(?:capacitacion(?:es)?|cursos?|formacion laboral|training(?: courses)?|courses?|workshops?)(?: (?:hay|ofrecen|disponibles?|laborales?|gratuitos?|de empleo|de la oficina|en el portal))?$/.test(
+      q,
+    );
+  if (trainingEnquiry || noMatch)
     return {
-      text: asksAboutTraining
+      text: trainingEnquiry
         ? tr(
             "Consultá por capacitaciones en el WhatsApp de la Oficina de Empleo. Podés indicar el tema en el que te interesa formarte.",
             "For training enquiries, message the Employment Office on WhatsApp and tell them what you would like to learn.",
@@ -111,6 +116,10 @@ export function officeAnswer(question: string): Answer | undefined {
       copies: [copyPhone],
     };
   if (
+    (/\b(?:postulacion|postulan|postularme|postulantes|candidatos|empresa|personal|empleador|puesto|application|hiring|applicants|applying|employer)\b/.test(
+      q,
+    ) ||
+      /^(?:quien me (?:llama|avisa|contacta)|who hires)$/.test(q)) &&
     /\b(quien(?:es)? (?:selecciona|seleccionan|decide|contrata|contacta|llama)|quien me (?:llama|contacta|avisa)|como (?:sigo|consulto) (?:mi |el )?(?:postulacion|estado)|estado de mi postulacion|que pasa (?:luego|despues) de postularme|seguimiento de mi postulacion|who (?:selects|hires|chooses|decides|contacts|calls)|(?:track|check|status of) my application|application status|who makes the (?:hiring |final )?decision|after (?:i apply|applying))\b/.test(
       q,
     )
@@ -138,6 +147,50 @@ export function officeAnswer(question: string): Answer | undefined {
     /\b(?:ayuda|asesoramiento|orientacion|revisar|armar|mejorar|preparar|ayudan|help|advice|review|improve|prepare)\b.{0,32}\b(?:cv|curriculum|resume)\b|\b(?:cv|resume) (?:help|advice|review)\b/.test(
       q,
     );
+  const cvGuide = {
+    href: "/ayuda/cv",
+    label: tr("Ver la guía para armar mi CV", "Open the CV guide"),
+  };
+  if (
+    /\b(?:prompt|instruccion(?:es)?|texto para (?:la )?ia)\b/.test(q) &&
+    /\b(?:cv|curriculum|resume)\b/.test(q)
+  )
+    return {
+      text: tr(
+        "En la guía de CV podés elegir un puesto y copiar una instrucción para adaptar tu currículum.",
+        "Use the CV guide to pick a role and copy a prompt for adapting your résumé.",
+      ),
+      links: [cvGuide],
+    };
+  if (cvHelp) {
+    const inPerson =
+      office ||
+      /\b(?:presencial(?:mente)?|en persona|acercarme|ir a|in person|visit)\b/.test(
+        q,
+      );
+    return inPerson
+      ? {
+          text: tr(
+            "Para recibir asesoramiento presencial sobre tu CV, acercate a la Oficina de Empleo de " +
+              hours +
+              ".",
+            "For in-person CV guidance, visit the Employment Office " +
+              hours +
+              ".",
+          ),
+          links: [cvGuide, map],
+          copies: [
+            { label: tr("Dirección", "Street address"), value: address },
+          ],
+        }
+      : {
+          text: tr(
+            "Abrí la guía para armar tu CV: incluye ejemplos y una instrucción que podés copiar para adaptarlo al puesto que te interesa.",
+            "Open the CV guide for examples and a prompt you can copy to tailor your résumé to the role.",
+          ),
+          links: [cvGuide],
+        };
+  }
   const visit =
     /\b(?:where can i (?:go|visit)(?: and check)?|where can i check (?:job|the openings)|where do i go|can i (?:come in|visit in person)|where are you located|donde (?:puedo (?:ir|acercarme)|me (?:acerco|dirijo)|estan(?: ubicados)?|atienden)|como llego a la oficina|donde puedo (?:ir a )?consultar|atienden (?:en persona|presencialmente)|direccion de la oficina|horarios? de atencion|opening hours|cuando (?:abren|atienden)|a que hora (?:abren|atienden|cierran)|what time do you (?:open|close))\b/.test(
       q,
@@ -153,25 +206,24 @@ export function officeAnswer(question: string): Answer | undefined {
     );
   const emailContact = /\b(?:email|e mail|mail|correo)\b/.test(q);
   if (
-    cvHelp ||
-    (!employerLocation && !emailContact && (visit || officeLocation))
+    !employerLocation &&
+    !emailContact &&
+    ((visit &&
+      (office ||
+        /^(?:where can i (?:go(?: and check)?|visit)|where do i go|can i (?:come in|visit in person)|where are you located|donde (?:puedo (?:ir(?: a consultar)?|acercarme)|me (?:acerco|dirijo)|estan(?: ubicados)?|atienden)|atienden (?:en persona|presencialmente)|horarios? de atencion|opening hours|cuando (?:abren|atienden)|a que hora (?:abren|atienden|cierran)|what time do you (?:open|close))$/.test(
+          q,
+        ))) ||
+      officeLocation)
   )
     return {
-      text:
-        (cvHelp
-          ? tr(
-              "Podés recibir asesoramiento presencial para armar tu CV. ",
-              "You can get in-person help preparing your CV. ",
-            )
-          : "") +
-        tr(
-          "La Oficina de Empleo atiende de " +
-            hours +
-            ". Para ver las búsquedas vigentes en línea, consultá el portal o el directorio de la Oficina.",
-          "You can visit the Employment Office " +
-            hours +
-            ". To check current openings online, use the portal or the office’s listings.",
-        ),
+      text: tr(
+        "La Oficina de Empleo atiende de " +
+          hours +
+          ". Para ver las búsquedas vigentes en línea, consultá el portal o el directorio de la Oficina.",
+        "You can visit the Employment Office " +
+          hours +
+          ". To check current openings online, use the portal or the office’s listings.",
+      ),
       links: [map, listings, official],
       copies: [
         {
@@ -181,10 +233,13 @@ export function officeAnswer(question: string): Answer | undefined {
       ],
     };
   if (
-    /\b(?:whatsapp|contactar (?:a |con )?la oficina|telefono (?:de la |de )?oficina|correo (?:de la |de )?oficina|contact (?:the |your )?(?:employment )?office|your (?:phone number|email address))\b/.test(
+    /\b(?:contactar (?:a |con )?la oficina|telefono (?:de la |de )?oficina|correo (?:de la |de )?oficina|contact (?:the |your )?(?:employment )?office|your (?:phone number|email address))\b/.test(
       q,
     ) ||
-    (office && /contacto|telefono|mail|correo|phone|email/.test(q))
+    /^(?:whatsapp|contacto|como (?:los |les )?(?:contacto|escribo)|(?:cual es |me pasas? )?(?:el |tu |su )?(?:numero de )?whatsapp)$/.test(
+      q,
+    ) ||
+    (office && /contacto|telefono|mail|correo|phone|email|whatsapp/.test(q))
   )
     return {
       text: tr(

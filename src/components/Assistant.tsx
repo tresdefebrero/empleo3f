@@ -15,6 +15,7 @@ import {
   primary,
   secondary,
 } from "./municipal-styles";
+import { composerKeyAction } from "@/lib/composer-key";
 import { AssistantAnswer } from "./AssistantAnswer";
 import { suggestions, whatsapp, type Answer } from "@/services/questions";
 
@@ -48,7 +49,14 @@ function SuggestedQuestions({
   );
 }
 
-export default function Assistant({ compact = false }: { compact?: boolean }) {
+export default function Assistant({
+  compact = false,
+  focusRequest = 0,
+}: {
+  compact?: boolean;
+  focusRequest?: number;
+}) {
+  const composer = useRef<HTMLTextAreaElement>(null);
   const suggestionsId = useId();
   const suggestionsButton = useRef<HTMLButtonElement>(null);
   const [more, setMore] = useState(false);
@@ -66,6 +74,12 @@ export default function Assistant({ compact = false }: { compact?: boolean }) {
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [handoff, setHandoff] = useState(false);
+  useEffect(() => {
+    if (focusRequest)
+      (composer.current ?? suggestionsButton.current)?.focus({
+        preventScroll: true,
+      });
+  }, [focusRequest, handoff]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const session = useRef<Promise<boolean> | null>(null);
@@ -198,7 +212,7 @@ export default function Assistant({ compact = false }: { compact?: boolean }) {
               >
                 <div className="max-w-[88%] justify-self-end rounded-xl rounded-br-sm bg-navy px-3.5 py-2.5 text-white">
                   <span className="sr-only">Tu pregunta. </span>
-                  {turn.question}
+                  <span className="whitespace-pre-wrap">{turn.question}</span>
                 </div>
                 <AssistantAnswer answer={turn.answer} notify={notify} />
               </div>
@@ -289,7 +303,20 @@ export default function Assistant({ compact = false }: { compact?: boolean }) {
             <label className="min-w-0 flex-1">
               <span className="sr-only">Tu pregunta</span>
               <textarea
+                ref={composer}
                 required
+                enterKeyHint="send"
+                onKeyDown={(event) => {
+                  const action = composerKeyAction(
+                    event.nativeEvent,
+                    question,
+                    sending.current,
+                  );
+                  if (action === "native") return;
+                  event.preventDefault();
+                  if (action === "submit")
+                    event.currentTarget.form?.requestSubmit();
+                }}
                 maxLength={450}
                 rows={1}
                 value={question}

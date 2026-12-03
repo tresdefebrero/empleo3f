@@ -17,7 +17,7 @@ export default async function LoginPage({
   return (
     <main className="grid min-h-svh place-items-center bg-[linear-gradient(100deg,rgba(19,39,58,0.56),rgba(20,45,54,0.29)),url('/equipo.webp')] bg-cover bg-position-[center_48%] bg-no-repeat p-[clamp(1rem,5vw,5rem)]">
       <section
-        className="w-full max-w-[27.5rem] overflow-hidden rounded-[0.65rem] border border-[#b3d6c8] bg-white text-navy shadow-[0_12px_52px_rgba(9,34,47,0.23)]"
+        className="motion-safe:animate-portal-enter w-full max-w-[27.5rem] overflow-hidden rounded-[0.65rem] border border-[#b3d6c8] bg-white text-navy shadow-[0_12px_52px_rgba(9,34,47,0.23)]"
         aria-labelledby="login-title"
       >
         <div className="p-[clamp(1.5rem,5vw,3.3rem)]">

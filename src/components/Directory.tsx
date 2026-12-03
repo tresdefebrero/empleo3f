@@ -336,21 +336,21 @@ export default function Directory({ jobs }: { jobs: CardJob[] }) {
             )}
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm text-navy">
-              Ordenar por
-              <select
-                className="min-h-10 rounded border border-line bg-white px-2 font-medium"
-                value={order}
-                onChange={(event) => {
-                  setOrder(event.target.value);
-                  setLimit(pageSize);
-                }}
-              >
-                <option value="reference">Mayor referencia</option>
-                <option value="title">Puesto (A–Z)</option>
-                <option value="location">Localidad (A–Z)</option>
-              </select>
-            </label>
+            <SelectInput
+              id="jobdir-order"
+              label="Ordenar por"
+              variant="toolbar"
+              value={order}
+              options={[
+                { value: "reference", label: "Mayor referencia" },
+                { value: "title", label: "Puesto (A–Z)" },
+                { value: "location", label: "Localidad (A–Z)" },
+              ]}
+              onChange={(next) => {
+                setOrder(next);
+                setLimit(pageSize);
+              }}
+            />
             <div
               role="group"
               aria-label="Presentación de resultados"

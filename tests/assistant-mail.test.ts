@@ -137,3 +137,80 @@ test("Una consulta de atención presencial no devuelve vacantes aunque existan",
     database.close();
   }
 });
+
+test("Las consultas desconocidas derivan a una persona sin convertir una coincidencia incidental en una oferta", async (t) => {
+  const db = fixture();
+  t.after(() => db.close());
+  const job: Job = {
+    id: "1513",
+    title: "Chofer",
+    location: "Caseros",
+    description:
+      "Edad mínima: 21 años. Experiencia con camiones. Disponibilidad para trabajar con bancos.",
+    source: "Oficina",
+    status: "open",
+    fields: [],
+  };
+  const askOnce = async (q: string, jobs = [job]) =>
+    (await ask(db, visitor(db).id, q, jobs))!.answer;
+  for (const q of [
+    "que edad tenes",
+    "¿Cuántos años tienes?",
+    "¿Quién decide las elecciones?",
+    "¿Dónde puedo ir a cenar?",
+    "¿A qué hora cierran los bancos?",
+    "¿Qué son las alertas meteorológicas?",
+    "¿Cómo funciona WhatsApp?",
+    "Cómo reparar un camión",
+    "¿Qué es un curso?",
+    "¿Cuánto cuesta una casa en Caseros?",
+  ]) {
+    const answer = await askOnce(q);
+    assert.match(answer.text, /No estoy seguro/, q);
+    assert.deepEqual(
+      answer.links.map((a) => a.href),
+      ["https://wa.me/5491131824779"],
+      q,
+    );
+  }
+  assert.match(
+    (await askOnce("¿Qué edad piden para trabajar?")).text,
+    /qué oferta/i,
+  );
+  const age = await askOnce("¿Qué edad piden para el puesto 1513?");
+  assert.equal(age.links[0].detail, "Edad mínima: 21 años.");
+  assert.match(
+    (
+      await askOnce("¿Qué edad piden para chofer?", [
+        { ...job, description: "Mayor de 3 años de experiencia." },
+      ])
+    ).text,
+    /no especifica/i,
+  );
+  assert.equal(
+    (await askOnce("¿Hay empleos en Caseros?")).links[0].href,
+    "/ofertas/1513",
+  );
+  assert.match(
+    (await askOnce("Busco ofertas de plomería")).text,
+    /No encontré/,
+  );
+  assert.equal(
+    (await askOnce("¿En la oficina me ayudan a armar mi CV en persona?"))
+      .links[1].label,
+    "Cómo llegar",
+  );
+  assert.equal(
+    (await askOnce("¿Dónde están las preguntas frecuentes?")).links[0].href,
+    "/ayuda#preguntas",
+  );
+  assert.equal(
+    (await askOnce("¿Dónde encuentro el glosario?")).links[0].href,
+    "/ayuda#glosario",
+  );
+  for (const q of [
+    "como armar mi cv",
+    "¿Dónde genero un prompt para mi currículum?",
+  ])
+    assert.ok((await askOnce(q)).links.some((x) => x.href === "/ayuda/cv"));
+});
