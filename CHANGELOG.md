@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.2.1 · 2026-12-03
+
+- La ventana de postulaciones de una oferta muestra una tabla con datos de contacto, fecha y estado. Los íconos de acción muestran su etiqueta al pasar el puntero o enfocarlos con el teclado.
+
 ## 0.2.0 · 2026-12-03
 
 - Las personas que buscan empleo pueden filtrar ofertas por puesto, localidad y sector, consultar las condiciones y completar la postulación por pasos con su CV.

@@ -15,7 +15,10 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
-import { ApplicantCard, type Applicant } from "./applicant-card";
+import { ApplicantRow, type Applicant } from "./applicant-row";
+import { AdminTable } from "@/app/admin/AdminTable";
+import { cell } from "@/app/admin/styles";
+import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
 type JobSummary = { id: string; title: string; archived: boolean };
 type Target = { job: JobSummary; applicationId?: string };
@@ -90,7 +93,7 @@ function ApplicantsDialog({
 }) {
   const { job, applicationId } = target;
   const ref = useRef<HTMLDialogElement>(null);
-  const selected = useRef<HTMLLIElement>(null);
+  const selected = useRef<HTMLTableRowElement>(null);
   const endpoint =
     "/api/admin/ofertas/" + encodeURIComponent(job.id) + "/postulaciones";
   const [request, setRequest] = useState({
@@ -162,7 +165,7 @@ function ApplicantsDialog({
             ref.current?.close();
         }
       }}
-      className="fixed inset-0 m-auto max-h-[min(90dvh,56rem)] w-[min(44rem,calc(100vw-1rem))] max-w-none flex-col overflow-hidden rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-navy/45 open:flex motion-safe:open:animate-portal-enter"
+      className="fixed inset-0 m-auto max-h-[min(90dvh,56rem)] w-[min(64rem,calc(100vw-1rem))] max-w-none flex-col overflow-hidden rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-navy/45 open:flex motion-safe:open:animate-portal-enter"
     >
       <header className="flex shrink-0 items-start justify-between gap-2 border-b border-line bg-mint p-4 sm:p-5">
         <div className="min-w-0">
@@ -212,16 +215,19 @@ function ApplicantsDialog({
                 {data.total === 1 ? "postulación" : "postulaciones"}
               </p>
               {data.total > 0 && (
-                <a
-                  href={
-                    "/api/admin/ofertas/" + encodeURIComponent(job.id) + "/pdf"
-                  }
-                  download
-                  className={control}
-                >
-                  <Download size={15} aria-hidden />
-                  Descargar todas en PDF
-                </a>
+                <ActionTooltip label="Descargar todas en PDF">
+                  <a
+                    href={
+                      "/api/admin/ofertas/" +
+                      encodeURIComponent(job.id) +
+                      "/pdf"
+                    }
+                    download
+                    className={control}
+                  >
+                    <Download size={15} aria-hidden />
+                  </a>
+                </ActionTooltip>
               )}
             </div>
             {data.items.length === 0 ? (
@@ -229,13 +235,29 @@ function ApplicantsDialog({
                 Esta oferta todavía no recibió postulaciones.
               </p>
             ) : (
-              <ul className="space-y-3">
-                {data.items.map((application) => (
-                  <li
-                    key={application.id}
-                    ref={request.app === application.id ? selected : undefined}
-                  >
-                    <ApplicantCard
+              <AdminTable label="Postulaciones de la oferta">
+                <thead className="bg-navy text-white">
+                  <tr>
+                    {[
+                      "Postulante",
+                      "Contacto",
+                      "Fecha",
+                      "Estado",
+                      "Acciones",
+                    ].map((label) => (
+                      <th scope="col" key={label} className={cell}>
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.items.map((application) => (
+                    <ApplicantRow
+                      key={application.id}
+                      rowRef={
+                        request.app === application.id ? selected : undefined
+                      }
                       application={application}
                       endpoint={endpoint}
                       highlight={request.app === application.id}
@@ -260,9 +282,9 @@ function ApplicantsDialog({
                         )
                       }
                     />
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </tbody>
+              </AdminTable>
             )}
           </>
         )}
