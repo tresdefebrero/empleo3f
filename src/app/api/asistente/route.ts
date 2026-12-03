@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { quotaStatus } from "@/services/assistant-quota";
+import { readPrior } from "@/lib/assistant-context";
 import { ask } from "@/services/assistant";
 import { visitor, visitorSeconds } from "@/services/identity";
 import { whatsapp } from "@/services/questions";
@@ -49,7 +50,10 @@ export async function POST(request: NextRequest) {
       400,
     );
   const session = visitor(db(), request.cookies.get("empleo_consultas")?.value);
-  const result = await ask(db(), session.id, body.question, listJobs());
+  const jobs = listJobs();
+  const prior = readPrior(body.prior, new Set(jobs.map(job => job.id)));
+  if (prior === null) return response(request, session.token, { error: "El contexto de la consulta es inválido." }, 400);
+  const result = await ask(db(), session.id, body.question, jobs, prior);
   if (result) return response(request, session.token, result);
   const quota = quotaStatus(db(), session.id);
   const limited = response(request, session.token, { whatsapp, ...quota }, 429);

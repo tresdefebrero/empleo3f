@@ -15,6 +15,7 @@ import {
   primary,
   secondary,
 } from "./municipal-styles";
+import { priorFromChat } from "@/lib/assistant-context";
 import { composerKeyAction } from "@/lib/composer-key";
 import { AssistantAnswer } from "./AssistantAnswer";
 import { suggestions, whatsapp, type Answer } from "@/services/questions";
@@ -154,7 +155,7 @@ export default function Assistant({
       const response = await fetch("/api/asistente", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text }),
+        body: JSON.stringify({ question: text, prior: priorFromChat(turns) }),
       });
       if (response.status === 429) {
         applyQuota(await response.json());

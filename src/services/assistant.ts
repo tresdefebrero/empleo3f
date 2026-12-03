@@ -1,4 +1,4 @@
-import { reserveQuestion,quotaStatus } from "./assistant-quota";
+import { reserveQuestion, quotaStatus } from "./assistant-quota";
 import { createHash } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { directoryFacts } from "../lib/directory-facts";
@@ -6,6 +6,8 @@ import { sectorName } from "../lib/job-sectors";
 import type { Job } from "../lib/job-model";
 import { catalogIntent, fold, uncertain } from "./catalog-intent";
 import { normalizeSearch, portalIntent } from "./portal-intent";
+import type { PriorTurn } from "../lib/assistant-context";
+import { followUp, socialAnswer } from "./conversation-intent";
 import { officeAnswer } from "./office-answers";
 import { suggestions, type Answer } from "./questions";
 
@@ -242,20 +244,30 @@ export async function ask(
   id: string,
   question: string,
   allJobs: Job[],
+  prior: readonly PriorTurn[] = [],
 ) {
   const normalized = normalize(question);
   const index = suggestions.findIndex((s) => normalize(s) === normalized);
   const jobs = allJobs
     .filter((j) => j.status !== "closed")
     .sort((a, b) => a.id.localeCompare(b.id));
-  if(index<0 && !reserveQuestion(database,id)) return null;
+  if (index < 0 && !reserveQuestion(database, id)) return null;
   const provider =
     index >= 0
       ? "catalog"
       : process.env.GEMINI_API_KEY
         ? geminiModel()
         : "local";
-  const cacheKey = digest(JSON.stringify([11, provider, normalized, jobs]));
+  const history = prior.slice(-3);
+  const contextAnswer =
+    index < 0
+      ? (socialAnswer(fold(question)) ??
+        followUp(fold(question), history, jobs))
+      : undefined;
+  const retry = index < 0 && history.at(-1)?.offerIds.length === 0;
+  const cacheKey = digest(
+    JSON.stringify([12, provider, normalized, jobs, contextAnswer, retry]),
+  );
   const now = Date.now();
   database
     .prepare(
@@ -265,10 +277,15 @@ export async function ask(
   const cached = database
     .prepare("SELECT answer FROM assistant_answers WHERE key=?")
     .get(cacheKey);
-  const answer: Answer = cached
+  let answer: Answer = cached
     ? JSON.parse(String(cached.answer)).result
-    : (officeAnswer(question) ??
+    : (contextAnswer ??
+      officeAnswer(question) ??
       (index >= 0 ? suggested(index, jobs) : await custom(question, jobs)));
+  if (!cached && retry && answer.text === uncertain().text)
+    answer = uncertain(
+      "¿Querés consultar una oferta, preparar tu CV o hablar con la Oficina de Empleo? Si buscás trabajo, decime el puesto o la localidad.",
+    );
   if (!cached)
     database
       .prepare("INSERT OR IGNORE INTO assistant_answers VALUES(?,?)")
@@ -278,6 +295,6 @@ export async function ask(
       );
   return {
     answer,
-    ...quotaStatus(database,id),
+    ...quotaStatus(database, id),
   };
 }

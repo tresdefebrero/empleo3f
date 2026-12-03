@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.13.1 · 2026-12-03
+
+- El asistente responde a saludos, deriva pedidos de contacto y usa los últimos turnos del chat para interpretar preguntas de seguimiento.
+
 ## 0.13.0 · 2026-12-03
 
 - El mapa del pie usa los colores del portal y destaca la Oficina de Empleo y la estación Caseros. El enlace «Cómo llegar» abre las indicaciones.

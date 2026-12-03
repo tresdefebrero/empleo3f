@@ -2,6 +2,8 @@
 
 El asistente admite preguntas sugeridas y propias sin registro. Una cookie HttpOnly identifica el navegador. Admite tres consultas propias en cualquier ventana móvil de 60 segundos. Al vencer la más antigua vuelve a habilitarse el campo automáticamente. Las preguntas sugeridas siguen disponibles durante la espera. Cuando corresponde derivar una consulta, el chat ofrece los canales de WhatsApp y correo de la Oficina de Empleo.
 
+El chat usa hasta los tres turnos recientes de la misma pantalla para interpretar frases como «¿y en Caseros?» o «la segunda oferta». Usa referencias del catálogo público y no conserva el historial de conversación en la base. Las preguntas individuales se procesan como se describe a continuación.
+
 Desde Ayuda, el acceso al asistente abre la conversación en la misma pantalla. Enter envía la pregunta y Mayús + Enter agrega una línea. Si la consulta queda fuera de las ofertas o la navegación del portal, el asistente explica su alcance y ofrece contacto humano por WhatsApp.
 
 Configurá `GEMINI_API_KEY` exclusivamente en el servidor. `GEMINI_MODEL` permite cambiar el modelo de Google AI Studio y por defecto usa `gemini-3.5-flash-lite`. La pregunta y extractos de fichas públicas se envían al modelo. Las citas devueltas se cotejan contra las fichas y los enlaces se generan localmente. Sin clave, o si el proveedor falla, se buscan coincidencias en el catálogo local. SQLite conserva cada respuesta durante 30 días con una clave SHA-256 que combina la pregunta normalizada, el catálogo y el modelo o modo local. Los cambios de catálogo o de modelo activan una consulta nueva.
