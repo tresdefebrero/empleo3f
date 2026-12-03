@@ -24,5 +24,37 @@
     "close": "Cerrar asistente",
     "hideHint": "Ocultar mensaje",
     "title": "Asistente de empleo"
+  },
+  "community": {
+    "section": "Propuestas para la Oficina de Empleo",
+    "empleo": {
+      "title": "¿Tenés un puesto de trabajo para ofrecer?",
+      "body": "Si buscás sumar a alguien a tu equipo, contanos dónde se trabaja, qué tareas hace la persona y qué requisitos tiene el puesto.",
+      "action": "Proponer una vacante"
+    },
+    "habilidad": {
+      "title": "¿Tenés una habilidad para ofrecer?",
+      "body": "Si conocés un oficio, ofrecés un servicio o querés dar un taller, contanos qué sabés hacer y a quién podría servirle.",
+      "action": "Ofrecer mi habilidad"
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "apply": {
+        "question": "¿Cómo me postulo a una oferta?",
+        "answer": "Abrí la ficha del puesto y elegí «Iniciar postulación». Completá tus datos, respondé las preguntas y adjuntá tu CV. Antes de enviar, podés revisar y corregir tus respuestas."
+      },
+      "cv": {
+        "question": "¿En qué formato tengo que subir mi CV?",
+        "answer": "Adjuntá un archivo PDF de hasta 4 MB en el paso «Preguntas y CV»."
+      },
+      "alerts": {
+        "question": "¿Cómo activo o cancelo las alertas?",
+        "answer": "Ingresá tu correo en «Recibí alertas de empleo» y abrí el enlace de confirmación que te enviamos. Para darte de baja, usá el enlace que aparece en cada aviso."
+      },
+      "propose": {
+        "question": "¿Qué pasa después de presentar una propuesta?",
+        "answer": "La propuesta queda pendiente de revisión. El equipo de la Oficina de Empleo verifica los datos y puede contactarte para aclarar detalles antes de decidir si la aprueba."
+      }
+    }
   }
 }

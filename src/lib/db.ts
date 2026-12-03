@@ -41,6 +41,14 @@ export function db(): DatabaseSync {
       CREATE TABLE IF NOT EXISTS job_publications (
         id INTEGER PRIMARY KEY, job_id TEXT, title TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
+      CREATE TABLE IF NOT EXISTS proposals (
+        id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('empleo','habilidad')),
+        title TEXT NOT NULL, payload TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+        review_note TEXT NOT NULL DEFAULT '', reviewed_at TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX IF NOT EXISTS proposals_queue ON proposals(status,created_at DESC);
       CREATE TABLE IF NOT EXISTS applications (
         id TEXT PRIMARY KEY, job_id TEXT REFERENCES jobs(id) ON DELETE SET NULL, job_key TEXT NOT NULL,
         job_title TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,

@@ -27,6 +27,9 @@ export default async function PanelLayout({
           <Link className={link} href="/admin/postulaciones">
             Postulaciones
           </Link>
+          <Link className={link} href="/admin/propuestas">
+            Propuestas
+          </Link>
           <Link className={link} href="/">
             Portal público
           </Link>

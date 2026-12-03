@@ -28,6 +28,17 @@ export default async function AdminHome() {
           </strong>
           Postulaciones recibidas
         </Link>
+        <Link
+          className={`${link} rounded-[0.6rem] bg-[#f1f4f3] p-6`}
+          href="/admin/propuestas"
+        >
+          <strong className="block text-[2rem]">
+            {count(
+              "SELECT COUNT(*) AS n FROM proposals WHERE status='pending'",
+            )}
+          </strong>
+          Propuestas pendientes
+        </Link>
       </div>
       <Link className={primary} href="/admin/ofertas/nueva">
         Crear oferta

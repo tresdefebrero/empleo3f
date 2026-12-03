@@ -1,0 +1,103 @@
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  ChevronDown,
+  HandHelping,
+} from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { pageWidth } from "./ui/layout";
+
+const opportunities = [
+  {
+    type: "empleo",
+    icon: BriefcaseBusiness,
+    stripe: "border-t-aqua",
+    background: "bg-mint",
+  },
+  {
+    type: "habilidad",
+    icon: HandHelping,
+    stripe: "border-t-gold",
+    background: "bg-amber-50",
+  },
+] as const;
+
+export async function CommunityOpportunities() {
+  const t = await getTranslations("community");
+  return (
+    <>
+      <section aria-label={t("section")} className="bg-paper py-10 sm:py-14">
+        <div className={pageWidth + " grid gap-5 md:grid-cols-2"}>
+          {opportunities.map(({ type, icon: Icon, stripe, background }) => (
+            <article
+              key={type}
+              className={
+                stripe +
+                " flex flex-col items-start border-t-4 bg-white p-6 text-navy shadow-sm sm:p-9"
+              }
+            >
+              <span
+                className={
+                  background +
+                  " mb-5 inline-flex size-12 items-center justify-center rounded-full"
+                }
+              >
+                <Icon size={23} aria-hidden />
+              </span>
+              <h2 className="max-w-[24ch] text-balance text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+                {t(`${type}.title`)}
+              </h2>
+              <p className="mt-3 mb-6 max-w-[50ch] text-sm leading-relaxed text-ink sm:text-base">
+                {t(`${type}.body`)}
+              </p>
+              <Link
+                href={`/propuestas/${type}`}
+                className="group mt-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2 text-sm font-bold text-white hover:bg-blue"
+              >
+                {t(`${type}.action`)}{" "}
+                <ArrowRight
+                  size={16}
+                  aria-hidden
+                  className="transition-transform group-hover:translate-x-1"
+                />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section
+        aria-labelledby="preguntas-frecuentes"
+        className="bg-white py-10 text-navy sm:py-14"
+      >
+        <div
+          className={pageWidth + " grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-12"}
+        >
+          <h2
+            id="preguntas-frecuentes"
+            className="text-3xl font-semibold tracking-tight sm:text-4xl"
+          >
+            {t("faq.title")}
+          </h2>
+          <div className="border-t border-line">
+            {(["apply", "cv", "alerts", "propose"] as const).map((key) => (
+              <details key={key} className="group border-b border-line">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold hover:text-blue [&::-webkit-details-marker]:hidden">
+                  {t(`faq.${key}.question`)}{" "}
+                  <ChevronDown
+                    size={19}
+                    aria-hidden
+                    className="shrink-0 group-open:rotate-180"
+                  />
+                </summary>
+                <p className="max-w-prose pb-5 pr-7 text-sm leading-relaxed text-ink sm:text-base">
+                  {t(`faq.${key}.answer`)}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

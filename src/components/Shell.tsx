@@ -2,7 +2,10 @@
 import Image from "next/image";
 import { whatsapp } from "@/services/questions";
 import {
-  ArrowUpRight,
+  Mail,
+  Phone,
+  Navigation,
+  MapPin,
   ArrowRight,
   BriefcaseBusiness,
   Bell,
@@ -92,6 +95,14 @@ const footerLinks = [
   },
 ];
 
+const officeAddress =
+  "Juan Bautista Alberdi 4840, Caseros, Buenos Aires, Argentina";
+const directions =
+  "https://www.google.com/maps/dir/?api=1&destination=" +
+  encodeURIComponent(officeAddress);
+const contactButton =
+  "inline-flex size-12 items-center justify-center rounded-full border border-white/60 text-white transition-colors hover:bg-white hover:text-navy focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4";
+
 export function Footer() {
   return (
     <footer className="bg-[#292b2d] text-white print:hidden">
@@ -118,50 +129,105 @@ export function Footer() {
             </Link>
           ))}
         </nav>
-        <div className="mt-8 grid gap-7 border-t border-white/25 pt-7 text-sm sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]">
-          <section>
-            <h2 className="mb-3 text-lg font-bold">Canales de empleo</h2>
-            <div className="grid justify-items-start gap-2">
+        <div className="mt-8 grid items-start gap-8 border-t border-white/25 pt-7 text-sm md:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <a
+              href="https://www.tresdefebrero.gov.ar/"
+              aria-label="Municipalidad de Tres de Febrero, sitio oficial"
+              className="inline-flex max-w-full rounded-sm bg-white px-3 py-2"
+            >
+              <Image
+                src="/marca-municipal.png"
+                width={900}
+                height={191}
+                alt="Municipalidad de Tres de Febrero"
+                className="h-auto w-64 max-w-full sm:w-72"
+              />
+            </a>
+            <h2 className="mt-6 mb-3 text-lg font-bold">Canales de empleo</h2>
+            <div className="flex gap-3">
               <a
-                className="inline-flex items-center gap-1 hover:underline"
+                className={contactButton}
                 href={whatsapp}
                 target="_blank"
                 rel="noreferrer"
+                aria-label="WhatsApp de la Oficina de Empleo"
+                title="WhatsApp de la Oficina de Empleo"
               >
-                WhatsApp de la Oficina de Empleo{" "}
-                <ArrowUpRight size={15} aria-hidden />
+                <span className="relative inline-grid place-items-center">
+                  <MessageCircle size={28} strokeWidth={1.7} aria-hidden />
+                  <Phone
+                    className="absolute"
+                    size={13}
+                    fill="currentColor"
+                    aria-hidden
+                  />
+                </span>
               </a>
               <a
-                className="inline-flex items-center gap-1 hover:underline"
+                className={contactButton}
                 href="mailto:oficinadeempleo@tresdefebrero.gob.ar"
+                aria-label="Enviar correo a la Oficina de Empleo"
+                title="Enviar correo a la Oficina de Empleo"
               >
-                Correo de la Oficina de Empleo
+                <Mail size={24} aria-hidden />
+              </a>
+            </div>
+          </div>
+          <section
+            aria-label="Ubicación de la Oficina de Empleo"
+            className="min-w-0 overflow-hidden rounded-md bg-white text-navy"
+          >
+            <div className="relative h-48 overflow-hidden bg-paper sm:h-52">
+              <Image
+                src="/mapa-oficina-caseros.webp"
+                alt="Mapa de Caseros con la Oficina de Empleo marcada sobre Juan Bautista Alberdi, al norte de la estación Caseros"
+                fill
+                sizes="(max-width: 767px) 100vw, 55vw"
+                className="object-cover"
+              />
+              <MapPin
+                aria-hidden
+                size={38}
+                strokeWidth={2}
+                fill="#c03933"
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full text-white drop-shadow-[0_2px_2px_#24242480]"
+              />
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                className="absolute right-0 bottom-0 bg-white/95 px-1 text-[0.65rem] text-navy underline"
+              >
+                © OpenStreetMap contributors
+              </a>
+            </div>
+            <div className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-5">
+              <div>
+                <h2 className="mb-1 text-lg font-bold">Oficina de Empleo</h2>
+                <address className="not-italic leading-relaxed">
+                  Juan Bautista Alberdi 4840, tercer piso
+                  <br />
+                  Caseros, Tres de Febrero
+                </address>
+                <p className="mt-1 text-xs">Lunes a viernes de 9:30 a 13:30.</p>
+              </div>
+              <a
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-4 py-2 font-semibold text-white hover:bg-blue"
+                href={directions}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Navigation size={16} aria-hidden />
+                Cómo llegar
               </a>
             </div>
           </section>
-          <section>
-            <h2 className="mb-3 text-lg font-bold">Oficina de Empleo</h2>
-            <address className="not-italic leading-relaxed">
-              Juan Bautista Alberdi 4840, tercer piso
-              <br />
-              Caseros, Tres de Febrero
-            </address>
-            <p className="mt-2">Lunes a viernes de 9:30 a 13:30.</p>
-          </section>
-          <Image
-            src="/marca-municipal.png"
-            width={900}
-            height={191}
-            alt="Municipalidad de Tres de Febrero"
-            className="h-auto w-40 self-start brightness-0 invert"
-          />
         </div>
       </div>
       <div className="bg-white text-navy">
         <div
           className={
             pageWidth +
-            " flex flex-wrap items-center justify-between gap-3 py-4 text-xs"
+            " flex flex-wrap items-center justify-between gap-3 pt-4 pb-20 text-xs sm:py-4 sm:pr-16"
           }
         >
           <span>Municipalidad de Tres de Febrero</span>

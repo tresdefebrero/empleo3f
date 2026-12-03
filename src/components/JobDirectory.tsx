@@ -1,3 +1,4 @@
+import { CommunityOpportunities } from "./CommunityOpportunities";
 import Subscribe from "./Subscribe";
 import Directory from "./Directory";
 import { listJobs } from "@/lib/db";
@@ -17,6 +18,7 @@ export function JobDirectory() {
     <>
       <Directory jobs={jobs} />
       <Subscribe inline />
+      <CommunityOpportunities />
     </>
   );
 }
