@@ -1,9 +1,11 @@
+import { reserveQuestion,quotaStatus } from "./assistant-quota";
 import { createHash } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { directoryFacts } from "../lib/directory-facts";
 import { sectorName } from "../lib/job-sectors";
 import type { Job } from "../lib/job-model";
 import { catalogIntent, fold, uncertain } from "./catalog-intent";
+import { normalizeSearch, portalIntent } from "./portal-intent";
 import { officeAnswer } from "./office-answers";
 import { suggestions, type Answer } from "./questions";
 
@@ -58,7 +60,9 @@ function suggested(index: number, jobs: Job[]): Answer {
 
 async function custom(question: string, jobs: Job[]): Promise<Answer> {
   const empty = uncertain();
-  const query = fold(question);
+  const query = normalizeSearch(fold(question));
+  const portal = portalIntent(query);
+  if (portal) return portal;
   if (
     /^(?:(?:como (?:puedo |hago para )?|quiero |puedo |me interesa )?)(?:ofrecer|ofrezco|ensenar|dictar|proponer) (?:un |una |mi |el )?(?:habilidad|oficio|curso|servicio|taller)(?: de .+| en el portal)?$/.test(
       query,
@@ -244,22 +248,14 @@ export async function ask(
   const jobs = allJobs
     .filter((j) => j.status !== "closed")
     .sort((a, b) => a.id.localeCompare(b.id));
-  if (
-    index < 0 &&
-    !database
-      .prepare(
-        "UPDATE assistant_visitors SET used=used+1 WHERE token_hash=? AND used<3",
-      )
-      .run(id).changes
-  )
-    return null;
+  if(index<0 && !reserveQuestion(database,id)) return null;
   const provider =
     index >= 0
       ? "catalog"
       : process.env.GEMINI_API_KEY
         ? geminiModel()
         : "local";
-  const cacheKey = digest(JSON.stringify([10, provider, normalized, jobs]));
+  const cacheKey = digest(JSON.stringify([11, provider, normalized, jobs]));
   const now = Date.now();
   database
     .prepare(
@@ -282,11 +278,6 @@ export async function ask(
       );
   return {
     answer,
-    handoff:
-      Number(
-        database
-          .prepare("SELECT used FROM assistant_visitors WHERE token_hash=?")
-          .get(id)?.used,
-      ) >= 3,
+    ...quotaStatus(database,id),
   };
 }

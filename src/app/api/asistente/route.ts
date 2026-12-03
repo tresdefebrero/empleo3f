@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { quotaStatus } from "@/services/assistant-quota";
 import { ask } from "@/services/assistant";
 import { visitor, visitorSeconds } from "@/services/identity";
 import { whatsapp } from "@/services/questions";
@@ -18,7 +19,9 @@ function response(
     result.cookies.set("empleo_consultas", token, {
       path: "/",
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production" || request.nextUrl.protocol === "https:",
+      secure:
+        process.env.NODE_ENV === "production" ||
+        request.nextUrl.protocol === "https:",
       sameSite: "lax",
       maxAge: visitorSeconds,
     });
@@ -29,6 +32,7 @@ export function GET(request: NextRequest) {
   return response(request, session.token, {
     ready: true,
     handoff: session.handoff,
+    retryAfterMs: session.retryAfterMs,
   });
 }
 export async function POST(request: NextRequest) {
@@ -46,7 +50,12 @@ export async function POST(request: NextRequest) {
     );
   const session = visitor(db(), request.cookies.get("empleo_consultas")?.value);
   const result = await ask(db(), session.id, body.question, listJobs());
-  return result
-    ? response(request, session.token, result)
-    : response(request, session.token, { whatsapp, handoff: true }, 429);
+  if (result) return response(request, session.token, result);
+  const quota = quotaStatus(db(), session.id);
+  const limited = response(request, session.token, { whatsapp, ...quota }, 429);
+  limited.headers.set(
+    "Retry-After",
+    String(Math.max(1, Math.ceil(quota.retryAfterMs / 1000))),
+  );
+  return limited;
 }

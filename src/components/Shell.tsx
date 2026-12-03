@@ -183,24 +183,28 @@ export function Footer() {
             aria-label="Ubicación de la Oficina de Empleo"
             className="min-w-0 overflow-hidden rounded-md bg-white text-navy"
           >
-            <div className="relative h-48 overflow-hidden bg-paper sm:h-52">
+            <div className="relative h-52 overflow-hidden border-b border-line bg-mint sm:h-56">
               <Image
-                src="/mapa-oficina-caseros.webp"
-                alt="Mapa de Caseros con la Oficina de Empleo marcada sobre Juan Bautista Alberdi, al norte de la estación Caseros"
+                src="/mapa-oficina-caseros-ilustrado.webp"
+                alt="Plano de Caseros. La Oficina de Empleo está sobre Juan Bautista Alberdi, al norte de la estación Caseros."
                 fill
                 sizes="(max-width: 767px) 100vw, (min-width: 1240px) 780px, 65vw"
                 className="object-cover"
               />
-              <MapPin
-                aria-hidden
-                size={38}
-                strokeWidth={2}
-                fill="#c03933"
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full text-white drop-shadow-[0_2px_2px_#24242480]"
-              />
+              <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 flex w-max -translate-x-1/2 -translate-y-full flex-col items-center">
+                <span className="rounded-md bg-navy px-2.5 py-1.5 text-xs font-bold text-white shadow-md">
+                  Oficina de Empleo
+                </span>
+                <MapPin
+                  size={34}
+                  strokeWidth={2}
+                  fill="#ffcb62"
+                  className="-mb-0.5 text-navy drop-shadow-[0_2px_1px_#1939604d]"
+                />
+              </span>
               <a
                 href="https://www.openstreetmap.org/copyright"
-                className="absolute right-0 bottom-0 bg-white/95 px-1 text-[0.65rem] text-navy underline"
+                className="absolute right-1.5 bottom-1.5 rounded-sm bg-white/95 px-1.5 py-0.5 text-[0.65rem] text-navy underline underline-offset-2"
               >
                 © OpenStreetMap contributors
               </a>

@@ -16,6 +16,7 @@ import {
   primary,
   secondary,
 } from "@/components/municipal-styles";
+import { HelpArt } from "../HelpArt";
 import { cvPrompt, type CvGoal } from "@/lib/cv-guidance";
 
 const goals = [
@@ -38,6 +39,7 @@ const goals = [
 const background = [
   {
     key: "experience",
+    art: "offer",
     title: "Experiencias y tareas",
     example:
       "En el almacén familiar armé pedidos y anoté las entregas en una planilla.",
@@ -45,6 +47,7 @@ const background = [
   },
   {
     key: "studies",
+    art: "apply",
     title: "Estudios y cursos",
     example:
       "Secundario completo. Estoy cursando electricidad domiciliaria en un centro de formación profesional.",
@@ -52,6 +55,7 @@ const background = [
   },
   {
     key: "interests",
+    art: "skill",
     title: "Intereses y hobbies",
     example: "Arreglo bicicletas y aprendí a cambiar frenos y ajustar cadenas.",
     hint: "Elegí un interés que muestre una habilidad relacionada con el puesto.",
@@ -68,11 +72,40 @@ const headings = [
   "Tu instrucción está lista",
 ];
 
+function StepProgress({ step }: { step: number }) {
+  const names = ["Objetivo", "Trayectoria", "Resultado"];
+  return (
+    <ol aria-label="Avance del generador" className="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
+      {names.map((name, index) => (
+        <li key={name} aria-current={index === step ? "step" : undefined}
+          className={"flex items-center gap-1.5 border-b-[3px] pb-2 text-xs sm:gap-2 sm:text-sm " +
+            (index === step ? "border-blue font-bold text-navy" : index < step ? "border-teal-600 text-navy" : "border-line text-slate-600")}>
+          <span aria-hidden className={"grid size-6 shrink-0 place-items-center rounded-full " +
+            (index === step ? "bg-navy text-white" : index < step ? "bg-mint text-navy" : "bg-paper")}>
+            {index < step ? <Check size={14}/> : index === 2 ? <Copy size={13}/> : index + 1}
+          </span>
+          {name}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+type ContextArt = "cv" | "search" | "offer" | "apply" | "skill";
+const contextColors: Record<ContextArt, string> = {
+  cv: "border-teal-600 bg-mint",
+  search: "border-blue bg-[#e9f3fa]",
+  offer: "border-[#bc821e] bg-[#fff5d9]",
+  apply: "border-[#806da7] bg-[#f1edf8]",
+  skill: "border-[#ba725c] bg-[#fbede8]",
+};
+
 function FieldRow({
   children,
   id,
   hint,
   example,
+  art,
   active,
   onActive,
   row,
@@ -81,6 +114,7 @@ function FieldRow({
   id: string;
   hint: string;
   example: string;
+  art: ContextArt;
   active: string;
   onActive: (id: string) => void;
   row: number;
@@ -99,8 +133,9 @@ function FieldRow({
       <aside
         id={id}
         hidden={active !== id}
-        className="mt-2 md:mt-0 md:col-start-2 md:row-start-1 md:row-span-2 self-start rounded-lg border-l-4 border-aqua bg-mint/60 px-4 py-3 text-sm leading-relaxed text-navy"
+        className={"mt-2 self-start rounded-lg border-l-4 px-4 py-3 text-sm leading-relaxed text-navy motion-safe:animate-portal-enter md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:p-5 " + contextColors[art]}
       >
+        <HelpArt kind={art} className="float-right mb-1 ml-3 !w-12 md:float-none md:mb-3 md:ml-0 md:!w-20"/>
         <p>{hint}</p>
         <p className="mt-2">
           <strong>Ejemplo.</strong> {example}
@@ -120,8 +155,10 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
       studies: "",
       interests: "",
     }),
-    [notice, setNotice] = useState("");
+    [notice, setNotice] = useState<"copied" | "manual" | "">("");
   const heading = useRef<HTMLHeadingElement>(null),
+    panel = useRef<HTMLDivElement>(null),
+    direction = useRef(1),
     output = useRef<HTMLTextAreaElement>(null),
     navigated = useRef(false);
   const prompt = cvPrompt(
@@ -133,25 +170,32 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
   );
   function move(next: number) {
     navigated.current = true;
+    direction.current = next > step ? 1 : -1;
     setNotice("");
     setActive(next === 0 ? "cv-ayuda-objetivo" : "ayuda-cv-experience");
     setStep(next);
   }
   useEffect(() => {
-    if (navigated.current) heading.current?.focus();
+    if (!navigated.current) return;
+    heading.current?.focus();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const offset = 9 * direction.current;
+    const start = window.matchMedia("(min-width: 48rem)").matches
+      ? `translateX(${offset}px)` : `translateY(${offset}px)`;
+    const animation = panel.current?.animate(
+      [{ opacity: 0.55, transform: start }, { opacity: 1, transform: "none" }],
+      { duration: 180, easing: "ease-out" },
+    );
+    return () => animation?.cancel();
   }, [step]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(prompt);
-      setNotice(
-        "Instrucción copiada. Ya podés pegarla en el asistente que elijas.",
-      );
+      setNotice("copied");
     } catch {
       output.current?.focus();
       output.current?.select();
-      setNotice(
-        "Seleccionamos la instrucción. Usá la opción Copiar de tu dispositivo.",
-      );
+      setNotice("manual");
     }
   }
   return (
@@ -160,7 +204,8 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
       aria-labelledby="generador-cv-title"
       className="scroll-mt-6 overflow-hidden rounded-xl border border-line bg-white text-navy"
     >
-      <header className="bg-mint p-5 sm:p-7">
+      <header className="flex items-center justify-between gap-3 border-b border-teal-200 bg-mint p-5 sm:gap-6 sm:p-7">
+        <div className="min-w-0">
         <h2
           id="generador-cv-title"
           className="text-2xl font-semibold tracking-tight sm:text-3xl"
@@ -171,34 +216,12 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
           En dos pasos podés preparar una instrucción para copiar y pegar en el
           asistente que elijas.
         </p>
+        </div>
+        <HelpArt kind="cv" className="!w-16 sm:!w-28"/>
       </header>
       <div className="p-4 sm:p-7">
-        <ol
-          aria-label="Avance del generador"
-          className="mb-6 flex flex-wrap gap-x-4 gap-y-2 border-b border-line pb-4 text-xs sm:text-sm"
-        >
-          {["Objetivo", "Trayectoria", "Resultado"].map((name, i) => (
-            <li
-              key={name}
-              aria-current={i === step ? "step" : undefined}
-              className={
-                "flex items-center gap-1.5 " +
-                (i === step ? "font-bold" : "text-slate-600")
-              }
-            >
-              <span
-                aria-hidden
-                className={
-                  "grid size-6 place-items-center rounded-full " +
-                  (i === step ? "bg-navy text-white" : "bg-mint text-navy")
-                }
-              >
-                {i < step ? <Check size={14} /> : i === 2 ? "✓" : i + 1}
-              </span>
-              {name}
-            </li>
-          ))}
-        </ol>
+        <StepProgress step={step} />
+        <div ref={panel} key={step}>
         <h3
           tabIndex={-1}
           ref={heading}
@@ -227,6 +250,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     active={active}
                     onActive={setActive}
                     row={0}
+                    art="cv"
                     id="cv-ayuda-objetivo"
                     hint={goals.find((g) => g[0] === goal)![2]}
                     example={
@@ -243,7 +267,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                         {goals.map(([key, text]) => (
                           <label
                             key={key}
-                            className="flex min-h-10 cursor-pointer items-center gap-2.5"
+                            className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-line px-3 py-2 has-checked:border-blue has-checked:bg-mint/60 motion-safe:transition-colors"
                           >
                             <input
                               type="radio"
@@ -262,6 +286,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     active={active}
                     onActive={setActive}
                     row={1}
+                    art="search"
                     id="cv-ayuda-puesto"
                     hint="Podés poner un puesto del portal o el tipo de trabajo que buscás. Si todavía no lo sabés, dejalo vacío."
                     example="Auxiliar de depósito."
@@ -286,6 +311,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     onActive={setActive}
                     row={index}
                     key={f.key}
+                    art={f.art}
                     id={"ayuda-cv-" + f.key}
                     hint={f.hint}
                     example={f.example}
@@ -327,7 +353,11 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
           </form>
         ) : (
           <>
-            <label className={label} htmlFor="cv-instruccion">
+            <div className="flex items-center gap-3 rounded-lg border-l-4 border-teal-600 bg-mint p-3 sm:p-4">
+              <HelpArt kind="assistant" className="!w-14 sm:!w-20"/>
+              <p className="text-sm leading-relaxed sm:text-base">Copiá la instrucción y pegala en un chat nuevo con el asistente que elijas.</p>
+            </div>
+            <label className={label + " mt-4"} htmlFor="cv-instruccion">
               Instrucción para copiar
             </label>
             <textarea
@@ -342,8 +372,8 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             />
             <div className="mt-4 flex flex-wrap gap-3">
               <button type="button" className={primary} onClick={copy}>
-                <Copy size={16} aria-hidden />
-                Copiar instrucción
+                {notice === "copied" ? <Check size={16} aria-hidden/> : <Copy size={16} aria-hidden />}
+                {notice === "copied" ? "Instrucción copiada" : "Copiar instrucción"}
               </button>
               <button
                 type="button"
@@ -354,8 +384,8 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                 Editar respuestas
               </button>
             </div>
-            <p role="status" className="mt-2 text-sm empty:hidden">
-              {notice}
+            <p role="status" className={notice ? "mt-3 rounded-lg bg-mint px-4 py-3 text-sm font-medium text-navy motion-safe:animate-portal-enter" : "sr-only"}>
+              {notice === "copied" ? "Instrucción copiada. Ya podés pegarla en tu chat." : notice === "manual" ? "Seleccionamos la instrucción. Usá la opción Copiar de tu dispositivo." : ""}
             </p>
             <div className="mt-6 border-t border-line pt-4">
               <p className="max-w-prose text-sm leading-relaxed">
@@ -383,6 +413,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             </div>
           </>
         )}
+        </div>
       </div>
     </section>
   );

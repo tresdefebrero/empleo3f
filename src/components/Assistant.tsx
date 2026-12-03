@@ -73,7 +73,41 @@ export default function Assistant({
   }
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [handoff, setHandoff] = useState(false);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const handoff = cooldownUntil > 0;
+  const latestCooldown = useRef(0);
+  function applyQuota(data: { handoff?: boolean; retryAfterMs?: number }) {
+    const delay =
+      data.handoff && Number.isFinite(data.retryAfterMs)
+        ? Math.max(0, Math.min(60_000, data.retryAfterMs!))
+        : 0;
+    const until = delay ? Date.now() + delay : 0;
+    latestCooldown.current = until;
+    setCooldownUntil(until);
+  }
+  useEffect(() => {
+    if (!cooldownUntil) return;
+    const resume = () => {
+      if (
+        Date.now() >= cooldownUntil &&
+        latestCooldown.current === cooldownUntil
+      ) {
+        latestCooldown.current = 0;
+        setCooldownUntil(0);
+      }
+    };
+    const timer = window.setTimeout(
+      resume,
+      Math.max(0, cooldownUntil - Date.now()),
+    );
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pageshow", resume);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", resume);
+    };
+  }, [cooldownUntil]);
   useEffect(() => {
     if (focusRequest)
       (composer.current ?? suggestionsButton.current)?.focus({
@@ -82,7 +116,7 @@ export default function Assistant({
   }, [focusRequest, handoff]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const session = useRef<Promise<boolean> | null>(null);
+  const session = useRef<Promise<void> | null>(null);
   const sending = useRef(false);
   const transcript = useRef<HTMLDivElement>(null);
   function initialize() {
@@ -91,9 +125,7 @@ export default function Assistant({
         .then(async (response) => {
           if (!response.ok) throw new Error();
           const data = await response.json();
-          const contact = data.handoff === true;
-          if (contact) setHandoff(true);
-          return contact;
+          applyQuota(data);
         })
         .catch((err) => {
           session.current = null;
@@ -117,14 +149,15 @@ export default function Assistant({
     setBusy(true);
     setError("");
     try {
-      if ((await initialize()) && !suggested) return;
+      await initialize();
+      if (latestCooldown.current > Date.now() && !suggested) return;
       const response = await fetch("/api/asistente", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: text }),
       });
       if (response.status === 429) {
-        setHandoff(true);
+        applyQuota(await response.json());
         return;
       }
       if (!response.ok) throw new Error();
@@ -139,7 +172,7 @@ export default function Assistant({
         { question: text, answer: data.answer },
       ]);
       setQuestion((current) => (current.trim() === text ? "" : current));
-      if (data.handoff === true) setHandoff(true);
+      applyQuota(data);
     } catch {
       setError("No pudimos responderte en este momento. Volvé a intentarlo.");
     } finally {
@@ -278,10 +311,11 @@ export default function Assistant({
             aria-label="Contacto con la Oficina de Empleo"
           >
             <h2 className="text-lg font-semibold">
-              Continuá con la Oficina de Empleo
+              También podés hablar con la Oficina de Empleo
             </h2>
             <p className="mt-1 text-sm">
-              El equipo puede orientarte por WhatsApp o correo electrónico.
+              En un momento podrás escribir otra consulta. Mientras tanto, podés
+              elegir una pregunta sugerida o contactar al equipo.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <a href={whatsapp} className={primary}>

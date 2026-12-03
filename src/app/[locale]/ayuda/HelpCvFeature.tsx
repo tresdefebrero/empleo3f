@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { focus } from "@/components/municipal-styles";
-import { HelpArt } from "./HelpArt";
+import { CvArtPanel } from "./CvArtPanel";
 
 export function HelpCvFeature() {
   return (
@@ -31,12 +31,7 @@ export function HelpCvFeature() {
           Ver la guía de CV <ArrowRight aria-hidden size={18} />
         </Link>
       </div>
-      <div
-        className="pointer-events-none order-first flex h-24 min-w-0 items-center justify-center overflow-hidden bg-mint px-8 py-2 sm:order-last sm:h-auto sm:py-5 [&>svg]:h-full [&>svg]:max-h-44 [&>svg]:w-auto"
-        aria-hidden="true"
-      >
-        <HelpArt kind="cv" />
-      </div>
+      <CvArtPanel className="order-first h-24 bg-mint sm:order-last sm:h-auto" />
     </section>
   );
 }

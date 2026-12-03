@@ -1,6 +1,6 @@
 # Asistente y alertas de empleo
 
-El asistente admite preguntas sugeridas y propias sin registro. Una cookie HttpOnly identifica el navegador para administrar las consultas propias. Cuando corresponde derivar una consulta, el chat ofrece los canales de WhatsApp y correo de la Oficina de Empleo.
+El asistente admite preguntas sugeridas y propias sin registro. Una cookie HttpOnly identifica el navegador. Admite tres consultas propias en cualquier ventana móvil de 60 segundos. Al vencer la más antigua vuelve a habilitarse el campo automáticamente. Las preguntas sugeridas siguen disponibles durante la espera. Cuando corresponde derivar una consulta, el chat ofrece los canales de WhatsApp y correo de la Oficina de Empleo.
 
 Desde Ayuda, el acceso al asistente abre la conversación en la misma pantalla. Enter envía la pregunta y Mayús + Enter agrega una línea. Si la consulta queda fuera de las ofertas o la navegación del portal, el asistente explica su alcance y ofrece contacto humano por WhatsApp.
 

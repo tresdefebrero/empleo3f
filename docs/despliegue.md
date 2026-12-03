@@ -4,7 +4,7 @@ La instalación en `dl-latest` sirve [el portal](https://empleo3f.vacainteligent
 
 ## Publicar una revisión
 
-Desde un checkout autorizado, elegí el SHA completo de la revisión aprobada, ejecutá los tests y verificá el contenido que se va a publicar. El despliegue transfiere únicamente el árbol registrado en Git. Para actualizar la rama pública, hacé un push normal a `main`. Ante un rechazo por historial divergente, revisá la diferencia antes de continuar.
+Iniciá el procedimiento sólo cuando el usuario pida explícitamente `release` para la entrega actual. Terminar una tarea o tener una aprobación anterior no autoriza comprobaciones, pushes, etiquetas, publicaciones ni despliegues. Con el pedido vigente, seguí [Versiones](versiones.md), elegí el SHA completo aprobado y verificá el contenido que se va a publicar. El despliegue transfiere únicamente el árbol registrado en Git. Para actualizar la rama pública, hacé un push normal a `main`. Ante un rechazo por historial divergente, revisá la diferencia antes de continuar.
 
 ```sh
 set -eu

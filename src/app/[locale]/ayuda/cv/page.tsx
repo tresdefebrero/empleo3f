@@ -5,7 +5,7 @@ import { pageWidth } from "@/components/ui/layout";
 import { Link } from "@/i18n/navigation";
 import { titleFromQuery } from "@/lib/cv-guidance";
 import { sectionMetadata } from "@/lib/seo";
-import { HelpArt } from "../HelpArt";
+import { CvArtPanel } from "../CvArtPanel";
 import { CvWorkbook } from "./CvWorkbook";
 import { CvGuide } from "./cv-guide";
 
@@ -29,8 +29,8 @@ export default async function CvPage({
             ]}
           />
           <PageSchema path="/ayuda/cv" name={title} />
-          <div className="grid items-center gap-7 py-5 sm:grid-cols-[minmax(0,1fr)_12rem] sm:py-9 lg:grid-cols-[minmax(0,1fr)_17rem]">
-            <div>
+          <div className="mt-2 grid overflow-hidden rounded-2xl bg-navy text-white sm:grid-cols-[minmax(0,1fr)_minmax(12rem,34%)]">
+            <div className="px-5 py-6 sm:p-8 lg:p-10">
               <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
                 {title}
               </h1>
@@ -41,20 +41,15 @@ export default async function CvPage({
               <a
                 href="#generador-cv"
                 className={
-                  "inline-flex min-h-11 items-center gap-2 font-semibold text-navy underline underline-offset-4 " +
+                  "group inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2 font-semibold text-navy hover:bg-mint " +
                   focus
                 }
               >
                 Armar mi CV con ayuda de IA{" "}
-                <ArrowDown size={16} aria-hidden />
+                <ArrowDown size={16} aria-hidden className="motion-safe:transition-transform motion-safe:group-hover:translate-y-1" />
               </a>
             </div>
-            <div
-              aria-hidden="true"
-              className="hidden justify-center sm:flex [&>svg]:max-h-40 [&>svg]:w-full"
-            >
-              <HelpArt kind="cv" />
-            </div>
+            <CvArtPanel className="order-first h-24 bg-amber-100 sm:order-last sm:h-auto" />
           </div>
         </div>
       </header>

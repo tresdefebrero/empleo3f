@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.13.0 · 2026-12-03
+
+- El mapa del pie usa los colores del portal y destaca la Oficina de Empleo y la estación Caseros. El enlace «Cómo llegar» abre las indicaciones.
+- La guía de CV comparte ilustraciones con el centro de ayuda y agrega color, ayudas por campo y transiciones que respetan la preferencia de movimiento reducido.
+- El asistente orienta ante consultas generales sobre el portal y búsquedas con errores comunes de tipeo. Las preguntas libres se habilitan nuevamente al vencer la ventana de tres consultas por minuto.
+- Las pruebas, verificaciones y publicaciones se reservan para pedidos explícitos de release.
+
 ## 0.12.0 · 2026-12-03
 
 - La guía de CV incorpora cuatro modelos descargables, ejemplos de redacción y un generador de instrucciones para IA en dos pasos con ayuda por campo.
