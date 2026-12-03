@@ -6,11 +6,14 @@ import {
   applicationFieldError,
   birthDateMax,
 } from "@/lib/application-validation";
-import { fieldBindings, MAX_CV, parseAnswers, type Job } from "@/lib/job-model";
+import { MAX_CV, parseAnswers, type Job } from "@/lib/job-model";
 
-type Field = Job["fields"][number] & { name: string };
+import {
+  applicationSteps as steps,
+  applicationSections,
+  type ApplicationField,
+} from "@/lib/application-sections";
 type Row = { label: string; value: string };
-const steps = ["Datos de contacto", "Preguntas y CV", "Revisar y enviar"];
 const labelStyle =
   "grid gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase";
 const control =
@@ -20,25 +23,15 @@ const primary =
 const secondary =
   "min-h-11 rounded-full border border-slate-400 px-5 text-sm font-semibold disabled:opacity-60";
 const check = "flex min-h-10 items-center gap-3 text-sm";
-const contactNames = ["name", "email", "phone"];
-const defaults: Field[] = [
-  { name: "name", label: "Nombre y apellido", type: "text", required: true },
-  { name: "email", label: "Correo electrónico", type: "email", required: true },
-  { name: "phone", label: "Teléfono", type: "tel", required: false },
-  { name: "cv", label: "CV en PDF", type: "file", required: true },
-];
-function Question({ field }: { field: Field }) {
-  const { name, required, options } = field;
+function Question({ field }: { field: ApplicationField }) {
+  const { name, type, required, options } = field;
   const text = field.label + (required ? " *" : " (opcional)");
-  const type =
-    name === "email" ? "email" : name === "phone" ? "tel" : field.type;
   const props = {
     id: "pregunta-" + name,
     name,
     required,
     label: required ? field.label : text,
   };
-  const location = /localidad|lugar de residencia/i.test(field.label);
   if (type === "date")
     return (
       <CalendarInput
@@ -46,9 +39,13 @@ function Question({ field }: { field: Field }) {
         max={/nacimiento/i.test(field.label) ? birthDateMax() : undefined}
       />
     );
-  if (type === "select" || (type === "radio" && location))
+  if (type === "select")
     return (
-      <SelectInput {...props} options={options || []} autocomplete={location} />
+      <SelectInput
+        {...props}
+        options={options || []}
+        autocomplete={field.autocomplete}
+      />
     );
   if (type === "checkbox" && !options?.length)
     return (
@@ -149,17 +146,7 @@ export function ApplyForm({
   job: Pick<Job, "id" | "title" | "fields">;
   revision: number;
 }) {
-  const names = fieldBindings(job.fields);
-  const fields: Field[] = job.fields.map((f, i) => ({
-    ...f,
-    name: names[i],
-    required: f.required || ["name", "email", "cv"].includes(names[i]),
-  }));
-  fields.push(...defaults.filter((f) => !names.includes(f.name)));
-  const groups = [
-    fields.filter((f) => contactNames.includes(f.name)),
-    fields.filter((f) => !contactNames.includes(f.name)),
-  ];
+  const groups = applicationSections(job.fields);
   const [step, setStep] = useState(0),
     [error, setError] = useState(""),
     [rows, setRows] = useState<Row[]>([]),
@@ -202,12 +189,7 @@ export function ApplyForm({
         }
       }
       for (const field of groups[step]) {
-        const type =
-          field.name === "email"
-            ? "email"
-            : field.name === "phone"
-              ? "tel"
-              : field.type;
+        const { type } = field;
         if (!["date", "email", "tel"].includes(type)) continue;
         const message = applicationFieldError(
           type,

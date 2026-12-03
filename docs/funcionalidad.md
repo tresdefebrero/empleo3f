@@ -39,6 +39,13 @@ Las consultas frecuentes sobre la oficina tienen respuestas preparadas. Las preg
 | **Propuestas** | Abrir las propuestas confirmadas, consultar los datos enviados y registrar una decisión con una nota interna opcional. El listado permite consultar pendientes, aprobadas o rechazadas. [Cola de revisión](../src/app/admin/%28panel%29/propuestas/page.tsx) |
 | **Suscripciones** | Buscar por correo, filtrar por estado y distinguir los sectores activos de los que esperan confirmación. «Todos los sectores» representa una suscripción sin filtro y «Sin activar» indica que la dirección todavía espera verificación. Desde el mismo módulo se cambia la frecuencia global. [Gestión de suscripciones](../src/app/admin/%28panel%29/suscripciones/page.tsx) |
 
+### Crear una oferta
+
+1. En **Ofertas**, elegí **Crear oferta**. Las migas de pan y el botón **Volver a ofertas** llevan al listado.
+2. En **Ficha del puesto**, completá los datos de la organización, buscá la localidad y detallá las tareas, los requisitos y las condiciones de la búsqueda.
+3. Elegí **Continuar al formulario**. Agregá solo las preguntas que correspondan al puesto. Podés usar una sugerencia o crear una pregunta y definir el tipo de respuesta, sus opciones y si es obligatoria.
+4. En **Vista previa para postulantes**, revisá los campos de contacto, las preguntas, el CV y el resumen final. Podés volver a la ficha antes de guardar el borrador o publicar la oferta.
+
 **Para compartir una postulación**, abrí el contador en la fila de la oferta y elegí la persona. Los íconos muestran su acción al pasar el puntero o enfocarlos con el teclado. **Copiar enlace** genera un acceso administrativo que, después del ingreso, lleva a la oferta y a la página correspondiente del listado. **Descargar PDF** prepara la ficha individual y el CV asociado. **Descargar todas en PDF** genera el documento agrupado por oferta. **Enviar por correo** abre un campo de destinatario. Al pulsar **Enviar correo**, el portal encola la ficha y el CV para esa dirección y muestra el estado del envío. [Acciones por postulante](../src/app/admin/%28panel%29/ofertas/applicant-row.tsx) · [Generación de PDFs](../src/services/application-pdf.ts) · [Cola de envío individual](../src/services/application-email.ts)
 
 ## Compartir fichas públicas y encontrarlas en buscadores

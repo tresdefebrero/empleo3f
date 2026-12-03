@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.3.0 · 2026-12-03
+
+- La creación de ofertas separa la ficha del puesto y la configuración de la postulación. La Oficina puede elegir la localidad, detallar tareas y requisitos, agregar preguntas y revisar los campos que verá el postulante antes de publicar.
+
 ## 0.2.1 · 2026-12-03
 
 - La ventana de postulaciones de una oferta muestra una tabla con datos de contacto, fecha y estado. Los íconos de acción muestran su etiqueta al pasar el puntero o enfocarlos con el teclado.

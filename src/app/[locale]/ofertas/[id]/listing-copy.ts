@@ -6,7 +6,7 @@ export type ListingSection = {
 
 // Sólo reconocemos rótulos que aparecen en las convocatorias. El resto del texto conserva su orden.
 const heading =
-  /^((?:condiciones de la búsqueda|condiciones y requisitos principales|requisitos(?: principales)?(?: \(excluyentes\)| excluyentes)?|principales tareas(?: del puesto)?|tareas(?: principales| a desempeñar en el puesto)?|las tareas a desempeñas son|conocimientos (?:valorados|requeridos)|se valorará))\s*:\s*(.*)$/i;
+  /^((?:descripción del puesto|tareas del puesto|habilidades deseadas|jornada laboral|modalidad|condiciones de contratación|condiciones de la búsqueda|condiciones y requisitos principales|requisitos(?: principales)?(?: \(excluyentes\)| excluyentes)?|principales tareas(?: del puesto)?|tareas(?: principales| a desempeñar en el puesto)?|las tareas a desempeñas son|conocimientos (?:valorados|requeridos)|se valorará))\s*:\s*(.*)$/i;
 const bullet = /^[•●▪◦]\s*|^[-–]\s+/;
 
 export function listingCopy(description: string) {
@@ -37,7 +37,7 @@ export function listingCopy(description: string) {
   for (const line of lines) {
     const match = line.match(heading);
     if (match) {
-      start(match[1]);
+      if (section?.title !== match[1]) start(match[1]);
       if (match[2]) section!.lines.push({ text: match[2], bullet: false });
       continue;
     }

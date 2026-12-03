@@ -10,7 +10,13 @@ import {
   sessionSeconds,
 } from "@/lib/admin-auth";
 import { requireAdmin } from "@/lib/admin-session";
-import { deleteJob, saveJob, setJobPublication } from "@/lib/db";
+import { validateOfferDetails } from "@/lib/offer-details";
+import {
+  deleteJob,
+  getAdminJobDetails,
+  saveJob,
+  setJobPublication,
+} from "@/lib/db";
 import { jobSchema } from "@/lib/job-model";
 
 export async function signIn(_previous: string, form: FormData) {
@@ -75,14 +81,26 @@ export async function writeJob(_prev: string, form: FormData) {
   const target = form.get("publication");
   if (target !== null && target !== "published" && target !== "draft")
     return "Elegí si querés guardar un borrador o publicar la oferta.";
-  const parsed = jobSchema.safeParse({ ...Object.fromEntries(form), fields });
+  const existingId = String(form.get("id") || "") || undefined;
+  const details =
+    form.get("detailsFormat") === "sections"
+      ? validateOfferDetails(
+          form,
+          existingId ? getAdminJobDetails(existingId)?.job : undefined,
+        )
+      : undefined;
+  if (details && "error" in details) return details.error;
+  const parsed = jobSchema.safeParse({
+    ...Object.fromEntries(form),
+    ...details,
+    fields,
+  });
   if (!parsed.success)
     return (
       "Revisá los datos. " + parsed.error.issues.map((i) => i.message).join(" ")
     );
   let id;
   try {
-    const existingId = String(form.get("id") || "") || undefined;
     id = saveJob(
       existingId,
       {
