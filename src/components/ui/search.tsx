@@ -4,8 +4,10 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useMemo,
   useState,
 } from "react";
+import { createSearchDebounce } from "@/lib/search-debounce";
 import { X } from "lucide-react";
 
 export function useDebouncedSearch(
@@ -18,40 +20,35 @@ export function useDebouncedSearch(
   useLayoutEffect(() => {
     commit.current = onCommit;
   }, [onCommit]);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const cancel = useCallback(() => {
-    clearTimeout(timer.current);
-    timer.current = undefined;
+  const debounce = useMemo(
+    () => createSearchDebounce((next) => commit.current(next)),
+    [],
+  );
+  useEffect(() => debounce.cancel, [debounce]);
+  const update = useCallback((next: string) => {
+    current.current = next;
+    setValue(next);
   }, []);
-  useEffect(() => cancel, [cancel]);
   const reset = useCallback(
     (next: string) => {
-      cancel();
-      current.current = next;
-      setValue(next);
+      debounce.cancel();
+      update(next);
     },
-    [cancel],
+    [debounce, update],
   );
   const flush = useCallback(
     (next = current.current) => {
-      reset(next);
-      commit.current(next);
+      update(next);
+      debounce.flush(next);
     },
-    [reset],
+    [debounce, update],
   );
   const change = useCallback(
     (next: string) => {
-      reset(next);
-      if (!next) {
-        commit.current("");
-        return;
-      }
-      timer.current = setTimeout(() => {
-        timer.current = undefined;
-        commit.current(next);
-      }, 300);
+      update(next);
+      debounce.schedule(next);
     },
-    [reset],
+    [debounce, update],
   );
   return { value, change, flush, reset };
 }
