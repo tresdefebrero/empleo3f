@@ -1,16 +1,13 @@
 "use client";
+import { Button, Input } from "@/components/ui/Controls";
+
 import { useFormStatus } from "react-dom";
 import { useState, useTransition } from "react";
 import { Copy, KeyRound, Unplug } from "lucide-react";
-import { AdminTable } from "@/app/admin/AdminTable";
+import { DataTable, TableCell, TableHeader } from "@/components/ui/DataTable";
 import { notifyAdmin } from "@/app/admin/AdminToast";
-import { cell } from "@/app/admin/styles";
-import {
-  primary,
-  secondary,
-  control,
-  label,
-} from "@/components/municipal-styles";
+
+import { label } from "@/components/municipal-styles";
 import type { McpCredential } from "@/lib/mcp-tokens";
 import { createCredential, revokeCredential } from "./actions";
 
@@ -22,10 +19,10 @@ const formatDate = new Intl.DateTimeFormat("es-AR", {
 function CreateButton() {
   const { pending } = useFormStatus();
   return (
-    <button className={primary} disabled={pending} type="submit">
+    <Button disabled={pending} type="submit">
       <KeyRound size={16} />
       {pending ? "Creando…" : "Crear credencial"}
-    </button>
+    </Button>
   );
 }
 export function Credentials({
@@ -56,8 +53,7 @@ export function Credentials({
       >
         <label className={label}>
           Nombre de la conexión
-          <input
-            className={control}
+          <Input
             required
             maxLength={80}
             name="label"
@@ -70,16 +66,16 @@ export function Credentials({
         <div className="rounded-lg border border-line bg-mint p-4">
           <label className={label}>
             Copiá tu token ahora. Se muestra una sola vez.
-            <input
-              className={control + " font-mono"}
+            <Input
+              className="font-mono"
               readOnly
               value={secret}
               onFocus={(event) => event.target.select()}
             />
           </label>
           <div className="mt-2 flex flex-wrap gap-3">
-            <button
-              className={secondary}
+            <Button
+              variant="secondary"
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(secret);
@@ -94,15 +90,15 @@ export function Credentials({
             >
               <Copy size={16} />
               Copiar
-            </button>
-            <button className="text-sm underline" onClick={() => setSecret("")}>
+            </Button>
+            <Button variant="custom" className="text-sm underline" onClick={() => setSecret("")}>
               Ya lo guardé
-            </button>
+            </Button>
           </div>
         </div>
       )}
       {items.length > 0 ? (
-        <AdminTable label="Credenciales MCP">
+        <DataTable label="Credenciales MCP">
           <thead>
             <tr>
               {[
@@ -113,9 +109,9 @@ export function Credentials({
                 "Último uso",
                 "Acción",
               ].map((t) => (
-                <th key={t} scope="col" className={cell}>
+                <TableHeader key={t} scope="col">
                   {t}
-                </th>
+                </TableHeader>
               ))}
             </tr>
           </thead>
@@ -128,20 +124,21 @@ export function Credentials({
                   : "Activa";
               return (
                 <tr key={item.id}>
-                  <th scope="row" className={cell}>
+                  <TableHeader scope="row">
                     {item.label}
-                  </th>
-                  <td className={cell}>{state}</td>
-                  <td className={cell}>{formatDate.format(item.created_at)}</td>
-                  <td className={cell}>{formatDate.format(item.expires_at)}</td>
-                  <td className={cell}>
+                  </TableHeader>
+                  <TableCell>{state}</TableCell>
+                  <TableCell>{formatDate.format(item.created_at)}</TableCell>
+                  <TableCell>{formatDate.format(item.expires_at)}</TableCell>
+                  <TableCell>
                     {item.last_used_at
                       ? formatDate.format(item.last_used_at)
                       : "Sin uso"}
-                  </td>
-                  <td className={cell}>
+                  </TableCell>
+                  <TableCell>
                     {state === "Activa" && (
-                      <button
+                      <Button
+                        variant="custom"
                         disabled={pending}
                         className="inline-flex items-center gap-2 text-red-800 underline"
                         onClick={() => {
@@ -165,14 +162,14 @@ export function Credentials({
                       >
                         <Unplug size={16} />
                         Revocar
-                      </button>
+                      </Button>
                     )}
-                  </td>
+                  </TableCell>
                 </tr>
               );
             })}
           </tbody>
-        </AdminTable>
+        </DataTable>
       ) : (
         <p className="text-sm text-slate-600">
           Todavía no creaste credenciales para conectar un cliente.

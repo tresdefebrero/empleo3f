@@ -1,15 +1,10 @@
+import { Button, Textarea } from "@/components/ui/Controls";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-session";
 import { getProposal, statusLabels, typeLabels } from "@/lib/proposals";
 import { title } from "@/app/admin/styles";
-import {
-  control,
-  label,
-  link,
-  primary,
-  secondary,
-} from "@/components/municipal-styles";
+import { label, link } from "@/components/municipal-styles";
 import { decide } from "../actions";
 
 export default async function ProposalDetail({
@@ -81,20 +76,19 @@ export default async function ProposalDetail({
           <input type="hidden" name="id" value={p.requestId} />
           <label className={label}>
             Nota interna (opcional)
-            <textarea
-              className={control}
+            <Textarea
               rows={3}
               name="note"
               maxLength={2000}
             />
           </label>
           <div className="flex flex-wrap gap-3">
-            <button className={primary} name="decision" value="approved">
+            <Button name="decision" value="approved">
               Aprobar
-            </button>
-            <button className={secondary} name="decision" value="rejected">
+            </Button>
+            <Button variant="secondary" name="decision" value="rejected">
               Rechazar
-            </button>
+            </Button>
           </div>
         </form>
       )}

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { MessagesSquare } from "lucide-react";
 import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { titleFromQuery } from "@/lib/cv-guidance";
 import { sectionMetadata } from "@/lib/seo";
 import { whatsapp } from "@/services/questions";
@@ -49,7 +49,7 @@ export default async function Help({
         questions={faqs}
       />
       <header className="bg-white">
-        <div className={pageWidth}>
+        <PageContainer>
           <PublicBreadcrumbs items={[{ name: "Ayuda", path: "/ayuda" }]} />
           <div className="flex items-center justify-between gap-4 pb-5 pt-2 sm:pb-7">
             <div>
@@ -63,7 +63,7 @@ export default async function Help({
             </div>
             <HelpArt kind="hero" className="w-24 shrink-0 sm:w-44 lg:w-60" />
           </div>
-        </div>
+        </PageContainer>
       </header>
       <HelpDirectory
         guides={modules.map((guide, i) => ({
@@ -73,7 +73,7 @@ export default async function Help({
         questions={faqs}
         terms={t.raw("glossary")}
       />
-      <div className={pageWidth + " py-7 sm:py-12"}>
+      <PageContainer className="py-7 sm:py-12">
         <HelpCvFeature />
         <aside className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line py-6">
           <div className="flex items-center gap-3">
@@ -89,7 +89,7 @@ export default async function Help({
             Escribir por WhatsApp
           </a>
         </aside>
-      </div>
+      </PageContainer>
     </main>
   );
 }

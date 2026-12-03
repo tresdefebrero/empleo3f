@@ -8,8 +8,8 @@ import {
   entityNames,
   historyDetail,
 } from "@/lib/audit-history";
-import { AdminTable } from "@/app/admin/AdminTable";
-import { cell, title } from "@/app/admin/styles";
+import { DataTable, TableCell, TableHeader } from "@/components/ui/DataTable";
+import { title } from "@/app/admin/styles";
 import { link } from "@/components/municipal-styles";
 
 const fields: Record<string, string> = {
@@ -112,37 +112,34 @@ export default async function Detail({
                 {entityNames[row.entity] ?? row.entity} · {row.record}
               </h2>
               {keys.length ? (
-                <AdminTable label="Comparación de valores">
+                <DataTable label="Comparación de valores">
                   <thead className="bg-navy text-white">
                     <tr>
                       {["Campo", "Antes", "Después"].map((s) => (
-                        <th scope="col" className={cell} key={s}>
+                        <TableHeader scope="col" key={s}>
                           {s}
-                        </th>
+                        </TableHeader>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {keys.map((k) => (
                       <tr key={k}>
-                        <th scope="row" className={cell}>
+                        <TableHeader scope="row">
                           {fields[k] ?? k}
-                        </th>
+                        </TableHeader>
                         {[row.before, row.after].map((snap, i) => (
-                          <td
+                          <TableCell
                             key={i}
-                            className={
-                              cell +
-                              " max-w-prose whitespace-pre-wrap [overflow-wrap:anywhere]"
-                            }
+                            className="max-w-prose whitespace-pre-wrap [overflow-wrap:anywhere]"
                           >
                             {display(snap?.[k], k)}
-                          </td>
+                          </TableCell>
                         ))}
                       </tr>
                     ))}
                   </tbody>
-                </AdminTable>
+                </DataTable>
               ) : (
                 <p className="text-sm text-slate-600">
                   Sin cambios en los datos del registro.

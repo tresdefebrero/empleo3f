@@ -1,10 +1,11 @@
 "use client";
+import { Button, ChoiceInput } from "@/components/ui/Controls";
 
 import { notifyAdmin } from "@/app/admin/AdminToast";
 import type { AdminNotice } from "@/lib/admin-notices";
 import { useActionState, useRef, useState } from "react";
 import { Settings, X } from "lucide-react";
-import { focus, primary, secondary } from "@/components/municipal-styles";
+import { focus } from "@/components/municipal-styles";
 import { saveFrequency } from "./actions";
 
 type Props = { current: "daily" | "weekly" };
@@ -14,17 +15,18 @@ export function FrequencySettings({ current }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button
+      <Button
+        variant="secondary"
         type="button"
         aria-haspopup="dialog"
-        className={secondary + " max-sm:gap-1.5 max-sm:px-3 max-sm:text-sm"}
+        className="max-sm:gap-1.5 max-sm:px-3 max-sm:text-sm"
         onClick={() => {
           setOpen(true);
           dialog.current?.showModal();
         }}
       >
         <Settings size={17} aria-hidden /> Configuración
-      </button>
+      </Button>
       <dialog
         ref={dialog}
         aria-labelledby="subscription-settings-title"
@@ -38,7 +40,8 @@ export function FrequencySettings({ current }: Props) {
           >
             Configuración de suscripciones
           </h2>
-          <button
+          <Button
+            variant="custom"
             type="button"
             aria-label="Cerrar"
             className={
@@ -48,7 +51,7 @@ export function FrequencySettings({ current }: Props) {
             onClick={() => dialog.current?.close()}
           >
             <X size={20} aria-hidden />
-          </button>
+          </Button>
         </div>
         {open && <FrequencyForm current={current} />}
       </dialog>
@@ -94,13 +97,12 @@ function FrequencyForm({ current }: Props) {
               key={value}
               className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 has-checked:border-navy has-checked:bg-mint"
             >
-              <input
+              <ChoiceInput
                 name="frequency"
                 value={value}
                 type="radio"
                 defaultChecked={current === value}
                 required
-                className="size-4 accent-navy"
               />
               <span>
                 <strong className="block text-sm">{label}</strong>
@@ -111,9 +113,9 @@ function FrequencyForm({ current }: Props) {
         </div>
       </fieldset>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className={primary}>
+        <Button type="submit" disabled={pending}>
           {pending ? "Guardando…" : "Guardar frecuencia"}
-        </button>
+        </Button>
       </div>
     </form>
   );

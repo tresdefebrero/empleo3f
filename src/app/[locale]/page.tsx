@@ -4,7 +4,7 @@ import Image from "next/image";
 import { MapPin, Bell, ArrowUpRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { JobDirectory } from "@/components/JobDirectory";
 export const metadata = sectionMetadata("/");
 export const dynamic = "force-dynamic";
@@ -13,15 +13,12 @@ export default async function Home() {
   return (
     <main>
       <PageSchema path="/" name="Empleo 3F" />
-      <div className={pageWidth}>
+      <PageContainer>
         <PublicBreadcrumbs />
-      </div>
+      </PageContainer>
       <div className="bg-white text-navy">
-        <div
-          className={
-            pageWidth +
-            " grid items-stretch gap-5 py-7 sm:grid-cols-[1.06fr_1fr] sm:gap-6"
-          }
+        <PageContainer
+          className="grid items-stretch gap-5 py-7 sm:grid-cols-[1.06fr_1fr] sm:gap-6"
         >
           <div className="sm:py-2">
             <p className="mb-3 flex items-center gap-2 text-sm font-semibold sm:mb-5">
@@ -51,7 +48,7 @@ export default async function Home() {
               priority
             />
           </figure>
-        </div>
+        </PageContainer>
       </div>
       <JobDirectory />
     </main>

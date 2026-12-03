@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "@/components/ui/Controls";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -62,7 +64,8 @@ export function RelatedCarousel({ children }: { children: ReactNode }) {
                 Icon: ChevronRight,
               },
             ].map(({ label, dir, disabled, Icon }) => (
-              <button
+              <Button
+                variant="custom"
                 key={dir}
                 type="button"
                 aria-label={label}
@@ -72,7 +75,7 @@ export function RelatedCarousel({ children }: { children: ReactNode }) {
                 className="grid size-11 place-items-center rounded-full border border-line bg-white text-navy hover:bg-mint disabled:opacity-40"
               >
                 <Icon size={20} aria-hidden />
-              </button>
+              </Button>
             ))}
           </div>
         )}

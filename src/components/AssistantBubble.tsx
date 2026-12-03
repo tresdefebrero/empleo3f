@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/Controls";
 
 import dynamic from "next/dynamic";
 import { Maximize2, MessagesSquare, Minimize2, X } from "lucide-react";
@@ -110,24 +111,27 @@ export function AssistantBubble() {
       >
         {hint && (
           <div className="flex items-center motion-safe:animate-portal-enter rounded-full border border-aqua bg-white pl-4 text-xs font-semibold text-navy shadow-md sm:text-sm">
-            <button
+            <Button
+              variant="custom"
               type="button"
               className="py-2.5"
               onClick={(event) => launch(event.currentTarget)}
             >
               {t(hint)}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="custom"
               type="button"
               aria-label={t("hideHint")}
               onClick={dismissHint}
               className="grid size-9 place-items-center rounded-full"
             >
               <X size={13} />
-            </button>
+            </Button>
           </div>
         )}
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={(event) => launch(event.currentTarget)}
           ref={launcher}
@@ -139,7 +143,7 @@ export function AssistantBubble() {
           className="grid size-16 shrink-0 place-items-center rounded-full border-[3px] border-white bg-navy text-white shadow-xl hover:bg-blue motion-safe:transition-transform motion-safe:hover:scale-105 sm:size-20"
         >
           <MessagesSquare aria-hidden size={34} strokeWidth={1.8} />
-        </button>
+        </Button>
       </aside>
       <dialog
         id="asistente-flotante"
@@ -183,27 +187,27 @@ export function AssistantBubble() {
             {t("title")}
           </h2>
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              variant="icon"
               type="button"
               aria-label={expanded ? "Reducir asistente" : "Ampliar asistente"}
               title={expanded ? "Reducir asistente" : "Ampliar asistente"}
-              onClick={() => setExpanded((current) => !current)}
-              className="grid size-10 place-items-center rounded-full hover:bg-white/15"
+              onClick={() => setExpanded((current) => !current)} className="hover:bg-white/15"
             >
               {expanded ? (
                 <Minimize2 size={19} aria-hidden />
               ) : (
                 <Maximize2 size={19} aria-hidden />
               )}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="icon"
               type="button"
               onClick={close}
-              aria-label={t("close")}
-              className="grid size-10 place-items-center rounded-full hover:bg-white/15"
+              aria-label={t("close")} className="hover:bg-white/15"
             >
               <X />
-            </button>
+            </Button>
           </div>
         </header>
         <div className="min-h-0 flex-1 overflow-hidden">

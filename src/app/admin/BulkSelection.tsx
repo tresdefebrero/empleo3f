@@ -1,4 +1,6 @@
 "use client";
+import { TableCell, TableHeader } from "@/components/ui/DataTable";
+import { Button, ChoiceInput } from "@/components/ui/Controls";
 
 import {
   createContext,
@@ -13,9 +15,8 @@ import { batchNotice } from "@/lib/admin-notices";
 import { useRouter } from "next/navigation";
 import { Archive, ArchiveRestore, Check, Eye, EyeOff, X } from "lucide-react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
-import { AdminSelect } from "./AdminSelect";
+import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { bulkAdminAction } from "./bulk-actions";
-import { cell } from "./styles";
 
 type Entry = { id: string; revision?: number };
 type Kind = "offers" | "proposals";
@@ -159,18 +160,19 @@ export function BulkSelection({
             <strong aria-live="polite">{countLabel}</strong>
             {buttons.map(({ action, label, Icon }) => (
               <ActionTooltip key={action} label={label}>
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   disabled={busy}
                   className={iconButton}
                   onClick={() => setIntent({ action, label })}
                 >
                   <Icon size={17} aria-hidden />
-                </button>
+                </Button>
               </ActionTooltip>
             ))}
             {offers && !archived && (
-              <AdminSelect
+              <SelectInput
                 label="Cambiar estado"
                 options={states}
                 value={
@@ -197,7 +199,8 @@ export function BulkSelection({
                 Estas propuestas ya fueron revisadas.
               </span>
             )}
-            <button
+            <Button
+              variant="custom"
               type="button"
               className="ml-auto text-sm font-semibold underline"
               disabled={busy}
@@ -207,29 +210,31 @@ export function BulkSelection({
               }}
             >
               Limpiar selección
-            </button>
+            </Button>
           </div>
           {intent && (
             <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
               <span>
                 {intent.label} · {countLabel}
               </span>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 className="rounded-md bg-navy px-4 py-2 font-semibold text-white"
                 disabled={busy}
                 onClick={apply}
               >
                 {busy ? "Aplicando…" : "Confirmar"}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="custom"
                 type="button"
                 className="underline"
                 disabled={busy}
                 onClick={() => setIntent(null)}
               >
                 Cancelar
-              </button>
+              </Button>
             </div>
           )}
         </section>
@@ -248,32 +253,28 @@ export function BulkHeader() {
       ref.current.indeterminate = selected > 0 && selected < all.length;
   }, [selected, all.length]);
   return (
-    <th scope="col" className={cell + " w-10"}>
-      <input
+    <TableHeader scope="col" className="w-10">
+      <ChoiceInput
         ref={ref}
-        type="checkbox"
         aria-label="Seleccionar todos los resultados del filtro"
         checked={!!all.length && selected === all.length}
         onChange={toggleAll}
         disabled={busy || !all.length}
-        className="size-4 accent-navy"
       />
-    </th>
+    </TableHeader>
   );
 }
 
 export function BulkCell({ entry, label }: { entry: Entry; label: string }) {
   const { checked, toggle, busy } = useSelection();
   return (
-    <td className={cell}>
-      <input
-        type="checkbox"
+    <TableCell>
+      <ChoiceInput
         aria-label={"Seleccionar " + label}
         checked={checked.has(entry.id)}
         disabled={busy}
         onChange={() => toggle(entry)}
-        className="size-4 accent-navy"
       />
-    </td>
+    </TableCell>
   );
 }

@@ -1,6 +1,6 @@
 import { DirectoryJobCard } from "@/components/DirectoryJobCard";
 import { sector } from "@/components/directory-sector";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { listJobs } from "@/lib/db";
 import { directoryFacts } from "@/lib/directory-facts";
 import type { Job } from "@/lib/job-model";
@@ -15,7 +15,7 @@ export function RelatedOffers({ job }: { job: Job }) {
       className="bg-paper py-8 sm:py-12 print:hidden"
       aria-labelledby="related-offers-heading"
     >
-      <div className={pageWidth}>
+      <PageContainer>
         <RelatedCarousel>
           {matches.map((candidate) => (
             <li
@@ -35,7 +35,7 @@ export function RelatedOffers({ job }: { job: Job }) {
             </li>
           ))}
         </RelatedCarousel>
-      </div>
+      </PageContainer>
     </section>
   );
 }

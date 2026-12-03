@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Controls";
 import { PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -51,9 +52,9 @@ export default async function ManageAlert({
           method="post"
         >
           {accion === "baja" && <p className="mb-5">¿Querés dejar de recibir el boletín de empleo? Al confirmar, se cancelarán los avisos de todos los sectores que elegiste.</p>}
-          <button className="rounded-full bg-navy px-6 py-3 text-sm font-bold text-white">
+          <Button variant="custom" className="rounded-full bg-navy px-6 py-3 text-sm font-bold text-white">
             {accion === "baja" ? "Sí, confirmar la baja" : mailActions[accion]}
-          </button>
+          </Button>
         </form>
       )}
       <Link

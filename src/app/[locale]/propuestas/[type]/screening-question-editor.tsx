@@ -1,3 +1,4 @@
+import { Button, Input } from "@/components/ui/Controls";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import {
@@ -50,7 +51,8 @@ export function ScreeningQuestionEditor() {
               Pregunta {index + 1}
             </label>
             <div className="flex items-start gap-2">
-              <input
+              <Input
+                variant="rounded"
                 ref={(node) => {
                   if (node) inputs.current.set(id, node);
                   else inputs.current.delete(id);
@@ -59,9 +61,10 @@ export function ScreeningQuestionEditor() {
                 name="screeningQuestions"
                 required
                 maxLength={maxScreeningQuestionLength}
-                className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-400 bg-white px-3 text-base"
+                className="flex-1"
               />
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 aria-label={"Quitar pregunta " + (index + 1)}
                 onClick={() => remove(id, index)}
@@ -69,12 +72,13 @@ export function ScreeningQuestionEditor() {
               >
                 <Trash2 size={16} aria-hidden />
                 <span className="sr-only sm:not-sr-only">Quitar</span>
-              </button>
+              </Button>
             </div>
           </li>
         ))}
       </ol>
-      <button
+      <Button
+        variant="custom"
         type="button"
         ref={addButton}
         disabled={questions.length >= maxScreeningQuestions}
@@ -83,7 +87,7 @@ export function ScreeningQuestionEditor() {
       >
         <Plus size={16} aria-hidden />
         Agregar pregunta
-      </button>
+      </Button>
     </fieldset>
   );
 }

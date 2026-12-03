@@ -2,7 +2,7 @@ import { PublicBreadcrumbs, PageSchema } from "@/components/PublicBreadcrumbs";
 import { sectionMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Building2, Lightbulb } from "lucide-react";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { ProposalForm } from "./proposal-form";
 
 const pages = {
@@ -47,7 +47,7 @@ export default async function ProposalPage({ params }: { params: Params }) {
   return (
     <main className="min-h-[70vh] bg-paper pb-12 text-ink">
       <header className="bg-mint py-7 text-navy sm:py-10">
-        <div className={pageWidth}>
+        <PageContainer>
           <PublicBreadcrumbs
             items={[{ name: title, path: "/propuestas/" + type }]}
           />
@@ -56,13 +56,10 @@ export default async function ProposalPage({ params }: { params: Params }) {
             {title}
           </h1>
           <p className="mt-3 max-w-2xl leading-relaxed">{intro}</p>
-        </div>
+        </PageContainer>
       </header>
-      <div
-        className={
-          pageWidth +
-          " mt-6 grid items-start gap-6 lg:mt-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
-        }
+      <PageContainer
+        className="mt-6 grid items-start gap-6 lg:mt-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
       >
         {type === "habilidad" && (
           <aside className="rounded-lg border border-line bg-white p-5 lg:col-start-2 lg:row-start-1">
@@ -83,7 +80,7 @@ export default async function ProposalPage({ params }: { params: Params }) {
           </aside>
         )}
         <ProposalForm key={type} type={type} />
-      </div>
+      </PageContainer>
     </main>
   );
 }

@@ -1,19 +1,10 @@
 "use client";
+import { Button, ChoiceInput, Input } from "@/components/ui/Controls";
 
 import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import {
-  control,
-  featureCard,
-  featureCopy,
-  featureIntro,
-  featureLayout,
-  featureTitle,
-  label,
-  primary,
-  secondary,
-} from "@/components/municipal-styles";
-import { pageWidth } from "@/components/ui/layout";
+import { featureCard, featureCopy, featureIntro, featureLayout, featureTitle, label } from "@/components/municipal-styles";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { sectorNames } from "@/lib/job-sectors";
 
 export default function Subscribe({ inline = false }: { inline?: boolean }) {
@@ -100,20 +91,14 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
   }
   const Title = inline ? "h2" : "h1",
     Subheading = inline ? "h3" : "h2";
-  const forward = inline
-    ? "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-navy px-5 py-2 text-sm font-bold text-white hover:bg-blue disabled:opacity-65"
-    : primary;
   return (
     <section
       id={inline ? "suscripcion" : undefined}
       className={inline ? "bg-aqua py-7 text-navy sm:py-10" : featureLayout}
     >
-      <div
-        className={
-          inline
-            ? pageWidth + " grid items-start gap-5 lg:grid-cols-2 lg:gap-12"
-            : undefined
-        }
+      <PageContainer
+        constrained={inline}
+        className={inline ? "grid items-start gap-5 lg:grid-cols-2 lg:gap-12" : undefined}
       >
         <header>
           {!inline && <Mail size={30} className="mb-[0.7rem]" aria-hidden />}
@@ -141,7 +126,8 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
               Solicitud recibida
             </Subheading>
             <p className="mt-2 text-sm leading-relaxed">{receipt}</p>
-            <button
+            <Button
+              variant="custom"
               type="button"
               className="mt-3 text-sm font-semibold underline"
               onClick={() => {
@@ -151,7 +137,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
               }}
             >
               Usar otro correo
-            </button>
+            </Button>
           </div>
         ) : (
           <form
@@ -177,13 +163,14 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                     inline ? "flex flex-col gap-2 sm:flex-row sm:gap-0" : ""
                   }
                 >
-                  <input
+                  <Input
+                    variant={inline ? "custom" : "standard"}
                     ref={emailRef}
                     id={emailId}
                     className={
                       inline
                         ? "min-h-11 min-w-0 flex-1 rounded-sm border border-[#889da8] bg-white px-3 text-base text-ink sm:rounded-r-none"
-                        : control + " mt-2"
+                        : "mt-2"
                     }
                     placeholder="nombre@ejemplo.com"
                     type="email"
@@ -194,12 +181,13 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                     onChange={(event) => setEmail(event.target.value)}
                   />
                   {inline && (
-                    <button
+                    <Button
+                      variant="filled"
                       type="submit"
-                      className={forward + " sm:rounded-l-none"}
+                      className="sm:rounded-l-none"
                     >
                       Continuar <ArrowRight size={17} aria-hidden />
-                    </button>
+                    </Button>
                   )}
                 </div>
                 <p
@@ -210,9 +198,9 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                   En el próximo paso podés elegir los sectores de las alertas.
                 </p>
                 {!inline && (
-                  <button type="submit" className={forward}>
+                  <Button type="submit">
                     Continuar <ArrowRight size={17} aria-hidden />
-                  </button>
+                  </Button>
                 )}
               </>
             ) : (
@@ -230,10 +218,8 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                 <fieldset disabled={busy} className="mt-3">
                   <legend className="sr-only">Sectores de las alertas</legend>
                   <label className="mb-2 flex min-h-10 cursor-pointer items-center gap-2 border-b border-navy/20 pb-2 font-semibold">
-                    <input
+                    <ChoiceInput
                       ref={allRef}
-                      className="size-4 accent-navy"
-                      type="checkbox"
                       checked={all}
                       onChange={() => {
                         setError("");
@@ -248,9 +234,7 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                         key={name}
                         className="flex min-h-10 cursor-pointer items-center gap-2 text-sm"
                       >
-                        <input
-                          className="size-4 shrink-0 accent-navy"
-                          type="checkbox"
+                        <ChoiceInput
                           checked={selected.includes(name)}
                           onChange={() => toggle(name)}
                         />
@@ -272,29 +256,30 @@ export default function Subscribe({ inline = false }: { inline?: boolean }) {
                   </p>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <button
+                  <Button
+                    variant={inline ? "custom" : "secondary"}
                     type="button"
                     className={
                       inline
                         ? "inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold underline"
-                        : secondary
+                        : undefined
                     }
                     disabled={busy}
                     onClick={() => changeStep("email")}
                   >
                     <ArrowLeft size={16} aria-hidden />
                     Volver
-                  </button>
-                  <button type="submit" className={forward} disabled={busy}>
+                  </Button>
+                  <Button variant={inline ? "filled" : "primary"} type="submit" disabled={busy}>
                     {busy ? "Enviando…" : "Suscribirme"}{" "}
                     <ArrowRight size={16} aria-hidden />
-                  </button>
+                  </Button>
                 </div>
               </>
             )}
           </form>
         )}
-      </div>
+      </PageContainer>
     </section>
   );
 }

@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "@/components/ui/Controls";
+
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -129,14 +131,15 @@ function ToastItem({
       >
         {notice.message}
       </p>
-      <button
+      <Button
+        variant="custom"
         type="button"
         onClick={() => dismiss(notice.id)}
         aria-label="Cerrar aviso"
         className="inline-grid size-8 shrink-0 place-items-center rounded hover:bg-mint focus-visible:outline-2"
       >
         <X size={17} />
-      </button>
+      </Button>
     </div>
   );
 }

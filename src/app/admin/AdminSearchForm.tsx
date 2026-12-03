@@ -1,9 +1,11 @@
 "use client";
+
+import { label as labelClass } from "@/components/municipal-styles";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { control, label as labelClass } from "@/components/municipal-styles";
+
 import { filters, filterItem } from "./styles";
-import { ClearSearch, useDebouncedSearch } from "@/components/ui/search";
+import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
 
 export function AdminSearchForm({
   action,
@@ -20,8 +22,7 @@ export function AdminSearchForm({
 }) {
   const router = useRouter(),
     id = useId();
-  const form = useRef<HTMLFormElement>(null),
-    input = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const restoring = useRef(false);
   function restoreFilters(params: URLSearchParams) {
     restoring.current = true;
@@ -104,27 +105,14 @@ export function AdminSearchForm({
           {label}
         </label>
         <div className="relative mt-1.5">
-          <input
-            ref={input}
+          <SearchInput
             id={id}
-            className={
-              control + " pr-10 [&::-webkit-search-cancel-button]:hidden"
-            }
-            type="search"
+            className="pr-10 [&::-webkit-search-cancel-button]:hidden"
+            clearLabel={"Limpiar búsqueda: " + label}
             name="q"
             placeholder={placeholder}
-            value={search.value}
-            onChange={(e) => search.change(e.target.value)}
+            search={search}
           />
-          {search.value && (
-            <ClearSearch
-              label={"Limpiar búsqueda: " + label}
-              onClear={() => {
-                search.flush("");
-                input.current?.focus();
-              }}
-            />
-          )}
         </div>
       </div>
       {children}

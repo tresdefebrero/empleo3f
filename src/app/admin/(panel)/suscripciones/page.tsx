@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Controls";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
 import {
   tableSort,
@@ -5,12 +6,12 @@ import {
   subscriberSortColumns,
   type SortQuery,
 } from "@/lib/admin-sort";
-import { AdminSelect } from "@/app/admin/AdminSelect";
+import { SelectInput } from "@/components/ui/ApplicationInputs";
 import Link from "next/link";
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
-import { AdminTable } from "@/app/admin/AdminTable";
-import { caption, cell, filterItem, title } from "@/app/admin/styles";
-import { link, primary } from "@/components/municipal-styles";
+import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
+import { filterItem, title } from "@/app/admin/styles";
+import { link } from "@/components/municipal-styles";
 import { listAdminSubscribers } from "@/lib/admin-subscribers";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
@@ -65,7 +66,7 @@ export default async function Subscriptions({
         placeholder="Correo electrónico"
       >
         <SortInputs sort={sort} />
-        <AdminSelect
+        <SelectInput
           className={filterItem}
           label="Estado"
           name="estado"
@@ -78,15 +79,15 @@ export default async function Subscriptions({
             })),
           ]}
         />
-        <button className={primary}>Buscar</button>
+        <Button>Buscar</Button>
         <Link className={link + " py-2"} href={base}>
           Limpiar
         </Link>
       </AdminSearchForm>
-      <AdminTable label="Tabla de suscripciones">
-        <caption className={caption}>
+      <DataTable label="Tabla de suscripciones">
+        <TableCaption>
           {total} {total === 1 ? "suscripción" : "suscripciones"}
-        </caption>
+        </TableCaption>
         <thead className="bg-navy text-white">
           <tr>
             {[
@@ -109,13 +110,13 @@ export default async function Subscriptions({
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
-              <th
+              <TableHeader
                 scope="row"
-                className={cell + " font-semibold [overflow-wrap:anywhere]"}
+                className="font-semibold [overflow-wrap:anywhere]"
               >
                 {row.email}
-              </th>
-              <td className={cell}>
+              </TableHeader>
+              <TableCell>
                 <span>
                   {row.verified ? "Verificada" : "Pendiente de verificación"}
                 </span>
@@ -124,11 +125,11 @@ export default async function Subscriptions({
                     Cambio de sectores pendiente
                   </span>
                 )}
-              </td>
-              <td className={cell}>
+              </TableCell>
+              <TableCell>
                 {row.active === null ? "Sin activar" : sectorText(row.active)}
-              </td>
-              <td className={cell}>
+              </TableCell>
+              <TableCell>
                 {row.pending === null
                   ? "Sin cambios pendientes"
                   : sectorText(row.pending)}
@@ -137,20 +138,20 @@ export default async function Subscriptions({
                     El enlace de confirmación venció.
                   </span>
                 )}
-              </td>
+              </TableCell>
             </tr>
           ))}
           {!rows.length && (
             <tr>
-              <td className={cell} colSpan={4}>
+              <TableCell colSpan={4}>
                 {query || state
                   ? "Ninguna suscripción coincide con la búsqueda."
                   : "Todavía no hay suscripciones."}
-              </td>
+              </TableCell>
             </tr>
           )}
         </tbody>
-      </AdminTable>
+      </DataTable>
       {pages > 1 && (
         <nav
           aria-label="Páginas de suscripciones"

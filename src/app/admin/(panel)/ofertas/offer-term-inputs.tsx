@@ -1,8 +1,9 @@
 "use client";
+import { Button, ChoiceInput, Textarea } from "@/components/ui/Controls";
 
-import { AdminSelect } from "@/app/admin/AdminSelect";
+import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { useState } from "react";
-import { control, label } from "@/components/municipal-styles";
+import { label } from "@/components/municipal-styles";
 import {
   hasOfferTerm,
   sameOfferTerm,
@@ -40,7 +41,7 @@ export function SingleTerm({
   return (
     <div className="grid gap-2">
       <input type="hidden" name={"offer_" + name} value={value} />
-      <AdminSelect
+      <SelectInput
         label={title}
         value={selected}
         onChange={choose}
@@ -54,8 +55,7 @@ export function SingleTerm({
         <label className={label}>
           {selected === "other" ? "Especificar" : "Detalles adicionales"} ·{" "}
           {title.toLocaleLowerCase("es-AR")}
-          <textarea
-            className={control}
+          <Textarea
             rows={2}
             maxLength={20000}
             value={detail}
@@ -91,13 +91,11 @@ export function PresetTerms({
     <div className="flex flex-wrap gap-2">
       {options.map((option) => (
         <label className={pill} key={option}>
-          <input
-            type="checkbox"
+          <ChoiceInput
             checked={hasOfferTerm(value, option)}
             onChange={(e) =>
               onChange(toggleOfferTerm(value, option, e.target.checked))
             }
-            className="size-4 accent-navy"
           />
           {option}
         </label>
@@ -136,12 +134,11 @@ export function PresetTerms({
               Escribí un requisito por línea.
             </p>
           )}
-          <textarea
+          <Textarea
             id={"offer-custom-" + name}
             aria-describedby={
               name === "requirements" ? "offer-requirements-hint" : undefined
             }
-            className={control}
             rows={2}
             maxLength={20000}
             value={customText}
@@ -160,13 +157,14 @@ export function PresetTerms({
           />
         </div>
       ) : (
-        <button
+        <Button
+          variant="custom"
           type="button"
           className="w-fit py-1 text-sm font-semibold text-blue underline"
           onClick={() => setCustom(true)}
         >
           {dropdown ? "Agregar otro turno u horario" : "Agregar texto propio"}
-        </button>
+        </Button>
       )}
     </fieldset>
   );

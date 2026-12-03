@@ -1,3 +1,4 @@
+import { ChoiceInput, Input } from "@/components/ui/Controls";
 import { useState } from "react";
 import { timeSlots, workSchedules } from "@/lib/proposal-availability";
 
@@ -31,11 +32,10 @@ export function SkillAvailability() {
         <div className="flex flex-wrap gap-2">
           {[...workSchedules, "Sin definir"].map((item) => (
             <label key={item} className={choice}>
-              <input
+              <ChoiceInput
                 type="radio"
                 name="workSchedule"
                 value={item === "Sin definir" ? "" : item}
-                className="accent-navy"
               />
               {item}
             </label>
@@ -49,11 +49,9 @@ export function SkillAvailability() {
         <div className="flex flex-wrap gap-2">
           {timeSlots.map((slot) => (
             <label key={slot} className={choice}>
-              <input
-                type="checkbox"
+              <ChoiceInput
                 name="timeSlots"
                 value={slot}
-                className="accent-navy"
               />
               {slot}
             </label>
@@ -62,12 +60,13 @@ export function SkillAvailability() {
       </fieldset>
       <label className="block text-sm font-semibold text-navy">
         Días, horarios o frecuencia
-        <input
+        <Input
+          variant="rounded"
           name="availability"
           maxLength={1000}
           required={!hasChoice}
           placeholder="Por ejemplo, martes y jueves de 9 a 13"
-          className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-base font-normal text-ink"
+          className="mt-1.5"
         />
       </label>
     </fieldset>

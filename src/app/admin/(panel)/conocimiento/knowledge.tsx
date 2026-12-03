@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/Controls";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Search } from "lucide-react";
 import {
@@ -9,7 +11,7 @@ import {
   searchAdminGuides,
 } from "@/lib/admin-guides";
 import { HelpArt } from "@/app/[locale]/ayuda/HelpArt";
-import { ClearSearch, useDebouncedSearch } from "@/components/ui/search";
+import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
 
 const tabs = [
   ["guias", "Guías"],
@@ -21,7 +23,6 @@ export function AdminKnowledge() {
   const [query, setQuery] = useState(""),
     [tab, setTab] = useState<Tab>("guias"),
     [expanded, setExpanded] = useState("");
-  const input = useRef<HTMLInputElement>(null);
   const search = useDebouncedSearch("", setQuery);
   const clearQuery = search.flush;
   useEffect(() => {
@@ -79,28 +80,17 @@ export function AdminKnowledge() {
         <div className="mt-2 flex max-w-2xl">
           <div className="relative grow">
             <Search aria-hidden size={17} className="absolute left-3 top-3.5" />
-            <input
-              ref={input}
+            <SearchInput variant="custom"
               id="knowledge-query"
-              type="search"
-              value={search.value}
-              onChange={(e) => search.change(e.target.value)}
+              clearLabel="Limpiar búsqueda de ayuda"
+              search={search}
               placeholder="Buscar por tarea o módulo"
               className="h-11 w-full rounded-l border border-line bg-white pr-10 pl-10 [&::-webkit-search-cancel-button]:hidden"
             />
-            {search.value && (
-              <ClearSearch
-                label="Limpiar búsqueda de ayuda"
-                onClear={() => {
-                  search.flush("");
-                  input.current?.focus();
-                }}
-              />
-            )}
           </div>
-          <button className="rounded-r bg-navy px-4 font-semibold text-white">
+          <Button variant="filled" className="rounded-l-none">
             Buscar
-          </button>
+          </Button>
         </div>
       </form>
       <nav
@@ -108,7 +98,8 @@ export function AdminKnowledge() {
         className="flex flex-wrap gap-x-5 border-b border-line"
       >
         {tabs.map(([key, label]) => (
-          <button
+          <Button
+            variant="custom"
             key={key}
             aria-pressed={tab === key}
             onClick={() => {
@@ -118,7 +109,7 @@ export function AdminKnowledge() {
             className="border-b-4 border-transparent py-2 text-sm font-medium aria-pressed:border-teal-600 aria-pressed:font-bold"
           >
             {label}
-          </button>
+          </Button>
         ))}
       </nav>
       {empty && (
@@ -136,7 +127,8 @@ export function AdminKnowledge() {
               className="scroll-mt-5 rounded-lg border border-line border-b-4 border-b-teal-600 bg-white shadow-sm"
             >
               <h2>
-                <button
+                <Button
+                  variant="custom"
                   aria-expanded={expanded === g.slug}
                   aria-controls={"pasos-" + g.slug}
                   onClick={() => setExpanded(expanded === g.slug ? "" : g.slug)}
@@ -152,7 +144,7 @@ export function AdminKnowledge() {
                       (expanded === g.slug ? "rotate-180" : "")
                     }
                   />
-                </button>
+                </Button>
               </h2>
               <div
                 id={"pasos-" + g.slug}

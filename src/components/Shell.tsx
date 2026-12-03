@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 export function Header() {
   const pathname = usePathname(),
     t = useTranslations("nav");
@@ -26,10 +26,8 @@ export function Header() {
         {t("skip")}
       </a>
       <header className="border-b border-line bg-white print:hidden">
-        <div
-          className={
-            pageWidth + " flex h-16 items-center justify-between sm:h-20"
-          }
+        <PageContainer
+          className="flex h-16 items-center justify-between sm:h-20"
         >
           <Link
             href="/"
@@ -70,7 +68,7 @@ export function Header() {
               </Link>
             ))}
           </nav>
-        </div>
+        </PageContainer>
       </header>
     </>
   );
@@ -107,7 +105,7 @@ const contactButton =
 export function Footer() {
   return (
     <footer className="bg-[#292b2d] text-white print:hidden">
-      <div className={pageWidth + " py-9 sm:py-12"}>
+      <PageContainer className="py-9 sm:py-12">
         <nav
           aria-label="Servicios de empleo"
           className="grid gap-3 sm:grid-cols-3 sm:gap-5"
@@ -231,19 +229,16 @@ export function Footer() {
             </div>
           </section>
         </div>
-      </div>
+      </PageContainer>
       <div className="bg-white text-navy">
-        <div
-          className={
-            pageWidth +
-            " flex flex-wrap items-center justify-between gap-3 pt-4 pb-20 text-xs sm:py-4 sm:pr-16"
-          }
+        <PageContainer
+          className="flex flex-wrap items-center justify-between gap-3 pt-4 pb-20 text-xs sm:py-4 sm:pr-16"
         >
           <span>Portal de empleo alojado por Vaca Inteligente</span>
           <a className="underline underline-offset-4" href="/admin">
             Administración
           </a>
-        </div>
+        </PageContainer>
       </div>
     </footer>
   );

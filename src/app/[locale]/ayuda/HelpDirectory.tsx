@@ -1,10 +1,11 @@
 "use client";
+import { Button } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, ChevronDown, Search } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { pageWidth } from "@/components/ui/layout";
-import { ClearSearch, useDebouncedSearch } from "@/components/ui/search";
+import { PageContainer } from "@/components/ui/PageContainer";
+import { SearchInput, useDebouncedSearch } from "@/components/ui/search";
 import { focus } from "@/components/municipal-styles";
 import { openAssistantInPlace } from "@/components/assistant-launch";
 import { HelpArt } from "./HelpArt";
@@ -194,7 +195,7 @@ export function HelpDirectory(props: Props) {
   return (
     <section aria-label="Directorio de ayuda" className="text-navy">
       <div className="bg-mint py-6 sm:py-8">
-        <div className={pageWidth}>
+        <PageContainer>
           <form
             role="search"
             aria-label="Buscar en la ayuda"
@@ -217,27 +218,21 @@ export function HelpDirectory(props: Props) {
                   aria-hidden
                   className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-navy"
                 />
-                <input
-                  ref={input}
+                <SearchInput variant="custom"
+                  inputRef={input}
                   id="buscar-ayuda"
                   autoComplete="off"
                   className={
                     focus +
                     " h-12 w-full border border-navy/25 bg-white pr-11 pl-10 text-base text-ink placeholder:text-slate-600 [&::-webkit-search-cancel-button]:hidden"
                   }
-                  type="search"
-                  value={search.value}
+                  clearLabel="Limpiar búsqueda de ayuda"
+                  search={search}
                   placeholder="Por ejemplo, CV, alertas o taller"
-                  onChange={(event) => search.change(event.target.value)}
                 />
-                {search.value && (
-                  <ClearSearch
-                    label="Limpiar búsqueda de ayuda"
-                    onClear={clear}
-                  />
-                )}
               </div>
-              <button
+              <Button
+                variant="custom"
                 type="submit"
                 className={
                   focus +
@@ -245,12 +240,12 @@ export function HelpDirectory(props: Props) {
                 }
               >
                 Buscar
-              </button>
+              </Button>
             </div>
           </form>
-        </div>
+        </PageContainer>
       </div>
-      <div className={pageWidth + " pb-8 sm:pb-10"}>
+      <PageContainer className="pb-8 sm:pb-10">
         <div
           ref={tabList}
           role="tablist"
@@ -258,7 +253,8 @@ export function HelpDirectory(props: Props) {
           className="mb-6 flex border-b border-line"
         >
           {sections.map(({ id, label }, i) => (
-            <button
+            <Button
+              variant="custom"
               type="button"
               key={id}
               id={id}
@@ -282,7 +278,7 @@ export function HelpDirectory(props: Props) {
                   ({results[id].length})
                 </span>
               )}
-            </button>
+            </Button>
           ))}
         </div>
         <p
@@ -316,7 +312,8 @@ export function HelpDirectory(props: Props) {
                       ? "Esta sección no tiene coincidencias. Elegí otra pestaña o probá con otra palabra."
                       : "Probá con el nombre de un trámite o una palabra más corta."}
                   </p>
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={clear}
                     className={
@@ -324,7 +321,7 @@ export function HelpDirectory(props: Props) {
                     }
                   >
                     Limpiar búsqueda
-                  </button>
+                  </Button>
                 </div>
               ) : id === "guias" ? (
                 <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -400,7 +397,7 @@ export function HelpDirectory(props: Props) {
               ))}
           </div>
         ))}
-      </div>
+      </PageContainer>
     </section>
   );
 }

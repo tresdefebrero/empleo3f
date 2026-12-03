@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { allowsIndexing, publicOrigin } from "@/lib/seo";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -36,10 +36,10 @@ export default async function RootLayout({
       <body className="bg-paper font-sans leading-normal text-ink antialiased">
         {showDemoNotice && (
           <aside aria-label="Aviso de demostración" className="border-b border-amber-300 bg-amber-50 py-2.5 text-sm leading-relaxed text-amber-950">
-            <p className={pageWidth}>
+            <PageContainer as="p">
               <strong>Portal de demostración.</strong> Toda la información de este sitio se muestra con fines de demostración. Usá datos ficticios y evitá cargar información sensible o un CV real.{" "}
               <a href="https://github.com/tresdefebrero/empleo3f" className="font-semibold underline underline-offset-2 focus-visible:outline-2">Ver el código abierto en GitHub</a>
-            </p>
+            </PageContainer>
           </aside>
         )}
         {children}

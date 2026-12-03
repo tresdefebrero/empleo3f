@@ -6,7 +6,7 @@ import {
   type SortQuery,
 } from "@/lib/admin-sort";
 import { BulkCell, BulkHeader, BulkSelection } from "@/app/admin/BulkSelection";
-import { AdminTable } from "@/app/admin/AdminTable";
+import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-session";
 import {
@@ -16,7 +16,7 @@ import {
   typeLabels,
   type ProposalStatus,
 } from "@/lib/proposals";
-import { title, cell } from "@/app/admin/styles";
+import { title } from "@/app/admin/styles";
 import { link } from "@/components/municipal-styles";
 export default async function ProposalList({
   searchParams,
@@ -60,10 +60,10 @@ export default async function ProposalList({
         reviewable={status === "pending"}
       >
         {rows.length ? (
-          <AdminTable label="Tabla de propuestas">
-            <caption className="p-3 text-left">
+          <DataTable label="Tabla de propuestas">
+            <TableCaption>
               {total} {total === 1 ? "propuesta" : "propuestas"}
-            </caption>
+            </TableCaption>
             <thead className="bg-navy text-white">
               <tr>
                 <BulkHeader />
@@ -87,17 +87,17 @@ export default async function ProposalList({
               {rows.map((row) => (
                 <tr key={row.id}>
                   <BulkCell entry={{ id: row.id }} label={row.title} />
-                  <th scope="row" className={cell}>
+                  <TableHeader scope="row">
                     <Link className={link} href={"/admin/propuestas/" + row.id}>
                       {row.title}
                     </Link>
-                  </th>
-                  <td className={cell}>{typeLabels[row.kind]}</td>
-                  <td className={cell}>{row.created}</td>
+                  </TableHeader>
+                  <TableCell>{typeLabels[row.kind]}</TableCell>
+                  <TableCell>{row.created}</TableCell>
                 </tr>
               ))}
             </tbody>
-          </AdminTable>
+          </DataTable>
         ) : (
           <p>Todavía no hay propuestas en este estado.</p>
         )}

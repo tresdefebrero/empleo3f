@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Controls";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
 import {
   compareTableValues,
@@ -6,11 +7,11 @@ import {
   type SortQuery,
 } from "@/lib/admin-sort";
 import { BulkCell, BulkHeader, BulkSelection } from "@/app/admin/BulkSelection";
-import { AdminSelect } from "@/app/admin/AdminSelect";
+import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
-import { AdminTable } from "@/app/admin/AdminTable";
+import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
 import { link, primary, secondary } from "@/components/municipal-styles";
-import { caption, cell, filterItem, title, toolbar } from "@/app/admin/styles";
+import { filterItem, title, toolbar } from "@/app/admin/styles";
 import Link from "next/link";
 import { listAdminJobs } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-session";
@@ -128,7 +129,7 @@ export async function JobsTable({
         placeholder="Puesto o localidad"
       >
         {sort.orden && <SortInputs sort={sort} />}
-        <AdminSelect
+        <SelectInput
           className={filterItem}
           label="Estado de la convocatoria"
           name="estado"
@@ -142,7 +143,7 @@ export async function JobsTable({
           ]}
         />
         {!archived && (
-          <AdminSelect
+          <SelectInput
             className={filterItem}
             label="Publicación"
             name="publicacion"
@@ -154,7 +155,7 @@ export async function JobsTable({
             ]}
           />
         )}
-        <button className={primary}>Buscar</button>
+        <Button>Buscar</Button>
         <Link className={`${link} py-[0.6rem]`} href={base}>
           Limpiar
         </Link>
@@ -165,10 +166,10 @@ export async function JobsTable({
         archived={archived}
         entries={jobs.map(({ id, revision }) => ({ id, revision }))}
       >
-        <AdminTable label="Tabla de ofertas">
-          <caption className={caption}>
+        <DataTable label="Tabla de ofertas">
+          <TableCaption>
             {jobs.length} {jobs.length === 1 ? "oferta" : "ofertas"}
-          </caption>
+          </TableCaption>
           <thead className="bg-navy text-white">
             <tr>
               <BulkHeader />
@@ -189,9 +190,9 @@ export async function JobsTable({
                   filters={sortFilters}
                 />
               ))}
-              <th className={`${cell} whitespace-nowrap`} scope="col">
+              <TableHeader className="whitespace-nowrap" scope="col">
                 Acciones
-              </th>
+              </TableHeader>
             </tr>
           </thead>
           <tbody>
@@ -201,19 +202,19 @@ export async function JobsTable({
                   entry={{ id: job.id, revision: job.revision }}
                   label={job.title}
                 />
-                <th className={`${cell} font-semibold`} scope="row">
+                <TableHeader className="font-semibold" scope="row">
                   {job.title}
-                </th>
-                <td className={cell}>{job.location}</td>
-                <td className={cell}>{statuses[job.status]}</td>
-                <td className={cell}>{publicationLabels[job.publication]}</td>
-                <td className={cell}>
+                </TableHeader>
+                <TableCell>{job.location}</TableCell>
+                <TableCell>{statuses[job.status]}</TableCell>
+                <TableCell>{publicationLabels[job.publication]}</TableCell>
+                <TableCell>
                   <ApplicantCount
                     job={{ id: job.id, title: job.title, archived }}
                     count={job.applicationCount}
                   />
-                </td>
-                <td className={cell}>
+                </TableCell>
+                <TableCell>
                   <Link
                     className={link}
                     href={"/admin/ofertas/" + encodeURIComponent(job.id)}
@@ -230,20 +231,20 @@ export async function JobsTable({
                       />
                     </div>
                   )}
-                </td>
+                </TableCell>
               </tr>
             ))}
             {jobs.length === 0 && (
               <tr>
-                <td className={cell} colSpan={7}>
+                <TableCell colSpan={7}>
                   {archived
                     ? "No se encontraron ofertas archivadas."
                     : "No se encontraron ofertas para esta búsqueda."}
-                </td>
+                </TableCell>
               </tr>
             )}
           </tbody>
-        </AdminTable>
+        </DataTable>
       </BulkSelection>
     </ApplicantsProvider>
   );

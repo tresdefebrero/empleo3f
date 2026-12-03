@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { pageWidth } from "./ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 
 const opportunities = [
   {
@@ -28,7 +28,7 @@ export async function CommunityOpportunities() {
   return (
     <>
       <section aria-label={t("section")} className="bg-paper py-10 sm:py-14">
-        <div className={pageWidth + " grid gap-5 md:grid-cols-2"}>
+        <PageContainer className="grid gap-5 md:grid-cols-2">
           {opportunities.map(({ type, icon: Icon, stripe, background }) => (
             <article
               key={type}
@@ -64,14 +64,14 @@ export async function CommunityOpportunities() {
               </Link>
             </article>
           ))}
-        </div>
+        </PageContainer>
       </section>
       <section
         aria-labelledby="preguntas-frecuentes"
         className="bg-white py-10 text-navy sm:py-14"
       >
-        <div
-          className={pageWidth + " grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-12"}
+        <PageContainer
+          className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-12"
         >
           <h2
             id="preguntas-frecuentes"
@@ -99,7 +99,7 @@ export async function CommunityOpportunities() {
               {t("helpLink")} <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
-        </div>
+        </PageContainer>
       </section>
     </>
   );

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Controls";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
 import {
   tableSort,
@@ -6,11 +7,11 @@ import {
   sqlOrder,
   type SortQuery,
 } from "@/lib/admin-sort";
-import { AdminSelect } from "@/app/admin/AdminSelect";
+import { SelectInput } from "@/components/ui/ApplicationInputs";
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
-import { AdminTable } from "@/app/admin/AdminTable";
-import { link, primary } from "@/components/municipal-styles";
-import { caption, cell, filterItem, title } from "@/app/admin/styles";
+import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
+import { link } from "@/components/municipal-styles";
+import { filterItem, title } from "@/app/admin/styles";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
@@ -80,7 +81,7 @@ export default async function Applications({
         placeholder="Nombre o correo"
       >
         <SortInputs sort={sort} />
-        <AdminSelect
+        <SelectInput
           className={filterItem}
           label="Oferta"
           name="oferta"
@@ -93,7 +94,7 @@ export default async function Applications({
             })),
           ]}
         />
-        <AdminSelect
+        <SelectInput
           className={filterItem}
           label="Estado"
           name="estado"
@@ -104,15 +105,15 @@ export default async function Applications({
             { value: "descartadas", label: "Descartadas" },
           ]}
         />
-        <button className={primary}>Buscar</button>
+        <Button>Buscar</Button>
         <Link className={`${link} py-[0.6rem]`} href="/admin/postulaciones">
           Limpiar
         </Link>
       </AdminSearchForm>
-      <AdminTable label="Tabla de postulantes">
-        <caption className={caption}>
+      <DataTable label="Tabla de postulantes">
+        <TableCaption>
           {total} {total === 1 ? "postulación" : "postulaciones"}
-        </caption>
+        </TableCaption>
         <thead className="bg-navy text-white">
           <tr>
             {[
@@ -130,9 +131,9 @@ export default async function Applications({
                 filters={sortFilters}
               />
             ))}
-            <th className={`${cell} whitespace-nowrap`} scope="col">
+            <TableHeader className="whitespace-nowrap" scope="col">
               Detalle
-            </th>
+            </TableHeader>
             <SortHeader
               column="revision"
               label="Revisión"
@@ -145,11 +146,11 @@ export default async function Applications({
         <tbody>
           {results.map((row) => (
             <tr key={String(row.id)}>
-              <th className={`${cell} font-semibold`} scope="row">
+              <TableHeader className="font-semibold" scope="row">
                 {String(row.name)}
-              </th>
-              <td className={cell}>{String(row.job_title)}</td>
-              <td className={cell}>
+              </TableHeader>
+              <TableCell>{String(row.job_title)}</TableCell>
+              <TableCell>
                 {String(row.email)}
                 {row.phone ? (
                   <>
@@ -157,8 +158,8 @@ export default async function Applications({
                     {String(row.phone)}
                   </>
                 ) : null}
-              </td>
-              <td className={cell}>{String(row.created_at)}</td>
+              </TableCell>
+              <TableCell>{String(row.created_at)}</TableCell>
               <ApplicationReview
                 id={String(row.id)}
                 name={String(row.name)}
@@ -169,13 +170,13 @@ export default async function Applications({
           ))}
           {total === 0 && (
             <tr>
-              <td className={cell} colSpan={6}>
+              <TableCell colSpan={6}>
                 No se encontraron postulaciones para esta búsqueda.
-              </td>
+              </TableCell>
             </tr>
           )}
         </tbody>
-      </AdminTable>
+      </DataTable>
       {pages > 1 && (
         <nav className="mt-4 flex gap-4" aria-label="Páginas de postulaciones">
           {page > 1 && (

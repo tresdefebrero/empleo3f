@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { AdminTable } from "@/app/admin/AdminTable";
-import { cell } from "@/app/admin/styles";
+import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
+
 import { adminCookie, browserSessionInventory } from "@/lib/admin-auth";
 
 const timestamp = new Intl.DateTimeFormat("es-AR", {
@@ -39,8 +39,8 @@ export default async function SessionsTable() {
         )}
         Horarios de Argentina.
       </p>
-      <AdminTable label="Sesiones activas de tu cuenta">
-        <caption className="sr-only">Sesiones activas de tu cuenta</caption>
+      <DataTable label="Sesiones activas de tu cuenta">
+        <TableCaption hiddenLabel>Sesiones activas de tu cuenta</TableCaption>
         <thead className="bg-navy text-white">
           <tr>
             {[
@@ -51,40 +51,40 @@ export default async function SessionsTable() {
               "Dirección IP",
               "Ubicación",
             ].map((title) => (
-              <th key={title} scope="col" className={cell}>
+              <TableHeader key={title} scope="col">
                 {title}
-              </th>
+              </TableHeader>
             ))}
           </tr>
         </thead>
         <tbody>
           {inventory.sessions.map((s, i) => (
             <tr key={i}>
-              <th scope="row" className={cell}>
+              <TableHeader scope="row">
                 <span className="block">{s.device}</span>
                 {s.current && (
                   <span className="inline-flex rounded-full bg-mint px-2 py-1 text-xs font-semibold text-navy">
                     Esta sesión
                   </span>
                 )}
-              </th>
-              <td className={cell}>
+              </TableHeader>
+              <TableCell>
                 <Moment value={s.loginAt} />
-              </td>
-              <td className={cell}>
+              </TableCell>
+              <TableCell>
                 <Moment value={s.lastSeen} />
-              </td>
-              <td className={cell}>
+              </TableCell>
+              <TableCell>
                 <Moment value={s.expires} />
-              </td>
-              <td className={cell + " break-words"}>
+              </TableCell>
+              <TableCell className="break-words">
                 {s.ip || "Sin informar"}
-              </td>
-              <td className={cell}>{s.location || "Sin informar"}</td>
+              </TableCell>
+              <TableCell>{s.location || "Sin informar"}</TableCell>
             </tr>
           ))}
         </tbody>
-      </AdminTable>
+      </DataTable>
     </section>
   );
 }

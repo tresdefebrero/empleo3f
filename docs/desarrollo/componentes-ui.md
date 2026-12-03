@@ -1,0 +1,16 @@
+# Componentes de interfaz
+
+La revisión del código del portal y del panel encontró tres patrones repetidos. Los formularios definían por separado la apariencia de campos, casillas e interruptores. Los buscadores repetían el manejo del botón de limpieza y del foco. Las pantallas del panel aplicaban el espaciado a cada celda de tabla. El selector con autocompletado y el calendario ya compartían implementación.
+
+| Necesidad | Componente | Uso en el sitio |
+| --- | --- | --- |
+| Ejecutar una acción | `Button` en `Controls.tsx` | Acciones principales y secundarias, controles compactos, botones de ícono y acciones con presentación propia. Indicá `type="button"` para acciones internas de un formulario. Los enlaces de navegación conservan su destino y semántica de enlace. |
+| Ingresar texto | `Input` y `Textarea` en `Controls.tsx` | El panel y el portal usan los controles con sus etiquetas, nombres, límites y atributos de validación. La variante redondeada se usa en propuestas. |
+| Marcar opciones | `ChoiceInput` y `Switch` en `Controls.tsx` | Casillas para selección múltiple, radios para selección exclusiva e interruptores para opciones binarias. |
+| Elegir una opción o buscarla escribiendo | `SelectInput` en `ApplicationInputs.tsx` | Filtros de ofertas, localidades y formularios. Activá `autocomplete` para filtrar las opciones. El selector admite identificadores explícitos y genera uno cuando se omite. |
+| Ingresar una fecha | `CalendarInput` en `ApplicationInputs.tsx` | La postulación usa el mismo campo para escribir la fecha o elegirla del calendario. Admite límites con `min` y `max`. |
+| Buscar texto libre | `SearchInput` en `search.tsx` | Ofertas, ayuda y filtros del panel. La pantalla controla la consulta con `useDebouncedSearch`. Al limpiar, el componente envía la consulta vacía y devuelve el foco al campo. Ubicalo dentro de un contenedor con posición relativa. |
+| Alinear contenido de página | `PageContainer` | Encabezados, navegación, contenido y pie del portal. La propiedad `as` conserva la semántica del elemento y `className` permite ajustar el espaciado local. |
+| Mostrar datos tabulares | `DataTable`, `TableHeader`, `TableCell` y `TableCaption` | El panel comparte la región desplazable con nombre accesible, los encabezados y el espaciado de las celdas. Cada vista determina sus columnas, orden y acciones. |
+
+Los componentes viven en `src/components/ui/`. Los estilos municipales de botones también se pueden aplicar a enlaces. Los campos ocultos de los formularios siguen usando HTML nativo.

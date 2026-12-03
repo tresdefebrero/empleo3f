@@ -1,10 +1,11 @@
 "use client";
+import { Button, ChoiceInput } from "@/components/ui/Controls";
 
 import { withErrorNotice } from "@/app/admin/AdminToast";
 import { useActionState } from "react";
 import { Archive, ArchiveRestore, EyeOff } from "lucide-react";
-import { secondary } from "@/components/municipal-styles";
-import { check, checkLabel } from "@/app/admin/styles";
+
+import { checkLabel } from "@/app/admin/styles";
 import type { Publication } from "@/lib/job-model";
 import { changePublication, removeJob } from "../../actions";
 
@@ -25,38 +26,38 @@ export function PublicationActions({
       {publication === "archived" ? (
         <>
           <input type="hidden" name="from" value="archive" />
-          <button
-            className={secondary}
+          <Button
+            variant="secondary"
             name="publication"
             value="draft"
             disabled={pending}
           >
             <ArchiveRestore size={16} aria-hidden />
             Restaurar como borrador
-          </button>
+          </Button>
         </>
       ) : (
         <>
           {publication === "published" && (
-            <button
-              className={secondary}
+            <Button
+              variant="secondary"
               name="publication"
               value="draft"
               disabled={pending}
             >
               <EyeOff size={16} aria-hidden />
               Retirar publicación
-            </button>
+            </Button>
           )}
-          <button
-            className={secondary}
+          <Button
+            variant="secondary"
             name="publication"
             value="archived"
             disabled={pending}
           >
             <Archive size={16} aria-hidden />
             Archivar
-          </button>
+          </Button>
         </>
       )}
       {error && (
@@ -84,22 +85,21 @@ export function DeleteOffer({
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="revision" value={revision} />
         <label className={checkLabel}>
-          <input
-            className={check}
+          <ChoiceInput
             required
-            type="checkbox"
             name="confirmar"
             value="si"
           />
           Confirmo la eliminación definitiva de la oferta. Las postulaciones
           recibidas se conservarán.
         </label>
-        <button
+        <Button
+          variant="custom"
           className="rounded-lg border border-red-700 px-3 py-2 font-semibold text-red-800"
           disabled={pending}
         >
           Eliminar oferta
-        </button>
+        </Button>
         {error && (
           <p role="alert" className="text-red-800">
             {error}

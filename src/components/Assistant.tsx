@@ -1,4 +1,5 @@
 "use client";
+import { Button, Textarea } from "@/components/ui/Controls";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
@@ -8,13 +9,7 @@ import {
   MessageCircle,
   Send,
 } from "lucide-react";
-import {
-  featureIntro,
-  featureLayout,
-  featureTitle,
-  primary,
-  secondary,
-} from "./municipal-styles";
+import { featureIntro, featureLayout, featureTitle, primary, secondary } from "./municipal-styles";
 import { priorFromChat } from "@/lib/assistant-context";
 import { composerKeyAction } from "@/lib/composer-key";
 import { AssistantAnswer } from "./AssistantAnswer";
@@ -35,7 +30,8 @@ function SuggestedQuestions({
   return (
     <div role="group" aria-label="Preguntas sugeridas" className="grid gap-1">
       {items.map((item) => (
-        <button
+        <Button
+          variant="custom"
           type="button"
           key={item}
           disabled={busy}
@@ -44,7 +40,7 @@ function SuggestedQuestions({
         >
           {item}
           <ArrowUpRight size={15} className="shrink-0" aria-hidden />
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -277,7 +273,8 @@ export default function Assistant({
           )}
         </div>
         <div className="shrink-0 border-t border-line bg-white px-3 sm:px-4">
-          <button
+          <Button
+            variant="custom"
             type="button"
             ref={suggestionsButton}
             aria-expanded={more}
@@ -291,7 +288,7 @@ export default function Assistant({
               aria-hidden
               className={more ? "rotate-180" : ""}
             />
-          </button>
+          </Button>
           <div
             hidden={!more}
             id={suggestionsId}
@@ -337,7 +334,8 @@ export default function Assistant({
           >
             <label className="min-w-0 flex-1">
               <span className="sr-only">Tu pregunta</span>
-              <textarea
+              <Textarea
+                variant="custom"
                 ref={composer}
                 required
                 enterKeyHint="send"
@@ -360,7 +358,8 @@ export default function Assistant({
                 className="block max-h-[calc(3lh+1.25rem+2px)] w-full resize-none field-sizing-content overflow-y-auto rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-base leading-6 text-ink"
               />
             </label>
-            <button
+            <Button
+              variant="custom"
               disabled={busy || !question.trim()}
               aria-label="Enviar pregunta"
               title="Enviar pregunta"
@@ -368,7 +367,7 @@ export default function Assistant({
               type="submit"
             >
               <Send size={19} aria-hidden />
-            </button>
+            </Button>
           </form>
         )}
       </div>

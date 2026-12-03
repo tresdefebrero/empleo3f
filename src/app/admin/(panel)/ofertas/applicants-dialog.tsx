@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/Controls";
 
 import { SortHeader } from "@/app/admin/SortHeader";
 import {
@@ -23,8 +24,8 @@ import {
   X,
 } from "lucide-react";
 import { ApplicantRow, type Applicant } from "./applicant-row";
-import { AdminTable } from "@/app/admin/AdminTable";
-import { cell } from "@/app/admin/styles";
+import { DataTable, TableHeader } from "@/components/ui/DataTable";
+
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
 type JobSummary = { id: string; title: string; archived: boolean };
@@ -47,7 +48,8 @@ export function ApplicantCount({
 }) {
   const open = useContext(OpenDialog);
   return (
-    <button
+    <Button
+      variant="compact"
       type="button"
       aria-haspopup="dialog"
       aria-label={
@@ -57,12 +59,11 @@ export function ApplicantCount({
         " para " +
         job.title
       }
-      className={control}
       onClick={() => open?.(job)}
     >
       <UsersRound size={16} aria-hidden />
       {count}
-    </button>
+    </Button>
   );
 }
 export function ApplicantsProvider({
@@ -212,14 +213,14 @@ function ApplicantsDialog({
           </h2>
           <p className="mt-1 text-sm [overflow-wrap:anywhere]">{job.title}</p>
         </div>
-        <button
+        <Button
+          variant="icon"
           type="button"
-          aria-label="Cerrar postulaciones"
-          className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-white"
+          aria-label="Cerrar postulaciones" className="hover:bg-white"
           onClick={() => ref.current?.close()}
         >
           <X size={20} aria-hidden />
-        </button>
+        </Button>
       </header>
       <div
         className="min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5"
@@ -228,9 +229,10 @@ function ApplicantsDialog({
         {error ? (
           <div>
             <p role="alert">{error}</p>
-            <button
+            <Button
+              variant="compact"
               type="button"
-              className={control + " mt-3"}
+              className="mt-3"
               onClick={() =>
                 request.app
                   ? move(1)
@@ -241,7 +243,7 @@ function ApplicantsDialog({
               }
             >
               {request.app ? "Ver postulaciones de esta oferta" : "Reintentar"}
-            </button>
+            </Button>
           </div>
         ) : !data ? (
           <p role="status">Cargando postulaciones…</p>
@@ -273,7 +275,7 @@ function ApplicantsDialog({
                 Esta oferta todavía no recibió postulaciones.
               </p>
             ) : (
-              <AdminTable label="Postulaciones de la oferta">
+              <DataTable label="Postulaciones de la oferta">
                 <thead className="bg-navy text-white">
                   <tr>
                     {[
@@ -290,9 +292,9 @@ function ApplicantsDialog({
                         onSort={changeSort}
                       />
                     ))}
-                    <th scope="col" className={cell}>
+                    <TableHeader scope="col">
                       Acciones
-                    </th>
+                    </TableHeader>
                   </tr>
                 </thead>
                 <tbody>
@@ -334,7 +336,7 @@ function ApplicantsDialog({
                     />
                   ))}
                 </tbody>
-              </AdminTable>
+              </DataTable>
             )}
           </>
         )}
@@ -344,27 +346,27 @@ function ApplicantsDialog({
           aria-label="Páginas de postulantes de la oferta"
           className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-t border-line bg-paper p-3"
         >
-          <button
+          <Button
+            variant="compact"
             type="button"
             disabled={data.page <= 1}
-            className={control}
             onClick={() => move(data.page - 1)}
           >
             <ChevronLeft size={15} aria-hidden />
             Anterior
-          </button>
+          </Button>
           <span className="text-sm">
             Página {data.page} de {data.pages}
           </span>
-          <button
+          <Button
+            variant="compact"
             type="button"
             disabled={data.page >= data.pages}
-            className={control}
             onClick={() => move(data.page + 1)}
           >
             Siguiente
             <ChevronRight size={15} aria-hidden />
-          </button>
+          </Button>
         </nav>
       )}
     </dialog>

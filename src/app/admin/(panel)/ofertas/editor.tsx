@@ -1,13 +1,10 @@
 "use client";
+import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
+
 import { withErrorNotice } from "@/app/admin/AdminToast";
-import { AdminSelect } from "@/app/admin/AdminSelect";
-import {
-  control,
-  label,
-  primary,
-  secondary,
-} from "@/components/municipal-styles";
-import { check, checkLabel, form } from "@/app/admin/styles";
+import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { label } from "@/components/municipal-styles";
+import { checkLabel, form } from "@/app/admin/styles";
 import { useState, useActionState, useRef } from "react";
 import { writeJob } from "../../actions";
 import { fieldTypes, type Job, type Publication } from "@/lib/job-model";
@@ -144,9 +141,9 @@ export function Editor({
           className={step === 1 ? "grid min-w-0 gap-5" : "hidden"}
         >
           <OfferDetails job={job} />
-          <button type="button" onClick={() => move(2)} className={primary}>
+          <Button type="button" onClick={() => move(2)}>
             Continuar al formulario
-          </button>
+          </Button>
         </fieldset>
         {step === 2 && (
           <>
@@ -163,7 +160,8 @@ export function Editor({
                 aria-label="Agregar preguntas frecuentes"
               >
                 {presets.map((preset) => (
-                  <button
+                  <Button
+                    variant="custom"
                     key={preset.label}
                     type="button"
                     className="rounded-full border border-line px-3 py-2 text-sm text-navy hover:bg-mint disabled:opacity-50"
@@ -177,7 +175,7 @@ export function Editor({
                     onClick={() => setFields((fs) => [...fs, { ...preset }])}
                   >
                     + {preset.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
               {fields.map((f, i) => (
@@ -187,15 +185,14 @@ export function Editor({
                 >
                   <label className={label}>
                     Pregunta {i + 1}
-                    <input
-                      className={control}
+                    <Input
                       value={f.label}
                       onChange={(e) => change(i, { label: e.target.value })}
                       maxLength={200}
                       required
                     />
                   </label>
-                  <AdminSelect
+                  <SelectInput
                     label="Tipo"
                     value={f.type}
                     onChange={(type) => change(i, { type })}
@@ -209,8 +206,7 @@ export function Editor({
                   ) && (
                     <label className={label}>
                       Opciones, una por línea
-                      <textarea
-                        className={control}
+                      <Textarea
                         value={f.choices}
                         onChange={(e) => change(i, { choices: e.target.value })}
                         required={f.type !== "checkbox"}
@@ -218,9 +214,7 @@ export function Editor({
                     </label>
                   )}
                   <label className={checkLabel}>
-                    <input
-                      className={check}
-                      type="checkbox"
+                    <ChoiceInput
                       checked={f.required}
                       onChange={(e) =>
                         change(i, { required: e.target.checked })
@@ -228,20 +222,20 @@ export function Editor({
                     />
                     Obligatoria
                   </label>
-                  <button
+                  <Button
+                    variant="secondary"
                     type="button"
-                    className={secondary}
                     onClick={() =>
                       setFields((fs) => fs.filter((_, idx) => i !== idx))
                     }
                   >
                     Quitar pregunta {i + 1}
-                  </button>
+                  </Button>
                 </div>
               ))}
-              <button
+              <Button
+                variant="secondary"
                 type="button"
-                className={secondary}
                 disabled={fields.length >= 80}
                 onClick={() =>
                   setFields((fs) => [
@@ -251,7 +245,7 @@ export function Editor({
                 }
               >
                 Agregar pregunta
-              </button>
+              </Button>
             </fieldset>
             <h3 className="text-xl font-semibold text-navy">
               Vista previa para postulantes
@@ -263,19 +257,19 @@ export function Editor({
               </p>
             )}
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 disabled={pending}
                 onClick={() => move(1)}
-                className={secondary}
               >
                 Volver a la ficha
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 name="publication"
                 value={publication}
-                className={publication === "published" ? primary : secondary}
+                variant={publication === "published" ? "primary" : "secondary"}
                 disabled={pending}
               >
                 {pending
@@ -283,17 +277,16 @@ export function Editor({
                   : publication === "published"
                     ? "Guardar cambios"
                     : "Guardar borrador"}
-              </button>
+              </Button>
               {publication === "draft" && (
-                <button
+                <Button
                   type="submit"
                   name="publication"
                   value="published"
-                  className={primary}
                   disabled={pending}
                 >
                   {job ? "Guardar y publicar" : "Publicar oferta"}
-                </button>
+                </Button>
               )}
             </div>
           </>

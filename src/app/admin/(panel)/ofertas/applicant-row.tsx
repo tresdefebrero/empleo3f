@@ -1,10 +1,12 @@
 "use client";
+import { TableCell, TableHeader } from "@/components/ui/DataTable";
+import { Button, Input } from "@/components/ui/Controls";
 
 import { ApplicationReview } from "../postulaciones/application-review";
 import { notifyAdmin } from "@/app/admin/AdminToast";
 import { useId, useRef, useState, type Ref, type FormEvent } from "react";
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
-import { cell } from "@/app/admin/styles";
+
 import {
   Download,
   Link as LinkIcon,
@@ -102,8 +104,8 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
     >
       <label className="text-sm font-semibold">
         Correo del destinatario
-        <input
-          className="mt-1 block min-h-10 w-full rounded border border-slate-400 bg-white px-2"
+        <Input
+          variant="rounded"
           type="email"
           autoComplete="off"
           value={to}
@@ -120,13 +122,14 @@ function ApplicantEmail({ id, formId }: { id: string; formId: string }) {
       <p className="text-xs leading-relaxed text-slate-700">
         El correo incluirá la ficha de la postulación y el CV en PDF.
       </p>
-      <button
+      <Button
+        variant="custom"
         type="submit"
         disabled={busy || !!result}
         className="min-h-10 justify-self-start rounded bg-navy px-3 text-sm font-semibold text-white disabled:opacity-60"
       >
         {busy ? "Enviando…" : "Enviar correo"}
-      </button>
+      </Button>
       {result && (
         <p role="status" className="text-sm text-navy">
           {result}
@@ -233,21 +236,21 @@ export function ApplicantRow({
         ref={rowRef}
         className={highlight ? "bg-mint" : undefined}
       >
-        <th
+        <TableHeader
           scope="row"
-          className={cell + " text-navy [overflow-wrap:anywhere]"}
+          className="text-navy [overflow-wrap:anywhere]"
         >
           {name}
-        </th>
-        <td className={cell + " [overflow-wrap:anywhere]"}>
+        </TableHeader>
+        <TableCell className="[overflow-wrap:anywhere]">
           {email || "Sin informar"}
           <br />
           {phone || "Sin informar"}
-        </td>
-        <td className={cell}>
+        </TableCell>
+        <TableCell>
           <time dateTime={createdAt}>{displayDate(createdAt)}</time>
-        </td>
-        <td className={cell}>
+        </TableCell>
+        <TableCell>
           <ApplicationReview
             compact
             id={id}
@@ -256,11 +259,12 @@ export function ApplicantRow({
             reviewedAt={application.reviewedAt}
             onReviewed={onReviewed}
           />
-        </td>
-        <td className={cell}>
+        </TableCell>
+        <TableCell>
           <div className="flex gap-1">
             <ActionTooltip label={dismissed ? "Restaurar" : "Descartar"}>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={change}
                 aria-disabled={busy}
@@ -271,12 +275,12 @@ export function ApplicantRow({
                 ) : (
                   <UserMinus size={16} aria-hidden />
                 )}
-              </button>
+              </Button>
             </ActionTooltip>
             <ActionTooltip label="Copiar enlace">
-              <button type="button" className={quick} onClick={copyLink}>
+              <Button variant="custom" type="button" className={quick} onClick={copyLink}>
                 <LinkIcon size={16} aria-hidden />
-              </button>
+              </Button>
             </ActionTooltip>
             <ActionTooltip label="Descargar PDF">
               <a
@@ -290,7 +294,8 @@ export function ApplicantRow({
               </a>
             </ActionTooltip>
             <ActionTooltip label="Enviar por correo">
-              <button
+              <Button
+                variant="custom"
                 className={quick}
                 type="button"
                 aria-controls={formId}
@@ -298,13 +303,13 @@ export function ApplicantRow({
                 onClick={() => setEmailOpen((v) => !v)}
               >
                 <Mail size={16} aria-hidden />
-              </button>
+              </Button>
             </ActionTooltip>
           </div>
-        </td>
+        </TableCell>
       </tr>
       <tr hidden={!(emailOpen || feedback || share || error)}>
-        <td colSpan={5} className={cell}>
+        <TableCell colSpan={5}>
           <div hidden={!emailOpen}>
             <ApplicantEmail id={id} formId={formId} />
           </div>
@@ -316,8 +321,8 @@ export function ApplicantRow({
           {share && (
             <label className="mt-2 block text-sm">
               Enlace de la postulación
-              <input
-                className="block w-full rounded border border-line p-2"
+              <Input
+                variant="rounded"
                 readOnly
                 value={share}
                 onFocus={(e) => e.target.select()}
@@ -329,7 +334,7 @@ export function ApplicantRow({
               {error}
             </p>
           )}
-        </td>
+        </TableCell>
       </tr>
     </>
   );

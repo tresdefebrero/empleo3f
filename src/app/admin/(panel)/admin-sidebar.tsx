@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/Controls";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -63,7 +64,8 @@ export function AdminSidebar({ username }: { username: string }) {
             className="h-auto w-[min(49vw,13rem)] lg:w-full"
           />
         </Link>
-        <button
+        <Button
+          variant="custom"
           ref={toggle}
           type="button"
           aria-controls="admin-menu"
@@ -73,7 +75,7 @@ export function AdminSidebar({ username }: { username: string }) {
         >
           {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}{" "}
           Menú
-        </button>
+        </Button>
       </div>
       <div
         id="admin-menu"
@@ -126,13 +128,14 @@ export function AdminSidebar({ username }: { username: string }) {
             </span>
           </Link>
           <form action={signOut}>
-            <button
+            <Button
+              variant="custom"
               type="submit"
               className="inline-flex min-h-11 items-center gap-2 rounded-md px-2.5 text-sm font-semibold text-navy hover:bg-paper"
             >
               <LogOut size={17} aria-hidden />
               Cerrar sesión
-            </button>
+            </Button>
           </form>
         </div>
       </div>

@@ -1,8 +1,8 @@
 "use client";
+import { Input, Switch, Textarea } from "@/components/ui/Controls";
 
-import { AdminSelect } from "@/app/admin/AdminSelect";
 import { useEffect, useRef, useState } from "react";
-import { control, label } from "@/components/municipal-styles";
+import { label } from "@/components/municipal-styles";
 import { SingleTerm, PresetTerms } from "./offer-term-inputs";
 import { timeSlots, workSchedules } from "@/lib/proposal-availability";
 import { quickRequirements } from "@/lib/proposal-requirements";
@@ -75,8 +75,7 @@ export function OfferDetails({ job }: { job?: Job }) {
       <input type="hidden" name="description" value={description} />
       <label className={label}>
         Título del puesto
-        <input
-          className={control}
+        <Input
           name="title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
@@ -86,8 +85,7 @@ export function OfferDetails({ job }: { job?: Job }) {
       </label>
       <label className={label}>
         Organización
-        <input
-          className={control}
+        <Input
           name="source"
           value={source}
           onChange={(event) => setSource(event.target.value)}
@@ -109,10 +107,9 @@ export function OfferDetails({ job }: { job?: Job }) {
       {locality === otherLocality && (
         <label className={label}>
           Nombre de la localidad
-          <input
+          <Input
             ref={localityRef}
             name="otherLocation"
-            className={control}
             required
             maxLength={200}
             autoComplete="off"
@@ -121,7 +118,7 @@ export function OfferDetails({ job }: { job?: Job }) {
           />
         </label>
       )}
-      <AdminSelect
+      <SelectInput
         label="Estado de la convocatoria"
         name="status"
         value={status}
@@ -146,9 +143,8 @@ export function OfferDetails({ job }: { job?: Job }) {
             <span className="text-sm font-normal tracking-normal text-slate-600 normal-case">
               {hints[key]}
             </span>
-            <textarea
+            <Textarea
               ref={key === "overview" ? overviewRef : undefined}
-              className={control}
               rows={3}
               name={"offer_" + key}
               required={key === "overview" && overviewRequired}
@@ -211,9 +207,8 @@ export function OfferDetails({ job }: { job?: Job }) {
         />
         <label className={label}>
           {offerHeadings.conditions}
-          <textarea
+          <Textarea
             name="offer_conditions"
-            className={control}
             rows={3}
             maxLength={20000}
             value={parts.conditions}
@@ -242,16 +237,13 @@ export function OfferDetails({ job }: { job?: Job }) {
               className="flex items-center justify-between gap-4 text-sm"
             >
               {text}
-              <input
-                type="checkbox"
-                role="switch"
+              <Switch
                 checked={hasOfferTerm(parts.inclusion, term)}
                 onChange={(e) =>
                   update("inclusion")(
                     toggleOfferTerm(parts.inclusion, term, e.target.checked),
                   )
                 }
-                className="relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-500 before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:bg-white checked:bg-navy checked:before:translate-x-5 motion-safe:before:transition-transform"
               />
             </label>
           ))}

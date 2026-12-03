@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { Job } from "@/lib/job-model";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 
 type Props = { id: string; title: string; status: Job["status"] };
 
@@ -30,10 +30,8 @@ export function CompactOfferHeader({ id, title, status }: Props) {
       aria-label="Acciones de la oferta"
       className="fixed inset-x-0 top-0 z-40 h-14 border-b border-line bg-white text-navy shadow-sm motion-safe:animate-portal-enter print:hidden"
     >
-      <div
-        className={
-          pageWidth + " flex h-full min-w-0 items-center gap-2 sm:gap-3"
-        }
+      <PageContainer
+        className="flex h-full min-w-0 items-center gap-2 sm:gap-3"
       >
         <Link
           href="/#ofertas"
@@ -62,7 +60,7 @@ export function CompactOfferHeader({ id, title, status }: Props) {
             {status === "closed" ? "Cerrada" : "Vigencia a confirmar"}
           </span>
         )}
-      </div>
+      </PageContainer>
     </nav>
   );
 }

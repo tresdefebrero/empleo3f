@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "@/components/ui/Controls";
+
 import { useEffect, useState } from "react";
 import {
   Download,
@@ -83,7 +85,8 @@ export function ListingTools({
         >
           <Instagram aria-hidden />
         </a>
-        <button
+        <Button
+          variant="custom"
           className={iconButton}
           type="button"
           aria-label="Descargar ficha"
@@ -91,8 +94,9 @@ export function ListingTools({
           onClick={download}
         >
           <Download aria-hidden />
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="custom"
           className={iconButton}
           type="button"
           aria-label="Imprimir ficha"
@@ -100,7 +104,7 @@ export function ListingTools({
           onClick={() => window.print()}
         >
           <Printer aria-hidden />
-        </button>
+        </Button>
       </div>
     </section>
   );

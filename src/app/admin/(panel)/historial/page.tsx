@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Controls";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-session";
 import { db } from "@/lib/db";
@@ -9,11 +10,11 @@ import {
 } from "@/lib/audit-history";
 import { tableSort, tableUrl, type SortQuery } from "@/lib/admin-sort";
 import { AdminSearchForm } from "@/app/admin/AdminSearchForm";
-import { AdminSelect } from "@/app/admin/AdminSelect";
-import { AdminTable } from "@/app/admin/AdminTable";
+import { SelectInput } from "@/components/ui/ApplicationInputs";
+import { DataTable, TableCell, TableHeader, TableCaption } from "@/components/ui/DataTable";
 import { SortHeader, SortInputs } from "@/app/admin/SortHeader";
-import { caption, cell, filterItem, title } from "@/app/admin/styles";
-import { link, primary } from "@/components/municipal-styles";
+import { filterItem, title } from "@/app/admin/styles";
+import { link } from "@/components/municipal-styles";
 
 const base = "/admin/historial";
 export default async function History({
@@ -44,7 +45,7 @@ export default async function History({
         placeholder="Usuario o ID de registro"
       >
         <SortInputs sort={sort} />
-        <AdminSelect
+        <SelectInput
           name="accion"
           className={filterItem}
           label="Acción"
@@ -57,15 +58,15 @@ export default async function History({
             })),
           ]}
         />
-        <button className={primary}>Buscar</button>
+        <Button>Buscar</Button>
         <Link href={base} className={link}>
           Limpiar
         </Link>
       </AdminSearchForm>
-      <AdminTable label="Actividad administrativa">
-        <caption className={caption}>
+      <DataTable label="Actividad administrativa">
+        <TableCaption>
           {total} {total === 1 ? "acción registrada" : "acciones registradas"}
-        </caption>
+        </TableCaption>
         <thead className="bg-navy text-white">
           <tr>
             {[
@@ -79,39 +80,39 @@ export default async function History({
                 {...{ column, label, sort, base, filters }}
               />
             ))}
-            <th scope="col" className={cell}>
+            <TableHeader scope="col">
               Detalle
-            </th>
+            </TableHeader>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
-              <td className={cell}>{auditDate(row.fecha)}</td>
-              <td className={cell}>{row.actor}</td>
-              <th scope="row" className={cell}>
+              <TableCell>{auditDate(row.fecha)}</TableCell>
+              <TableCell>{row.actor}</TableCell>
+              <TableHeader scope="row">
                 {actionName(row.action)}
-              </th>
-              <td className={cell}>{row.affected}</td>
-              <td className={cell}>
+              </TableHeader>
+              <TableCell>{row.affected}</TableCell>
+              <TableCell>
                 <Link
                   href={base + "/" + encodeURIComponent(row.id)}
                   className={link}
                 >
                   Ver registros
                 </Link>
-              </td>
+              </TableCell>
             </tr>
           ))}
           {!rows.length && (
             <tr>
-              <td colSpan={5} className={cell}>
+              <TableCell colSpan={5}>
                 No hay acciones registradas para esta consulta.
-              </td>
+              </TableCell>
             </tr>
           )}
         </tbody>
-      </AdminTable>
+      </DataTable>
       <nav
         aria-label="Páginas del historial"
         className="my-5 flex items-center gap-4"

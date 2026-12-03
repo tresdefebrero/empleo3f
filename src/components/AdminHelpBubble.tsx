@@ -1,4 +1,6 @@
 "use client";
+import { Button, Input } from "@/components/ui/Controls";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -31,7 +33,8 @@ export function AdminHelpBubble() {
   ].slice(0, 3);
   return (
     <div className="print:hidden">
-      <button
+      <Button
+        variant="custom"
         type="button"
         aria-label="Abrir ayuda administrativa"
         aria-haspopup="dialog"
@@ -44,7 +47,7 @@ export function AdminHelpBubble() {
         className="fixed right-4 bottom-4 z-30 grid size-12 place-items-center rounded-full border-2 border-white bg-navy text-white shadow-lg hover:bg-blue sm:right-6 sm:bottom-6"
       >
         <MessageCircleQuestion aria-hidden size={24} />
-      </button>
+      </Button>
       <dialog
         ref={dialog}
         aria-labelledby="admin-help-title"
@@ -59,14 +62,14 @@ export function AdminHelpBubble() {
             <BookOpen size={19} aria-hidden />
             Ayuda administrativa
           </h2>
-          <button
+          <Button
+            variant="icon"
             type="button"
             aria-label="Cerrar ayuda"
-            onClick={() => dialog.current?.close()}
-            className="grid size-10 place-items-center rounded-full hover:bg-white"
+            onClick={() => dialog.current?.close()} className="hover:bg-white"
           >
             <X size={18} />
-          </button>
+          </Button>
         </header>
         <div className="space-y-4 p-4 text-sm">
           <form
@@ -80,7 +83,8 @@ export function AdminHelpBubble() {
               ¿Qué necesitás hacer en el panel?
             </label>
             <div className="mt-2 flex gap-2">
-              <input
+              <Input
+                variant="custom"
                 required
                 maxLength={300}
                 id="admin-help-question"
@@ -90,9 +94,9 @@ export function AdminHelpBubble() {
                 placeholder="Por ejemplo, conectar MCP"
                 className="h-11 min-w-0 grow rounded border border-line px-3"
               />
-              <button className="rounded bg-navy px-3 font-semibold text-white">
+              <Button variant="filled">
                 Consultar
-              </button>
+              </Button>
             </div>
           </form>
           {matches === null ? (
@@ -100,7 +104,8 @@ export function AdminHelpBubble() {
               <p className="mb-2 font-semibold">Consultas frecuentes</p>
               <div className="grid gap-2">
                 {shortcuts.map((g) => (
-                  <button
+                  <Button
+                    variant="custom"
                     key={g.slug}
                     type="button"
                     className="w-fit rounded border border-line px-3 py-2 text-left hover:bg-mint"
@@ -110,7 +115,7 @@ export function AdminHelpBubble() {
                     }}
                   >
                     {g.title}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>

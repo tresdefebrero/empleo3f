@@ -2,7 +2,7 @@ import { PublicBreadcrumbs, offersCrumb } from "@/components/PublicBreadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { jobDetails } from "@/lib/db";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { ApplyForm } from "./apply-form";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export default async function ApplicationPage({
   return (
     <main className="min-h-[70vh] bg-paper pb-14 text-navy">
       <header className="bg-mint py-7 md:py-10">
-        <div className={pageWidth}>
+        <PageContainer>
           <PublicBreadcrumbs
             schema={false}
             items={[
@@ -36,9 +36,9 @@ export default async function ApplicationPage({
           <h1 className="mt-2 max-w-4xl text-3xl leading-tight font-light tracking-tight sm:text-5xl">
             {job.title}
           </h1>
-        </div>
+        </PageContainer>
       </header>
-      <div className={pageWidth + " mt-6 md:mt-9"}>
+      <PageContainer className="mt-6 md:mt-9">
         {job.status === "open" ? (
           <ApplyForm
             job={{ id: job.id, title: job.title, fields: job.fields }}
@@ -57,7 +57,7 @@ export default async function ApplicationPage({
             </Link>
           </section>
         )}
-      </div>
+      </PageContainer>
     </main>
   );
 }

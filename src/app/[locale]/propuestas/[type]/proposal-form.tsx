@@ -1,4 +1,5 @@
 "use client";
+import { Button, ChoiceInput, Input, Switch, Textarea } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
@@ -46,7 +47,8 @@ function JobLocationFields() {
             Dirección del lugar de trabajo{" "}
             <span className="font-normal">(opcional)</span>
           </label>
-          <input
+          <Input
+            variant="rounded"
             id="address"
             name="address"
             type="text"
@@ -54,7 +56,7 @@ function JobLocationFields() {
             maxLength={250}
             value={address}
             onChange={(event) => setAddress(event.target.value)}
-            className={control}
+            className="mt-1.5"
           />
         </div>
       )}
@@ -73,8 +75,6 @@ type TextFieldProps = {
   type?: "text" | "email" | "tel";
   autoComplete?: string;
 };
-const control =
-  "mt-1.5 w-full rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-base text-ink";
 function TextField({
   name,
   label,
@@ -105,9 +105,9 @@ function TextField({
         </p>
       )}
       {multiline ? (
-        <textarea {...input} rows={4} className={control + " min-h-24"} />
+        <Textarea variant="rounded" {...input} rows={4} className="mt-1.5 min-h-24" />
       ) : (
-        <input {...input} type={type} className={control} />
+        <Input variant="rounded" {...input} type={type} className="mt-1.5" />
       )}
     </div>
   );
@@ -133,11 +133,9 @@ function ChoiceGroup({
             key={option}
             className="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm has-checked:border-navy has-checked:bg-mint"
           >
-            <input
-              type="checkbox"
+            <ChoiceInput
               name={name}
               value={option}
-              className="size-4 shrink-0 accent-navy"
             />
             {option}
           </label>
@@ -150,11 +148,8 @@ function Toggle({ name, label }: { name: string; label: string }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4 py-1 text-sm">
       {label}
-      <input
-        type="checkbox"
-        role="switch"
+      <Switch
         name={name}
-        className="relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-500 before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:bg-white checked:bg-navy checked:before:translate-x-5 motion-safe:transition-colors motion-safe:before:transition-transform"
       />
     </label>
   );
@@ -443,13 +438,13 @@ export function ProposalForm({ type }: { type: ProposalType }) {
             {error}
           </p>
         )}
-        <button
+        <Button
           type="submit"
           disabled={sending}
-          className="mt-4 min-h-12 w-full rounded-lg bg-navy px-5 py-3 font-semibold text-white hover:bg-blue disabled:opacity-60 sm:w-auto"
+          className="mt-4"
         >
           {sending ? "Enviando…" : "Enviar propuesta"}
-        </button>
+        </Button>
       </form>
       {isJob && <JobProposalHelp topic={topic} />}
     </>

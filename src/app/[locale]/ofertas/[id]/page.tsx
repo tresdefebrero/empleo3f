@@ -11,12 +11,11 @@ import { ArrowLeft, Check, CircleCheck, MapPin, Search } from "lucide-react";
 import { jobDetails } from "@/lib/db";
 import { listingCopy } from "./listing-copy";
 import { ListingTools } from "./listing-tools";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { SectionIndex } from "./SectionIndex";
 import { CompactOfferHeader } from "./CompactOfferHeader";
 import { ApplyCallout } from "./ApplyCallout";
 import { RelatedOffers } from "./RelatedOffers";
-const width = pageWidth + " print:w-full";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
@@ -71,7 +70,7 @@ export default async function JobPage({
     <main className="min-h-[70vh] bg-white text-navy [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-cyan-700">
       <CompactOfferHeader id={job.id} title={job.title} status={job.status} />
       <header id="cabecera-oferta" className="bg-[#b6e9df] pt-7 pb-9 lg:pt-10 lg:pb-12 print:bg-white print:py-0">
-        <div className={width}>
+        <PageContainer className="print:w-full">
           <PublicBreadcrumbs
             schema={job.status === "open"}
             items={[
@@ -110,17 +109,14 @@ export default async function JobPage({
               publicText={publicText}
             />
           </div>
-        </div>
+        </PageContainer>
       </header>
       <nav
         aria-label="Navegación de ofertas"
         className="border-b border-slate-200 bg-slate-50 print:hidden"
       >
-        <div
-          className={
-            width +
-            " flex min-h-12 items-center gap-3 text-xs sm:gap-5 sm:text-sm [&_a]:inline-flex [&_a]:items-center [&_a]:gap-2 [&_a:hover]:underline"
-          }
+        <PageContainer
+          className="print:w-full flex min-h-12 items-center gap-3 text-xs sm:gap-5 sm:text-sm [&_a]:inline-flex [&_a]:items-center [&_a]:gap-2 [&_a:hover]:underline"
         >
           <Link href="/#ofertas">
             <ArrowLeft size={17} />
@@ -131,13 +127,10 @@ export default async function JobPage({
             <Search size={16} />
             Hacer otra búsqueda
           </Link>
-        </div>
+        </PageContainer>
       </nav>
-      <div
-        className={
-          width +
-          " grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(8rem,.75fr)_minmax(0,2.7fr)_minmax(12rem,1.05fr)] lg:gap-9 lg:py-14 print:block print:py-2"
-        }
+      <PageContainer
+        className="print:w-full grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(8rem,.75fr)_minmax(0,2.7fr)_minmax(12rem,1.05fr)] lg:gap-9 lg:py-14 print:block print:py-2"
       >
         <SectionIndex
           sections={[
@@ -182,7 +175,7 @@ export default async function JobPage({
           </section>
         </article>
         <ApplyCallout id={id} title={job.title} status={job.status} />
-      </div>
+      </PageContainer>
       <RelatedOffers job={job} />
     </main>
   );

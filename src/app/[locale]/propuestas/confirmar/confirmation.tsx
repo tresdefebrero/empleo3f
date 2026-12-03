@@ -1,7 +1,8 @@
 "use client";
+import { Button } from "@/components/ui/Controls";
 
 import { useActionState } from "react";
-import { primary } from "@/components/municipal-styles";
+
 import { submitConfirmation } from "./actions";
 
 const messages: Record<string, [string, string]> = {
@@ -43,9 +44,9 @@ export function Confirmation({
       {state === "valid" && (
         <form action={action} className="mt-6">
           <input type="hidden" name="token" value={token} />
-          <button disabled={pending} className={primary}>
+          <Button disabled={pending}>
             {pending ? "Confirmando…" : "Confirmar y enviar a revisión"}
-          </button>
+          </Button>
         </form>
       )}
     </section>

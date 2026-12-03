@@ -1,13 +1,15 @@
 "use client";
+import { TableCell } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Controls";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Download, X } from "lucide-react";
 import { notifyAdmin } from "@/app/admin/AdminToast";
-import { cell } from "@/app/admin/styles";
+
 import { ActionTooltip } from "@/components/ui/ActionTooltip";
-import { focus, link, primary, secondary } from "@/components/municipal-styles";
+import { focus, link } from "@/components/municipal-styles";
 
 type Answer = { label: string; answer: string | string[] };
 type Detail = {
@@ -108,14 +110,15 @@ export function ApplicationReview({
     }
   }
   const details = (
-    <button
+    <Button
+      variant="custom"
       type="button"
       className={link + " min-h-10"}
       aria-haspopup="dialog"
       onClick={() => setOpen(true)}
     >
       Detalles<span className="sr-only"> de {name}</span>
-    </button>
+    </Button>
   );
   const status = (
     <div className="flex flex-wrap items-center gap-1">
@@ -128,7 +131,8 @@ export function ApplicationReview({
             Revisada
           </span>
           <ActionTooltip label={"Deshacer la revisión de " + name}>
-            <button
+            <Button
+              variant="custom"
               type="button"
               className={
                 focus +
@@ -138,18 +142,19 @@ export function ApplicationReview({
               onClick={() => void change(false)}
             >
               <X size={14} aria-hidden />
-            </button>
+            </Button>
           </ActionTooltip>
         </>
       ) : (
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
           className={link + " min-h-10"}
         >
           Revisar<span className="sr-only"> la postulación de {name}</span>
-        </button>
+        </Button>
       )}
       {!compact && reviewedAt && !dismissed && (
         <small className="basis-full text-slate-600">{reviewedAt} UTC</small>
@@ -165,8 +170,8 @@ export function ApplicationReview({
         </div>
       ) : (
         <>
-          <td className={cell}>{details}</td>
-          <td className={cell}>{status}</td>
+          <TableCell>{details}</TableCell>
+          <TableCell>{status}</TableCell>
         </>
       )}
       {open &&
@@ -300,7 +305,8 @@ function ReviewDialog({
             {record?.name ?? name}
           </h2>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           aria-label="Cerrar ficha"
           className={
@@ -310,15 +316,15 @@ function ReviewDialog({
           onClick={() => ref.current?.close()}
         >
           <X size={20} />
-        </button>
+        </Button>
       </header>
       <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5">
         {loadError ? (
           <div>
             <p role="alert">{loadError}</p>
-            <button className={link} onClick={() => retry((n) => n + 1)}>
+            <Button variant="custom" className={link} onClick={() => retry((n) => n + 1)}>
               Volver a intentar
-            </button>
+            </Button>
           </div>
         ) : !record ? (
           <p role="status">Cargando ficha…</p>
@@ -379,7 +385,8 @@ function ReviewDialog({
                 )}
               </div>
               {record.answerCount > 0 && (
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   aria-expanded={more}
                   aria-controls={answersId}
@@ -392,7 +399,7 @@ function ReviewDialog({
                     ? "Volver al resumen"
                     : "Ver todas las respuestas (" + record.answerCount + ")"}
                   <ChevronDown size={15} className={more ? "rotate-180" : ""} />
-                </button>
+                </Button>
               )}
             </section>
           </>
@@ -413,21 +420,22 @@ function ReviewDialog({
           </p>
           <div className="flex flex-wrap gap-2">
             {record.cvUrl && (
-              <button
+              <Button
+                variant="secondary"
                 type="button"
-                className={secondary}
                 disabled={downloading}
                 onClick={download}
               >
                 <Download size={17} />
                 {downloading ? "Descargando…" : "Descargar CV"}
-              </button>
+              </Button>
             )}
             {!record.dismissed &&
               (record.reviewedAt ? (
                 <ActionTooltip label={"Deshacer la revisión de " + name}>
-                  <button
-                    className={secondary + " px-3!"}
+                  <Button
+                    variant="secondary"
+                    className="px-3!"
                     type="button"
                     disabled={updating}
                     onClick={async () => {
@@ -441,12 +449,11 @@ function ReviewDialog({
                     }}
                   >
                     <X size={16} />
-                  </button>
+                  </Button>
                 </ActionTooltip>
               ) : (
-                <button
+                <Button
                   type="button"
-                  className={primary}
                   disabled={!record.canReview || updating || downloading}
                   aria-describedby={hintId}
                   onClick={async () => {
@@ -461,7 +468,7 @@ function ReviewDialog({
                 >
                   <Check size={17} />
                   Marcar como revisada
-                </button>
+                </Button>
               ))}
           </div>
         </footer>

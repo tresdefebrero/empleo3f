@@ -1,4 +1,5 @@
 "use client";
+import { Button, Input } from "@/components/ui/Controls";
 
 import { ArrowUpRight, Copy } from "lucide-react";
 import { useId, useRef } from "react";
@@ -32,7 +33,8 @@ function CopyField({ label, value, notify }: CopyDetail) {
         {label}
       </label>
       <div className="flex min-w-0 items-stretch rounded-md border border-line bg-white focus-within:border-blue">
-        <input
+        <Input
+          variant="custom"
           id={id}
           ref={input}
           type="text"
@@ -40,7 +42,8 @@ function CopyField({ label, value, notify }: CopyDetail) {
           value={value}
           className="min-h-10 min-w-0 flex-1 rounded-l-md bg-transparent px-2.5 py-2 text-sm font-normal text-ink"
         />
-        <button
+        <Button
+          variant="custom"
           type="button"
           aria-label={"Copiar " + label}
           onClick={copy}
@@ -48,7 +51,7 @@ function CopyField({ label, value, notify }: CopyDetail) {
         >
           <Copy size={14} aria-hidden />
           Copiar
-        </button>
+        </Button>
       </div>
     </div>
   );

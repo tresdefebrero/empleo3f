@@ -1,4 +1,5 @@
 "use client";
+import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -9,13 +10,7 @@ import {
   ExternalLink,
   Pencil,
 } from "lucide-react";
-import {
-  control,
-  label,
-  link,
-  primary,
-  secondary,
-} from "@/components/municipal-styles";
+import { label, link } from "@/components/municipal-styles";
 import { HelpArt } from "../HelpArt";
 import { cvPrompt, type CvGoal } from "@/lib/cv-guidance";
 
@@ -269,12 +264,11 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                             key={key}
                             className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-line px-3 py-2 has-checked:border-blue has-checked:bg-mint/60 motion-safe:transition-colors"
                           >
-                            <input
+                            <ChoiceInput
                               type="radio"
                               name="objetivo-cv"
                               checked={goal === key}
                               onChange={() => setGoal(key)}
-                              className="size-4 accent-navy"
                             />
                             {text}
                           </label>
@@ -294,10 +288,10 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     <label className={label} htmlFor="cv-puesto">
                       Puesto que te interesa (opcional)
                     </label>
-                    <input
+                    <Input
                       id="cv-puesto"
                       aria-describedby="cv-ayuda-puesto"
-                      className={control + " mt-2 w-full"}
+                      className="mt-2 w-full"
                       maxLength={180}
                       value={job}
                       onChange={(e) => setJob(e.target.value)}
@@ -319,9 +313,9 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     <label htmlFor={"cv-" + f.key} className={label}>
                       {f.title} (opcional)
                     </label>
-                    <textarea
+                    <Textarea
                       id={"cv-" + f.key}
-                      className={control + " mt-2 w-full"}
+                      className="mt-2 w-full"
                       aria-describedby={"ayuda-cv-" + f.key}
                       rows={3}
                       maxLength={2500}
@@ -336,19 +330,20 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             </div>
             <div className="mt-5 flex flex-wrap justify-end gap-3">
               {step === 1 && (
-                <button
+                <Button
+                  variant="secondary"
                   type="button"
-                  className={secondary + " mr-auto"}
+                  className="mr-auto"
                   onClick={() => move(0)}
                 >
                   <ArrowLeft size={16} aria-hidden />
                   Atrás
-                </button>
+                </Button>
               )}
-              <button type="submit" className={primary}>
+              <Button type="submit">
                 {step === 0 ? "Continuar" : "Generar instrucción"}
                 <ArrowRight size={16} aria-hidden />
-              </button>
+              </Button>
             </div>
           </form>
         ) : (
@@ -360,29 +355,27 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             <label className={label + " mt-4"} htmlFor="cv-instruccion">
               Instrucción para copiar
             </label>
-            <textarea
+            <Textarea
               id="cv-instruccion"
               ref={output}
               readOnly
               rows={10}
-              className={
-                control + " mt-2 w-full resize-y bg-paper leading-relaxed"
-              }
+              className="mt-2 w-full resize-y bg-paper leading-relaxed"
               value={prompt}
             />
             <div className="mt-4 flex flex-wrap gap-3">
-              <button type="button" className={primary} onClick={copy}>
+              <Button type="button" onClick={copy}>
                 {notice === "copied" ? <Check size={16} aria-hidden/> : <Copy size={16} aria-hidden />}
                 {notice === "copied" ? "Instrucción copiada" : "Copiar instrucción"}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 type="button"
-                className={secondary}
                 onClick={() => move(1)}
               >
                 <Pencil size={16} aria-hidden />
                 Editar respuestas
-              </button>
+              </Button>
             </div>
             <p role="status" className={notice ? "mt-3 rounded-lg bg-mint px-4 py-3 text-sm font-medium text-navy motion-safe:animate-portal-enter" : "sr-only"}>
               {notice === "copied" ? "Instrucción copiada. Ya podés pegarla en tu chat." : notice === "manual" ? "Seleccionamos la instrucción. Usá la opción Copiar de tu dispositivo." : ""}

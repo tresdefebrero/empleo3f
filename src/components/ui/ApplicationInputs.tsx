@@ -1,4 +1,5 @@
 "use client";
+import { Button, Input } from "@/components/ui/Controls";
 
 import {
   CalendarDays,
@@ -8,7 +9,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { ClearSearch, useDebouncedSearch } from "./search";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 type InputProps = {
   id: string;
@@ -29,7 +30,7 @@ const popup =
 const labelStyle = "mb-1.5 block text-sm font-semibold text-navy";
 const iconButton =
   "inline-flex size-10 shrink-0 items-center justify-center rounded-md text-navy hover:bg-mint";
-function useInput(props: InputProps) {
+function useInput(props: Pick<InputProps, "value" | "defaultValue" | "onChange">) {
   const [local, setLocal] = useState(props.defaultValue ?? "");
   return [
     props.value ?? local,
@@ -67,15 +68,18 @@ const folding = (value: string) =>
 export type SelectOption = { value: string; label: string };
 
 export function SelectInput(
-  props: InputProps & {
+  props: Omit<InputProps, "id"> & {
+    id?: string;
+    className?: string;
     options: readonly (string | SelectOption)[];
     autocomplete?: boolean;
     variant?: "field" | "search" | "toolbar";
     placeholder?: string;
   },
 ) {
+  const generatedId = useId();
+  const id = props.id ?? generatedId;
   const {
-    id,
     name,
     label,
     options: rawOptions,
@@ -203,7 +207,7 @@ export function SelectInput(
   return (
     <div
       ref={container}
-      className={variant === "toolbar" ? "flex items-center gap-2" : undefined}
+      className={[props.className, variant === "toolbar" && "flex items-center gap-2"].filter(Boolean).join(" ")}
     >
       <label
         className={
@@ -246,7 +250,8 @@ export function SelectInput(
           ))}
         </select>
         {autocomplete ? (
-          <input
+          <Input
+            variant="custom"
             {...common}
             ref={(el) => {
               trigger.current = el;
@@ -272,7 +277,8 @@ export function SelectInput(
             }}
           />
         ) : (
-          <button
+          <Button
+            variant="custom"
             {...common}
             ref={(el) => {
               trigger.current = el;
@@ -281,7 +287,7 @@ export function SelectInput(
             onClick={() => (open ? setOpen(false) : show())}
           >
             {selectedLabel || placeholder}
-          </button>
+          </Button>
         )}
         {autocomplete &&
         !disabled &&
@@ -446,7 +452,8 @@ export function CalendarInput(
         {required && " *"}
       </label>
       <div className="relative">
-        <input
+        <Input
+          variant="custom"
           id={id}
           type="date"
           min={min}
@@ -461,7 +468,8 @@ export function CalendarInput(
             field + " pr-12 [&::-webkit-calendar-picker-indicator]:hidden"
           }
         />
-        <button
+        <Button
+          variant="custom"
           ref={opener}
           type="button"
           disabled={disabled}
@@ -472,7 +480,7 @@ export function CalendarInput(
           onClick={openCalendar}
         >
           <CalendarDays size={20} />
-        </button>
+        </Button>
         {open && (
           <div
             role="dialog"
@@ -487,14 +495,15 @@ export function CalendarInput(
             }}
           >
             <div className="flex items-center justify-between gap-1">
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 className={iconButton}
                 aria-label="Mes anterior"
                 onClick={() => adjustMonth(-1)}
               >
                 <ChevronLeft size={18} />
-              </button>
+              </Button>
               <select
                 aria-label="Mes"
                 className="min-w-0 flex-1 rounded border border-line p-1 text-sm capitalize"
@@ -509,7 +518,8 @@ export function CalendarInput(
                   </option>
                 ))}
               </select>
-              <input
+              <Input
+                variant="custom"
                 aria-label="Año"
                 type="text"
                 inputMode="numeric"
@@ -524,14 +534,15 @@ export function CalendarInput(
                     adjustMonth((Number(text) - year) * 12);
                 }}
               />
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 className={iconButton}
                 aria-label="Mes siguiente"
                 onClick={() => adjustMonth(1)}
               >
                 <ChevronRight size={18} />
-              </button>
+              </Button>
             </div>
             <div className="mt-2 grid grid-cols-7 text-center text-sm">
               {["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map((d) => (
@@ -553,7 +564,8 @@ export function CalendarInput(
                     dateValue = iso(date),
                     current = i + 1 === cursor.getDate();
                   return (
-                    <button
+                    <Button
+                      variant="custom"
                       key={i}
                       type="button"
                       ref={current ? dayRef : undefined}
@@ -572,7 +584,7 @@ export function CalendarInput(
                       }}
                     >
                       {i + 1}
-                    </button>
+                    </Button>
                   );
                 },
               )}

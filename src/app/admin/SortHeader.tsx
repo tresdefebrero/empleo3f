@@ -1,6 +1,8 @@
+import { TableHeader } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Controls";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { cell } from "./styles";
+
 import { tableUrl, type TableSort } from "@/lib/admin-sort";
 
 type Navigate =
@@ -43,21 +45,21 @@ export function SortHeader({
       (next.dir === "asc" ? "ascendente" : "descendente"),
   };
   return (
-    <th
+    <TableHeader
       scope="col"
-      className={cell}
       aria-sort={
         active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined
       }
     >
       {navigation.onSort ? (
-        <button
+        <Button
+          variant="custom"
           type="button"
           {...props}
           onClick={() => navigation.onSort(next)}
         >
           {content}
-        </button>
+        </Button>
       ) : (
         <Link
           {...props}
@@ -67,7 +69,7 @@ export function SortHeader({
           {content}
         </Link>
       )}
-    </th>
+    </TableHeader>
   );
 }
 export function SortInputs({ sort }: { sort: TableSort }) {

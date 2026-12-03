@@ -1,4 +1,4 @@
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 import {
   PublicBreadcrumbs,
   PageSchema,
@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 export default function Page() {
   return (
     <main>
-      <div className={pageWidth}>
+      <PageContainer>
         <PublicBreadcrumbs items={[offersCrumb]} />
-      </div>
+      </PageContainer>
       <PageSchema
         path={offersCrumb.path}
         name={offersCrumb.name}

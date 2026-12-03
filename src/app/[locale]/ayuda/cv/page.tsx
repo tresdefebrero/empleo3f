@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowLeft } from "lucide-react";
 import { PageSchema, PublicBreadcrumbs } from "@/components/PublicBreadcrumbs";
 import { focus, link } from "@/components/municipal-styles";
-import { pageWidth } from "@/components/ui/layout";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { Link } from "@/i18n/navigation";
 import { titleFromQuery } from "@/lib/cv-guidance";
 import { sectionMetadata } from "@/lib/seo";
@@ -21,7 +21,7 @@ export default async function CvPage({
   return (
     <main className="text-navy">
       <header id="armar-cv" className="bg-mint">
-        <div className={pageWidth + " py-4 sm:py-6"}>
+        <PageContainer className="py-4 sm:py-6">
           <PublicBreadcrumbs
             items={[
               { name: "Centro de ayuda", path: "/ayuda" },
@@ -51,9 +51,9 @@ export default async function CvPage({
             </div>
             <CvArtPanel className="order-first h-24 bg-amber-100 sm:order-last sm:h-auto" />
           </div>
-        </div>
+        </PageContainer>
       </header>
-      <div className={pageWidth + " py-8 sm:py-12"}>
+      <PageContainer className="py-8 sm:py-12">
         <CvWorkbook />
         <CvGuide key={job} initialJob={job} />
         <Link
@@ -63,7 +63,7 @@ export default async function CvPage({
           <ArrowLeft size={16} aria-hidden />
           Volver al centro de ayuda
         </Link>
-      </div>
+      </PageContainer>
     </main>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
-import { control, focus, label, primary } from "@/components/municipal-styles";
+import { Button, Input } from "@/components/ui/Controls";
+
+import { focus, label } from "@/components/municipal-styles";
 import { useState, useActionState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { signIn } from "../actions";
@@ -24,8 +26,7 @@ export function LoginForm({
       <label className={label} htmlFor="admin-user">
         Usuario
       </label>
-      <input
-        className={control}
+      <Input
         id="admin-user"
         name="username"
         autoComplete="username"
@@ -36,8 +37,8 @@ export function LoginForm({
         Contraseña
       </label>
       <div className="relative">
-        <input
-          className={`${control} pr-[3.1rem]`}
+        <Input
+          className="pr-[3.1rem]"
           id="admin-password"
           name="password"
           type={visible ? "text" : "password"}
@@ -45,27 +46,28 @@ export function LoginForm({
           required
           maxLength={512}
         />
-        <button
+        <Button
+          variant="custom"
           className={`absolute inset-y-0 right-px grid w-11 cursor-pointer place-items-center text-[#425164] ${focus}`}
           type="button"
           aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
           onClick={() => setVisible(!visible)}
         >
           {visible ? <EyeOff size={20} /> : <Eye size={20} />}
-        </button>
+        </Button>
       </div>
       {error && (
         <p className="text-[#8a2929]" role="alert">
           {error}
         </p>
       )}
-      <button
-        className={`${primary} mt-[1.4rem] justify-self-center px-[2.8rem]`}
+      <Button
+        className="mt-[1.4rem] justify-self-center px-[2.8rem]"
         type="submit"
         disabled={pending}
       >
         {pending ? "Ingresando…" : "Ingresar"}
-      </button>
+      </Button>
     </form>
   );
 }

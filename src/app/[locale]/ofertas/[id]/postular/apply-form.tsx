@@ -1,4 +1,6 @@
 "use client";
+import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
@@ -17,12 +19,6 @@ import {
 type Row = { label: string; value: string };
 const labelStyle =
   "grid gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase";
-const control =
-  "min-h-11 w-full min-w-0 border-b border-slate-500 bg-slate-100 px-3 py-2 text-base font-normal tracking-normal text-slate-900 normal-case";
-const primary =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-6 py-2 text-sm font-semibold text-white disabled:opacity-60";
-const secondary =
-  "min-h-11 rounded-full border border-slate-400 px-5 text-sm font-semibold disabled:opacity-60";
 const check = "flex min-h-10 items-center gap-3 text-sm";
 function Question({
   field,
@@ -57,10 +53,8 @@ function Question({
   if (type === "checkbox" && !options?.length)
     return (
       <label className={check}>
-        <input
-          className="size-4 accent-navy"
+        <ChoiceInput
           name={name}
-          type="checkbox"
           value="Sí"
           required={required}
         />
@@ -78,8 +72,7 @@ function Question({
         </legend>
         {options?.map((option) => (
           <label className={check} key={option}>
-            <input
-              className="size-4 accent-navy"
+            <ChoiceInput
               type={type === "radio" ? "radio" : "checkbox"}
               name={name}
               value={option}
@@ -97,9 +90,8 @@ function Question({
         <label className={labelStyle} htmlFor={"archivo-" + name}>
           {text}
         </label>
-        <input
+        <Input
           id={"archivo-" + name}
-          className={control}
           type="file"
           accept=".pdf,application/pdf"
           name={name}
@@ -134,16 +126,14 @@ function Question({
     <label className={labelStyle}>
       {text}
       {type === "textarea" ? (
-        <textarea
-          className={control}
+        <Textarea
           rows={4}
           name={name}
           required={required}
           maxLength={4000}
         />
       ) : (
-        <input
-          className={control}
+        <Input
           name={name}
           type={type}
           autoComplete={
@@ -402,16 +392,16 @@ export function ApplyForm({
         )}
         <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
           {step > 0 && (
-            <button
+            <Button
+              variant="secondary"
               type="button"
               disabled={sending}
-              className={secondary}
               onClick={() => move(step - 1)}
             >
               Atrás
-            </button>
+            </Button>
           )}
-          <button className={primary} type="submit" disabled={sending}>
+          <Button type="submit" disabled={sending}>
             {sending
               ? "Procesando…"
               : step === 2
@@ -419,7 +409,7 @@ export function ApplyForm({
                 : step === 1
                   ? "Revisar respuestas"
                   : "Continuar"}
-          </button>
+          </Button>
         </div>
       </form>
     </section>
