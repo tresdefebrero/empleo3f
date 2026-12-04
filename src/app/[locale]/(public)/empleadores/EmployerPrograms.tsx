@@ -25,7 +25,7 @@ export async function EmployerPrograms() {
               <div key={program}>
                 <Heading as="h3" variant="small">{t(`programs.${program}.title`)}</Heading>
                 <Paragraph variant="reading" tone="secondary" className="my-1">{t(`programs.${program}.body`)}</Paragraph>
-                <Link variant="inline" navigation="native" href={employerLinks[program]}>{t(`programs.${program}.action`)}</Link>
+                <Link variant="inline" navigation={employerLinks[program].startsWith("/") ? undefined : "native"} href={employerLinks[program]}>{t(`programs.${program}.action`)}</Link>
               </div>
             ))}
             {links.map((link) => (

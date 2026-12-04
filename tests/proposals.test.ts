@@ -10,6 +10,7 @@ import { listJobs } from "../src/services/offers/queries";
 import { getProposal, listProposals, reviewProposal } from "@/services/proposals/review";
 import { confirmProposal, inspectProposal, saveProposal } from "@/services/proposals/submission";
 import { drainProposalMail } from "@/services/proposals/confirmation-outbox";
+import { firstJobIndustries, firstJobLocalities, firstJobProfiles } from "@/constants/employers/first-job";
 import { proposalSchema } from "../src/schemas/proposals/submission";
 import { POST } from "../src/app/api/propuestas/route";
 
@@ -435,4 +436,47 @@ test("habilidades admiten jornada, varias franjas o disponibilidad escrita", () 
     proposalSchema.safeParse({ ...skill, timeSlots: ["Otro"] }).success,
     false,
   );
+});
+
+test("La inscripción en Mi Primer Empleo valida las opciones y llega a revisión al confirmar el correo", async () => {
+  const registration = {
+    type: "primer-empleo",
+    requestId: randomUUID(),
+    ...contact,
+    contactEmail: "practicas@example.test",
+    organization: "Empresa de prueba",
+    location: firstJobLocalities[0],
+    industry: firstJobIndustries[0],
+    technicalProfile: firstJobProfiles[0],
+  };
+  for (const change of [
+    { industry: "other" }, { technicalProfile: "other" },
+    { location: "barrio inventado" }, { industry: "sector inventado" },
+    { technicalProfile: "perfil inventado" }, { contactPhone: "" },
+    { contactEmail: "sin-correo" }, { status: "approved" },
+  ]) {
+    assert.equal((await send({ ...registration, ...change })).status, 400);
+  }
+  const data = {
+    ...registration,
+    industry: "other",
+    otherIndustry: "Biotecnología",
+    technicalProfile: "other",
+    otherTechnicalProfile: "Técnico en alimentos",
+  };
+  const receipt = await send(data);
+  assert.equal(receipt.status, 201);
+  assert.equal((await receipt.json()).id, data.requestId);
+  assert.equal((await send(data)).status, 200);
+  assert.equal(getProposal(data.requestId), undefined);
+  const token = (await delivered()).get(data.requestId);
+  assert.ok(token);
+  assert.equal(confirmProposal(token), "confirmed");
+  const row = listProposals("pending", 1).rows.find(({ id }) => id === data.requestId);
+  assert.equal(row?.kind, data.type);
+  assert.equal(row?.title, data.organization);
+  const confirmed = getProposal(data.requestId);
+  assert.equal(confirmed?.proposal.contactEmail, data.contactEmail);
+  assert.equal(reviewProposal(data.requestId, "approved", "Práctica revisada"), "updated");
+  assert.equal(getProposal(data.requestId)?.offerId, null);
 });

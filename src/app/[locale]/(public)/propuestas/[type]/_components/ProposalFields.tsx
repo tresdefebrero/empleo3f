@@ -1,10 +1,10 @@
-import { ChoiceInput, Input, Switch, Textarea } from "@/components/ui/Controls";
+import { ProposalTextField } from "@/components/proposals/ProposalTextField";
+import { ChoiceInput, Input, Switch } from "@/components/ui/Controls";
 import { Fieldset } from "@/components/ui/FormLayout";
 import { Label, Legend } from "@/components/ui/Label";
 import { SelectInput } from "@/components/ui/SelectInput";
-import { Paragraph } from "@/components/ui/Typography";
 import { quickRequirements, proposalLocations, remoteLocation } from "@/constants/proposals";
-import type { ProposalType, TextFieldProps } from "@/types/proposals/forms";
+import type { ProposalType } from "@/types/proposals/forms";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ScreeningQuestionEditor } from "../screening-question-editor";
@@ -50,50 +50,6 @@ function JobLocationFields() {
             className="mt-1.5"
           />
         </div>
-      )}
-    </div>
-  );
-}
-
-function TextField({
-  name,
-  label,
-  hint,
-  optional,
-  multiline,
-  maxLength = 160,
-  type = "text",
-  autoComplete,
-}: TextFieldProps) {
-  const t = useTranslations("proposalForm");
-  const input = {
-    id: name,
-    name,
-    required: !optional,
-    maxLength,
-    autoComplete,
-    "aria-describedby": hint ? name + "-hint" : undefined,
-  };
-  return (
-    <div data-help={name.startsWith("contact") ? "contact" : name}>
-      <Label variant="field" htmlFor={name}>
-        {label}
-        {optional && <span className="font-normal"> {t("optional")}</span>}
-      </Label>
-      {hint && (
-        <Paragraph id={name + "-hint"} variant="small" tone="muted" className="mt-1">
-          {hint}
-        </Paragraph>
-      )}
-      {multiline ? (
-        <Textarea
-          variant="rounded"
-          {...input}
-          rows={4}
-          className="mt-1.5 min-h-24"
-        />
-      ) : (
-        <Input variant="rounded" {...input} type={type} className="mt-1.5" />
       )}
     </div>
   );
@@ -151,18 +107,18 @@ export function ProposalDetailsFields({
       <Legend className="text-xl font-semibold text-navy">
         {isJob ? t("jobDetails") : t("proposalDetails")}
       </Legend>
-      <TextField
+      <ProposalTextField
         name="title"
         label={isJob ? t("jobTitle") : t("skillTitle")}
       />
       {isJob && (
-        <TextField
+        <ProposalTextField
           name="organization"
           label={t("organization")}
           autoComplete="organization"
         />
       )}
-      <TextField
+      <ProposalTextField
         name="description"
         label={isJob ? t("jobDescription") : t("skillDescription")}
         hint={isJob ? t("jobDescriptionHint") : t("skillDescriptionHint")}
@@ -172,7 +128,7 @@ export function ProposalDetailsFields({
       {isJob ? (
         <JobLocationFields />
       ) : (
-        <TextField name="audience" label={t("audience")} maxLength={1000} />
+        <ProposalTextField name="audience" label={t("audience")} maxLength={1000} />
       )}
       <div data-help="modality">
         <SelectInput
@@ -193,7 +149,7 @@ export function ProposalDetailsFields({
             legend={t("quickRequirements")}
             options={quickRequirements}
           />
-          <TextField
+          <ProposalTextField
             name="requirements"
             label={t("requirements")}
             hint={t("requirementsHint")}
@@ -233,19 +189,19 @@ export function ProposalContactFields({ disabled }: { disabled: boolean }) {
       <Legend className="pr-3 text-xl font-semibold text-navy">
         {t("contact")}
       </Legend>
-      <TextField
+      <ProposalTextField
         name="contactName"
         label={t("contactName")}
         autoComplete="name"
       />
-      <TextField
+      <ProposalTextField
         name="contactEmail"
         label={t("contactEmail")}
         type="email"
         autoComplete="email"
         maxLength={254}
       />
-      <TextField
+      <ProposalTextField
         name="contactPhone"
         label={t("contactPhone")}
         type="tel"

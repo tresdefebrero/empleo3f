@@ -50,9 +50,4 @@ export const statusLabels = {
   rejected: "Rechazada",
 } as const;
 
-export const typeLabels = {
-  empleo: "Oferta de empleo",
-  habilidad: "Propuesta de habilidad",
-} as const;
-
 export const maxBytes = 64 * 1024;

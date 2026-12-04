@@ -242,6 +242,63 @@
     "heading": "Centro de <strong>ayuda</strong>",
     "cvGuideAction": "Ir a la guía y al generador de CV"
   },
+  "firstJob": {
+    "intro": "¿Tu empresa puede recibir estudiantes del último año de una escuela técnica? Inscribila para ofrecer una práctica profesionalizante con acompañamiento del municipio.",
+    "formTitle": "Inscripción de empresas",
+    "privacy": "La Oficina de Empleo usa estos datos para evaluar la inscripción y comunicarse con la empresa.",
+    "company": "Datos de la empresa",
+    "organization": "Nombre de la empresa",
+    "location": "Localidad de la empresa",
+    "industry": "¿A qué industria pertenece?",
+    "otherIndustry": "¿Cuál es la industria?",
+    "practice": "Perfil para la práctica",
+    "profile": "¿Qué perfil técnico buscás?",
+    "otherProfile": "¿Qué otro perfil técnico buscás?",
+    "contactName": "Nombre y cargo de la persona responsable",
+    "contactHint": "Por ejemplo, Ana Pérez, responsable de producción.",
+    "nextTitle": "Después de la inscripción",
+    "nextSteps": "Abrí el correo que te enviamos y confirmá la inscripción para que la Oficina de Empleo pueda revisarla. Si tenés dudas sobre las prácticas, consultá por WhatsApp.",
+    "whatsapp": "WhatsApp del programa · {number}",
+    "submit": "Enviar inscripción",
+    "localities": {
+      "caseros": "Caseros",
+      "churruca": "Churruca",
+      "ciudadela": "Ciudadela",
+      "ciudadJardin": "Ciudad Jardín",
+      "elLibertador": "El Libertador",
+      "joseIngenieros": "José Ingenieros",
+      "lomaHermosa": "Loma Hermosa",
+      "martinCoronado": "Martín Coronado",
+      "onceDeSeptiembre": "Once de Septiembre",
+      "pabloPodesta": "Pablo Podestá",
+      "remediosDeEscalada": "Remedios de Escalada de San Martín",
+      "saenzPena": "Sáenz Peña",
+      "santosLugares": "Santos Lugares",
+      "villaBosch": "Villa Bosch",
+      "villaRaffo": "Villa Raffo",
+      "other": "Otro distrito"
+    },
+    "industries": {
+      "textile": "Textil",
+      "chemical": "Química o farmacéutica",
+      "plastics": "Plástica",
+      "food": "Alimenticia",
+      "printing": "Gráfica",
+      "metalworking": "Metalúrgica",
+      "automotive": "Automotriz o mecánica",
+      "other": "Otra industria"
+    },
+    "profiles": {
+      "chemistry": "Técnico químico",
+      "mechanics": "Técnico mecánico o electromecánico",
+      "aeronautics": "Técnico aeronáutico",
+      "construction": "Maestro mayor de obras",
+      "multimedia": "Técnico en multimedios",
+      "computing": "Técnico en informática",
+      "electronics": "Técnico electrónico",
+      "other": "Otro perfil"
+    }
+  },
   "employers": {
     "breadcrumb": "Para empleadores",
     "intro": "¿Tenés una vacante en Tres de Febrero? Acercá tu búsqueda a la Oficina de Empleo o consultá cómo incorporar y formar personas en tu empresa.",
@@ -292,7 +349,7 @@
       },
       "firstJob": {
         "title": "Mi Primer Empleo",
-        "body": "Si podés recibir estudiantes del último año de escuelas técnicas para prácticas profesionalizantes, completá el formulario. El equipo municipal se comunicará con tu empresa.",
+        "body": "Si podés recibir estudiantes del último año de escuelas técnicas para prácticas profesionalizantes, inscribí a tu empresa en este portal y confirmá tu correo para que la Oficina de Empleo revise la solicitud.",
         "action": "Inscribir mi empresa en Mi Primer Empleo"
       },
       "incentive": {
@@ -323,6 +380,10 @@
     "imageAlt": "{title} · Empleo 3F, Tres de Febrero",
     "languageTag": "es-AR",
     "sections": {
+      "firstJob": {
+        "title": "Mi Primer Empleo",
+        "description": "Inscribí a tu empresa para recibir estudiantes del último año de escuelas técnicas de Tres de Febrero en prácticas profesionalizantes."
+      },
       "employers": {
         "title": "Encontrá personal para tu equipo",
         "description": "Proponé una vacante en Tres de Febrero y consultá los programas para contratar personal, formar aprendices y recibir estudiantes de escuelas técnicas."
@@ -411,6 +472,11 @@
   },
   "social": {
     "pages": {
+      "firstJob": {
+        "section": "Prácticas profesionalizantes",
+        "title": "Mi Primer Empleo",
+        "description": "Inscripción de empresas que quieren recibir estudiantes de escuelas técnicas de Tres de Febrero."
+      },
       "employers": {
         "section": "Para empleadores",
         "title": "Encontrá personal para tu equipo",
@@ -1053,11 +1119,11 @@
       },
       "evaluar-propuestas": {
         "title": "Evaluar propuestas recibidas",
-        "summary": "Revisá ofertas y habilidades presentadas desde el sitio público.",
-        "keywords": "empresa vecino aprobar rechazar aprobación rechazo habilidad taller servicio propuesta pendiente confirmación",
+        "summary": "Revisá vacantes, habilidades e inscripciones de empresas a Mi Primer Empleo.",
+        "keywords": "empresa vecino aprobar rechazar aprobación rechazo habilidad taller servicio propuesta pendiente confirmación prácticas profesionalizantes mi primer empleo",
         "steps": [
           "Entrá a Propuestas y elegí el estado pendiente. Una propuesta llega al panel cuando quien la envió confirma su correo.",
-          "Abrí el detalle y revisá qué se ofrece y cómo contactar a la persona responsable.",
+          "Abrí el detalle y revisá qué se ofrece y cómo contactar a la persona responsable. Para Mi Primer Empleo, revisá la empresa, el barrio, la industria y el perfil técnico que busca.",
           "Elegí aprobar o rechazar y guardá la decisión. Para difundir una vacante aprobada, elegí Preparar oferta para publicar, revisá los datos y publicala."
         ]
       },
@@ -1479,6 +1545,11 @@
       "action": "Confirmá esta selección en las próximas 24 horas:",
       "ignore": "Si no pediste esta alerta, podés ignorar el mensaje."
     },
+    "firstJob": {
+      "subject": "Confirmá la inscripción de tu empresa en Mi Primer Empleo",
+      "intro": "Recibimos tu solicitud de prácticas profesionalizantes con la referencia {id}. Abrí el enlace y confirmá tu correo dentro de las próximas 24 horas para que la Oficina de Empleo pueda revisarla.",
+      "ignore": "Si no inscribiste a tu empresa, podés ignorar el mensaje."
+    },
     "proposal": {
       "subject": "Confirmá tu propuesta en Empleo 3F",
       "intro": "Recibimos tu propuesta. Referencia: {id}. Para enviarla al equipo de revisión, confirmá tu correo dentro de las próximas 24 horas.",
@@ -1532,7 +1603,8 @@
     "openOffer": "Abrir oferta vinculada",
     "kinds": {
       "empleo": "Oferta de empleo",
-      "habilidad": "Propuesta de habilidad"
+      "habilidad": "Propuesta de habilidad",
+      "primer-empleo": "Mi Primer Empleo · Inscripción de empresa"
     },
     "statuses": {
       "pending": "Pendiente",
@@ -1548,6 +1620,8 @@
       "location": "Ubicación",
       "address": "Dirección",
       "modality": "Modalidad",
+      "industry": "Industria",
+      "technicalProfile": "Perfil técnico buscado",
       "selectedRequirements": "Requisitos seleccionados",
       "screeningQuestions": "Preguntas para la postulación",
       "cudOutreach": "Difusión a personas con CUD",

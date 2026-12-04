@@ -9,7 +9,7 @@ import type { HelpTopic, ProposalType } from "@/types/proposals/forms";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ProposalContactFields, ProposalDetailsFields } from "./_components/ProposalFields";
-import { ProposalReceipt } from "./_components/ProposalReceipt";
+import { ProposalReceipt } from "@/components/proposals/ProposalReceipt";
 import { JobProposalHelp, topicFromTarget } from "./job-proposal-help";
 
 export function ProposalForm({ type }: { type: ProposalType }) {

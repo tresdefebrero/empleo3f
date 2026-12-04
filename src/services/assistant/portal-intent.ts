@@ -1,4 +1,6 @@
 import type { AssistantAnswer as Answer } from "@/types/assistant/contracts";
+import { employerLinks } from "@/constants/navigation/employment";
+import { defaultMessages } from "@/i18n/messages";
 import { offersHref, alertsHref } from "@/constants/home-sections";
 import {
   overviewEnglish,
@@ -21,6 +23,10 @@ export function portalIntent(query: string): Answer | undefined {
   const q = query
     .replace(/^(?:hola |hi |hello )/, "")
     .replace(/^(?:please |por favor )| (?:please|por favor)$/g, "");
+  if (/^(?:(?:programa|inscripcion (?:al programa|a)) )?mi primer empleo$/.test(q)) {
+    const program = defaultMessages.employers.programs.firstJob;
+    return { text: program.body, links: [{ href: employerLinks.firstJob, label: program.action }] };
+  }
   const english = overviewEnglish.some((pattern) => pattern.test(q));
   if (english || overviewSpanish.some((pattern) => pattern.test(q)))
     return {

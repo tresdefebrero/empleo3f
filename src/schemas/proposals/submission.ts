@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { remoteLocation } from "@/constants/proposals";
+import { firstJobRegistration } from "./first-job";
 import { employmentProposal } from "./employment";
 import { skillProposal } from "./skill";
 
 export const proposalSchema = z
-  .discriminatedUnion("type", [employmentProposal, skillProposal])
+  .discriminatedUnion("type", [employmentProposal, skillProposal, firstJobRegistration])
   .refine(
     (p) =>
       p.type !== "habilidad" ||

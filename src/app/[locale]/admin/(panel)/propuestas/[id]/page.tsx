@@ -21,16 +21,28 @@ export default async function ProposalDetail({
     data = getProposal(id);
   if (!data) notFound();
   const t = await getTranslations("adminProposalDetail");
-  const { proposal: p, status, created, reviewed, note, offerId } = data;
+  const program = await getTranslations("firstJob");
+  const { proposal: p, title, status, created, reviewed, note, offerId } = data;
   const rows = [
     [t("fields.type"), t(`kinds.${p.type}`)],
     [t("fields.status"), t(`statuses.${status}`)],
     [t("fields.received"), created],
-    [t("fields.description"), p.description],
+    ...(p.type === "primer-empleo"
+      ? [
+          [t("fields.location"), program(`localities.${p.location}`)],
+          [t("fields.industry"), p.otherIndustry || program(`industries.${p.industry}`)],
+          [t("fields.technicalProfile"), p.otherTechnicalProfile || program(`profiles.${p.technicalProfile}`)],
+        ]
+      : [
+          [t("fields.description"), p.description],
+          [t("fields.location"), p.location],
+          [t("fields.modality"), p.modality],
+          [t("fields.requirements"), p.requirements],
+          [t("fields.audience"), p.audience],
+          [t("fields.availability"), p.availability],
+        ]),
     [t("fields.organization"), p.organization],
-    [t("fields.location"), p.location],
     [t("fields.address"), p.type === "empleo" ? p.address : undefined],
-    [t("fields.modality"), p.modality],
     ...(p.type === "empleo"
       ? [
           [t("fields.selectedRequirements"), p.quickRequirements?.join("\n")],
@@ -45,14 +57,11 @@ export default async function ProposalDetail({
           ],
         ]
       : []),
-    [t("fields.requirements"), p.requirements],
-    [t("fields.audience"), p.audience],
     [t("fields.schedule"), p.type === "habilidad" ? p.workSchedule : undefined],
     [
       t("fields.timeSlots"),
       p.type === "habilidad" ? p.timeSlots?.join(", ") : undefined,
     ],
-    [t("fields.availability"), p.availability],
     [t("fields.contact"), p.contactName],
     [t("fields.email"), p.contactEmail],
     [t("fields.phone"), p.contactPhone],
@@ -65,7 +74,7 @@ export default async function ProposalDetail({
         {t("back")}
       </Link>
       <Heading as="h1" variant="page" className="my-6">
-        {p.title}
+        {title}
       </Heading>
       {status === "approved" && p.type === "empleo" && (
         <Link

@@ -297,6 +297,42 @@ test("MCP descubre las herramientas por alcance y comprueba la autorización y c
   assert.equal(share.searchParams.get("oferta"), id);
   assert.equal(share.searchParams.get("postulacion"), applicationId);
 
+  const registrationId = randomUUID();
+  const registration = {
+    type: "primer-empleo" as const,
+    requestId: registrationId,
+    organization: "Empresa ficticia",
+    contactName: "Responsable de prácticas",
+    contactEmail: "practicas@example.test",
+    contactPhone: "11 5555 0100",
+    location: "caseros",
+    industry: "other",
+    otherIndustry: "Industria de prueba",
+    technicalProfile: "other",
+    otherTechnicalProfile: "Perfil de prueba",
+  };
+  database.insert(proposals).values({
+    id: registrationId,
+    kind: registration.type,
+    title: registration.organization,
+    payload: JSON.stringify(registration),
+    status: "approved",
+  }).run();
+  const privateRead = await call("tools/call", {
+    name: "admin_get_proposal",
+    arguments: { id: registrationId },
+  }, token, {}, true);
+  assert.equal((await privateRead.json()).error.code, -32602);
+  const registrationList = await adminCall("admin_list_proposals", { status: "approved" });
+  const registrations = JSON.parse(registrationList.content[0].text).rows;
+  assert.ok(registrations.some((row: { id: string; kind: string }) =>
+    row.id === registrationId && row.kind === registration.type));
+  const registrationDetail = await adminCall("admin_get_proposal", { id: registrationId });
+  assert.deepEqual(JSON.parse(registrationDetail.content[0].text).proposal, registration);
+  const attemptedPublication = await adminCall("admin_promote_proposal", { id: registrationId, confirm: true });
+  assert.equal(attemptedPublication.isError, true);
+  assert.equal((await read("get_offer", { id: registrationId })).isError, true);
+
   const proposalId = randomUUID();
   database
     .insert(proposals)

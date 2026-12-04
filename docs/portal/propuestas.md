@@ -1,6 +1,6 @@
 # Enviar y confirmar una propuesta
 
-Desde **Para empleadores** (`/empleadores`) podés proponer una vacante, consultar programas de contratación y formación o inscribir a tu empresa en Mi Primer Empleo.
+Desde **Para empleadores** (`/empleadores`) podés proponer una vacante, consultar programas de contratación y formación o acceder a **Mi Primer Empleo**. En `/mi-primer-empleo`, indicá los datos de tu empresa y de la persona responsable, el barrio, la industria y el perfil técnico que buscás. Confirmá el correo para que la Oficina de Empleo pueda revisar la inscripción al programa de prácticas.
 
 Elegí el formulario de acuerdo con lo que ofrecés. En ambos casos necesitás nombre, teléfono y correo de una persona responsable que pueda confirmar el envío.
 

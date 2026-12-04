@@ -6,7 +6,7 @@ export const proposals = sqliteTable(
   "proposals",
   {
     id: text().primaryKey(),
-    kind: text({ enum: ["empleo", "habilidad"] }).notNull(),
+    kind: text({ enum: ["empleo", "habilidad", "primer-empleo"] }).notNull(),
     title: text().notNull(),
     payload: text().notNull(),
     status: text({ enum: ["pending", "approved", "rejected"] })
@@ -20,7 +20,7 @@ export const proposals = sqliteTable(
       .default(sql`CURRENT_TIMESTAMP`),
   },
   (table) => [
-    check("proposals_kind_check", sql`${table.kind} IN ('empleo','habilidad')`),
+    check("proposals_kind_check", sql`${table.kind} IN ('empleo','habilidad','primer-empleo')`),
     check(
       "proposals_status_check",
       sql`${table.status} IN ('pending','approved','rejected')`,

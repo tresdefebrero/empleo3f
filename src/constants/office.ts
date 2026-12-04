@@ -11,4 +11,4 @@ export const officeDirections =
 export const officeHours = "Lunes a viernes de 9:30 a 13:30";
 export const officeDirectory = "https://linktr.ee/empleo3f";
 export const employerOfficeEmail = "bolsadeempleo@tresdefebrero.gob.ar";
-export const employerOfficePhone = { label: "11 3180-6820", href: "tel:+541131806820" } as const;
+export const employerOfficePhone = { label: "11 3180-6820", href: "tel:+541131806820", whatsapp: "https://wa.me/5491131806820" } as const;

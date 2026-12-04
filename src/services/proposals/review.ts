@@ -38,6 +38,7 @@ export function getProposal(id: string) {
   return (
     row && {
       proposal: JSON.parse(String(row.payload)) as Proposal,
+      title: row.title,
       status: row.status as ProposalStatus,
       created: String(row.created_at),
       reviewed: row.reviewed_at ? String(row.reviewed_at) : null,

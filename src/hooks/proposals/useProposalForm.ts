@@ -6,7 +6,8 @@ import { apiMessage } from "@/lib/api/client";
 import { submitProposal } from "@/services/proposals/client";
 import { proposalSchema } from "@/schemas/proposals/submission";
 import { phoneNumber } from "@/schemas/shared/phone-number";
-import type { ProposalFormReceipt, ProposalType } from "@/types/proposals/forms";
+import type { ProposalFormReceipt } from "@/types/proposals/forms";
+import type { Proposal } from "@/types/proposals/contracts";
 import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 
@@ -16,7 +17,7 @@ function reportInvalid(input: HTMLInputElement | HTMLTextAreaElement, message: s
   input.setCustomValidity("");
 }
 
-function proposalFields(form: FormData, type: ProposalType) {
+function proposalFields(form: FormData, type: Proposal["type"]) {
   const isJob = type === "empleo";
   if (isJob && form.get("location") === remoteLocation)
     form.delete("address");
@@ -36,7 +37,7 @@ function proposalFields(form: FormData, type: ProposalType) {
   };
 }
 
-export function useProposalForm(type: ProposalType) {
+export function useProposalForm(type: Proposal["type"]) {
   const t = useTranslations("proposalForm");
   const { pending: sending, isPending, run } = usePendingTask();
   const [receipt, setReceipt] = useState<ProposalFormReceipt | null>(null);

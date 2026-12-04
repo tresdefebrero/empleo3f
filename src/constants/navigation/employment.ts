@@ -1,7 +1,7 @@
 const municipality = "https://www.tresdefebrero.gov.ar/empleo3f/";
 
 export const employerLinks = {
-  firstJob: "https://docs.google.com/forms/d/e/1FAIpQLSeDwBVb1QJ8dZoQQQY8LUSKxwNZ7EaBCoEEIJoulhCIkx4ayA/viewform",
+  firstJob: "/mi-primer-empleo",
   talent: municipality + "#talento",
   pil: municipality + "#insercion",
   rifl: municipality + "#incentivo",
@@ -13,7 +13,7 @@ export const employerLinks = {
   mi3f: "https://mi3f.tresdefebrero.gob.ar/",
 } as const;
 
-function externalLink(key: keyof typeof employerLinks) {
+function programLink(key: keyof typeof employerLinks) {
   return [key, employerLinks[key]] as const;
 }
 
@@ -30,10 +30,10 @@ export const employmentLinkGroups = [
   },
   {
     title: "programs",
-    links: (["firstJob", "talent", "pil", "rifl", "training"] as const).map(externalLink),
+    links: (["firstJob", "talent", "pil", "rifl", "training"] as const).map(programLink),
   },
   {
     title: "resources",
-    links: (["national", "mi3f", "incentive", "law", "advice"] as const).map(externalLink),
+    links: (["national", "mi3f", "incentive", "law", "advice"] as const).map(programLink),
   },
 ] as const;

@@ -121,7 +121,7 @@ export function confirmProposal(token: string, now = Date.now()) {
       .values({
         id: p.requestId,
         kind: p.type,
-        title: p.title,
+        title: p.type === "primer-empleo" ? p.organization : p.title,
         payload: row.payload,
       })
       .run();

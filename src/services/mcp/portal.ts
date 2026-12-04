@@ -11,6 +11,7 @@ import { noInput } from "@/schemas/mcp/shared/no-input";
 import { getJob, listJobs } from "@/services/offers/queries";
 import { adminGuides } from "@/lib/admin/admin-guides";
 import { adminTools } from "./admin/catalog";
+import { employerLinks } from "@/constants/navigation/employment";
 import { absolute } from "@/lib/seo/seo";
 import { publicOfferPath } from "@/lib/offers/public-paths";
 import messages from "@/messages/es.json";
@@ -116,6 +117,7 @@ const catalog = [
     () => ({
       url: absolute("/ayuda"),
       cv: absolute("/ayuda/cv"),
+      firstJob: absolute(employerLinks.firstJob),
       guides: messages.help.modules,
       faq: [
         ...Object.values(messages.community.faq).flatMap((item) =>

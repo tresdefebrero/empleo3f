@@ -68,6 +68,7 @@ export async function drainProposalMail(
         await send(
           proposalConfirmation({
             to: p.contactEmail,
+            kind: p.type,
             id: p.requestId,
             base,
             token: String(row.secret),

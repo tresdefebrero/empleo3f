@@ -6,7 +6,8 @@ import { TabNavigation } from "@/components/ui/TabNavigation";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { SortableTableHeaders } from "@/components/ui/SortableTableHeader";
 import { proposalSortColumns } from "@/constants/admin/sort";
-import { statusLabels, typeLabels } from "@/constants/proposals";
+import { getTranslations } from "next-intl/server";
+import { statusLabels } from "@/constants/proposals";
 import { tableSort, tableUrl } from "@/utils/tables/sort";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
 import { AdminBulkSelection } from "../AdminBulkSelection";
@@ -29,6 +30,7 @@ export default async function ProposalList({
   searchParams: Promise<SortQuery & { estado?: string; pagina?: string }>;
 }) {
   await requireAdmin();
+  const kinds = await getTranslations("adminProposalDetail.kinds");
   const query = await searchParams,
     status = Object.hasOwn(statusLabels, query.estado || "")
       ? (query.estado as ProposalStatus)
@@ -89,7 +91,7 @@ export default async function ProposalList({
                       {row.title}
                     </Link>
                   </TableHeader>
-                  <TableCell>{typeLabels[row.kind]}</TableCell>
+                  <TableCell>{kinds(row.kind)}</TableCell>
                   <TableCell>{row.created}</TableCell>
                 </TableRow>
               ))}

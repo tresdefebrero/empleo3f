@@ -1,3 +1,4 @@
+import type { Proposal } from "@/types/proposals/contracts";
 import type { Message } from "@/types/mail/message";
 import { apiTranslator } from "@/i18n/messages";
 
@@ -40,20 +41,23 @@ export function subscriptionConfirmation({
 export function proposalConfirmation({
   to,
   id,
+  kind,
   base,
   token,
 }: {
   to: string;
   id: string;
+  kind?: Proposal["type"];
   base: string;
   token: string;
 }): Message {
   const url = new URL("/propuestas/confirmar", base);
   url.searchParams.set("token", token);
+  const message = kind === "primer-empleo" ? "firstJob" : "proposal";
   return {
     to,
-    subject: t("proposal.subject"),
-    text: [t("proposal.intro", { id }), url.href, t("proposal.ignore")].join(
+    subject: t(`${message}.subject`),
+    text: [t(`${message}.intro`, { id }), url.href, t(`${message}.ignore`)].join(
       "\n\n",
     ),
   };

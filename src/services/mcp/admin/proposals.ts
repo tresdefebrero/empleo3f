@@ -20,13 +20,13 @@ import { adminTool } from "../admin-tool";
 export const proposalTools = [
   adminTool(
     "admin_list_proposals",
-    "Consultar las propuestas confirmadas por estado.",
+    "Consultar por estado las propuestas confirmadas, incluidas las inscripciones de empresas en Mi Primer Empleo.",
     proposalList,
     ({ status, page, orden, dir }) => listProposals(status, page, { orden, dir }),
   ),
   adminTool(
     "admin_get_proposal",
-    "Leer el contenido y la decisión de una propuesta confirmada.",
+    "Leer el contenido privado y la decisión de una propuesta o inscripción confirmada.",
     idInput,
     ({ id }) => requireRecord(getProposal(id)),
   ),
