@@ -11,7 +11,7 @@ import { listingCopy } from "../src/lib/offers/listing-copy";
 
 test("el catálogo existente conserva cada descripción original al abrir y guardar", () => {
   const jobs: { description: string }[] = JSON.parse(
-    readFileSync(new URL("../src/content/jobs.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../src/data/offers/jobs.json", import.meta.url), "utf8"),
   );
   assert(jobs.length > 0);
   for (const { description } of jobs)

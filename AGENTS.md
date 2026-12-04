@@ -19,7 +19,7 @@
 ## Idioma, constantes y datos
 
 - Escribí en español de Argentina. Mantené en `src/messages/` los textos visibles, las guías, la ayuda, los mensajes de formularios, los metadatos, los textos generados para copiar y los asuntos y cuerpos de correo. Resolvelos con next-intl. Reutilizá la misma clave para títulos en SEO, migas y encabezados cuando corresponda.
-- Guardá en `src/constants/<módulo>/` los identificadores, límites, rutas, estados y opciones estables. Conservá las URLs y los valores que se envían o se almacenan. Usá `src/data/<módulo>/` para registros estáticos estructurados con sus identificadores y referencias. El catálogo de importación y sus fuentes viven en `src/content/`. Evitá archivos `*.content.ts` junto a los componentes. Para ejemplos, usá datos ficticios.
+- Guardá en `src/constants/<módulo>/` los identificadores, límites, rutas, estados y opciones estables. Conservá las URLs y los valores que se envían o se almacenan. Usá `src/data/<módulo>/` para registros estáticos estructurados con sus identificadores y referencias. El catálogo de importación y sus fuentes viven en `src/data/offers/`. Evitá archivos `*.content.ts` junto a los componentes. Para ejemplos, usá datos ficticios.
 - Cuando trabajes en un catálogo que tenga `services`, `relatedServiceSlugs`, `serviceDetails`, `serviceFaqs` y `serviceIncidents`, mantené sincronizadas sus referencias por slug. Conservá los cinco servicios destacados como selección editorial del catálogo enlazado más amplio y mantené las URLs existentes.
 
 ## Contratos, persistencia y acceso

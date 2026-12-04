@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import jobs from "../src/content/jobs.json";
+import jobs from "../src/data/offers/jobs.json";
 import { directoryFacts } from "../src/lib/offers/directory-facts";
 
 function seeded(id: string) {

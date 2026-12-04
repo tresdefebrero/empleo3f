@@ -32,13 +32,15 @@ runuser -u empleo3f -- env EMPLEO_DATA_DIR="$data_dir" npm run db:seed
 runuser -u empleo3f -- env HOME=/var/lib/empleo3f NEXT_TELEMETRY_DISABLED=1 APP_BASE_URL="$public_origin" NODE_OPTIONS=--max-old-space-size=2048 npm run build
 ```
 
+Antes de la primera activación con el catálogo en `src/data/offers/`, revisá el activador instalado. Si todavía exige o copia `src/content/jobs.json`, retirale esa comprobación y esa copia. `db:seed` lee el catálogo desde el árbol completo de la revisión. La distribución standalone usa SQLite para consultar las ofertas. Comprobá la sintaxis del activador con `bash -n /srv/empleo3f/activate-release`.
+
 Al activar una instalación que cambie de directorio, asigná `EMPLEO_DATA_DIR` en `/etc/empleo3f/portal.env` al valor usado para migrar. Si la activación vuelve al enlace anterior, restaurá también el valor de entorno anterior y reiniciá ambos servicios.
 
 ```sh
 /srv/empleo3f/activate-release "$release"
 ```
 
-El activador instalado copia los recursos públicos, `.next/static` y el catálogo inicial a la distribución standalone, asigna el árbol a root, conecta la caché de imágenes persistente y cambia `/srv/empleo3f/current` de forma atómica. Reinicia los dos servicios y verifica la portada por HTTPS contra nginx en el origen. Si falla ese control, vuelve al enlace anterior. El worker usa el árbol completo de la revisión, incluidas sus dependencias y las fuentes de los informes PDF. Las revisiones posteriores de Drizzle reutilizan el directorio privado configurado.
+El activador instalado copia los recursos públicos y `.next/static` a la distribución standalone, asigna el árbol a root, conecta la caché de imágenes persistente y cambia `/srv/empleo3f/current` de forma atómica. Reinicia los dos servicios y verifica la portada por HTTPS contra nginx en el origen. Si falla ese control, vuelve al enlace anterior. El worker usa el árbol completo de la revisión, incluidas sus dependencias y las fuentes de los informes PDF. Las revisiones posteriores de Drizzle reutilizan el directorio privado configurado.
 
 Verificá tanto el proceso como la ruta pública después de publicar. Comprobá que una petición anónima a `/admin/suscripciones` redirija a `/admin/login`. Para probar informes en el servidor, `node --import tsx --test tests/application-pdf.test.ts` usa una base en memoria. La prueba opcional de extracción de texto requiere Poppler. El comando `npm run seed:local` se reserva para el entorno local.
 

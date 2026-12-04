@@ -1,6 +1,6 @@
 import type { Database } from "@/types/database/connection";
 import { eq } from "drizzle-orm";
-import catalog from "@/content/jobs.json";
+import catalog from "@/data/offers/jobs.json";
 import { appMeta } from "@/database/schema/metadata/metadata";
 import { jobs } from "@/database/schema/offers/offer";
 import { jobPublications } from "@/database/schema/offers/publication";

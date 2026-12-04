@@ -21,11 +21,11 @@ En la búsqueda 1513 el campo de carga muestra un asterisco y la instrucción pa
 
 ## WhatsApp
 
-El enlace «¿No encontrás tu búsqueda?» abre WhatsApp para el número **+54 9 11 3182 4779**. La plantilla pide nombre completo, DNI, fecha de nacimiento, localidad, nivel educativo, correo, información sobre CUD y CV actualizado. En `src/content/sources.json` se conservan la URL oficial y el texto de la plantilla. Es un canal general para futuras búsquedas, separado de los 59 avisos. No se contactó al número durante la implementación.
+El enlace «¿No encontrás tu búsqueda?» abre WhatsApp para el número **+54 9 11 3182 4779**. La plantilla pide nombre completo, DNI, fecha de nacimiento, localidad, nivel educativo, correo, información sobre CUD y CV actualizado. En `src/data/offers/sources.json` se conservan la URL oficial y el texto de la plantilla. Es un canal general para futuras búsquedas, separado de los 59 avisos. No se contactó al número durante la implementación.
 
 ## Actualización
 
-Ejecutar `python3 scripts/crawl-empleo3f.py` desde la raíz del repositorio. Para revisar un cambio fuera de los archivos activos, usar `python3 scripts/crawl-empleo3f.py --output /ruta/de/revision`. El script usa la biblioteca estándar de Python 3 y consultas GET a la página de Linktree y páginas públicas de Google Forms. Escribe el catálogo y la procedencia en `src/content` de manera atómica por archivo.
+Ejecutar `python3 scripts/crawl-empleo3f.py` desde la raíz del repositorio. Para revisar un cambio fuera de los archivos activos, usar `python3 scripts/crawl-empleo3f.py --output /ruta/de/revision`. El script usa la biblioteca estándar de Python 3 y consultas GET a la página de Linktree y páginas públicas de Google Forms. Escribe el catálogo y la procedencia en `src/data/offers` de manera atómica por archivo.
 
 El rastreador vuelve a recorrer cada enlace del índice. Para una URL sin cambios que vuelve a pedir sesión conserva el último detalle observado, su método de verificación y su fecha. Una URL nueva o reemplazada que no pueda verificarse se incorpora con estado «unverified». La fuente que confirma un cierre actualiza el estado a «closed». Los avisos ausentes del índice actual salen de la semilla. La sincronización de los datos de producción debe gestionar los avisos históricos con postulaciones según las reglas de persistencia de la aplicación.
 

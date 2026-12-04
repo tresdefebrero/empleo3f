@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlparse
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 ROOT = Path(__file__).resolve().parents[1]
+CATALOG_DIR = ROOT / "src" / "data" / "offers"
 INDEX = "https://linktr.ee/empleo3f"
 HOSTS = {"linktr.ee", "forms.gle", "docs.google.com", "accounts.google.com"}
 PUBLIC_TYPES = {0: "text", 1: "textarea", 2: "radio", 3: "select", 4: "multiselect", 9: "date", 13: "file"}
@@ -147,8 +148,8 @@ def write_json(path, value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "src" / "content")
-    parser.add_argument("--baseline", type=Path, default=ROOT / "src" / "content", help="Last reviewed files to preserve when the service requires sign-in.")
+    parser.add_argument("--output", type=Path, default=CATALOG_DIR)
+    parser.add_argument("--baseline", type=Path, default=CATALOG_DIR, help="Last reviewed files to preserve when the service requires sign-in.")
     args = parser.parse_args()
     known_path = args.baseline / "jobs.json"
     known = {j["id"]: j for j in json.loads(known_path.read_text())} if known_path.exists() else {}

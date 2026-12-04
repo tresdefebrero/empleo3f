@@ -13,7 +13,7 @@ Empleo 3F combina una aplicación Next.js App Router con un proceso Node.js que 
 | Entradas HTTP | [Route Handlers](../../src/app/api/) y [esquemas](../../src/schemas/) | Reciben formularios y consultas, comprueban el acceso y aplican contratos Zod compartidos con los clientes y las acciones de servidor. |
 | Persistencia y reglas | [Biblioteca del portal](../../src/lib/) | Inicialización y acceso a SQLite, validación de formularios y modelos, sesiones, estados de publicación e historial. |
 | Servicios de aplicación | [Servicios](../../src/services/) | Respuestas del asistente, suscripciones, correos e informes PDF. Los scripts de [operación local](../../scripts/) invocan esos servicios fuera del ciclo HTTP. |
-| Recursos distribuidos | [Recursos públicos](../../public/) y [catálogo inicial](../../src/content/jobs.json) | Imágenes, ejemplos ficticios de CV y ofertas que se importan al inicializar la base. Los CV recibidos por postulación permanecen en almacenamiento privado. |
+| Recursos distribuidos | [Recursos públicos](../../public/) y [catálogo inicial](../../src/data/offers/jobs.json) | Imágenes, ejemplos ficticios de CV y ofertas que se importan al inicializar la base. Los CV recibidos por postulación permanecen en almacenamiento privado. |
 
 ## Fronteras de proceso y datos
 

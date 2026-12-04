@@ -26,7 +26,7 @@ npm run db:seed
 npm run dev -- --hostname localhost --port 3413
 ```
 
-Si tu `.data/empleo.sqlite` viene del arranque anterior a Drizzle, configurá `EMPLEO_DATA_DIR=.data/drizzle` en `.env.local` antes del primer comando. La base anterior queda disponible en su ruta original. `db:migrate` aplica los cambios pendientes y `db:seed` importa el catálogo una vez. Abrí [Ofertas](http://localhost:3413/#ofertas) cuando inicie la web. [Migraciones](../../drizzle/) · [Catálogo inicial](../../src/content/jobs.json)
+Si tu `.data/empleo.sqlite` viene del arranque anterior a Drizzle, configurá `EMPLEO_DATA_DIR=.data/drizzle` en `.env.local` antes del primer comando. La base anterior queda disponible en su ruta original. `db:migrate` aplica los cambios pendientes y `db:seed` importa el catálogo una vez. Abrí [Ofertas](http://localhost:3413/#ofertas) cuando inicie la web. [Migraciones](../../drizzle/) · [Catálogo inicial](../../src/data/offers/jobs.json)
 
 Entrá a [Administración](http://localhost:3413/admin) con las credenciales de ese entorno. Para ubicar el código de una pantalla, consultá el [mapa de arquitectura](arquitectura.md).
 
