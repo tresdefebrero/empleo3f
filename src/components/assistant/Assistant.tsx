@@ -6,6 +6,7 @@ import { suggestions } from "@/constants/assistant/questions";
 
 import { flipChevron } from "@/assets/animations/svg-motion";
 import { Link } from "@/components/ui/Link";
+import { Card } from "@/components/ui/Card";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
@@ -111,11 +112,13 @@ function AssistantConversation({
           <Paragraph variant="intro">{t("intro")}</Paragraph>
         </header>
       )}
-      <div
+      <Card
+        as="div"
+        variant={compact ? "plain" : "clipped"}
         className={
           compact
             ? "flex min-h-0 flex-1 flex-col bg-white"
-            : "flex h-[min(75dvh,42rem)] flex-col overflow-hidden rounded-xl border border-line bg-white shadow-sm"
+            : "flex h-[min(75dvh,42rem)] flex-col shadow-sm"
         }
       >
         <div
@@ -264,7 +267,7 @@ function AssistantConversation({
             </Button>
           </Form>
         )}
-      </div>
+      </Card>
     </PageContainer>
   );
 }

@@ -2,10 +2,12 @@ import type { DialogCloseProps, DialogProps } from "@/types/ui/dialog";
 import type { ComponentProps } from "react";
 import { X } from "@/assets/icons";
 
+import { cardVariants } from "./Card";
 import { Button } from "./Controls";
 
 const tableDialogClass =
-  "fixed inset-0 m-auto flex-col overflow-hidden rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-navy/45 open:flex";
+  cardVariants.clipped +
+  " fixed inset-0 m-auto flex-col p-0 text-ink shadow-2xl backdrop:bg-navy/45 open:flex";
 
 const dialogHeaderClass =
   "flex shrink-0 items-start justify-between gap-3 border-b border-line bg-mint p-4 sm:p-5";

@@ -1,6 +1,7 @@
 "use client";
 import type { CvFieldHintVariant } from "@/types/cv/field-hint";
 import type { CvGoal } from "@/types/cv/guide";
+import { Card } from "@/components/ui/Card";
 import { Fieldset, Form } from "@/components/ui/FormLayout";
 import { Label, Legend } from "@/components/ui/Label";
 import { cvAssistantProviders, cvGoals, cvGuideSteps, cvProfileFields } from "@/constants/cv/guide";
@@ -173,10 +174,11 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
     }
   }
   return (
-    <section
+    <Card
+      variant="clipped"
       id="generador-cv"
       aria-labelledby="generador-cv-title"
-      className="scroll-mt-6 overflow-hidden rounded-xl border border-line bg-white text-navy"
+      className="scroll-mt-6 text-navy"
     >
       <header className="flex items-center justify-between gap-3 border-b border-teal-200 bg-mint p-5 sm:gap-6 sm:p-7">
         <div className="min-w-0">
@@ -403,6 +405,6 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
           )}
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

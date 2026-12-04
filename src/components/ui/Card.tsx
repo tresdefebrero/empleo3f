@@ -1,11 +1,17 @@
 import type { CardPadding, CardProps, CardVariant } from "@/types/ui/card";
 
-const surface = "rounded-lg border border-line bg-white";
+const outline = "border border-line";
+const roundedOutline = "rounded-lg " + outline;
+const surface = roundedOutline + " bg-white";
 
 export const cardVariants = {
   plain: "",
   surface,
   raised: surface + " shadow-sm",
+  clipped: "overflow-hidden rounded-xl " + outline + " bg-white",
+  tinted: roundedOutline + " bg-mint",
+  floating:
+    "overflow-hidden rounded-[0.65rem] border border-[#b3d6c8] bg-white text-navy shadow-[0_12px_52px_rgba(9,34,47,0.23)]",
   accent:
     "flex flex-col items-start border-t-4 bg-white p-6 text-navy shadow-sm sm:p-9",
   feedback: surface + " grid gap-4 p-5",

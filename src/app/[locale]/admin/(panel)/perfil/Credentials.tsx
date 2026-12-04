@@ -100,11 +100,7 @@ export function Credentials({
         </Paragraph>
       </Form>
       {secret && (
-        <Card
-          as="div"
-          variant="plain"
-          className="rounded-lg border border-line bg-mint p-4"
-        >
+        <Card as="div" variant="tinted" padding="compact">
           <Label variant="uppercase">
             {t("copyOnce")}
             <Input

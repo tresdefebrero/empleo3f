@@ -1,4 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { Card } from "@/components/ui/Card";
+import { PageContainer } from "@/components/ui/PageContainer";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { adminLanding } from "@/lib/admin/admin-landing";
@@ -23,12 +25,17 @@ export default async function LoginPage({
     });
   const t = await getTranslations("adminLogin");
   return (
-    <main className="grid min-h-svh place-items-center bg-[linear-gradient(100deg,rgba(19,39,58,0.56),rgba(20,45,54,0.29)),url('/equipo.webp')] bg-cover bg-position-[center_48%] bg-no-repeat p-[clamp(1rem,5vw,5rem)]">
-      <section
-        className="motion-safe:animate-portal-enter w-full max-w-[27.5rem] overflow-hidden rounded-[0.65rem] border border-[#b3d6c8] bg-white text-navy shadow-[0_12px_52px_rgba(9,34,47,0.23)]"
+    <PageContainer
+      as="main"
+      variant="centered"
+      className="bg-[linear-gradient(100deg,rgba(19,39,58,0.56),rgba(20,45,54,0.29)),url('/equipo.webp')] bg-cover bg-position-[center_48%] bg-no-repeat"
+    >
+      <Card
+        variant="floating"
+        className="w-full max-w-[27.5rem] [--login-card-inset:clamp(1.5rem,5vw,3.3rem)] motion-safe:animate-portal-enter"
         aria-labelledby="login-title"
       >
-        <div className="p-[clamp(1.5rem,5vw,3.3rem)]">
+        <div className="p-[var(--login-card-inset)]">
           <Heading
             as="h1"
             className="text-[clamp(1.7rem,4.5vw,2.24rem)] leading-[1.22] tracking-[-0.045em]"
@@ -43,7 +50,7 @@ export default async function LoginPage({
           </Paragraph>
           <LoginForm oferta={oferta} postulacion={postulacion} />
         </div>
-        <footer className="bg-[#f0f1f2] px-[clamp(1.5rem,5vw,3.3rem)] py-[1.1rem] text-center">
+        <footer className="bg-[#f0f1f2] px-[var(--login-card-inset)] py-[1.1rem] text-center">
           <Link
             variant="inline"
             className="inline-flex min-h-[34px] items-center gap-[0.4rem] text-[0.87rem] font-semibold"
@@ -52,7 +59,7 @@ export default async function LoginPage({
             <ArrowLeft size={16} aria-hidden /> {t("back")}
           </Link>
         </footer>
-      </section>
-    </main>
+      </Card>
+    </PageContainer>
   );
 }

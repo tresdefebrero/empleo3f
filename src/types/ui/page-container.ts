@@ -6,7 +6,7 @@ export type ContainerElement =
   | ({ as: "section" } & ComponentProps<"section">)
   | ({ as: "p" } & ComponentProps<"p">);
 
-export type PageContainerVariant = "page" | "feature" | "message" | "featurePage";
+export type PageContainerVariant = "page" | "feature" | "message" | "featurePage" | "centered";
 
 export type PageContainerProps = ContainerElement & {
   constrained?: boolean;

@@ -1,4 +1,5 @@
 import type { DisclosureProps, DisclosureVariant } from "@/types/ui/disclosure";
+import { cardVariants } from "./Card";
 
 const variants = {
   plain: { container: "", summary: "cursor-pointer keyboard-focus" },
@@ -7,7 +8,7 @@ const variants = {
     summary: "cursor-pointer font-semibold text-navy keyboard-focus",
   },
   picker: {
-    container: "rounded-lg border border-line bg-white px-3",
+    container: cardVariants.surface + " px-3",
     summary:
       "flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium text-navy keyboard-focus",
   },

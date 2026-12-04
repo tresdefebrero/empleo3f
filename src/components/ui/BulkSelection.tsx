@@ -6,6 +6,7 @@ import { BulkSelectionProvider } from "@/providers/tables/BulkSelectionProvider"
 import { createBulkSelectionStore } from "@/stores/tables/bulk-selection";
 import type { BulkCellProps, BulkSelectionProps, SelectionEntry } from "@/types/ui/bulk-selection";
 import { ActionTooltip } from "./ActionTooltip";
+import { Card } from "./Card";
 import { SelectInput } from "./SelectInput";
 import { Button, ChoiceInput } from "./Controls";
 import { TableCell, TableHeader } from "./DataTable";
@@ -34,10 +35,7 @@ export function BulkSelection<Entry extends SelectionEntry>({
         {t("instructions")}
       </Paragraph>
       {size > 0 && (
-        <section
-          aria-label={t("actions")}
-          className="mb-3 rounded-lg border border-line bg-mint p-3"
-        >
+        <Card variant="tinted" aria-label={t("actions")} className="mb-3 p-3">
           <div className="flex flex-wrap items-center gap-3">
             <strong aria-live="polite">{countLabel(size)}</strong>
             {actions.map(({ value, label, icon }) => (
@@ -107,7 +105,7 @@ export function BulkSelection<Entry extends SelectionEntry>({
               </Button>
             </div>
           )}
-        </section>
+        </Card>
       )}
       {children}
     </BulkSelectionProvider>

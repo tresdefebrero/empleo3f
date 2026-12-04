@@ -9,6 +9,7 @@ const containers = {
   feature,
   message: "mx-auto max-w-lg px-4 py-10",
   featurePage: "min-h-[65vh] py-6 sm:py-10",
+  centered: "grid min-h-svh place-items-center p-[clamp(1rem,5vw,5rem)]",
 } satisfies Record<PageContainerVariant, string>;
 const pageWidth =
   "mx-auto w-[calc(100%-2rem)] max-w-[1200px] sm:w-[calc(100%-2.5rem)] lg:w-[calc(100%-5.25rem)]";

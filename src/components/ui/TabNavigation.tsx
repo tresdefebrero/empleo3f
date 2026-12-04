@@ -1,4 +1,5 @@
 import type { TabNavigationProps, TabNavigationVariant } from "@/types/ui/tab-navigation";
+import { cardVariants } from "./Card";
 import { Link } from "./Link";
 
 const navigation = {
@@ -8,7 +9,7 @@ const navigation = {
     inactive: "text-blue underline underline-offset-[3px]",
   },
   segmented: {
-    list: "inline-flex gap-1 rounded-lg border border-line bg-white p-1",
+    list: cardVariants.surface + " inline-flex gap-1 p-1",
     active: "rounded-md bg-navy px-3 py-1.5 text-sm font-semibold text-white",
     inactive:
       "rounded-md px-3 py-1.5 text-sm font-semibold text-navy hover:bg-mint",
