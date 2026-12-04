@@ -8,6 +8,7 @@
     "help": "Ayuda",
     "homeLabel": "Empleo 3F, inicio",
     "firstJob": "Mi Primer Empleo",
+    "employers": "Empleadores",
     "primary": "Principal"
   },
   "home": {
@@ -56,20 +57,21 @@
   "community": {
     "section": "Propuestas para la Oficina de Empleo",
     "empleo": {
-      "title": "¿Tenés un puesto de trabajo para ofrecer?",
-      "body": "Si buscás sumar a alguien a tu equipo, contanos dónde se trabaja, qué tareas hace la persona y qué requisitos tiene el puesto.",
+      "title": "¿Buscás personal?",
+      "body": "Contanos qué puesto necesitás cubrir. La Oficina de Empleo revisa tu propuesta antes de publicarla.",
+      "programs": "Ver programas para empleadores",
       "action": "Proponer una vacante"
     },
     "habilidad": {
-      "title": "¿Tenés una habilidad para ofrecer?",
+      "title": "¿Querés ofrecer un oficio, servicio o taller?",
       "body": "Si conocés un oficio, ofrecés un servicio o querés dar un taller, contanos qué sabés hacer y a quién podría servirle.",
-      "action": "Ofrecer mi habilidad"
+      "action": "Presentar mi propuesta"
     },
     "faq": {
       "title": "Preguntas frecuentes",
       "apply": {
         "question": "¿Cómo me postulo a una oferta?",
-        "answer": "Abrí la ficha del puesto y elegí «Iniciar postulación». Completá tus datos, respondé las preguntas y adjuntá tu CV. Antes de enviar, podés revisar y corregir tus respuestas."
+        "answer": "Abrí la ficha del puesto y elegí «Postularme». Completá tus datos, respondé las preguntas y adjuntá tu CV. Antes de enviar, podés revisar y corregir tus respuestas."
       },
       "cv": {
         "question": "¿En qué formato tengo que subir mi CV?",
@@ -107,7 +109,7 @@
         "title": "Postularte a un puesto",
         "action": "Elegir una oferta",
         "steps": [
-          "En la ficha del puesto, elegí «Iniciar postulación».",
+          "En la ficha del puesto, elegí «Postularme».",
           "Completá tus datos de contacto, respondé las preguntas del puesto y adjuntá tu CV en PDF de hasta 4 MB.",
           "Revisá tus respuestas y enviá la postulación. Si avanzás, la empresa usará los datos que dejaste para contactarte."
         ]
@@ -240,6 +242,79 @@
     "heading": "Centro de <strong>ayuda</strong>",
     "cvGuideAction": "Ir a la guía y al generador de CV"
   },
+  "employers": {
+    "breadcrumb": "Para empleadores",
+    "intro": "¿Tenés una vacante en Tres de Febrero? Acercá tu búsqueda a la Oficina de Empleo o consultá cómo incorporar y formar personas en tu empresa.",
+    "propose": "Proponer una vacante",
+    "browse": "Ver programas",
+    "process": {
+      "title": "Cómo se publica tu vacante",
+      "propose": {
+        "title": "Describí el puesto",
+        "body": "Completá el formulario con el perfil que buscás, el lugar de trabajo y tus datos de contacto."
+      },
+      "confirm": {
+        "title": "Confirmá tu correo",
+        "body": "Abrí el enlace que te enviamos por correo y confirmá el envío para que la Oficina de Empleo revise la propuesta."
+      },
+      "publish": {
+        "title": "Recibí postulaciones",
+        "body": "Si la Oficina publica la oferta, las personas interesadas pueden postularse desde la ficha del puesto."
+      }
+    },
+    "talent": {
+      "title": "Conectá Talentos",
+      "body": "¿Necesitás ayuda para elegir perfiles? La Dirección de Empleo puede convocar y preseleccionar personas según las tareas y los requisitos de tu búsqueda.",
+      "action": "Consultar por la preselección de personal"
+    },
+    "programTitle": "Programas para empleadores",
+    "programIntro": "Elegí qué querés hacer y consultá las condiciones de cada programa en su sitio oficial.",
+    "groups": {
+      "hiring": "Quiero contratar personal",
+      "training": "Quiero formar personas en mi empresa",
+      "local": "Quiero solicitar crédito fiscal municipal"
+    },
+    "programs": {
+      "pil": {
+        "title": "Programa de Inserción Laboral (PIL)",
+        "body": "Ofrece apoyo económico a empresas que contratan a personas desocupadas. Consultá qué perfiles pueden participar y cómo solicitarlo.",
+        "action": "Ver requisitos del PIL"
+      },
+      "rifl": {
+        "title": "Régimen de incentivos a la contratación (RIFL)",
+        "body": "Prevé reducciones en contribuciones patronales para incorporaciones que cumplan las condiciones del régimen.",
+        "action": "Consultar las condiciones del RIFL"
+      },
+      "training": {
+        "title": "Entrenamiento para el Trabajo",
+        "body": "Tu empresa puede presentar un plan para que aprendices adquieran experiencia práctica en un puesto de trabajo.",
+        "action": "Conocer el programa de entrenamiento"
+      },
+      "firstJob": {
+        "title": "Mi Primer Empleo",
+        "body": "Si podés recibir estudiantes del último año de escuelas técnicas para prácticas profesionalizantes, completá el formulario. El equipo municipal se comunicará con tu empresa.",
+        "action": "Inscribir mi empresa en Mi Primer Empleo"
+      },
+      "incentive": {
+        "title": "Ordenanza de Estímulo al Empleo",
+        "body": "Industrias y PyMEs de Tres de Febrero pueden solicitar crédito fiscal municipal por incorporaciones que cumplan los criterios de la ordenanza.",
+        "action": "Leer los requisitos de la ordenanza"
+      }
+    },
+    "national": {
+      "body": "En Empleo 3F podés proponer una vacante local. Para gestionar tu participación en PIL o RIFL, el municipio indica registrar tu empresa y la oferta en el Portal Empleo de Nación.",
+      "action": "Ir al Portal Empleo de Nación"
+    },
+    "mi3f": {
+      "body": "Cuando tengas la documentación, iniciá la solicitud ante el municipio en Mi3F.",
+      "action": "Ingresar a Mi3F"
+    },
+    "advice": {
+      "title": "Hablá con la Dirección de Empleo",
+      "body": "Consultá qué programa se ajusta a tu búsqueda o pedí una entrevista sobre la Ley de Modernización Laboral.",
+      "action": "Ver el asesoramiento municipal"
+    }
+  },
   "seo": {
     "siteName": "Empleo 3F",
     "defaultTitle": "Empleo 3F | Ofertas de trabajo en Tres de Febrero",
@@ -248,6 +323,10 @@
     "imageAlt": "{title} · Empleo 3F, Tres de Febrero",
     "languageTag": "es-AR",
     "sections": {
+      "employers": {
+        "title": "Encontrá personal para tu equipo",
+        "description": "Proponé una vacante en Tres de Febrero y consultá los programas para contratar personal, formar aprendices y recibir estudiantes de escuelas técnicas."
+      },
       "home": {
         "title": "Ofertas de trabajo en Tres de Febrero",
         "description": "Buscá empleo por puesto y localidad, postulate y recibí alertas de la Oficina de Empleo de Tres de Febrero."
@@ -332,6 +411,11 @@
   },
   "social": {
     "pages": {
+      "employers": {
+        "section": "Para empleadores",
+        "title": "Encontrá personal para tu equipo",
+        "description": "Vacantes, preselección de personal y programas de empleo en Tres de Febrero."
+      },
       "home": {
         "section": "Portal de empleo",
         "title": "Encontrá trabajo en Tres de Febrero",
@@ -796,6 +880,7 @@
       "local": "Servicios de Empleo 3F",
       "programs": "Programas para empleadores",
       "resources": "Trámites y orientación",
+      "employers": "Para empleadores",
       "vacancy": "Proponer una vacante",
       "skill": "Ofrecer un oficio, servicio o taller",
       "help": "Centro de ayuda",
@@ -998,9 +1083,10 @@
       },
       "sesiones": {
         "title": "Administrar tus sesiones",
-        "summary": "Revisá los accesos de tu cuenta desde el perfil.",
-        "keywords": "perfil sesión sesiones cerrar salir acceso dispositivo navegador seguridad cuenta",
+        "summary": "Ingresá con tu correo municipal y revisá las sesiones de tu cuenta desde el perfil.",
+        "keywords": "perfil sesión sesiones cerrar salir acceso dispositivo navegador seguridad cuenta ingresar correo municipal código contraseña OTP",
         "steps": [
+          "En el ingreso al panel, escribí tu dirección @tresdefebrero.gob.ar y elegí Recibir código. Ingresá los seis dígitos del correo antes de que pasen cinco minutos. Si tenés usuario y contraseña, también podés ingresar con esa opción.",
           "Abrí Perfil desde el panel y buscá la sección de sesiones.",
           "Identificá tu sesión actual y revisá cuándo se inició, su última actividad y cuándo vence. La tabla también muestra tus otras sesiones activas.",
           "Para salir del equipo que estás usando, cerrá tu sesión. Cuando vuelvas a entrar, descargá nuevamente el CV antes de marcar una nueva revisión."
@@ -1356,7 +1442,17 @@
   },
   "adminLogin": {
     "title": "Ingresá a <strong>Empleo 3F</strong>",
-    "intro": "Acceso de administración",
+    "intro": "Acceso al panel de administración",
+    "email": "Correo municipal",
+    "emailHelp": "Usá tu dirección @tresdefebrero.gob.ar para recibir un código de acceso.",
+    "sendCode": "Recibir código",
+    "sending": "Enviando…",
+    "codeSent": "Revisá la bandeja de entrada de {email}. El código vence en 5 minutos.",
+    "codeLabel": "Código de 6 dígitos",
+    "resend": "Reenviar código",
+    "resent": "Te enviamos un nuevo código. Usá el del último correo.",
+    "changeEmail": "Cambiar correo",
+    "passwordAccess": "Ingresar con usuario y contraseña",
     "back": "Volver al portal de empleo",
     "username": "Usuario",
     "password": "Contraseña",
@@ -1366,6 +1462,10 @@
     "submit": "Ingresar"
   },
   "mail": {
+    "municipalCode": {
+      "subject": "Tu código de acceso al panel de Empleo 3F",
+      "body": "Ingresá este código en el panel de Empleo 3F: {code}. Vence en {minutes} minutos y sólo se puede usar una vez. No lo compartas. Si no pediste ingresar, podés ignorar este correo."
+    },
     "language": "es-AR",
     "brand": "Empleo 3F",
     "municipality": "Municipalidad de Tres de Febrero",
@@ -1469,6 +1569,9 @@
     }
   },
   "adminErrors": {
+    "municipalMailbox": "Ingresá tu correo institucional de tresdefebrero.gob.ar.",
+    "municipalCodeRequest": "No pudimos procesar el pedido. Esperá unos minutos y volvé a intentarlo.",
+    "municipalCodeInvalid": "No pudimos iniciar sesión con ese código. Verificá que sea el último que recibiste y que siga vigente.",
     "pageNotFound": "No encontramos este registro.",
     "pageNotFoundHelp": "Puede que se haya eliminado o que el enlace ya no esté vigente.",
     "backToPanel": "Volver al panel",

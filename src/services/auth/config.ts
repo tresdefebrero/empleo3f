@@ -1,6 +1,9 @@
+import { createHmac } from "node:crypto";
+import { municipalCodeDigits, municipalCodeMinutes } from "@/constants/auth/municipal-otp";
+import { municipalMailbox } from "@/schemas/auth/municipal-mailbox";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth/minimal";
-import { admin, username } from "better-auth/plugins";
+import { admin, emailOTP, username } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { sessionSeconds } from "@/constants/admin/session";
 import { db } from "@/database/connection";
@@ -13,6 +16,18 @@ function createAuth({ secret, baseURL }: { secret: string; baseURL: string }) {
     baseURL,
     telemetry: { enabled: false },
     database: drizzleAdapter(db(), { provider: "sqlite", schema: authSchema }),
+    databaseHooks: {
+      user: {
+        create: {
+          async before(user, context) {
+            if (context?.path !== "/sign-in/email-otp") return;
+            if (!user.emailVerified || !municipalMailbox.safeParse(user.email).success)
+              return false;
+            return { data: { ...user, role: "admin" } };
+          },
+        },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       disableSignUp: true,
@@ -38,6 +53,18 @@ function createAuth({ secret, baseURL }: { secret: string; baseURL: string }) {
         usernameValidator: (value) => usernameSchema.safeParse(value).success,
       }),
       admin({ defaultRole: "user" }),
+      emailOTP({
+        otpLength: municipalCodeDigits,
+        expiresIn: municipalCodeMinutes * 60,
+        allowedAttempts: 5,
+        storeOTP: {
+          hash: async (otp) => createHmac("sha256", secret).update("municipal-code:" + otp).digest("hex"),
+        },
+        async sendVerificationOTP() {
+          // Only the mail worker issues codes, through Better Auth's server-only API.
+          throw new Error("Municipal codes require the mail worker");
+        },
+      }),
       nextCookies(),
     ],
   });

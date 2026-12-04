@@ -3,7 +3,7 @@
 import { Link } from "@/components/ui/Link";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { alertsHref, offersHref } from "@/constants/home-sections";
-import { firstJobForm } from "@/constants/navigation/employment";
+import { employerLinks } from "@/constants/navigation/employment";
 import { usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
@@ -36,21 +36,22 @@ export function SiteHeader() {
           </Link>
           <nav
             aria-label={t("primary")}
-            className="flex w-full flex-wrap items-center justify-between sm:w-auto"
+            className="grid w-full grid-cols-3 sm:flex sm:w-auto sm:flex-wrap"
           >
             {(
               [
                 ["/", "home"],
                 [offersHref, "jobs", "/ofertas"],
                 [alertsHref, "alerts", "/alertas"],
-                [firstJobForm, "firstJob"],
+                ["/empleadores", "employers"],
+                [employerLinks.firstJob, "firstJob"],
                 ["/ayuda", "help", "/ayuda"],
               ] as const
             ).map(([href, key, section]) => (
               <Link
-                className="inline-flex min-h-11 items-center border-b-[3px] border-transparent px-1 text-[11px] min-[375px]:px-1.5 font-extrabold text-[#292929] uppercase hover:text-blue aria-[current]:border-[#418dff] aria-[current]:text-[#246cd3] sm:px-4 sm:text-sm lg:text-base"
+                className="inline-flex min-h-11 items-center justify-center border-b-[3px] border-transparent px-1 text-[11px] min-[375px]:px-1.5 font-extrabold text-[#292929] uppercase hover:text-blue aria-[current]:border-[#418dff] aria-[current]:text-[#246cd3] sm:px-2 sm:text-sm lg:px-4 lg:text-base"
                 key={href}
-                navigation={href === firstJobForm ? "native" : undefined}
+                navigation={href === employerLinks.firstJob ? "native" : undefined}
                 href={href}
                 aria-current={
                   href === pathname

@@ -6,7 +6,10 @@ import { sessionContext } from "@/services/auth/proxy-context";
 import { db } from "@/database/connection";
 import { apiRateLimits } from "@/database/schema/rate-limits/rate-limit";
 
-export function retryAfter(request: Request, scope: RateLimitScope) {
+export function retryAfter(request: Pick<Request, "headers">, scope: RateLimitScope, mailbox?: {
+  address: string;
+  bucket: Bucket;
+}) {
   const database = db();
   const now = Math.floor(Date.now() / 1000);
   const { global, client } = publicRateLimits[scope];
@@ -32,5 +35,12 @@ export function retryAfter(request: Request, scope: RateLimitScope) {
     return row ? 0 : expires - now;
   }
   const personalDelay = identity ? reserve(scope + ":" + identity, client) : 0;
-  return personalDelay || reserve(scope, global);
+  const delay = personalDelay || reserve(scope, global);
+  if (delay) return delay;
+  if (mailbox && secret) {
+    const digest = createHmac("sha256", secret).update(mailbox.address).digest("hex");
+    const mailboxDelay = reserve(scope + ":mail:" + digest, mailbox.bucket);
+    if (mailboxDelay) return mailboxDelay;
+  }
+  return 0;
 }

@@ -1,3 +1,6 @@
+import { employerLinks } from "@/constants/navigation/employment";
+import { employerProgramGroups } from "@/data/employers/programs";
+import { defaultMessages } from "@/i18n/messages";
 import { foldWords } from "@/utils/text/fold";
 import type { AssistantAnswer as Answer, PriorTurn } from "@/types/assistant/contracts";
 import type { GeminiSource as Source } from "@/types/assistant/gemini-answer";
@@ -59,6 +62,30 @@ const guides: Source[] = [
     "Una organización puede proponer una búsqueda. El equipo revisa la propuesta antes de publicarla.",
     "/propuestas/empleo",
     "Proponer una oferta",
+  ),
+  guide(
+    "employer-service",
+    defaultMessages.employers.talent.body,
+    "/empleadores#como-funciona",
+    defaultMessages.employers.talent.title,
+  ),
+  ...employerProgramGroups.flatMap(({ programs }) =>
+    programs.map((id) => {
+      const program = defaultMessages.employers.programs[id];
+      return guide("employer-" + id, program.title + ". " + program.body, employerLinks[id], program.title);
+    }),
+  ),
+  guide(
+    "national-portal",
+    defaultMessages.employers.national.body,
+    employerLinks.national,
+    defaultMessages.footer.directory.national,
+  ),
+  guide(
+    "employer-advice",
+    defaultMessages.employers.advice.body,
+    "/empleadores#asesoramiento",
+    defaultMessages.footer.directory.advice,
   ),
   guide(
     "skill",

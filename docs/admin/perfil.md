@@ -1,4 +1,12 @@
-# Consultar sesiones y administrar integraciones
+# Acceder al panel, consultar sesiones y administrar integraciones
+
+## Ingresar al panel
+
+En `/admin/login`, ingresá tu dirección `@tresdefebrero.gob.ar` y elegí **Recibir código**. Abrí el correo e ingresá los seis dígitos dentro de los cinco minutos. Si necesitás otro código, elegí **Reenviar código** y usá el último que recibas. **Cambiar correo** permite corregir la dirección. Si ya tenés credenciales administrativas, también podés elegir **Ingresar con usuario y contraseña**.
+
+La primera verificación de una casilla municipal nueva crea una cuenta con rol administrador. Si la cuenta ya existe, se respetan su rol y su estado de bloqueo. Si una cuenta administrativa tenía una dirección municipal sin verificar, al verificarla por primera vez con un código Better Auth revoca sus sesiones anteriores y elimina su contraseña anterior. Podés volver a ingresar con un código.
+
+## Consultar sesiones
 
 Elegí tu nombre al pie del menú y abrí **Mi perfil**. La tabla de sesiones identifica tu navegador actual y las demás sesiones activas de tu cuenta. Compará inicio, última actividad y vencimiento usando el horario de Buenos Aires. **Cerrar sesión** termina la sesión del navegador que estás usando.
 

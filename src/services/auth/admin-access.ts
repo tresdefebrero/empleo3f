@@ -18,7 +18,7 @@ export async function adminAccess(requestHeaders: Headers) {
   if (session.impersonatedBy || !canUseAdminPanel(user))
     return { status: 403 } as const;
   const admin: AdminIdentity = {
-    username: user.username ?? user.id,
+    username: user.username ?? user.email ?? user.id,
     userId: user.id,
     sessionId: session.id,
   };

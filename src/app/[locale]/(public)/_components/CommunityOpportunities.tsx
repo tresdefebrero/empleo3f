@@ -56,6 +56,11 @@ export async function CommunityOpportunities() {
                 {t(`${type}.action`)}{" "}
                 <ArrowRight size={16} aria-hidden className={arrowForward} />
               </Link>
+              {type === "empleo" && (
+                <Link href="/empleadores#programas" variant="inline" className="mt-2 w-fit">
+                  {t("empleo.programs")}
+                </Link>
+              )}
             </Card>
           ))}
         </PageContainer>

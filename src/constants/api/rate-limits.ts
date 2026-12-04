@@ -9,6 +9,14 @@ export const publicRateLimits = {
     global: { limit: 120, seconds: 60 },
     client: { limit: 20, seconds: 60 },
   },
+  municipalCodeSend: {
+    global: { limit: 120, seconds: 600 },
+    client: { limit: 20, seconds: 600 },
+  },
+  municipalCodeVerify: {
+    global: { limit: 300, seconds: 600 },
+    client: { limit: 40, seconds: 600 },
+  },
   subscription: {
     global: { limit: 150, seconds: 1800 },
     client: { limit: 12, seconds: 1800 },

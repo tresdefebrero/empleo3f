@@ -1,10 +1,13 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/Card";
 import { PageContainer } from "@/components/ui/PageContainer";
+import { Disclosure } from "@/components/ui/Disclosure";
+import { HiddenInput } from "@/components/ui/FormLayout";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { adminLanding } from "@/lib/auth/admin-landing";
 
+import { MunicipalLoginForm } from "./municipal-login-form";
 import { LoginForm } from "./login-form";
 import { authenticated } from "@/lib/auth/admin-session";
 import { redirect } from "@/i18n/navigation";
@@ -24,6 +27,12 @@ export default async function LoginPage({
       locale: await getLocale(),
     });
   const t = await getTranslations("adminLogin");
+  const destination = oferta && postulacion ? (
+    <>
+      <HiddenInput name="oferta" value={oferta} />
+      <HiddenInput name="postulacion" value={postulacion} />
+    </>
+  ) : null;
   return (
     <PageContainer
       as="main"
@@ -49,7 +58,12 @@ export default async function LoginPage({
           <Paragraph variant="small" tone="secondary" className="mt-[0.55rem] mb-[1.9rem]">
             {t("intro")}
           </Paragraph>
-          <LoginForm oferta={oferta} postulacion={postulacion} />
+          <MunicipalLoginForm>{destination}</MunicipalLoginForm>
+          <Disclosure variant="text" summary={t("passwordAccess")} className="mt-6 border-t border-line pt-4">
+            <div className="mt-4">
+              <LoginForm>{destination}</LoginForm>
+            </div>
+          </Disclosure>
         </div>
         <footer className="bg-[#f0f1f2] px-[var(--login-card-inset)] py-[1.1rem] text-center">
           <Link

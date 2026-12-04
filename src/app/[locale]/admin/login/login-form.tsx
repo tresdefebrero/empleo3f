@@ -1,33 +1,21 @@
 "use client";
 import { FormErrorMessage } from "@/components/ui/FormErrorMessage";
-import { HiddenInput, Form } from "@/components/ui/FormLayout";
+import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
 import { Button, Input } from "@/components/ui/Controls";
 
-
 import { useTranslations } from "next-intl";
-import { useState, useActionState } from "react";
+import { useState, useActionState, type ReactNode } from "react";
 import { Eye, EyeOff } from "@/assets/icons";
 import { signIn } from "@/actions/auth/session";
 
-export function LoginForm({
-  oferta,
-  postulacion,
-}: {
-  oferta?: string;
-  postulacion?: string;
-}) {
+export function LoginForm({ children }: { children: ReactNode }) {
   const t = useTranslations("adminLogin");
   const [error, action, pending] = useActionState(signIn, "");
   const [visible, setVisible] = useState(false);
   return (
     <Form action={action} className="grid min-w-0 gap-[0.4rem]">
-      {oferta && postulacion && (
-        <>
-          <HiddenInput name="oferta" value={oferta} />
-          <HiddenInput name="postulacion" value={postulacion} />
-        </>
-      )}
+      {children}
       <Label variant="uppercase" htmlFor="admin-user">
         {t("username")}
       </Label>

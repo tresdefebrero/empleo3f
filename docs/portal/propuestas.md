@@ -1,5 +1,7 @@
 # Enviar y confirmar una propuesta
 
+Desde **Para empleadores** (`/empleadores`) podés proponer una vacante, consultar programas de contratación y formación o inscribir a tu empresa en Mi Primer Empleo.
+
 Elegí el formulario de acuerdo con lo que ofrecés. En ambos casos necesitás nombre, teléfono y correo de una persona responsable que pueda confirmar el envío.
 
 | Formulario | Qué preparar |

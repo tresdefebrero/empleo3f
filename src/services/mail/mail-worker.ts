@@ -1,3 +1,4 @@
+import { drainMunicipalCodes } from "@/services/auth/code-delivery";
 import type { Database } from "@/types/database/connection";
 import { createApplicationPdf } from "@/services/applications/application-pdf";
 import { drainApplicationEmails } from "@/services/applications/application-email";
@@ -7,6 +8,7 @@ import { drainSubscriptionMail } from "@/services/subscriptions/outbox";
 
 export async function deliverQueuedMail(database: Database) {
   const deliver = mailDelivery(database);
+  const codes = await drainMunicipalCodes(database);
   const alerts = await drainSubscriptionMail(database, deliver);
   const proposals = await drainProposalMail(
     database,
@@ -25,7 +27,7 @@ export async function deliverQueuedMail(database: Database) {
     },
   );
   return {
-    sent: alerts.sent + proposals.sent + reports.sent,
-    failed: alerts.failed + proposals.failed + reports.failed,
+    sent: codes.sent + alerts.sent + proposals.sent + reports.sent,
+    failed: codes.failed + alerts.failed + proposals.failed + reports.failed,
   };
 }

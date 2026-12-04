@@ -16,6 +16,6 @@ Usá `systemctl cat empleo3f-web empleo3f-mail` para comprobar las unidades inst
 
 La configuración privada es independiente del archivo de distribución. Para diagnosticar una unidad, compartí únicamente el nombre de la variable ausente, la ruta o el código del error. Las salidas completas de entorno, las URL de confirmación y las cabeceras del proxy pueden contener credenciales.
 
-Better Auth requiere `BETTER_AUTH_SECRET` de al menos 32 caracteres y el origen público en `APP_BASE_URL`. `ADMIN_USERNAME` y `ADMIN_PASSWORD` crean la cuenta inicial una sola vez. La contraseña de una cuenta ya creada se administra en Better Auth.
+Better Auth requiere `BETTER_AUTH_SECRET` de al menos 32 caracteres y el origen público en `APP_BASE_URL`. `ADMIN_USERNAME` y `ADMIN_PASSWORD` crean la cuenta inicial una sola vez. La contraseña de una cuenta ya creada se administra en Better Auth. Al verificar por primera vez un buzón del dominio exacto `tresdefebrero.gob.ar`, el portal crea una cuenta con rol administrativo si esa dirección todavía no tiene cuenta. Las cuentas existentes conservan su rol y sus restricciones de acceso. [Ingreso al panel](../admin/perfil.md#ingresar-al-panel)
 
 [Volver al índice de operación](../despliegue.md)
