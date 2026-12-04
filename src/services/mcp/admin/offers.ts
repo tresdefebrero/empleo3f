@@ -1,4 +1,6 @@
 import { offsetPage } from "@/utils/tables/pagination";
+import { compareTableValues } from "@/utils/tables/sort";
+import { publicationLabels, statuses } from "@/constants/admin/publication";
 import { filterMcpOffers } from "@/services/mcp/offer-search";
 import { revalidateOfferViews } from "@/lib/cache/revalidate-offers";
 import { auditMutation } from "@/services/audit/admin-audit";
@@ -23,15 +25,27 @@ import { adminTool } from "../admin-tool";
 export const offerTools = [
   adminTool(
     "admin_list_offers",
-    "Listar las ofertas del panel, incluidos los borradores y el archivo. Devuelve la revisión requerida para editarlas.",
+    "Listar las ofertas del panel con filtros y orden, incluidos los borradores y el archivo. Devuelve la revisión requerida para editarlas.",
     offerList,
-    ({ query, publication, status, offset, limit }) => {
+    ({ query, publication, status, offset, limit, orden, dir = "asc" }) => {
       const available = listAdminJobs().filter(
         (job) =>
           (!publication || job.publication === publication) &&
           (!status || job.status === status),
       );
-      const page = offsetPage(filterMcpOffers(available, query), offset, limit);
+      const matching = [...filterMcpOffers(available, query)];
+      if (orden) {
+        const value = (job: (typeof matching)[number]) =>
+          ({
+            puesto: job.title,
+            ubicacion: job.location,
+            estado: statuses[job.status],
+            publicacion: publicationLabels[job.publication],
+            postulaciones: job.applicationCount,
+          })[orden];
+        matching.sort((a, b) => compareTableValues(value(a), value(b), dir));
+      }
+      const page = offsetPage(matching, offset, limit);
       return {
         total: page.total,
         nextOffset: page.nextOffset,

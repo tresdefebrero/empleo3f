@@ -1,5 +1,6 @@
-import { and, eq, gt, lte, notExists, or, sql } from "drizzle-orm";
+import { and, eq, gt, lte, notExists, notLike, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
+import { demoOfferIdPrefix } from "@/constants/demo";
 import { jobs } from "@/database/schema/offers/offer";
 import { jobPublications } from "@/database/schema/offers/publication";
 import { mailOutbox } from "@/database/schema/subscriptions/outbox";
@@ -55,6 +56,7 @@ export function newsletterOffers(
         notExists(previouslySent),
         eq(jobs.status, "open"),
         eq(jobs.publication, "published"),
+        notLike(jobs.id, demoOfferIdPrefix + "%"),
         eq(jobPublications.id, latestPublication),
         sql`(${active} = '[]' OR employment_sector(${jobs.title}) IN (SELECT value FROM json_each(${active})))`,
       ),

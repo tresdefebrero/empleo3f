@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.17.0 · 2026-12-03
+
+- Las fichas de ofertas usan enlaces con el nombre del puesto y su identificador. Los enlaces numéricos siguen funcionando. El contenido mantiene su espacio durante la carga, el botón dice «Postularme» y el pie enlaza a Vaca Inteligente.
+- Se unificaron formularios, tarjetas y estilos de texto, y se organizaron las acciones, el formato de fechas, el contenido y la documentación por módulo.
+- El panel permite preparar una oferta a partir de una propuesta de empleo aprobada, conservarla como borrador o publicarla abierta a postulaciones. La propuesta guarda el vínculo a su oferta.
+- La instancia de demostración incluye datos identificados para recorrer ofertas, postulaciones, propuestas, suscripciones e historial. Los contactos de demostración quedan fuera de los envíos masivos.
+- El acceso al panel exige una cuenta administradora activa desde el inicio de sesión. MCP amplía la cobertura de las operaciones administrativas y vincula los permisos a su cuenta.
+- Las decisiones de propuestas por MCP requieren `confirm: true`, tanto individuales como por lote. La publicación desde una propuesta tiene la misma confirmación.
+
 ## 0.16.1 · 2026-12-03
 
 - La conexión y los esquemas de Drizzle viven en un módulo de base de datos independiente. Se separaron las operaciones de suscripciones, propuestas y correo, y se documentaron las responsabilidades de servicios, bibliotecas y utilidades.

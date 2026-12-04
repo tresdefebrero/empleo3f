@@ -5,6 +5,6 @@ En **Propuestas** llegan las vacantes, habilidades, servicios y talleres despué
 1. Elegí el estado **pendiente** y abrí la propuesta.
 2. Para una vacante, revisá la organización, tareas, modalidad, ubicación y requisitos. Para una actividad, revisá qué se ofrece, a quién está dirigida y la disponibilidad. En la ficha figuran los datos de la persona responsable.
 3. Registrá **Aprobar** o **Rechazar** y, si hace falta, dejá una nota interna que explique la decisión al equipo.
-4. Consultá el estado correspondiente para encontrar la propuesta después. Para difundir una vacante aprobada, prepará su ficha en **Ofertas** y publicala cuando esté lista.
+4. En una propuesta de empleo aprobada, elegí **Preparar oferta para publicar**. Revisá los datos y las preguntas precargados. Podés guardarla como borrador o publicarla para que aparezca en el directorio y reciba postulaciones. El contacto y la nota interna quedan en la propuesta. Después podés volver a abrir la oferta desde esa misma propuesta.
 
 [Crear una oferta](ofertas.md) · [Decidir en lote](lotes.md) · [Formulario que completó la persona](../portal/propuestas.md) · [Índice funcional](../funcionalidad.md)

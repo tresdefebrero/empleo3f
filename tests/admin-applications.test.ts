@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MAX_MULTIPART } from "@/constants/application";
 import { db } from "@/database/connection";
+import { getAuth } from "@/services/auth/config";
 import { signInWithPassword } from "@/services/auth/login";
 import { loginFailures } from "@/database/schema/auth/login-failure";
 import { authSessions } from "@/database/schema/auth/session";
@@ -231,6 +232,29 @@ test("los errores reiterados de login tienen una ventana de espera y no crean se
   database.update(loginFailures).set({ since: Date.now() - 5 * 60 * 1000 }).run();
   assert.equal(await signInWithPassword({ username, password }, headers), true);
   assert.equal(database.select().from(authSessions).all().length, 1);
+});
+
+test("el inicio de sesión administrativo requiere un rol de administrador vigente", async () => {
+  const username = "lectora";
+  const password = "clave-sintetica-de-lectura";
+  const { origin } = configureTestAuth("equipo", "clave-sintetica-de-prueba");
+  const { user } = await getAuth()!.api.createUser({
+    body: {
+      email: "lectora@example.test",
+      name: "Lectora",
+      password,
+      role: "user",
+      data: { username },
+    },
+  });
+
+  const headers = new Headers({ origin });
+  assert.equal(await signInWithPassword({ username, password }, headers), false);
+  const sessions = db()
+    .select({ userId: authSessions.userId })
+    .from(authSessions)
+    .all();
+  assert.ok(sessions.every(({ userId }) => userId !== user.id));
 });
 
 test("valida correo, teléfono y fechas del formulario antes de guardar", async () => {

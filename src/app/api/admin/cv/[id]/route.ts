@@ -15,18 +15,9 @@ export async function GET(
   const bytes = route.success
     ? readApplicationCv(route.data.id, access.admin)
     : null;
-  if (!bytes)
-    return new Response(null, {
-      status: 404,
-      headers: { "Cache-Control": "no-store" },
-    });
-  return new Response(bytes, {
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": 'attachment; filename="curriculum.pdf"',
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "sandbox",
-    },
-  });
+  const headers = new Headers(access.headers);
+  if (!bytes) return new Response(null, { status: 404, headers });
+  headers.set("Content-Type", "application/pdf");
+  headers.set("Content-Disposition", 'attachment; filename="curriculum.pdf"');
+  return new Response(bytes, { headers });
 }

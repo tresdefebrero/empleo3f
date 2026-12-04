@@ -949,7 +949,7 @@
         "steps": [
           "Entrá a Propuestas y elegí el estado pendiente. Una propuesta llega al panel cuando quien la envió confirma su correo.",
           "Abrí el detalle y revisá qué se ofrece y cómo contactar a la persona responsable.",
-          "Elegí aprobar o rechazar y guardá la decisión. Para difundir una vacante aprobada, gestioná su ficha desde Ofertas."
+          "Elegí aprobar o rechazar y guardá la decisión. Para difundir una vacante aprobada, elegí Preparar oferta para publicar, revisá los datos y publicala."
         ]
       },
       "boletin": {
@@ -1000,7 +1000,7 @@
       },
       "evaluar-propuestas": {
         "q": "¿Una propuesta aprobada ya aparece publicada?",
-        "a": "La aprobación registra la decisión sobre la propuesta. Para publicitar un puesto, gestioná la oferta que se mostrará en el directorio."
+        "a": "Desde una propuesta de empleo aprobada, elegí Preparar oferta para publicar. Cuando publiques la ficha, aparecerá en el directorio y podrá recibir postulaciones."
       },
       "archivo": {
         "q": "¿Qué pasa cuando restauro una oferta?",
@@ -1208,6 +1208,9 @@
         "create": "Crear credencial MCP",
         "revoke": "Revocar credencial MCP"
       },
+      "demo": {
+        "seed": "Cargar registros DEMO"
+      },
       "job": {
         "create": "Crear oferta",
         "update": "Editar oferta",
@@ -1241,7 +1244,8 @@
       },
       "proposal": {
         "approve": "Aprobar propuesta",
-        "reject": "Rechazar propuesta"
+        "reject": "Rechazar propuesta",
+        "promote": "Crear oferta a partir de una propuesta"
       },
       "newsletter": {
         "frequency": "Cambiar frecuencia del boletín"
@@ -1278,6 +1282,7 @@
       "dismissed_at": "Fecha de descarte",
       "frequency": "Frecuencia",
       "job_id": "ID de oferta",
+      "offer_id": "ID de oferta vinculada",
       "application_id": "ID de postulación",
       "review_note": "Nota de revisión",
       "kind": "Tipo",
@@ -1391,6 +1396,54 @@
     "rateLimited": "Hubo demasiadas solicitudes. Volvé a intentarlo más tarde.",
     "invalidResponse": "El portal devolvió una respuesta inválida. Volvé a intentarlo."
   },
+  "adminProposalDetail": {
+    "back": "Volver a propuestas",
+    "review": "Revisar propuesta",
+    "internalNote": "Nota interna (opcional)",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "prepare": "Preparar oferta para publicar",
+    "prepareTitle": "Crear oferta desde la propuesta",
+    "prepareHelp": "Revisá los datos y las preguntas del formulario. Al publicar, la oferta quedará abierta a postulaciones.",
+    "openOffer": "Abrir oferta vinculada",
+    "kinds": {
+      "empleo": "Oferta de empleo",
+      "habilidad": "Propuesta de habilidad"
+    },
+    "statuses": {
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "rejected": "Rechazada"
+    },
+    "fields": {
+      "type": "Tipo",
+      "status": "Estado",
+      "received": "Recepción (UTC)",
+      "description": "Descripción",
+      "organization": "Organización",
+      "location": "Ubicación",
+      "address": "Dirección",
+      "modality": "Modalidad",
+      "selectedRequirements": "Requisitos seleccionados",
+      "screeningQuestions": "Preguntas para la postulación",
+      "cudOutreach": "Difusión a personas con CUD",
+      "adjustments": "Ajustes en el proceso de selección",
+      "requirements": "Requisitos",
+      "audience": "Destinatarios",
+      "schedule": "Jornada",
+      "timeSlots": "Franjas horarias",
+      "availability": "Disponibilidad",
+      "contact": "Contacto",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "reviewed": "Revisión (UTC)",
+      "note": "Nota de revisión"
+    },
+    "states": {
+      "requested": "Solicitada",
+      "available": "Disponibles"
+    }
+  },
   "adminErrors": {
     "pageNotFound": "No encontramos este registro.",
     "pageNotFoundHelp": "Puede que se haya eliminado o que el enlace ya no esté vigente.",
@@ -1402,6 +1455,8 @@
     "staleOffer": "La oferta cambió desde que abriste esta página. Recargala para ver la última versión y volver a intentarlo.",
     "editArchivedOffer": "La oferta está archivada. Restaurala como borrador antes de editarla.",
     "publishArchivedOffer": "Restaurá la oferta como borrador antes de publicarla.",
+    "promotionUnavailable": "Para crear una oferta, abrí una propuesta de empleo aprobada.",
+    "proposalAlreadyPromoted": "Esta propuesta ya tiene una oferta vinculada. Volvé a la propuesta para abrirla.",
     "offerChangeFailed": "No se pudo confirmar el cambio. Actualizá la oferta antes de volver a intentarlo.",
     "invalidFields": "El formato de los campos es inválido.",
     "publicationChoice": "Elegí si querés guardar un borrador o publicar la oferta.",

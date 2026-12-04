@@ -17,11 +17,12 @@ import { OfferQuestions } from "./_components/OfferQuestions";
 import { ApplicationPreview } from "./application-preview";
 import { OfferDetails } from "./offer-details";
 
-export function Editor({ job, revision, publication = "draft" }: OfferEditorProps) {
+export function Editor({ job, revision, publication = "draft", proposal }: OfferEditorProps) {
   const t = useTranslations("adminOfferEditor");
   const { step, move, heading } = useFormStep();
   const [error, action, pending] = useActionState(useErrorNotice(writeJob), "");
-  const { fields, ...questions } = useOfferQuestions(job?.fields);
+  const initial = job ?? proposal?.offer;
+  const { fields, ...questions } = useOfferQuestions(initial?.fields);
   const steps = offerEditorSteps.map((key) => t(`steps.${key}`));
   const editingDetails = step === 0;
   const published = publication === "published";
@@ -41,10 +42,11 @@ export function Editor({ job, revision, publication = "draft" }: OfferEditorProp
         {steps[step]}
       </Heading>
       <HiddenInput name="id" value={job?.id ?? ""} />
+      {proposal && <HiddenInput name="proposalId" value={proposal.id} />}
       <HiddenInput name="revision" value={revision ?? ""} />
       <HiddenInput name="fields" value={JSON.stringify(fields)} />
       <Fieldset hidden={!editingDetails} className={editingDetails ? "grid min-w-0 gap-5" : "hidden"}>
-        <OfferDetails job={job} />
+        <OfferDetails job={initial} fromProposal={Boolean(proposal)} />
         {editingDetails && <Button type="submit">{t("continue")}</Button>}
       </Fieldset>
       {!editingDetails && (

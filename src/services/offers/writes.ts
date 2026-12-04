@@ -42,11 +42,11 @@ export function saveJobWithResult(
   id: string | undefined,
   input: JobInput,
   revision?: number,
+  { database = db(), newId }: { database?: Database; newId?: string } = {},
 ) {
   const data = jobSchema.parse(input);
-  const database = db();
   return transaction(database, () => {
-    const key = id || randomUUID();
+    const key = id || newId || randomUUID();
     let previousPublication: Publication | undefined;
     let wasOpenPublished = false;
     let publication: Publication = data.publication ?? "published";

@@ -1,4 +1,4 @@
-import type { Publication } from "@/types/offers/contracts";
+import type { JobInput, Publication } from "@/types/offers/contracts";
 import type { SelectOption } from "@/types/ui/select-input";
 import type { Job } from "@/types/offers/offer";
 
@@ -23,6 +23,7 @@ export type OfferEditorProps = {
   job?: Job;
   revision?: number;
   publication?: Publication;
+  proposal?: { id: string; offer: JobInput };
 };
 
 export type OfferQuestionsProps = {

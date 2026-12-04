@@ -3,6 +3,8 @@ import { APIError } from "better-auth/api";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/database/connection";
 import { loginFailures } from "@/database/schema/auth/login-failure";
+import { canUseAdminPanel } from "./admin-access";
+import { authSchema } from "./auth-tables";
 import { bootstrapAdmin } from "./bootstrap";
 import { getAuth } from "./config";
 import { recordBrowserSession } from "./sessions";
@@ -41,6 +43,18 @@ export async function signInWithPassword(
       headers: requestHeaders,
     });
     if (!result.token) return false;
+
+    const { user, session } = authSchema;
+    const signedInUser = database
+      .select({ role: user.role, banned: user.banned })
+      .from(user)
+      .where(eq(user.id, result.user.id))
+      .get();
+    if (!signedInUser || !canUseAdminPanel(signedInUser)) {
+      database.delete(session).where(eq(session.token, result.token)).run();
+      return false;
+    }
+
     recordBrowserSession(result.token, requestHeaders);
     database.delete(loginFailures).where(eq(loginFailures.scope, scope)).run();
     return true;

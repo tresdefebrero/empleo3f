@@ -1,9 +1,7 @@
 import type { SortQuery, TableSort } from "@/types/tables/sort";
 import {
   and,
-  asc,
   count,
-  desc,
   eq,
   isNotNull,
   isNull,
@@ -189,13 +187,22 @@ export function searchAdminApplications({
   page: requestedPage,
   offerId,
   status,
+  orden,
+  dir,
 }: {
   query: string;
   page: number;
   offerId?: string;
   status?: "new" | "reviewed" | "dismissed";
-}) {
+} & SortQuery) {
   const database = db();
+  const order = orden
+    ? sqlOrder(
+        applicationSortColumns,
+        tableSort({ orden, dir }, applicationSortColumns, "fecha", "desc"),
+        "id ASC",
+      )
+    : "created_at DESC, id ASC";
   const filter = and(
     offerId ? eq(applications.job_key, offerId) : undefined,
     status === "new"
@@ -240,7 +247,7 @@ export function searchAdminApplications({
     })
     .from(applications)
     .where(filter)
-    .orderBy(desc(applications.created_at), asc(applications.id))
+    .orderBy(sql.raw(order))
     .limit(adminApplicationPageSize)
     .offset((page - 1) * adminApplicationPageSize)
     .all();

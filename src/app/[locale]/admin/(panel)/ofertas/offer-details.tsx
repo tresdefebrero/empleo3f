@@ -34,7 +34,13 @@ import {
   writeOfferParts,
 } from "@/services/offers/editor-details";
 
-export function OfferDetails({ job }: { job?: Job }) {
+export function OfferDetails({
+  job,
+  fromProposal = false,
+}: {
+  job?: Omit<Job, "id">;
+  fromProposal?: boolean;
+}) {
   const t = useTranslations("adminOfferEditor.details");
   const errors = useTranslations("adminErrors");
   const [title, setTitle] = useState(job?.title ?? "");
@@ -121,17 +127,21 @@ export function OfferDetails({ job }: { job?: Job }) {
           />
         </Label>
       )}
-      <SelectInput
-        label={t("status")}
-        name="status"
-        value={status}
-        onChange={setStatus}
-        options={[
-          { value: "unverified", label: t("statuses.unverified") },
-          { value: "open", label: t("statuses.open") },
-          { value: "closed", label: t("statuses.closed") },
-        ]}
-      />
+      {fromProposal ? (
+        <HiddenInput name="status" value="open" />
+      ) : (
+        <SelectInput
+          label={t("status")}
+          name="status"
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: "unverified", label: t("statuses.unverified") },
+            { value: "open", label: t("statuses.open") },
+            { value: "closed", label: t("statuses.closed") },
+          ]}
+        />
+      )}
       <Fieldset className="grid min-w-0 gap-4 rounded-lg border border-line p-4">
         <Legend className="px-1 font-semibold text-navy">
           {t("content")}

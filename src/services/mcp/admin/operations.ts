@@ -3,6 +3,7 @@ import { adminDashboard } from "@/services/admin/dashboard";
 import { listAdminSubscribers } from "@/services/subscriptions/admin-subscribers";
 import { historyDetail, historyList } from "@/services/audit/audit-history";
 import { db } from "@/database/connection";
+import { historyColumns } from "@/constants/admin/history";
 import { revalidateLocalized } from "@/lib/cache/revalidate-localized";
 import { readNewsletterFrequency, setNewsletterFrequency } from "@/services/subscriptions/schedule";
 import { dashboardRange } from "@/schemas/mcp/dashboard/range";
@@ -12,6 +13,7 @@ import { confirmRecord } from "@/schemas/mcp/shared/confirm-record";
 import { noInput } from "@/schemas/mcp/shared/no-input";
 import { newsletterFrequencyChange } from "@/schemas/mcp/subscriptions/frequency";
 import { subscriptionList } from "@/schemas/mcp/subscriptions/list";
+import { tableSort } from "@/utils/tables/sort";
 import { requireRecord } from "../admin-results";
 import { adminTool } from "../admin-tool";
 import { listMcpTokens, revokeMcpToken } from "@/services/mcp/credentials";
@@ -27,8 +29,8 @@ export const operationTools = [
     "admin_list_subscriptions",
     "Consultar suscripciones y sus preferencias activas o pendientes.",
     subscriptionList,
-    ({ query, status, page }) =>
-      listAdminSubscribers(db(), query, status ?? "", page),
+    ({ query, status, page, orden, dir }) =>
+      listAdminSubscribers(db(), query, status ?? "", page, { orden, dir }),
   ),
   adminTool(
     "admin_get_newsletter_frequency",
@@ -57,8 +59,14 @@ export const operationTools = [
     "admin_list_audit_history",
     "Buscar operaciones del historial por acción, registro o cuenta.",
     auditHistoryQuery,
-    ({ query, action, page }) =>
-      historyList(db(), action, query, page, { orden: "fecha", dir: "desc" }),
+    ({ query, action, page, orden, dir }) =>
+      historyList(
+        db(),
+        action,
+        query,
+        page,
+        tableSort({ orden, dir }, historyColumns, "fecha", "desc"),
+      ),
   ),
   adminTool(
     "admin_get_audit_entry",
@@ -70,14 +78,14 @@ export const operationTools = [
     "admin_list_mcp_credentials",
     "Listar las credenciales MCP de la cuenta autenticada con sus permisos y vigencia.",
     noInput,
-    (_, admin) => listMcpTokens(admin.username),
+    (_, admin) => listMcpTokens(admin),
   ),
   adminTool(
     "admin_revoke_mcp_credential",
     "Revocar una credencial de la cuenta autenticada con confirmación expresa.",
     confirmRecord,
     async ({ id }, admin) => {
-      const revoked = revokeMcpToken(admin.username, id);
+      const revoked = revokeMcpToken(admin, id);
       if (revoked) await revalidateLocalized(["/admin/perfil"]);
       return { id, revoked };
     },

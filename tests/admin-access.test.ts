@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { NextRequest } from "next/server";
 import { configureTestAuth } from "./fixtures/auth";
 import { prepareTestDatabase } from "./fixtures/database";
+import { signOutBrowser } from "@/services/auth/login";
 import { listAdminJobs } from "../src/services/offers/queries";
 import { GET as cv } from "../src/app/api/admin/cv/[id]/route";
 import { GET as pdf } from "../src/app/api/admin/postulaciones/[id]/pdf/route";
@@ -39,8 +40,25 @@ test("Los accesos y descargas conservan sus controles de sesión sin generar his
       204,
     );
     assert.equal((await allPdf(req({}, "HEAD"), ctx(job.id))).status, 204);
-    assert.equal((await cv(req(), ctx("ausente"))).status, 404);
-    assert.equal((await cv(req(), ctx("qa-id"))).status, 200);
+    const missing = await cv(req(), ctx("ausente"));
+    assert.equal(missing.status, 404);
+    assert.equal(missing.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(missing.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.equal(
+      (await cv(req({ "sec-fetch-site": "same-site" }), ctx("qa-id"))).status,
+      403,
+    );
+    const download = await cv(
+      req({ "sec-fetch-site": "same-origin" }),
+      ctx("qa-id"),
+    );
+    assert.equal(download.status, 200);
+    assert.equal(download.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(download.headers.get("Content-Security-Policy"), "sandbox");
+    assert.match(
+      download.headers.get("Content-Disposition") ?? "",
+      /^attachment/,
+    );
     assert.equal((await pdf(req(), ctx("qa-id"))).status, 200);
     assert.equal((await allPdf(req(), ctx(job.id))).status, 200);
     assert.equal(
@@ -52,8 +70,9 @@ test("Los accesos y descargas conservan sus controles de sesión sin generar his
       ).status,
       401,
     );
-    await auth.signOut(cookie);
-    await auth.signOut(cookie);
+    const headers = new Headers({ cookie, origin });
+    await signOutBrowser(headers);
+    await signOutBrowser(headers);
     assert.equal((await cv(req(), ctx("qa-id"))).status, 401);
     assert.equal(
       database.$client.prepare("SELECT COUNT(*) AS n FROM admin_audit").get()

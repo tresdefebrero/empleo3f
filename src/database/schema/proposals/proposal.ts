@@ -1,5 +1,6 @@
 import { desc, sql } from "drizzle-orm";
 import { check, index, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { jobs } from "../offers/offer";
 
 export const proposals = sqliteTable(
   "proposals",
@@ -13,6 +14,7 @@ export const proposals = sqliteTable(
       .default("pending"),
     review_note: text().notNull().default(""),
     reviewed_at: text(),
+    offer_id: text().references(() => jobs.id, { onDelete: "set null" }),
     created_at: text()
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),

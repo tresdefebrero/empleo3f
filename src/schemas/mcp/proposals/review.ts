@@ -1,4 +1,4 @@
 import { proposalReview } from "@/schemas/proposals/review-request";
-import { idInput } from "../shared/record";
+import { confirmRecord } from "../shared/confirm-record";
 
-export const reviewProposalInput = idInput.extend(proposalReview.shape);
+export const reviewProposalInput = confirmRecord.extend(proposalReview.shape);

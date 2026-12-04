@@ -17,7 +17,7 @@ La búsqueda de ofertas permite `open`, `closed` y `unverified`. Usá `nextOffse
 
 ## Administración
 
-Cada herramienta de esta sección requiere una credencial con alcance Administración. Los cambios del panel se registran en el historial con la cuenta titular de la credencial.
+Cada herramienta de esta sección requiere una credencial activa con alcance Administración y comprueba que su cuenta titular conserve el rol administrativo. Los cambios se registran en el historial con esa cuenta.
 
 | Módulo | Herramientas |
 | --- | --- |
@@ -25,16 +25,30 @@ Cada herramienta de esta sección requiere una credencial con alcance Administra
 | Ofertas | `admin_list_offers`, `admin_get_offer`, `admin_create_offer`, `admin_update_offer`, `admin_set_offer_publication`, `admin_delete_offer`, `admin_batch_offers` |
 | Postulaciones | `admin_search_applications`, `admin_list_offer_applications`, `admin_get_application`, `admin_dismiss_application`, `admin_review_application` |
 | CV e informes | `admin_download_application_cv`, `admin_get_application_pdf`, `admin_get_offer_applications_pdf`, `admin_email_application` |
-| Propuestas | `admin_list_proposals`, `admin_get_proposal`, `admin_review_proposal`, `admin_batch_proposals` |
+| Propuestas | `admin_list_proposals`, `admin_get_proposal`, `admin_review_proposal`, `admin_batch_proposals`, `admin_promote_proposal` |
 | Suscripciones | `admin_list_subscriptions`, `admin_get_newsletter_frequency`, `admin_set_newsletter_frequency` |
 | Historial | `admin_list_audit_history`, `admin_get_audit_entry` |
 | Credenciales propias | `admin_list_mcp_credentials`, `admin_revoke_mcp_credential` |
 
 - Pasá la `revision` vigente de una oferta al editarla, cambiar su publicación o eliminarla. Cada entrada del lote de ofertas incluye también su revisión. Si hay un conflicto, volvé a consultar el registro.
-- Los lotes admiten hasta 100 registros y devuelven cuántos cambiaron y cuántos se omitieron. La eliminación de una oferta y la revocación de una credencial requieren `confirm: true`.
+- Usá `admin_batch_offers` con una sola entrada si necesitás cambiar únicamente el estado de la convocatoria. Las acciones son `open`, `close` y `unverified`.
+- Los lotes admiten hasta 100 registros y devuelven cuántos cambiaron y cuántos se omitieron. La eliminación de una oferta, la revocación de una credencial y las decisiones definitivas sobre propuestas requieren `confirm: true`.
+- `admin_promote_proposal` publica una oferta abierta a partir de una propuesta de empleo aprobada. Pasá el `id` de la propuesta y `confirm: true`. Podés enviar un objeto `offer` con los datos editados. La respuesta devuelve el `offerId`, que también queda disponible en `admin_get_proposal`.
 - Descargá el CV con `admin_download_application_cv` antes de marcar la candidatura como revisada. La descarga queda registrada para esa credencial y los informes PDF se devuelven como recursos embebidos.
+- `admin_get_application` devuelve `shareUrl` para abrir la postulación en el panel con una sesión administrativa. Si se eliminó la oferta, devuelve un valor nulo en ese campo.
 - `admin_email_application` requiere un destinatario confirmado con `confirm: true` y un UUID en `requestId`. Reutilizá ese UUID al reintentar el mismo envío.
 - La emisión de credenciales, el inicio y cierre de sesión del navegador y la gestión de roles se realizan desde los flujos de cuenta del servidor. Las herramientas de credenciales sólo operan sobre las conexiones de la cuenta autenticada.
+
+Las listas aceptan las columnas de orden del panel en `orden` y la dirección `asc` o `desc` en `dir`.
+
+| Herramienta | Columnas de orden |
+| --- | --- |
+| `admin_list_offers` | `puesto`, `ubicacion`, `estado`, `publicacion`, `postulaciones` |
+| `admin_search_applications` | `postulante`, `oferta`, `contacto`, `fecha`, `revision` |
+| `admin_list_offer_applications` | `postulante`, `contacto`, `fecha`, `estado` |
+| `admin_list_proposals` | `propuesta`, `tipo`, `fecha` |
+| `admin_list_subscriptions` | `correo`, `estado`, `activos`, `pendientes` |
+| `admin_list_audit_history` | `fecha`, `usuario`, `accion`, `filas` |
 
 ## Gestionar credenciales
 

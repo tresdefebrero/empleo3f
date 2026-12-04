@@ -45,6 +45,7 @@ export const definitions = [
       kind: "$.kind",
       status: "$.status",
       reviewed_at: "$.reviewed_at",
+      offer_id: "$.offer_id",
       has_note: "CASE WHEN length($.review_note)>0 THEN 1 ELSE 0 END",
     },
   },

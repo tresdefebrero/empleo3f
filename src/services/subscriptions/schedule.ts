@@ -10,6 +10,7 @@ import type { NewsletterFrequency } from "@/types/subscriptions/newsletter";
 import { argentinaClock } from "@/utils/date/argentina-clock";
 import { mondayFirstIndex } from "@/utils/date/date-only";
 import { formatSqliteTimestamp } from "@/utils/date/sqlite";
+import { eligibleSubscriptionEmail } from "./subscriber";
 
 export function readNewsletterFrequency(
   database: Database,
@@ -98,6 +99,7 @@ export function enqueueNewsletter(database: Database, now: number) {
       .select({ id: mailOutbox.id })
       .from(mailOutbox)
       .where(pendingAlerts);
+    const verifiedRecipient = and(eq(subscribers.verified, 1), eligibleSubscriptionEmail());
     database
       .insert(mailOutbox)
       .select(
@@ -114,7 +116,7 @@ export function enqueueNewsletter(database: Database, now: number) {
           .from(subscribers)
           .where(
             and(
-              eq(subscribers.verified, 1),
+              verifiedRecipient,
               or(lt(subscribers.after_publication, end), exists(alertsExist)),
             ),
           ),
@@ -124,7 +126,7 @@ export function enqueueNewsletter(database: Database, now: number) {
     const verified = database
       .select({ id: subscribers.id })
       .from(subscribers)
-      .where(eq(subscribers.verified, 1));
+      .where(verifiedRecipient);
     database
       .delete(mailOutbox)
       .where(
@@ -141,7 +143,7 @@ export function enqueueNewsletter(database: Database, now: number) {
       .set({ after_publication: end })
       .where(
         and(
-          eq(subscribers.verified, 1),
+          verifiedRecipient,
           lt(subscribers.after_publication, end),
         ),
       )

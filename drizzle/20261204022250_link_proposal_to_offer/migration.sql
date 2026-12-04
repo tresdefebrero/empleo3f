@@ -1,0 +1,1 @@
+ALTER TABLE `proposals` ADD `offer_id` text REFERENCES jobs(id) ON DELETE SET NULL;

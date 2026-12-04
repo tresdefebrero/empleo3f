@@ -39,7 +39,7 @@ export async function revokeCredential(id: string) {
   const owner = await requireAdminIdentity();
   const parsed = credentialId.safeParse(id);
   if (!parsed.success) return false;
-  const revoked = revokeMcpToken(owner.username, parsed.data);
+  const revoked = revokeMcpToken(owner, parsed.data);
   await revalidateLocalized(["/admin/perfil"]);
   return revoked;
 }

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { sha256Hex } from "@/utils/crypto/sha256";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, notLike, sql } from "drizzle-orm";
+import { demoEmailDomain } from "@/constants/demo";
 import { sectorNames } from "@/constants/job-sectors";
 import { dayMs, hourMs } from "@/constants/time";
 import { jobPublications } from "@/database/schema/offers/publication";
@@ -32,7 +33,14 @@ function subscriberSelection(database: Database) {
 }
 
 export function subscriberForDelivery(database: Database, id: number) {
-  return subscriberSelection(database).where(eq(subscribers.id, id)).get();
+  return subscriberSelection(database)
+    .where(and(eq(subscribers.id, id), eligibleSubscriptionEmail()))
+    .get();
+}
+
+const demoEmailSuffix = "@" + demoEmailDomain;
+export function eligibleSubscriptionEmail() {
+  return notLike(sql`lower(${subscribers.email})`, "%" + demoEmailSuffix);
 }
 
 export function subscribe(
@@ -41,6 +49,7 @@ export function subscribe(
   now = Date.now(),
   categories: readonly string[] = [],
 ) {
+  if (email.toLowerCase().endsWith(demoEmailSuffix)) return;
   if (
     categories.some(
       (category) => !sectorNames.some((name) => name === category),
@@ -107,6 +116,7 @@ export function confirmSubscription(
         and(
           eq(subscribers.confirmation, sha256Hex(value)),
           gte(subscribers.requested_at, now - dayMs),
+          eligibleSubscriptionEmail(),
         ),
       )
       .get();
@@ -138,7 +148,11 @@ export function unsubscribe(database: Database, value: string) {
     database
       .delete(subscribers)
       .where(
-        and(eq(subscribers.unsubscribe, value), eq(subscribers.verified, 1)),
+        and(
+          eq(subscribers.unsubscribe, value),
+          eq(subscribers.verified, 1),
+          eligibleSubscriptionEmail(),
+        ),
       )
       .run().changes > 0
   );

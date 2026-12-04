@@ -1,6 +1,6 @@
 {
   "name": "empleo-3f",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "private": true,
   "engines": {
     "node": ">=22.16.0"
@@ -15,6 +15,7 @@
     "mail:newsletter-example": "node --env-file-if-exists=.env.local --import tsx scripts/newsletter-example.ts",
     "mail:preview": "node --env-file-if-exists=.env.local --import tsx scripts/preview-mail.ts",
     "seed:local": "node --env-file-if-exists=.env.local --import tsx scripts/seed-local.ts",
+    "seed:demo": "node --import tsx scripts/seed-demo.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env.local --import tsx scripts/db-migrate.ts",
     "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/db-seed.ts"

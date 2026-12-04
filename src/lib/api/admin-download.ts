@@ -2,8 +2,14 @@ import { adminAccess } from "@/services/auth/admin-access";
 import { privateHeaders } from "@/lib/api/response";
 
 export async function downloadAccess(request: Request) {
-  const { admin, status } = await adminAccess(request.headers);
   const headers = { ...privateHeaders, "Content-Security-Policy": "sandbox" };
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin" && site !== "none")
+    return {
+      response: new Response(null, { status: 403, headers }),
+      admin: null,
+    } as const;
+  const { admin, status } = await adminAccess(request.headers);
   if (!admin)
     return {
       response: new Response(null, { status, headers }),

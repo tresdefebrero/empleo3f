@@ -42,6 +42,7 @@ export function getProposal(id: string) {
       created: String(row.created_at),
       reviewed: row.reviewed_at ? String(row.reviewed_at) : null,
       note: String(row.review_note),
+      offerId: row.offer_id,
     }
   );
 }

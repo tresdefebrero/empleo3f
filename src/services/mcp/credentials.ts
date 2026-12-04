@@ -1,9 +1,14 @@
 import { dayMs } from "@/constants/time";
 import type { AdminIdentity } from "@/types/auth/session";
-import type { McpAdminIdentity, McpScope } from "@/types/mcp/contracts";
-import type { McpCredential, McpIdentity, TokenOwner } from "@/types/mcp/credentials";
+import type { McpAdminIdentity } from "@/types/mcp/contracts";
+import type {
+  McpCredential,
+  McpIdentity,
+  TokenOwner,
+} from "@/types/mcp/credentials";
+import type { Database } from "@/types/database/connection";
 import { tokenLifetimeDays } from "@/constants/mcp";
-import { and, desc, eq, gt, isNull, or } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, ne, notExists, or } from "drizzle-orm";
 import { mcpTokens } from "@/database/schema/mcp/token";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { sha256Hex } from "@/utils/crypto/sha256";
@@ -13,8 +18,28 @@ import { db } from "@/database/connection";
 import { mcpAdminGrants } from "@/database/schema/mcp/admin-grant";
 import { mcpCvReceipts } from "@/database/schema/mcp/cv-receipt";
 
-export function listMcpTokens(username: string): McpCredential[] {
-  return db()
+type CredentialOwner = string | Pick<AdminIdentity, "username" | "userId">;
+
+function credentialOwnerFilter(database: Database, owner: CredentialOwner) {
+  const username = typeof owner === "string" ? owner : owner.username;
+  // Only administrative credentials have a stable account ID in their grant.
+  const otherGrants = database
+    .select({ tokenId: mcpAdminGrants.tokenId })
+    .from(mcpAdminGrants)
+    .where(
+      and(
+        eq(mcpAdminGrants.tokenId, mcpTokens.id),
+        typeof owner === "string"
+          ? undefined
+          : ne(mcpAdminGrants.userId, owner.userId),
+      ),
+    );
+  return and(eq(mcpTokens.username, username), notExists(otherGrants));
+}
+
+export function listMcpTokens(owner: CredentialOwner): McpCredential[] {
+  const database = db();
+  return database
     .select({
       id: mcpTokens.id,
       label: mcpTokens.label,
@@ -26,7 +51,7 @@ export function listMcpTokens(username: string): McpCredential[] {
     })
     .from(mcpTokens)
     .leftJoin(mcpAdminGrants, eq(mcpAdminGrants.tokenId, mcpTokens.id))
-    .where(eq(mcpTokens.username, username))
+    .where(credentialOwnerFilter(database, owner))
     .orderBy(desc(mcpTokens.created_at))
     .all()
     .map<McpCredential>(({ ownerId, ...credential }) => ({
@@ -151,8 +176,13 @@ export function issueAdminMcpToken(
   return persistToken(admin.username, name, now, admin.userId);
 }
 
-export function revokeMcpToken(username: string, id: string, now = Date.now()) {
+export function revokeMcpToken(
+  owner: CredentialOwner,
+  id: string,
+  now = Date.now(),
+) {
   const database = db();
+  const username = typeof owner === "string" ? owner : owner.username;
   return auditMutation(database, username, "mcp.revoke", () => {
     const revoked =
       database
@@ -160,7 +190,7 @@ export function revokeMcpToken(username: string, id: string, now = Date.now()) {
         .set({ revoked_at: now })
         .where(
           and(
-            eq(mcpTokens.username, username),
+            credentialOwnerFilter(database, owner),
             eq(mcpTokens.id, id),
             isNull(mcpTokens.revoked_at),
             gt(mcpTokens.expires_at, now),

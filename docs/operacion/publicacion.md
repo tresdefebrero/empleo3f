@@ -42,6 +42,8 @@ Al activar una instalación que cambie de directorio, asigná `EMPLEO_DATA_DIR` 
 
 El activador instalado copia los recursos públicos y `.next/static` a la distribución standalone, asigna el árbol a root, conecta la caché de imágenes persistente y cambia `/srv/empleo3f/current` de forma atómica. Reinicia los dos servicios y verifica la portada por HTTPS contra nginx en el origen. Si falla ese control, vuelve al enlace anterior. El worker usa el árbol completo de la revisión, incluidas sus dependencias y las fuentes de los informes PDF. Las revisiones posteriores de Drizzle reutilizan el directorio privado configurado.
 
+Usá `EMPLEO_KEEP_PREVIOUS=1 /srv/empleo3f/activate-release "$release"` para conservar la revisión anterior mientras verificás el despliegue.
+
 Verificá tanto el proceso como la ruta pública después de publicar. Comprobá que una petición anónima a `/admin/suscripciones` redirija a `/admin/login`. Para probar informes en el servidor, `node --import tsx --test tests/application-pdf.test.ts` usa una base en memoria. La prueba opcional de extracción de texto requiere Poppler. El comando `npm run seed:local` se reserva para el entorno local.
 
 ```sh
@@ -55,6 +57,22 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://empleo3f.vacai
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://empleo3f.vacainteligente.com/alertas
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://empleo3f.vacainteligente.com/admin/suscripciones
 ```
+
+## Cargar registros de demostración
+
+Para poblar la instalación de demostración, ejecutá la carga desde la revisión activa, después de aplicar las migraciones y verificar que el worker de esa revisión está en marcha. Usá el mismo directorio de datos que los servicios activos.
+
+```sh
+cd /srv/empleo3f/current
+: "${DATA_DIR:?Definí el directorio de datos activo de la demo}"
+runuser -u empleo3f -- env NODE_ENV=production \
+  APP_BASE_URL=https://empleo3f.vacainteligente.com \
+  EMPLEO_DATA_DIR="$DATA_DIR" npm run seed:demo -- --confirm-demo
+```
+
+La carga agrega ofertas, postulaciones con CV ficticios, propuestas y suscripciones identificadas como DEMO. Conserva los registros existentes y muestra cuántas muestras faltaban al repetir el comando. Historial registra con el actor DEMO las altas de ofertas, postulaciones y propuestas. Las suscripciones de muestra quedan fuera del envío de correo y las ofertas DEMO quedan fuera del boletín.
+
+Revisá la sección [Ofertas](https://empleo3f.vacainteligente.com/#ofertas) y, con una cuenta administrativa, verificá las muestras en Ofertas, Postulaciones, Propuestas, Suscripciones e Historial. Para una instalación de desarrollo, consultá la [carga local](../desarrollo/guia-local.md#agregar-ofertas-postulaciones-y-propuestas-ficticias).
 
 ## Volver a la revisión anterior
 

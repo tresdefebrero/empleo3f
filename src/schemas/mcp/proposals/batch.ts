@@ -6,5 +6,6 @@ export const proposalBatch = z
   .object({
     action: proposalBatchAction,
     ids: z.array(recordId).min(1).max(100),
+    confirm: z.literal(true),
   })
   .strict();

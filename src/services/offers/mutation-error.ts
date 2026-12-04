@@ -3,8 +3,10 @@ export class OfferMutationError extends Error {
     public readonly code:
       | "staleOffer"
       | "editArchivedOffer"
-      | "publishArchivedOffer",
-    message: string,
+      | "publishArchivedOffer"
+      | "promotionUnavailable"
+      | "proposalAlreadyPromoted",
+    message: string = code,
   ) {
     super(message);
   }

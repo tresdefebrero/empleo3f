@@ -1,19 +1,40 @@
 import { Link } from "@/components/ui/Link";
-import { Heading } from "@/components/ui/Typography";
+import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { ArrowLeft } from "@/assets/icons";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { proposalId } from "@/schemas/proposals/id";
+import { getProposal } from "@/services/proposals/review";
+import { getProposalOfferInput } from "@/services/proposals/offer-input";
 import { Editor } from "../editor";
 
-export default async function NewJob() {
+export default async function NewJob({
+  searchParams,
+}: {
+  searchParams: Promise<{ propuesta?: string | string[] }>;
+}) {
   await requireAdmin();
-  const [t, nav, breadcrumbs] = await Promise.all([
+  const { propuesta } = await searchParams;
+  let proposal;
+  if (propuesta !== undefined) {
+    const id = proposalId.safeParse(propuesta);
+    if (!id.success) notFound();
+    const data = getProposal(id.data);
+    if (data?.status !== "approved" || data.offerId) notFound();
+    const offer = getProposalOfferInput(data.proposal);
+    if (!offer) notFound();
+    proposal = { id: id.data, offer };
+  }
+  const [t, nav, breadcrumbs, promotion] = await Promise.all([
     getTranslations("adminOfferEditor.pages"),
     getTranslations("adminNavigation.sections"),
     getTranslations("breadcrumbs"),
+    getTranslations("adminProposalDetail"),
   ]);
+  const title = proposal ? promotion("prepareTitle") : t("create");
   return (
     <>
       <nav
@@ -33,20 +54,25 @@ export default async function NewJob() {
             </Link>
           </li>
           <li aria-current="page">
-            <span aria-hidden="true">/ </span>{t("create")}
+            <span aria-hidden="true">/ </span>{title}
           </li>
         </ol>
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Heading as="h1" variant="page" className="my-6">
-          {t("create")}
+          {title}
         </Heading>
         <Link href="/admin/ofertas" variant="secondary">
           <ArrowLeft size={16} aria-hidden />
           {t("backToOffers")}
         </Link>
       </div>
-      <Editor />
+      {proposal && (
+        <Paragraph className="mb-5" tone="muted">
+          {promotion("prepareHelp")}
+        </Paragraph>
+      )}
+      <Editor proposal={proposal} />
     </>
   );
 }

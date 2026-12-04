@@ -5,7 +5,7 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { tokenLifetimeDays } from "@/constants/mcp";
 import { Cable } from "@/assets/icons";
-import { requireAdmin } from "@/lib/auth/admin-session";
+import { requireAdminIdentity } from "@/lib/auth/admin-session";
 import { listMcpTokens } from "@/services/mcp/credentials";
 import { absolute } from "@/lib/seo/seo";
 
@@ -13,7 +13,7 @@ import { Credentials } from "./Credentials";
 import SessionsTable from "./SessionsTable";
 
 export default async function ProfilePage() {
-  const username = await requireAdmin();
+  const owner = await requireAdminIdentity();
   const t = await getTranslations("adminProfile");
   return (
     <>
@@ -28,7 +28,7 @@ export default async function ProfilePage() {
       </Heading>
       <Paragraph className="mb-7">
         {t.rich("account", {
-          username,
+          username: owner.username,
           strong: (text) => <strong>{text}</strong>,
         })}
       </Paragraph>
@@ -81,7 +81,7 @@ export default async function ProfilePage() {
             {t("apiDocs")}
           </Link>
         </div>
-        <Credentials items={listMcpTokens(username)} now={Date.now()} />
+        <Credentials items={listMcpTokens(owner)} now={Date.now()} />
       </Card>
     </>
   );

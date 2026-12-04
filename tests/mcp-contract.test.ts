@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
+import { applications } from "@/database/schema/applications/application";
+import { proposals } from "@/database/schema/proposals/proposal";
 import { authSchema } from "@/services/auth/auth-tables";
 import { prepareTestDatabase } from "./fixtures/database";
 import { listJobs } from "../src/services/offers/queries";
@@ -19,7 +21,7 @@ import {
 import { POST } from "../src/app/api/mcp/route";
 import { GET as docs } from "../src/app/api/mcp/docs/route";
 
-test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a las guías y las ofertas públicas", async (t) => {
+test("MCP descubre las herramientas por alcance y comprueba la autorización y confirmación administrativas", async (t) => {
   const temp = mkdtempSync(join(tmpdir(), "empleo-mcp-"));
   process.env.EMPLEO_DATA_DIR = temp;
   process.env.ADMIN_USERNAME = "equipo-prueba";
@@ -95,6 +97,11 @@ test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a l
   const metadata = await discovery.json();
   assert.equal(metadata.protocolVersion, revision);
   assert.equal(metadata.version, pkg.version);
+  const promotion = metadata.tools.find(
+    (tool: { name: string }) => tool.name === "admin_promote_proposal",
+  );
+  assert.equal(promotion?.requiredScope, "admin");
+  assert.equal(promotion.annotations.destructiveHint, true);
   assert.ok(
     metadata.resources.some(
       (r: { uri: string }) => r.uri === "empleo3f://portal/mcp/guia",
@@ -209,11 +216,12 @@ test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a l
       expiresAt: new Date(now.getTime() + 3600000),
     })
     .run();
-  const adminToken = issueAdminMcpToken(
-    { userId, sessionId, username },
-    "Prueba administrativa",
-  );
-  assert.equal(listMcpTokens(username)[0].scope, "admin");
+  const owner = { userId, sessionId, username };
+  const adminToken = issueAdminMcpToken(owner, "Prueba administrativa");
+  const credential = listMcpTokens(owner)[0];
+  assert.equal(credential.scope, "admin");
+  assert.equal(listMcpTokens(username).length, 0);
+  assert.equal(revokeMcpToken(username, credential.id), false);
   const adminListing = await rpc("tools/list", {}, true, adminToken);
   assert.deepEqual(
     adminListing.tools.map((tool: { name: string }) => tool.name).sort(),
@@ -230,6 +238,106 @@ test("MCP descubre el contrato publicado, exige Bearer y limita las lecturas a l
       (offer: { id: string }) => offer.id === id,
     ),
   );
+  const adminCall = (name: string, args: Record<string, unknown> = {}) =>
+    rpc("tools/call", { name, arguments: args }, true, adminToken);
+  const credentials = await adminCall("admin_list_mcp_credentials");
+  assert.deepEqual(
+    JSON.parse(credentials.content[0].text).map((item: { id: string }) => item.id),
+    [credential.id],
+  );
+
+  const orderedOffers = await adminCall("admin_list_offers", {
+    orden: "puesto",
+    dir: "asc",
+  });
+  const titles: string[] = JSON.parse(orderedOffers.content[0].text).offers.map(
+    (offer: { title: string }) => offer.title,
+  );
+  const collator = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
+  assert.deepEqual(titles, [...titles].sort(collator.compare));
+
+  const applicationId = randomUUID();
+  const application = {
+    id: applicationId,
+    job_id: id,
+    job_key: id,
+    job_title: "Puesto de prueba",
+    name: "Zoé Ficticia",
+    email: "postulante@example.test",
+    phone: "",
+    answers: "[]",
+    cv: new Uint8Array(),
+  };
+  database
+    .insert(applications)
+    .values([
+      application,
+      {
+        ...application,
+        id: randomUUID(),
+        name: "Ana Ficticia",
+        email: "otra-postulante@example.test",
+      },
+    ])
+    .run();
+  const applicationList = await adminCall("admin_search_applications", {
+    offerId: id,
+    orden: "postulante",
+    dir: "asc",
+  });
+  assert.deepEqual(
+    JSON.parse(applicationList.content[0].text).rows.map(
+      (row: { name: string }) => row.name,
+    ),
+    ["Ana Ficticia", "Zoé Ficticia"],
+  );
+  const detail = await adminCall("admin_get_application", { id: applicationId });
+  const share = new URL(JSON.parse(detail.content[0].text).shareUrl);
+  assert.equal(share.pathname, "/admin/login");
+  assert.equal(share.searchParams.get("oferta"), id);
+  assert.equal(share.searchParams.get("postulacion"), applicationId);
+
+  const proposalId = randomUUID();
+  database
+    .insert(proposals)
+    .values({
+      id: proposalId,
+      kind: "empleo",
+      title: "Propuesta ficticia",
+      payload: "{}",
+    })
+    .run();
+  const denied = await call(
+    "tools/call",
+    {
+      name: "admin_promote_proposal",
+      arguments: { id: proposalId, confirm: true },
+    },
+    token,
+    {},
+    true,
+  );
+  assert.equal((await denied.json()).error.code, -32602);
+  for (const [name, args] of [
+    ["admin_review_proposal", { id: proposalId, decision: "approved" }],
+    [
+      "admin_batch_proposals",
+      { ids: [proposalId], action: "approve", confirm: false },
+    ],
+    ["admin_promote_proposal", { id: proposalId }],
+    ["admin_promote_proposal", { id: proposalId, confirm: true }],
+  ] as const) {
+    const result = await adminCall(name, args);
+    assert.equal(result.isError, true);
+    const row = database
+      .select()
+      .from(proposals)
+      .where(eq(proposals.id, proposalId))
+      .get();
+    assert.equal(row?.status, "pending");
+    assert.equal(row?.offer_id, null);
+  }
+
   database
     .update(authSchema.user)
     .set({ role: "user" })

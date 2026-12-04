@@ -1,10 +1,17 @@
 import { auditMutation } from "@/services/audit/admin-audit";
 import { applyAdminBatch } from "@/services/admin/bulk";
 import { db } from "@/database/connection";
+import { revalidateOfferViews } from "@/lib/cache/revalidate-offers";
 import { revalidateProposalViews } from "@/lib/cache/revalidate-proposals";
-import { getProposal, listProposals, reviewProposal } from "@/services/proposals/review";
+import {
+  getProposal,
+  listProposals,
+  reviewProposal,
+} from "@/services/proposals/review";
+import { promoteProposal } from "@/services/proposals/promotion";
 import { proposalBatch } from "@/schemas/mcp/proposals/batch";
 import { proposalList } from "@/schemas/mcp/proposals/list";
+import { promoteProposalInput } from "@/schemas/mcp/proposals/promotion";
 import { reviewProposalInput } from "@/schemas/mcp/proposals/review";
 import { idInput } from "@/schemas/mcp/shared/record";
 import { requireRecord, McpOperationError } from "../admin-results";
@@ -15,7 +22,7 @@ export const proposalTools = [
     "admin_list_proposals",
     "Consultar las propuestas confirmadas por estado.",
     proposalList,
-    ({ status, page }) => listProposals(status, page),
+    ({ status, page, orden, dir }) => listProposals(status, page, { orden, dir }),
   ),
   adminTool(
     "admin_get_proposal",
@@ -25,7 +32,7 @@ export const proposalTools = [
   ),
   adminTool(
     "admin_review_proposal",
-    "Aprobar o rechazar una propuesta pendiente con una nota interna opcional.",
+    "Confirmar la aprobación o rechazo definitivo de una propuesta pendiente. Admite una nota interna opcional.",
     reviewProposalInput,
     async ({ id, decision, note }, admin) => {
       const result = auditMutation(
@@ -41,11 +48,11 @@ export const proposalTools = [
       if (result === "updated") await revalidateProposalViews(id);
       return { id, decision, changed: result === "updated" };
     },
-    { write: true, idempotent: true },
+    { write: true, destructive: true, idempotent: true },
   ),
   adminTool(
     "admin_batch_proposals",
-    "Aprobar o rechazar hasta 100 propuestas pendientes en un mismo lote.",
+    "Confirmar la aprobación o rechazo definitivo de hasta 100 propuestas pendientes en un mismo lote.",
     proposalBatch,
     async ({ action, ids }, admin) => {
       const database = db();
@@ -67,6 +74,31 @@ export const proposalTools = [
       if (result.changed) await revalidateProposalViews();
       return result;
     },
-    { write: true, idempotent: true },
+    { write: true, destructive: true, idempotent: true },
+  ),
+  adminTool(
+    "admin_promote_proposal",
+    "Confirmar la creación y publicación de una oferta abierta a partir de una propuesta de empleo aprobada. Usá los datos de la propuesta o enviá la oferta editada.",
+    promoteProposalInput,
+    async ({ id, offer }, admin) => {
+      const database = db();
+      const saved = auditMutation(
+        database,
+        admin.username,
+        "proposal.promote",
+        () =>
+          promoteProposal(
+            id,
+            offer && { ...offer, status: "open", publication: "published" },
+            database,
+          ),
+      );
+      if (saved.changed) {
+        await revalidateOfferViews(saved.id);
+        await revalidateProposalViews(id);
+      }
+      return { proposalId: id, offerId: saved.id, changed: saved.changed };
+    },
+    { write: true, destructive: true, idempotent: true, openWorld: true },
   ),
 ];

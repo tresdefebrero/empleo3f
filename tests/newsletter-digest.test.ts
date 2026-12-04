@@ -223,3 +223,40 @@ test("Un pendiente heredado se agrupa con las novedades sin reenviar lo ya entre
   assert.match(digests(email)[0].text, /Sin encolar/);
   assert.doesNotMatch(digests(email)[0].text, /Anterior/);
 });
+
+test("Las suscripciones DEMO quedan fuera de la cola y la entrega", async (t) => {
+  const { db, publish, run, register, messages, digests } = fixture();
+  t.after(() => db.$client.close());
+  const demoEmail = "demo-suscripcion-001@demo.empleo3f.invalid";
+  const realEmail = "lector@example.test";
+  const before = monday - 60000;
+  await register(realEmail, before);
+  const row = db.$client
+    .prepare(
+      "INSERT INTO subscribers(email,verified,requested_at,unsubscribe) VALUES(?,1,?,'') RETURNING id",
+    )
+    .get(demoEmail, before)!;
+  subscribe(db, demoEmail, before, ["Logística"]);
+  assert.equal(
+    db.$client.prepare("SELECT count(*) AS total FROM mail_outbox WHERE subscriber=?").get(row.id)?.total,
+    0,
+  );
+  publish("real", "Chofer de reparto", monday - 1000);
+  publish("demo-oferta-001", "Oferta ficticia · DEMO", monday - 500);
+  await run(monday);
+  assert.equal(digests(realEmail).length, 1);
+  assert.match(digests(realEmail)[0].text, /Chofer de reparto/);
+  assert.doesNotMatch(digests(realEmail)[0].text, /Oferta ficticia/);
+  assert.equal(
+    db.$client.prepare("SELECT count(*) AS total FROM mail_outbox WHERE subscriber=?").get(row.id)?.total,
+    0,
+  );
+
+  // A queued digest is still discarded if it belongs to the demo domain.
+  db.$client
+    .prepare("INSERT INTO mail_outbox(subscriber,kind,event,secret) VALUES(?,'digest',?,?)")
+    .run(row.id, monday, JSON.stringify({ start: 0, end: 1, frequency: "daily" }));
+  assert.deepEqual(await run(monday + 1), { sent: 0, failed: 0 });
+  assert.ok(messages.every(({ to }) => to !== demoEmail));
+  assert.equal(unsubscribe(db, ""), false);
+});

@@ -1,4 +1,5 @@
 import { apiTranslator } from "@/i18n/messages";
+import { absolute } from "@/lib/seo/seo";
 import { auditMutation } from "@/services/audit/admin-audit";
 import {
   applicationDetail,
@@ -45,10 +46,20 @@ export const applicationTools = [
   ),
   adminTool(
     "admin_get_application",
-    "Leer el detalle de una postulación. full incluye todas las respuestas.",
+    "Leer el detalle y el enlace privado de una postulación. full incluye todas las respuestas.",
     applicationDetailInput,
-    ({ id, full }, admin) =>
-      requireRecord(applicationDetail(id, { channel: "mcp", ...admin }, full)),
+    ({ id, full }, admin) => {
+      const detail = requireRecord(
+        applicationDetail(id, { channel: "mcp", ...admin }, full),
+      );
+      const shareUrl = detail.jobId
+        ? absolute(
+            "/admin/login?" +
+              new URLSearchParams({ oferta: detail.jobId, postulacion: id }),
+          )
+        : null;
+      return { ...detail, shareUrl };
+    },
   ),
   adminTool(
     "admin_download_application_cv",

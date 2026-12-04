@@ -5,7 +5,7 @@ import { apiError } from "./response";
 
 const t = apiTranslator("api");
 export async function authorizeAdmin(request: Request, { write = false } = {}) {
-  if (write && !isSameOriginRequest(request))
+  if (write && !isSameOriginRequest(request, { canonicalInProduction: true }))
     return {
       response: apiError(t("invalidOrigin"), 403),
       admin: null,
