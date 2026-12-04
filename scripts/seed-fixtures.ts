@@ -354,7 +354,7 @@ export function seedFixtures(database: Database, mode: "local" | "demo", now = D
           .values({
             id,
             kind,
-            title: proposal.title,
+            title: common.title,
             payload: JSON.stringify(proposal),
             status,
             review_note: reviewed ? reviewNote : "",
