@@ -10,3 +10,7 @@ export function foldText(value: string, locale?: string) {
 export function foldBasicText(value: string, locale?: string) {
   return fold(value, /[\u0300-\u036f]/g, locale);
 }
+
+export function foldWords(value: string, locale?: string) {
+  return foldText(value, locale).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}

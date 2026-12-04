@@ -7,10 +7,11 @@ import { applicantsResponse } from "@/schemas/applications/list-response";
 import type { ApplicantPageMessages, ApplicantsRequest } from "@/types/applications/applicants-dialog";
 import type { TableSort } from "@/types/tables/sort";
 import type { EmailRequest } from "@/types/applications/contracts";
+import { adminApplicationPath } from "./paths";
 
 export function sendApplicantEmail(id: string, request: EmailRequest, fallback: string) {
   return fetchJson(
-    "/api/admin/postulaciones/" + encodeURIComponent(id) + "/email",
+    adminApplicationPath(id) + "/email",
     { method: "POST", ...jsonBody(emailRequest.parse(request)) },
     emailResponse,
     fallback,

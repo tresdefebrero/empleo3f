@@ -1,8 +1,8 @@
-import { foldText } from "@/utils/text/fold";
+import { foldWords } from "@/utils/text/fold";
 import type { Candidate } from "@/types/offers/directory";
 import type { Job } from "@/types/offers/offer";
-import { directoryFacts } from "./directory-facts";
-import { sectorName } from "./job-sectors";
+import { directoryFacts } from "@/lib/offers/directory-facts";
+import { sectorName } from "@/lib/offers/job-sectors";
 
 function location(job: Candidate) {
   const place =
@@ -13,9 +13,7 @@ function location(job: Candidate) {
           location: job.location,
           description: job.description,
         }).location;
-  return foldText(place, "es")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
+  return foldWords(place, "es");
 }
 export function relatedOffers<T extends Candidate>(
   job: Job,

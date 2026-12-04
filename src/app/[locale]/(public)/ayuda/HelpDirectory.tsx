@@ -1,5 +1,5 @@
 "use client";
-import { filterHelp } from "@/lib/help/search";
+import { filterHelp } from "./filter-help";
 import type { HelpDirectoryGuide as Guide, HelpDirectoryProps as Props, HelpDirectorySection as Section } from "@/types/help/directory";
 import type { HelpGuideKind } from "@/types/help/guides";
 import { Form } from "@/components/ui/FormLayout";

@@ -12,6 +12,7 @@ import { Button, Input } from "@/components/ui/Controls";
 
 import { ApplicationReview } from "@/components/applications/ApplicationReview";
 import { useTranslations } from "next-intl";
+import { adminApplicationPath } from "@/services/applications/client/paths";
 import { useApplicantEmail } from "@/hooks/applications/useApplicantEmail";
 import { useApplicantRowActions } from "@/hooks/applications/useApplicantRowActions";
 import { useId, useState } from "react";
@@ -135,9 +136,7 @@ export function ApplicantRow({
               <Link
                 navigation="native"
                 variant="square"
-                href={
-                  "/api/admin/postulaciones/" + encodeURIComponent(id) + "/pdf"
-                }
+                href={adminApplicationPath(id) + "/pdf"}
                 download
               >
                 <Download size={16} aria-hidden />

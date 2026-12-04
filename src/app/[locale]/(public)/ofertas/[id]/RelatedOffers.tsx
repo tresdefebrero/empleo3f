@@ -2,7 +2,7 @@ import type { Job } from "@/types/offers/offer";
 import { DirectoryJobCard } from "@/components/offers/DirectoryJobCard";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { publicOfferCatalog } from "@/services/offers/public-queries";
-import { relatedOffers } from "@/lib/offers/related-offers";
+import { relatedOffers } from "@/services/offers/related-offers";
 import { RelatedCarousel } from "./RelatedCarousel";
 
 export async function RelatedOffers({ job }: { job: Job }) {

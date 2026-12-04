@@ -3,10 +3,7 @@ import { applicationResponse } from "@/schemas/applications/detail";
 import { reviewRequest } from "@/schemas/applications/review-request";
 import { reviewResponse } from "@/schemas/applications/review-response";
 import type { ReviewMessages } from "@/types/applications/review-ui";
-
-function endpoint(id: string) {
-  return "/api/admin/postulaciones/" + encodeURIComponent(id);
-}
+import { adminApplicationPath } from "./paths";
 
 export async function fetchApplicationDetail(
   id: string,
@@ -14,7 +11,7 @@ export async function fetchApplicationDetail(
   signal: AbortSignal,
   messages: ReviewMessages,
 ) {
-  const response = await fetch(endpoint(id) + (full ? "?details=1" : ""), {
+  const response = await fetch(adminApplicationPath(id) + (full ? "?details=1" : ""), {
     cache: "no-store",
     signal,
   });
@@ -22,7 +19,7 @@ export async function fetchApplicationDetail(
 }
 
 export async function requestApplicationReview(id: string, reviewed: boolean, messages: ReviewMessages) {
-  const response = await fetch(endpoint(id), {
+  const response = await fetch(adminApplicationPath(id), {
     method: "POST",
     ...jsonBody(reviewRequest.parse({ reviewed })),
   });

@@ -1,3 +1,4 @@
+import { foldWords } from "@/utils/text/fold";
 import type { AssistantAnswer as Answer, PriorTurn } from "@/types/assistant/contracts";
 import type { Database } from "@/types/database/connection";
 import type { Job } from "@/types/offers/offer";
@@ -16,7 +17,7 @@ import { sha256Hex } from "@/utils/crypto/sha256";
 import { canShareAssistantText } from "@/services/assistant/context";
 import { directoryFacts } from "@/lib/offers/directory-facts";
 import { sectorName } from "@/lib/offers/job-sectors";
-import { catalogIntent, fold, uncertain } from "./catalog-intent";
+import { catalogIntent, uncertain } from "./catalog-intent";
 import { normalizeSearch, portalIntent } from "./portal-intent";
 import { followUp, socialAnswer } from "./conversation-intent";
 import { geminiModel, generateAnswer } from "./gemini-answer";
@@ -70,7 +71,7 @@ function suggested(index: number, jobs: Job[]): Answer {
 
 function localAnswer(question: string, jobs: Job[]): Answer {
   const empty = uncertain();
-  const query = normalizeSearch(fold(question));
+  const query = normalizeSearch(foldWords(question));
   const portal = portalIntent(query);
   if (portal) return portal;
   if (
@@ -170,7 +171,7 @@ export async function ask(
   const history = prior
     .slice(-3)
     .filter((turn) => canShareAssistantText(turn.question));
-  const query = fold(question);
+  const query = foldWords(question);
   const quick = index >= 0 ? suggested(index, jobs) : socialAnswer(query);
   const publicQuestion = canShareAssistantText(question);
   const useGemini = !quick && publicQuestion && !!process.env.GEMINI_API_KEY;

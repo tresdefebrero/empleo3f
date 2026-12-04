@@ -1,3 +1,4 @@
+import { foldWords } from "@/utils/text/fold";
 import type { AssistantAnswer as Answer, PriorTurn } from "@/types/assistant/contracts";
 import type { GeminiSource as Source } from "@/types/assistant/gemini-answer";
 import type { Job } from "@/types/offers/offer";
@@ -7,7 +8,7 @@ import { suggestions } from "@/constants/assistant/questions";
 import { whatsapp } from "@/constants/office";
 
 import { priorFromChat } from "@/services/assistant/context";
-import { catalogIntent, fold } from "./catalog-intent";
+import { catalogIntent } from "./catalog-intent";
 import { officeAnswer } from "./office-answers";
 
 export const geminiModel = () =>
@@ -99,12 +100,12 @@ function sourcesFor(
   const publicJobs = jobs.filter((j) => j.status !== "closed");
   const priorIds = history.flatMap((t) => t.offerIds);
   const matched = catalogIntent(question, publicJobs).matches;
-  const tokens = fold(question)
+  const tokens = foldWords(question)
     .split(" ")
     .filter((word) => word.length > 3);
   const recent = new Set(priorIds);
   const score = (job: Job) => {
-    const heading = fold(job.title + " " + job.location).split(" ");
+    const heading = foldWords(job.title + " " + job.location).split(" ");
     return (
       (recent.has(job.id) ? 1000 : 0) +
       (fallback?.links.some(

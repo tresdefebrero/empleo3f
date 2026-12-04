@@ -8,6 +8,7 @@ export function apiTranslator<
   Namespace extends
     | "adminErrors"
     | "adminApplicationFeedback"
+    | "adminSessions"
     | "api"
     | "mail"
     | "cvPrompt"

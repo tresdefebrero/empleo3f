@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/DataTable";
 
+import { getTranslations } from "next-intl/server";
 import { browserSessions } from "@/services/auth/sessions";
 import { requireAdminIdentity } from "@/lib/auth/admin-session";
 
@@ -20,46 +21,41 @@ function Moment({ value }: { value: number }) {
 }
 
 export default async function SessionsTable() {
-  const inventory = browserSessions(await requireAdminIdentity());
+  const { lastLogin, sessions } = browserSessions(await requireAdminIdentity());
+  const t = await getTranslations("adminSessions");
   return (
     <section aria-labelledby="perfil-sesiones" className="min-w-0">
       <Heading as="h2" id="perfil-sesiones" variant="card" tone="brand">
-        Sesiones de navegador
+        {t("title")}
       </Heading>
       <Paragraph variant="small" tone="secondary" className="my-3">
-        {inventory.lastLogin && (
+        {lastLogin !== null && (
           <>
-            Último inicio de sesión: <Moment value={inventory.lastLogin} />
-            .{" "}
+            {t.rich("lastSignIn", {
+              date: () => <Moment value={lastLogin} />,
+            })}{" "}
           </>
         )}
-        Horarios de Argentina.
+        {t("timeZone")}
       </Paragraph>
-      <DataTable label="Sesiones activas de tu cuenta">
-        <TableCaption hiddenLabel>Sesiones activas de tu cuenta</TableCaption>
+      <DataTable label={t("active")}>
+        <TableCaption hiddenLabel>{t("active")}</TableCaption>
         <TableHead>
           <TableRow>
-            {[
-              "Dispositivo",
-              "Inicio de sesión",
-              "Última actividad",
-              "Vencimiento",
-              "Dirección IP",
-              "Ubicación",
-            ].map((title) => (
-              <TableHeader key={title} scope="col">
-                {title}
+            {(["device", "signIn", "activity", "expiry", "ip", "location"] as const).map((key) => (
+              <TableHeader key={key} scope="col">
+                {t(`columns.${key}`)}
               </TableHeader>
             ))}
           </TableRow>
         </TableHead>
         <TableBody>
-          {inventory.sessions.map((s, i) => (
+          {sessions.map((s, i) => (
             <TableRow key={i}>
               <TableHeader scope="row">
                 <span className="block">{s.device}</span>
                 {s.current && (
-                  <StatusLabel variant="highlight">Esta sesión</StatusLabel>
+                  <StatusLabel variant="highlight">{t("current")}</StatusLabel>
                 )}
               </TableHeader>
               <TableCell>
@@ -72,9 +68,9 @@ export default async function SessionsTable() {
                 <Moment value={s.expires} />
               </TableCell>
               <TableCell className="break-words">
-                {s.ip || "Sin informar"}
+                {s.ip || t("notReported")}
               </TableCell>
-              <TableCell>{s.location || "Sin informar"}</TableCell>
+              <TableCell>{s.location || t("notReported")}</TableCell>
             </TableRow>
           ))}
         </TableBody>

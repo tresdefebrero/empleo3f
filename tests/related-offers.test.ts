@@ -1,7 +1,7 @@
 import type { Job } from "@/types/offers/offer";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { relatedOffers } from "../src/lib/offers/related-offers";
+import { relatedOffers } from "../src/services/offers/related-offers";
 const job = (
   id: string,
   title: string,

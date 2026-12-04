@@ -6,9 +6,11 @@ export function formatSqliteTimestamp(value: Date | number) {
   return date.toISOString().slice(0, 19).replace("T", " ");
 }
 
-export function parseStoredTimestamp(value: string) {
-  const date = new Date(
-    sqliteTimestamp.test(value) ? value.replace(" ", "T") + "Z" : value,
-  );
+export function parseStoredTimestamp(value: string | number) {
+  const timestamp =
+    typeof value === "string" && sqliteTimestamp.test(value)
+      ? value.replace(" ", "T") + "Z"
+      : value;
+  const date = new Date(timestamp);
   return Number.isNaN(date.valueOf()) ? undefined : date;
 }

@@ -1,5 +1,6 @@
 import { apiTranslator } from "@/i18n/messages";
 import type { z } from "zod";
+import { readRequestBody } from "./request-body";
 import { apiError, apiJson } from "./response";
 
 const t = apiTranslator("api");
@@ -32,32 +33,20 @@ export async function readJson<T extends z.ZodType>(
     .toLowerCase();
   if (mediaType !== "application/json")
     return { response: apiError(messages.mediaType ?? t("jsonRequired"), 415) };
-  if (Number(request.headers.get("content-length")) > maxBytes)
-    return { response: apiError(messages.tooLarge ?? t("tooLarge"), 413) };
-  if (!request.body)
-    return { response: apiError(messages.empty ?? t("invalidJson"), 400) };
-
-  const reader = request.body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
-  let size = 0;
   let raw = "";
   let value: unknown;
   try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > maxBytes) {
-        await reader.cancel().catch(() => {});
-        return { response: apiError(messages.tooLarge ?? t("tooLarge"), 413) };
-      }
-      raw += decoder.decode(value, { stream: true });
-    }
+    const result = await readRequestBody(request, maxBytes, (chunk) => {
+      raw += decoder.decode(chunk, { stream: true });
+    });
+    if (result === "tooLarge")
+      return { response: apiError(messages.tooLarge ?? t("tooLarge"), 413) };
+    if (result === "empty")
+      return { response: apiError(messages.empty ?? t("invalidJson"), 400) };
     value = JSON.parse(raw + decoder.decode());
   } catch {
     return { response: apiError(messages.malformed ?? t("invalidJson"), 400) };
-  } finally {
-    reader.releaseLock();
   }
   const parsed = schema.safeParse(value);
   if (!parsed.success) {

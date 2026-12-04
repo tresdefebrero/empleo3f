@@ -440,6 +440,12 @@
     "viewWithReference": "{title} · Ver oferta {id}"
   },
   "application": {
+    "request": {
+      "invalidFormat": "El formato del envío es inválido.",
+      "tooLarge": "El archivo supera el máximo permitido.",
+      "empty": "El formulario está vacío.",
+      "unreadable": "No se pudo leer el formulario."
+    },
     "sendError": "No se pudo enviar la postulación.",
     "networkError": "No pudimos conectar. Tus datos siguen en el formulario.",
     "closed": "Convocatoria cerrada",
@@ -1501,6 +1507,24 @@
     "authenticate": "Configurá el encabezado <code>{bearer}</code> y consultá las herramientas disponibles.",
     "guides": "Consultar las guías del panel",
     "apiDocs": "Ver documentación de la API (JSON)"
+  },
+  "adminSessions": {
+    "title": "Sesiones de navegador",
+    "lastSignIn": "Último inicio de sesión: <date></date>.",
+    "timeZone": "Horarios de Argentina.",
+    "active": "Sesiones activas de tu cuenta",
+    "columns": {
+      "device": "Dispositivo",
+      "signIn": "Inicio de sesión",
+      "activity": "Última actividad",
+      "expiry": "Vencimiento",
+      "ip": "Dirección IP",
+      "location": "Ubicación"
+    },
+    "unknownDevice": "Dispositivo sin identificar",
+    "unknownBrowser": "Navegador sin identificar",
+    "current": "Esta sesión",
+    "notReported": "Sin informar"
   },
   "adminCredentialFeedback": {
     "connection": "Nombre de la conexión",

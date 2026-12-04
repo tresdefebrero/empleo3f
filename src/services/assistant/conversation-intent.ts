@@ -1,9 +1,10 @@
+import { foldWords } from "@/utils/text/fold";
 import type { AssistantAnswer as Answer, PriorTurn } from "@/types/assistant/contracts";
 import type { Job } from "@/types/offers/offer";
 import { contact, browse } from "@/constants/assistant/answers";
 import { whatsapp } from "@/constants/office";
 
-import { catalogIntent, fold } from "./catalog-intent";
+import { catalogIntent } from "./catalog-intent";
 
 import { normalizeSearch } from "./portal-intent";
 
@@ -68,8 +69,8 @@ export function followUp(
   const refinement = q.match(/^(?:y en|and in) (.+)$/);
   if (refinement) {
     // Only combine a known catalogue location with an identifiable previous search.
-    const local = jobs.filter((job) => fold(job.location) === refinement[1]);
-    const previousQuery = normalizeSearch(fold(previous.question));
+    const local = jobs.filter((job) => foldWords(job.location) === refinement[1]);
+    const previousQuery = normalizeSearch(foldWords(previous.question));
     const role = catalogIntent(previousQuery, jobs).matches;
     const genericSearch =
       /^(?:busco (?:trabajo|empleo)|quiero buscar trabajo|que ofertas (?:hay|estan abiertas)|looking for (?:a job|work)|what jobs are available)$/.test(

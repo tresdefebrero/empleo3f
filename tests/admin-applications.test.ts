@@ -166,6 +166,14 @@ test("la recepción limita el cuerpo antes de cargar todos los bytes en memoria"
     },
   });
   await assert.rejects(() => readApplicantForm(req), /máximo/);
+
+  const streamed = new Request("http://localhost/", {
+    method: "POST",
+    body: new Blob([new Uint8Array(MAX_MULTIPART + 1)]),
+    headers: { "content-type": "multipart/form-data; boundary=x" },
+  });
+  assert.equal(streamed.headers.has("content-length"), false);
+  await assert.rejects(() => readApplicantForm(streamed), { status: 413 });
 });
 
 test("el formulario de origen usa un solo juego de datos de contacto y carga de CV", async () => {

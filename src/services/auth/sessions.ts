@@ -1,9 +1,40 @@
 import type { AdminIdentity } from "@/types/auth/session";
 import { and, desc, eq, gt, isNull, lt, or } from "drizzle-orm";
 import { authSchema } from "@/services/auth/auth-tables";
-import { deviceLabel } from "@/lib/auth/device-label";
+import { apiTranslator } from "@/i18n/messages";
 import { sessionContext } from "@/services/auth/proxy-context";
 import { db } from "@/database/connection";
+
+function deviceLabel(agent: string | null, unknownDevice: string, unknownBrowser: string) {
+  if (!agent) return unknownDevice;
+  const browser = /Edg(?:A|iOS)?\//i.test(agent)
+    ? "Edge"
+    : /(?:OPR|Opera)\//i.test(agent)
+      ? "Opera"
+      : /(?:Firefox|FxiOS)\//i.test(agent)
+        ? "Firefox"
+        : /(?:Chrome|CriOS)\//i.test(agent)
+          ? "Chrome"
+          : /Safari\//i.test(agent)
+            ? "Safari"
+            : unknownBrowser;
+  const os = /iPad/i.test(agent)
+    ? "iPadOS"
+    : /iPhone|iPod/i.test(agent)
+      ? "iOS"
+      : /Android/i.test(agent)
+        ? "Android"
+        : /CrOS/i.test(agent)
+          ? "ChromeOS"
+          : /Windows/i.test(agent)
+            ? "Windows"
+            : /Mac OS X|Macintosh/i.test(agent)
+              ? "macOS"
+              : /Linux/i.test(agent)
+                ? "Linux"
+                : null;
+  return os ? browser + " · " + os : browser;
+}
 
 export function touchBrowserSession(sessionId: string, now = new Date()) {
   const table = authSchema.session;
@@ -41,6 +72,9 @@ export function recordBrowserSession(
 }
 
 export function browserSessions(admin: AdminIdentity) {
+  const t = apiTranslator("adminSessions");
+  const unknownDevice = t("unknownDevice");
+  const unknownBrowser = t("unknownBrowser");
   const table = authSchema.session;
   const database = db();
   const sessions = database
@@ -60,7 +94,7 @@ export function browserSessions(admin: AdminIdentity) {
     sessions: sessions
       .map((row) => ({
         current: row.id === admin.sessionId,
-        device: deviceLabel(row.userAgent),
+        device: deviceLabel(row.userAgent, unknownDevice, unknownBrowser),
         ip: row.ipAddress,
         location: row.clientLocation,
         loginAt: row.createdAt.getTime(),

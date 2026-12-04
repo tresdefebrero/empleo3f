@@ -58,3 +58,17 @@ La segunda pasada comprobó sintaxis, rutas de importación, símbolos exportado
 La estructura actual agrupa las Server Actions por dominio. Las piezas exclusivas siguen junto a su ruta. Las consultas públicas con persistencia viven en el servicio de ofertas, el orden SQL en `database/` y la invalidación de Next.js en `lib/cache/`. Los clientes HTTP manejan el transporte y decodifican las respuestas. Los hooks conservan las decisiones de interfaz y reutilizan el bloqueo de operaciones pendientes.
 
 El estado de selección de filas, el diálogo de postulantes, el chat, la base de conocimiento y las notificaciones tiene un proveedor con el alcance de su pantalla o layout. Cada flujo que escribe en SQLite conserva su propia entrada de servidor. Para seguir los tres recorridos, consultá la [guía de arquitectura](arquitectura.md#cómo-seguir-un-flujo).
+
+## Revisión de bibliotecas y utilidades
+
+Se siguieron los 40 archivos que había en `lib/` y `utils/` y sus consumidores en el portal, el panel, los servicios y las pruebas. Se priorizaron los límites de solicitudes y las conversiones que podían divergir. Después se reubicaron las funciones que pertenecían a un solo flujo.
+
+| Hallazgo | Resolución |
+| --- | --- |
+| JSON y multipart contaban por separado los bytes y cerraban sus propios lectores. | [Lectura con límite](../../src/lib/api/request-body.ts) comprueba largo y flujo y libera el lector. Cada formato conserva su decodificación y sus mensajes. |
+| El historial y `DateTime` repetían cómo interpretar milisegundos y timestamps de SQLite. | [`parseStoredTimestamp`](../../src/utils/date/sqlite.ts) acepta ambos formatos. Las fechas sin hora conservan sus [utilidades de calendario](../../src/utils/date/date-only.ts). |
+| La búsqueda del asistente y la comparación de localidades de ofertas relacionadas repetían el plegado de texto y puntuación. | [`foldWords`](../../src/utils/text/fold.ts) comparte la normalización. Los criterios de cada búsqueda siguen en su módulo. |
+| Detalle, correo y PDF de postulaciones componían la misma ruta base. | [Ruta de postulaciones](../../src/services/applications/client/paths.ts) codifica el identificador en un solo lugar. |
+| Tres funciones de `lib/` tenían un solo flujo dueño. | El filtro de ayuda vive con su [pantalla](../../src/app/%5Blocale%5D/(public)/ayuda/filter-help.ts). La selección de ofertas relacionadas vive en [ofertas](../../src/services/offers/related-offers.ts) y la identificación del dispositivo en [sesiones](../../src/services/auth/sessions.ts). |
+
+Los adaptadores de navegador, caché y SEO conservan sus puntos de entrada compartidos. Se mantuvieron separadas las utilidades de fecha civil, UTC de SQLite y presentación en hora argentina. La comprobación de esta pasada fue estática. Las verificaciones de ejecución quedan para un release.

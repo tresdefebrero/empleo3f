@@ -30,15 +30,9 @@ export async function getAuditPresentation() {
     if (value === null || value === "") return t("values.empty");
     if (field === "has_note" || typeof value === "boolean")
       return t(value ? "values.yes" : "values.no");
-    if (timestampFields.has(field)) {
-      const date =
-        typeof value === "number"
-          ? new Date(value)
-          : typeof value === "string"
-            ? parseStoredTimestamp(value)
-            : undefined;
-      if (date && !Number.isNaN(date.valueOf()))
-        return formatArgentinaDateTime(date, "withSeconds");
+    if (timestampFields.has(field) && (typeof value === "string" || typeof value === "number")) {
+      const date = parseStoredTimestamp(value);
+      if (date) return formatArgentinaDateTime(date, "withSeconds");
     }
     if (field === "fields" && value === "[formulario inválido]")
       return t("values.invalidQuestionnaire");

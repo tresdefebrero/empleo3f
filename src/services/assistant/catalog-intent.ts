@@ -1,4 +1,4 @@
-import { foldText } from "@/utils/text/fold";
+import { foldWords } from "@/utils/text/fold";
 import type { AssistantAnswer as Answer } from "@/types/assistant/contracts";
 import type { Job } from "@/types/offers/offer";
 import {
@@ -12,11 +12,6 @@ import {
 
 import { sectorName } from "@/lib/offers/job-sectors";
 
-export const fold = (text: string) =>
-  foldText(text)
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-
 export function uncertain(
   text = "No estoy seguro de haber entendido tu consulta. Puedo ayudarte a buscar una oferta o a usar el portal. Si preferís hablar con una persona, escribile a la Oficina de Empleo.",
 ): Answer {
@@ -27,8 +22,8 @@ export function catalogIntent(
   question: string,
   jobs: Job[],
 ): { answer?: Answer; matches: Job[] } {
-  const q = fold(question);
-  const words = (v: string) => fold(v).split(/\s+/).filter(Boolean);
+  const q = foldWords(question);
+  const words = (v: string) => foldWords(v).split(/\s+/).filter(Boolean);
   const topic = topics.find((t) => t.question.test(q));
   const context = catalogContext.test(q);
   if (unrelatedSubject.test(q)) return { answer: uncertain(), matches: [] };
@@ -80,7 +75,7 @@ export function catalogIntent(
       const headingHits = tokens.filter((t) => headings.has(t)).length;
       return {
         job,
-        score: tokens.includes(fold(job.id))
+        score: tokens.includes(foldWords(job.id))
           ? 100
           : headingHits * 5 + (search ? 1 : 0),
       };
@@ -96,11 +91,11 @@ export function catalogIntent(
           .map((line) => line.trim())
           .find(
             (line) =>
-              topic.evidence.test(fold(line)) &&
+              topic.evidence.test(foldWords(line)) &&
               !(
                 topic.label === "edad" &&
-                /anos? de experiencia/.test(fold(line)) &&
-                !/\bedad\b/.test(fold(line))
+                /anos? de experiencia/.test(foldWords(line)) &&
+                !/\bedad\b/.test(foldWords(line))
               ),
           );
         return line
