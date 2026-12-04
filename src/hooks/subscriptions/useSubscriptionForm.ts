@@ -1,6 +1,7 @@
 "use client";
 
 import { sectorNames } from "@/constants/job-sectors";
+import { useFormSubmission } from "@/hooks/forms/useFormSubmission";
 import { apiMessage } from "@/lib/api/client";
 import { requestSubscription } from "@/services/subscriptions/client";
 import { useTranslations } from "next-intl";
@@ -11,10 +12,9 @@ export function useSubscriptionForm() {
   const [step, setStep] = useState<"email" | "categories" | "sent">("email");
   const [email, setEmail] = useState("");
   const [selected, setSelected] = useState<string[]>(() => [...sectorNames]);
-  const [busy, setBusy] = useState(false);
+  const { pending: busy, isPending, run } = useFormSubmission();
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState("");
-  const pending = useRef(false);
   const shouldFocus = useRef(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -50,30 +50,28 @@ export function useSubscriptionForm() {
       changeStep("categories");
       return;
     }
-    if (step !== "categories" || pending.current) return;
+    if (step !== "categories" || isPending()) return;
     if (selected.length === 0) {
       setError(t("selectSector"));
       allRef.current?.focus();
       return;
     }
-    pending.current = true;
-    setBusy(true);
     setError("");
-    try {
-      const data = await requestSubscription(
-        email,
-        all ? [] : sectorNames.filter((name) => selected.includes(name)),
-        t("sendError"),
-      );
-      setReceipt(data.message);
-      changeStep("sent");
-    } catch (error) {
-      setError(apiMessage(error, t("networkError")));
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
+    await run(async () => {
+      try {
+        const data = await requestSubscription(
+          email,
+          all ? [] : sectorNames.filter((name) => selected.includes(name)),
+          t("sendError"),
+        );
+        setReceipt(data.message);
+        changeStep("sent");
+      } catch (error) {
+        setError(apiMessage(error, t("networkError")));
+      }
+    });
   }
+
   function reset() {
     setEmail("");
     setSelected([...sectorNames]);

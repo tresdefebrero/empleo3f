@@ -16,3 +16,9 @@ export type TextFieldProps = {
   type?: "text" | "email" | "tel";
   autoComplete?: string;
 };
+
+export type ProposalFormReceipt = {
+  id: string;
+  confirmed: boolean;
+  contactEmail: string;
+};

@@ -1,7 +1,7 @@
 "use client";
+import { FormErrorMessage } from "@/components/ui/FormErrorMessage";
 import { HiddenInput, Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
-import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
 
 
@@ -65,11 +65,7 @@ export function LoginForm({
           {visible ? <EyeOff size={20} /> : <Eye size={20} />}
         </Button>
       </div>
-      {error && (
-        <Paragraph tone="danger" role="alert">
-          {error}
-        </Paragraph>
-      )}
+      <FormErrorMessage message={error} variant="body" />
       <Button
         className="mt-[1.4rem] justify-self-center px-[2.8rem]"
         type="submit"

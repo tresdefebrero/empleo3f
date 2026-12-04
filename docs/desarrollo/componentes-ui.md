@@ -21,14 +21,19 @@ El portal y el panel comparten un kit de controles, campos, navegación, tablas,
 | Ordenar y paginar | `SortableTableHeader`, `TableSortInputs` y `TablePagination` | Comparten etiquetas y navegación accesibles. La cabecera compartida alterna la dirección y recibe una función que genera el enlace con los filtros o aplica el cambio en el diálogo. Los formularios reutilizan los campos ocultos de orden. |
 | Mostrar pestañas en una vista | `Tabs` y `TabPanel` | El directorio de ofertas y las guías del portal y del panel comparten la selección, los atributos accesibles y la navegación con flechas, Inicio y Fin. |
 | Cambiar de vista mediante enlaces | `TabNavigation` | Las propuestas y el período del panel conservan sus URLs y marcan el enlace activo con `aria-current`. |
-| Indicar el paso actual | `FormSteps` | El editor de ofertas y la postulación pública comparten una lista ordenada con `aria-current="step"`. Cada formulario conserva su validación, sus datos y sus acciones de envío. |
+| Indicar el paso actual | `FormSteps` | El editor de ofertas, la postulación pública y el generador de CV comparten una lista ordenada con `aria-current="step"`. Cada formulario conserva su validación, sus datos y sus acciones de envío. |
 | Armar filtros y formularios | `Form`, `Fieldset`, `Legend`, `HiddenInput` y `FilterSearchForm` | Reutilizan el layout y los controles. Las pantallas conservan sus parámetros de búsqueda y las acciones de cada formulario. |
 | Seleccionar filas y aplicar acciones masivas | `BulkSelection`, `BulkHeader` y `BulkCell` | Comparten la selección total y parcial, el contador y la confirmación. La pantalla indica qué resultados integran la selección y qué operación corresponde a cada acción. |
+| Mostrar un error de formulario | `FormErrorMessage` | Muestra el error con `role="alert"` y el tono de error del kit cuando hay un mensaje. |
 | Mostrar avisos transitorios | `ToastProvider` y `useToast` | El panel y el asistente comparten la presentación y el cierre. Los errores permanecen visibles hasta que se cierran. Los avisos de confirmación tras una redirección del panel se convierten en toasts mediante `ActionNotices`. |
 | Desplegar contenido en el lugar | `Disclosure` | Las guías y preguntas frecuentes comparten variantes para el encabezado, el estado abierto y el contenido. |
 | Mostrar paneles y diálogos | `Card`, `Dialog`, `DialogHeader`, `DialogBody` y `DialogClose` | Comparten los contenedores, encabezados y el botón de cierre. Cada diálogo conserva su título accesible y su ciclo de apertura y cierre. |
 
 `src/components/ui/` contiene el kit transversal. Cada componente define sus variantes de presentación. Elegí una variante del kit para repetir un patrón. Aplicá clases locales donde la pantalla defina su layout. `src/components/<funcionalidad>/` reúne piezas de un mismo módulo que se usan desde varias rutas, como el asistente. Las piezas de una sola pantalla viven junto a su ruta. Los hooks propios se agrupan por módulo en `src/hooks/`.
+
+## Estado de los formularios
+
+Usá `useFormStep` para mover el foco al encabezado cuando cambia el paso. En formularios que llaman a una API desde el cliente, `useFormSubmission` comparte el estado pendiente y el bloqueo de envíos simultáneos. Cada módulo decide cómo leer sus campos, validar los datos y formar la solicitud. Los formularios que usan Server Actions y muestran el resultado en la misma pantalla obtienen su estado pendiente de `useActionState`.
 
 ## Tipografía
 

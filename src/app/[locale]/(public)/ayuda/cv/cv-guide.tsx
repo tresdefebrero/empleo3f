@@ -2,6 +2,8 @@
 import type { CvFieldHintVariant } from "@/types/cv/field-hint";
 import type { CvGoal } from "@/types/cv/guide";
 import { Card } from "@/components/ui/Card";
+import { FormSteps } from "@/components/ui/FormSteps";
+import { useFormStep } from "@/hooks/forms/useFormStep";
 import { Fieldset, Form } from "@/components/ui/FormLayout";
 import { Label, Legend } from "@/components/ui/Label";
 import { cvAssistantProviders, cvGoals, cvGuideSteps, cvProfileFields } from "@/constants/cv/guide";
@@ -25,52 +27,6 @@ import {
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { cvPrompt } from "@/lib/cv/cv-guidance";
 import { prefersReducedMotion } from "@/lib/browser/motion-preference";
-
-function StepProgress({ step }: { step: number }) {
-  const t = useTranslations("cvGuide");
-  return (
-    <ol
-      aria-label={t("progress")}
-      className="mb-6 grid grid-cols-3 gap-2 sm:gap-4"
-    >
-      {cvGuideSteps.map((key, index) => (
-        <li
-          key={key}
-          aria-current={index === step ? "step" : undefined}
-          className={
-            "flex items-center gap-1.5 border-b-[3px] pb-2 text-xs sm:gap-2 sm:text-sm " +
-            (index === step
-              ? "border-blue font-bold text-navy"
-              : index < step
-                ? "border-teal-600 text-navy"
-                : "border-line text-slate-600")
-          }
-        >
-          <span
-            aria-hidden
-            className={
-              "grid size-6 shrink-0 place-items-center rounded-full " +
-              (index === step
-                ? "bg-navy text-white"
-                : index < step
-                  ? "bg-mint text-navy"
-                  : "bg-paper")
-            }
-          >
-            {index < step ? (
-              <Check size={14} />
-            ) : index === 2 ? (
-              <Copy size={13} />
-            ) : (
-              index + 1
-            )}
-          </span>
-          {t(`steps.${key}.short`)}
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 function FieldRow({
   children,
@@ -116,8 +72,8 @@ function FieldRow({
 export function CvGuide({ initialJob }: { initialJob: string }) {
   const t = useTranslations("cvGuide");
   const promptCopy = useTranslations("cvPrompt");
-  const [step, setStep] = useState(0),
-    [active, setActive] = useState("cv-ayuda-objetivo"),
+  const { step, move: goToStep, heading } = useFormStep();
+  const [active, setActive] = useState("cv-ayuda-objetivo"),
     [goal, setGoal] = useState<CvGoal>("crear"),
     [job, setJob] = useState(initialJob);
   const [profile, setProfile] = useState({
@@ -126,11 +82,9 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
       interests: "",
     }),
     [notice, setNotice] = useState<"copied" | "manual" | "">("");
-  const heading = useRef<HTMLHeadingElement>(null),
-    panel = useRef<HTMLDivElement>(null),
-    direction = useRef(1),
-    output = useRef<HTMLTextAreaElement>(null),
-    navigated = useRef(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const direction = useRef(0);
+  const output = useRef<HTMLTextAreaElement>(null);
   const prompt = cvPrompt(
     promptCopy,
     goal,
@@ -140,16 +94,13 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
     profile.interests,
   );
   function move(next: number) {
-    navigated.current = true;
     direction.current = next > step ? 1 : -1;
     setNotice("");
     setActive(next === 0 ? "cv-ayuda-objetivo" : "ayuda-cv-experience");
-    setStep(next);
+    goToStep(next);
   }
   useEffect(() => {
-    if (!navigated.current) return;
-    heading.current?.focus();
-    if (prefersReducedMotion()) return;
+    if (!direction.current || prefersReducedMotion()) return;
     const offset = 9 * direction.current;
     const start = window.matchMedia("(min-width: 48rem)").matches
       ? `translateX(${offset}px)`
@@ -196,7 +147,15 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
         <HelpIllustration kind="cv" className="!w-16 sm:!w-28" />
       </header>
       <div className="p-4 sm:p-7">
-        <StepProgress step={step} />
+        <FormSteps
+          label={t("progress")}
+          steps={cvGuideSteps.map((key) => t(`steps.${key}.short`))}
+          current={step}
+          variant="progress"
+          marker={(index) =>
+            index === cvGuideSteps.length - 1 ? <Copy size={13} /> : index + 1
+          }
+        />
         <div ref={panel} key={step}>
           <Heading
             as="h3"

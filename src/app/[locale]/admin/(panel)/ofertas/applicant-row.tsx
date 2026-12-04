@@ -1,4 +1,5 @@
 "use client";
+import { FormErrorMessage } from "@/components/ui/FormErrorMessage";
 import type { ApplicantEmailProps, ApplicantRowProps } from "@/types/applications/applicant-actions";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
@@ -56,11 +57,7 @@ function ApplicantEmail({ id, formId }: ApplicantEmailProps) {
           {result}
         </Paragraph>
       )}
-      {error && (
-        <Paragraph role="alert" variant="small" tone="danger">
-          {error}
-        </Paragraph>
-      )}
+      <FormErrorMessage message={error} />
     </Form>
   );
 }
@@ -181,11 +178,7 @@ export function ApplicantRow({
               />
             </Label>
           )}
-          {error && (
-            <Paragraph role="alert" variant="small" tone="danger" className="mt-2">
-              {error}
-            </Paragraph>
-          )}
+          <FormErrorMessage message={error} className="mt-2" />
         </TableCell>
       </TableRow>
     </>

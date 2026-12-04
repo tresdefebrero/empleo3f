@@ -1,4 +1,5 @@
 "use client";
+import { FormErrorMessage } from "@/components/ui/FormErrorMessage";
 import type { ApplyFormProps, ApplyQuestionProps } from "@/types/applications/form";
 import { offersHref } from "@/constants/home-sections";
 import { Label, Legend } from "@/components/ui/Label";
@@ -219,11 +220,7 @@ export function ApplyForm({ job, revision }: ApplyFormProps) {
             ))}
           </dl>
         )}
-        {error && (
-          <Paragraph role="alert" variant="small" tone="danger" className="mt-4">
-            {error}
-          </Paragraph>
-        )}
+        <FormErrorMessage message={error} className="mt-4" />
         <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
           {step > 0 && (
             <Button

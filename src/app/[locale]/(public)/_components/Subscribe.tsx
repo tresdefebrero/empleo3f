@@ -1,4 +1,5 @@
 "use client";
+import { FormErrorMessage } from "@/components/ui/FormErrorMessage";
 import { useHomeSectionScroll } from "@/hooks/navigation/useHomeSectionScroll";
 import { homeSections } from "@/constants/home-sections";
 import { useSubscriptionForm } from "@/hooks/subscriptions/useSubscriptionForm";
@@ -148,16 +149,7 @@ export default function Subscribe() {
                 <Paragraph variant="caption" className="my-3">
                   {t("confirmationHint")}
                 </Paragraph>
-                {error && (
-                  <Paragraph
-                    role="alert"
-                    variant="small"
-                    tone="danger"
-                    className="mb-3 rounded bg-white px-3 py-2"
-                  >
-                    {error}
-                  </Paragraph>
-                )}
+                <FormErrorMessage message={error} className="mb-3 rounded bg-white px-3 py-2" />
                 <div className="flex flex-wrap gap-2">
                   <Button
                     variant="custom"

@@ -1,8 +1,8 @@
 "use client";
+import { FormErrorMessage } from "@/components/ui/FormErrorMessage";
 import { Disclosure } from "@/components/ui/Disclosure";
 import type { Publication } from "@/types/offers/contracts";
 import { Label } from "@/components/ui/Label";
-import { Paragraph } from "@/components/ui/Typography";
 import { Button, ChoiceInput } from "@/components/ui/Controls";
 
 import { useErrorNotice } from "@/hooks/feedback/useErrorNotice";
@@ -68,11 +68,7 @@ export function PublicationActions({
           </Button>
         </>
       )}
-      {error && (
-        <Paragraph role="alert" variant="small" tone="danger" className="w-full">
-          {error}
-        </Paragraph>
-      )}
+      <FormErrorMessage message={error} className="w-full" />
     </Form>
   );
 }
@@ -109,11 +105,7 @@ export function DeleteOffer({
         >
           {t("delete")}
         </Button>
-        {error && (
-          <Paragraph tone="danger" role="alert">
-            {error}
-          </Paragraph>
-        )}
+        <FormErrorMessage message={error} variant="body" />
       </Form>
     </Disclosure>
   );

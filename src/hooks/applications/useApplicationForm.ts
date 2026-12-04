@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { MAX_CV } from "@/constants/application";
 import { apiMessage, fetchJson } from "@/lib/api/client";
@@ -8,6 +8,8 @@ import { applicationSections } from "@/lib/applications/application-sections";
 import { applicationFieldError } from "@/services/applications/field-validation";
 import { applicationReceipt } from "@/schemas/applications/receipt";
 import { parseAnswers } from "@/services/applications/answers";
+import { useFormStep } from "@/hooks/forms/useFormStep";
+import { useFormSubmission } from "@/hooks/forms/useFormSubmission";
 import type { ApplicationReviewRow, ApplyFormProps } from "@/types/applications/form";
 
 export function useApplicationForm(job: ApplyFormProps["job"]) {
@@ -16,25 +18,24 @@ export function useApplicationForm(job: ApplyFormProps["job"]) {
     () => applicationSections(job.fields, (name) => t(`defaultFields.${name}`)),
     [job.fields, t],
   );
-  const [step, setStep] = useState(0),
-    [error, setError] = useState(""),
-    [rows, setRows] = useState<ApplicationReviewRow[]>([]),
-    [sending, setSending] = useState(false),
-    [done, setDone] = useState(false);
-  const working = useRef(false),
-    heading = useRef<HTMLHeadingElement>(null),
-    visited = useRef(false);
+  const { step, move: goToStep, heading } = useFormStep();
+  const { pending: sending, isPending, run } = useFormSubmission();
+  const [error, setError] = useState("");
+  const [rows, setRows] = useState<ApplicationReviewRow[]>([]);
+  const [done, setDone] = useState(false);
+
   useEffect(() => {
-    if (visited.current) heading.current?.focus();
-  }, [step, done]);
+    if (done) heading.current?.focus();
+  }, [done, heading]);
+
   function move(to: number) {
-    visited.current = true;
     setError("");
-    setStep(to);
+    goToStep(to);
   }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (working.current) return;
+    if (isPending()) return;
     const form = event.currentTarget,
       data = new FormData(form);
     setError("");
@@ -90,54 +91,50 @@ export function useApplicationForm(job: ApplyFormProps["job"]) {
           setError(t("pdfRequired"));
           return;
         }
-        working.current = true;
-        setSending(true);
-        try {
-          const start = await cv.slice(0, 5).text(),
-            end = await cv.slice(-2048).text();
-          if (start !== "%PDF-" || !end.includes("%%EOF")) {
-            setError(t("invalidPdf"));
-            return;
+        await run(async () => {
+          try {
+            const start = await cv.slice(0, 5).text(),
+              end = await cv.slice(-2048).text();
+            if (start !== "%PDF-" || !end.includes("%%EOF")) {
+              setError(t("invalidPdf"));
+              return;
+            }
+            parseAnswers(job.fields, data);
+            setRows(
+              groups.flat().map((field) => ({
+                label: field.label,
+                value:
+                  data
+                    .getAll(field.name)
+                    .map((value) => (typeof value === "string" ? value : value.name))
+                    .filter(Boolean)
+                    .join(" · ") || t("emptyAnswer"),
+              })),
+            );
+            move(step + 1);
+          } catch (error) {
+            setError(error instanceof Error ? error.message : t("reviewInvalid"));
           }
-          parseAnswers(job.fields, data);
-          setRows(
-            groups.flat().map((f) => ({
-              label: f.label,
-              value:
-                data
-                  .getAll(f.name)
-                  .map((v) => (typeof v === "string" ? v : v.name))
-                  .filter(Boolean)
-                  .join(" · ") || t("emptyAnswer"),
-            })),
-          );
-        } catch (e) {
-          setError(e instanceof Error ? e.message : t("reviewInvalid"));
-          return;
-        } finally {
-          working.current = false;
-          setSending(false);
-        }
+        });
+        return;
       }
       move(step + 1);
       return;
     }
-    working.current = true;
-    setSending(true);
-    try {
-      await fetchJson(
-        "/api/ofertas/" + encodeURIComponent(job.id) + "/postular",
-        { method: "POST", body: data },
-        applicationReceipt,
-        t("sendError"),
-      );
-      setDone(true);
-    } catch (error) {
-      setError(apiMessage(error, t("networkError")));
-    } finally {
-      working.current = false;
-      setSending(false);
-    }
+
+    await run(async () => {
+      try {
+        await fetchJson(
+          "/api/ofertas/" + encodeURIComponent(job.id) + "/postular",
+          { method: "POST", body: data },
+          applicationReceipt,
+          t("sendError"),
+        );
+        setDone(true);
+      } catch (error) {
+        setError(apiMessage(error, t("networkError")));
+      }
+    });
   }
   return { groups, step, error, rows, sending, done, heading, move, submit };
 }
