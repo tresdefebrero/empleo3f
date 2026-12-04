@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.19.0 · 2026-12-04
+
+- Las cuentas verificadas con permiso de lectura acceden al panel y sus secciones con un aviso permanente. Pueden consultar ofertas publicadas e indicadores. Los datos personales y las operaciones de gestión requieren permisos administrativos.
+- Los códigos de acceso, confirmaciones, boletines e informes comparten la identidad municipal y los datos de contacto de la Oficina de Empleo en HTML y texto.
+
 ## 0.18.1 · 2026-12-04
 
 - Los formularios de propuestas, Mi Primer Empleo y postulaciones agrupan los campos breves en dos columnas cuando hay espacio. Las descripciones extensas y los adjuntos conservan el ancho completo.
