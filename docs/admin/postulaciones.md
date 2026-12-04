@@ -18,4 +18,4 @@ Desde el contador de la oferta, ubicá la fila de la persona. Los botones muestr
 | **Descargar todas en PDF** | Genera un documento agrupado con las postulaciones de esa oferta. |
 | **Enviar por correo** | Ingresá el destinatario y comprobá la dirección antes de pulsar **Enviar correo**. Se encolan la ficha y el CV para esa casilla. Consultá el estado del envío antes de repetirlo. |
 
-[Consultar el historial](historial.md) · [Operación del correo](../asistente-alertas.md) · [Índice funcional](../funcionalidad.md)
+[Consultar el historial](historial.md) · [Operación del correo](../operacion/correo.md) · [Índice funcional](../funcionalidad.md)

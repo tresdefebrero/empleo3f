@@ -10,4 +10,4 @@ Para recibir orientación cuando no encontrás una búsqueda de tu perfil o cons
 
 Los puestos internos de la Municipalidad se canalizan por Recursos Humanos. Enviá tu CV a **empleorrhh3f@gmail.com** e indicá la búsqueda en el asunto.
 
-[Buscar una oferta](buscar.md) · [Preparar el CV](cv.md) · [Funcionamiento del asistente](../asistente-alertas.md) · [Índice funcional](../funcionalidad.md)
+[Buscar una oferta](buscar.md) · [Preparar el CV](cv.md) · [Funcionamiento del asistente](../integraciones/asistente.md) · [Índice funcional](../funcionalidad.md)

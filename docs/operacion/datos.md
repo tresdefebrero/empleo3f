@@ -1,21 +1,25 @@
 # Base SQLite, copias y recuperación
 
-La base persistente usa WAL y está en `<EMPLEO_DATA_DIR>/empleo.sqlite`. El ejemplo toma la copia de la instalación anterior en `/var/lib/empleo3f/empleo.sqlite`. Ajustá el origen a `EMPLEO_DATA_DIR` de la revisión activa. Una copia del archivo principal aislado puede omitir escrituras todavía presentes en el WAL. La API de respaldo produce una instantánea consistente mientras el servicio sigue recibiendo postulaciones.
+La base persistente usa WAL y está en `<EMPLEO_DATA_DIR>/empleo.sqlite`. Una copia del archivo principal aislado puede omitir escrituras todavía presentes en el WAL. La API de respaldo produce una instantánea consistente mientras el servicio sigue recibiendo postulaciones.
 
 ## Crear una copia
 
-No se identificó un temporizador de respaldo específico de esta aplicación en el host. Para producir una copia coherente con el portal en funcionamiento, usá la API de backup de SQLite. Los CV y los datos de contacto están incluidos en esta base. Ejecutá como root, aplicá cifrado y control de acceso al transferir una copia fuera del host y acordá una política de retención con el responsable de los datos.
+Definí `DATA_DIR` con el valor de `EMPLEO_DATA_DIR` de los servicios activos y usá la API de backup de SQLite. Los CV y los datos de contacto están incluidos en esta base. Ejecutá como root, aplicá cifrado y control de acceso al transferir una copia fuera del host y acordá una política de retención con el responsable de los datos.
 
 ```sh
+: "${DATA_DIR:?Definí el directorio de datos activo}"
+export DATA_DIR
 umask 077
 install -d -m 0700 /var/backups/empleo3f
 python3 - <<'PY'
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 name = datetime.now(timezone.utc).strftime("empleo-%Y%m%dT%H%M%SZ.sqlite")
 backup = Path("/var/backups/empleo3f") / name
-with sqlite3.connect("file:/var/lib/empleo3f/empleo.sqlite?mode=ro", uri=True) as source, sqlite3.connect(backup) as destination:
+source_uri = (Path(os.environ["DATA_DIR"]) / "empleo.sqlite").resolve().as_uri() + "?mode=ro"
+with sqlite3.connect(source_uri, uri=True) as source, sqlite3.connect(backup) as destination:
     source.backup(destination)
     assert destination.execute("PRAGMA integrity_check").fetchone() == ("ok",)
 print(backup)

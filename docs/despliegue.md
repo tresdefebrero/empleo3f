@@ -1,10 +1,10 @@
 # Operación de Empleo 3F
 
-La instalación en `dl-latest` sirve el portal a través de Cloudflare, nginx y Next.js. El sitio de pruebas admite acceso por enlace directo. La indexación está reservada al dominio municipal autorizado bajo `tresdefebrero.gob.ar`. [Abrir la instalación](https://empleo3f.vacainteligente.com)
+La instalación de demostración sirve el portal a través de Cloudflare, nginx y Next.js. El sitio de pruebas admite acceso por enlace directo. La indexación está reservada al dominio municipal autorizado bajo `tresdefebrero.gob.ar`. [Abrir la instalación](https://empleo3f.vacainteligente.com)
 
 ## Publicar una revisión
 
-Un pedido explícito de `release` habilita las comprobaciones, la publicación y el despliegue correspondientes a esa entrega. El usuario también puede autorizar expresamente integrar en `main` o subir esa integración al remoto como operación independiente. En ese caso la versión publicada y el entorno activo siguen en su revisión anterior. [Versiones e integración](versiones.md) · [Publicación y reversión](operacion/publicacion.md)
+Publicá la revisión aprobada mediante el procedimiento de release. [Versiones e integración](versiones.md) · [Publicación y reversión](operacion/publicacion.md)
 
 ## Servicios y secretos
 

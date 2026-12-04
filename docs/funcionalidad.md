@@ -25,8 +25,8 @@ El portal reúne ofertas de trabajo de Tres de Febrero y permite postularse, pro
 | Aplicar una acción a varias filas o a todas las coincidencias | [Acciones en lote](admin/lotes.md) |
 | Consultar preferencias y programar el boletín | [Suscripciones y boletín](admin/suscripciones.md) |
 | Ver quién cambió un registro y qué campos se modificaron | [Consultar el historial](admin/historial.md) |
-| Consultar sesiones o conectar un cliente de lectura | [Perfil e integraciones](admin/perfil.md) |
+| Consultar sesiones o conectar un cliente MCP | [Perfil e integraciones](admin/perfil.md) |
 
 ## Operar la instalación
 
-El proceso web y el trabajador de correo comparten el volumen persistente de SQLite. Ahí se almacenan el catálogo, las postulaciones y CV, las propuestas, las preferencias y las colas. Para instalar o actualizar el servicio consultá la [guía de despliegue](despliegue.md). Para investigar una entrega consultá la [operación del correo y del asistente](asistente-alertas.md). Para conocer la procedencia de las fichas consultá la [cobertura del catálogo](source-audit.md).
+Para actualizar la instalación, investigar un envío o conocer el origen del catálogo, consultá la referencia correspondiente. [Operación](despliegue.md) · [Correo](operacion/correo.md) · [Catálogo de origen](desarrollo/guia-local.md#actualizar-el-catálogo-de-origen)

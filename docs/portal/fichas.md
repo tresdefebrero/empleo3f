@@ -14,6 +14,6 @@ Al desplazarte, la barra compacta conserva el título, el regreso al listado y l
 
 Volvé al encabezado completo para compartir por WhatsApp o correo, imprimir, descargar la ficha de texto o guardar la imagen vertical para una historia de Instagram. Estas opciones comparten los datos públicos del puesto. Para enviar una candidatura, usá el formulario de postulación.
 
-Las vistas previas sociales tienen 1200 × 630 píxeles y las historias, 1080 × 1920. Para la referencia `1271`, por ejemplo, las rutas son `/social/ofertas/1271.png` y `/social/ofertas/1271.png?formato=historia`. Las fichas archivadas o en borrador carecen de vista previa pública. En el dominio municipal HTTPS configurado, el sitemap incluye las secciones públicas y las ofertas abiertas y publicadas. En el dominio previo al lanzamiento, el sitemap está vacío y se bloquea el rastreo.
+Las vistas previas sociales tienen 1200 × 630 píxeles y las historias, 1080 × 1920. Para la referencia `1271`, por ejemplo, las rutas son `/social/ofertas/1271.png` y `/social/ofertas/1271.png?formato=historia`. Las fichas archivadas o en borrador carecen de vista previa pública.
 
 [Completar la postulación](postularme.md) · [Pedir orientación](ayuda.md) · [Índice funcional](../funcionalidad.md)

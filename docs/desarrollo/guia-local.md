@@ -48,8 +48,19 @@ El script comprueba que el origen sea HTTP de loopback, que el transporte sea lo
 2. En otra terminal del mismo worktree, ejecutá `npm run mail:preview -- persona@example.org`. La vista previa procesa la cola local y muestra hasta los tres mensajes más recientes de esa dirección.
 3. Abrí el enlace de confirmación mostrado en tu terminal. El origen debe coincidir con tu servidor local. Estos enlaces permiten completar una acción: tratá la salida como privada y omitila de commits y capturas públicas. [Vista previa del buzón](../../scripts/preview-mail.ts)
 
-Para mantener la cola en funcionamiento mientras recorrés la aplicación, ejecutá `npm run mail:worker` en otra terminal. También podés procesar una sola tanda con `npm run mail:worker -- --once`. La web, el worker y la vista previa deben usar el mismo `EMPLEO_DATA_DIR` y la misma configuración de transporte. Al terminar, detené los procesos iniciados por vos con Ctrl+C. [Servicios de correo y alertas](../asistente-alertas.md)
+Para mantener la cola en funcionamiento mientras recorrés la aplicación, ejecutá `npm run mail:worker` en otra terminal. También podés procesar una sola tanda con `npm run mail:worker -- --once`. La web, el worker y la vista previa deben usar el mismo `EMPLEO_DATA_DIR` y la misma configuración de transporte. Al terminar, detené los procesos iniciados por vos con Ctrl+C. [Alertas y suscripciones](../integraciones/alertas.md)
 
-## Preparar una entrega
+## Actualizar el catálogo de origen
 
-Las instrucciones del proyecto reservan pruebas, comprobaciones visuales, compilación y publicación para un pedido explícito de `release` en la entrega actual. La preparación local, las correcciones ordinarias y el circuito de publicación tienen pasos diferentes. [Instrucciones del proyecto](../../AGENTS.md) · [Ramas y versiones](../versiones.md) · [Despliegue](../despliegue.md)
+La semilla y la procedencia se guardan en `src/data/offers/jobs.json` y `src/data/offers/sources.json`. El rastreador consulta el directorio público de la Oficina de Empleo y las páginas públicas de los formularios. Generá una copia de revisión fuera del árbol de Git.
+
+```sh
+catalog_check=$(mktemp -d)
+python3 scripts/crawl-empleo3f.py --output "$catalog_check"
+```
+
+Compará los dos archivos generados con los de la semilla antes de incorporarlos. Si una URL conocida vuelve a exigir ingreso, el rastreador conserva su última ficha verificada. Una URL nueva o reemplazada queda como `unverified` hasta verificarla. Una fuente que confirma un cierre se registra como `closed`. `applicationFieldsComplete` indica si se pudieron observar todos los campos. Los canales generales de contacto se registran aparte de las ofertas.
+
+El catálogo sólo incluye información de las fichas y sus fuentes. Conservá fuera de Git las respuestas, los datos de cuentas y los CV recibidos. Actualizar la semilla prepara instalaciones nuevas. Para modificar registros de una instalación activa, usá las operaciones del catálogo que preservan las postulaciones asociadas. [Semilla y fuentes](../../src/data/offers/) · [Rastreador](../../scripts/crawl-empleo3f.py)
+
+Para preparar una entrega, consultá el [procedimiento de release](../versiones.md#preparar-una-entrega).

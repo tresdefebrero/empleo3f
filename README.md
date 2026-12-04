@@ -1,25 +1,11 @@
 # Empleo 3F
 
-Portal de empleo en español para consultar búsquedas, completar formularios propios y gestionar postulaciones. El catálogo inicial proviene del Linktree de la Oficina de Empleo de Tres de Febrero. Los envíos en esta instalación se guardan en su base local. Las fichas abiertas permiten iniciar una postulación por pasos.
+Portal de empleo de Tres de Febrero. Permite consultar ofertas, postularse, presentar propuestas y suscribirse a alertas. El equipo gestiona los registros desde Administración.
 
 ## Desarrollo local
 
-Requiere Node.js 22.16 o superior. La [guía de desarrollo](docs/desarrollo/guia-local.md) describe la configuración, los datos de ensayo y el arranque del portal. Para ubicar rutas y servicios, consultá la [arquitectura](docs/desarrollo/arquitectura.md).
+Requiere Node.js 22.16 o superior y npm. La guía local cubre la configuración, las migraciones, el catálogo inicial y los datos ficticios. La guía de arquitectura indica dónde cambiar cada parte del código. [Desarrollo local](docs/desarrollo/guia-local.md) · [Arquitectura](docs/desarrollo/arquitectura.md) · [AGENTS.md](AGENTS.md)
 
-## Identidad visual
+## Documentación
 
-La referencia es la [identidad del municipio](https://www.tresdefebrero.gov.ar/) y su [marca institucional](https://www.tresdefebrero.gob.ar/wp-content/uploads/2026/01/Logo_3F_gold_premio.png). El portal utiliza el identificador 3F y los tonos azul y ámbar de la marca. La imagen del taller es una ilustración fotográfica generada para esta propuesta.
-
-## Referencias de interfaz
-
-La [Guía de Trámites de Tres de Febrero](https://guia.tresdefebrero.gov.ar/) orienta la grilla del catálogo y la organización de las fichas. Los formularios siguen la referencia visual de Mi3F y utilizan el acceso propio de esta instalación. La [cobertura del relevamiento](docs/source-audit.md) identifica los datos verificados y los campos pendientes. La [guía del asistente y las alertas](docs/asistente-alertas.md) documenta los proveedores y el correo local.
-
-## Documentación del proyecto
-
-El [índice de documentación](docs/README.md) reúne los recorridos del portal y del panel, el entorno local, el asistente, MCP y los procedimientos de operación. El [changelog](CHANGELOG.md) separa los cambios integrados de las versiones publicadas. Para colaborar, leé [AGENTS.md](AGENTS.md).
-
-### Rastreo y dominio de publicación
-
-En los dominios de demostración, un aviso sobre el contenido de ejemplo y el uso de datos ficticios enlaza al repositorio público. En la instalación previa al lanzamiento, `/robots.txt` responde `Disallow: /`, el sitemap queda vacío y las páginas públicas llevan `noindex`. Los metadatos y las imágenes para compartir siguen disponibles para pruebas directas. Los servicios que respetan el bloqueo pueden omitir la vista previa del enlace. El bloqueo orienta a los rastreadores y el panel sigue protegido por autenticación.
-
-Para habilitar el rastreo institucional, configurá `APP_BASE_URL` con el origen HTTPS definitivo en `tresdefebrero.gob.ar` o un subdominio, reconstruí y reiniciá los servicios. El host que recibe la petición debe coincidir con el origen configurado. Comprobá la respuesta pública de `/robots.txt`, el sitemap y la URL canónica antes de solicitar indexación. Los formularios privados y el panel conservan sus restricciones.
+El índice reúne las guías del portal y del panel, las integraciones y los procedimientos de operación. El historial de cambios registra las novedades de las versiones. [Índice](docs/README.md) · [Historial de cambios](CHANGELOG.md)

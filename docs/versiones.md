@@ -25,11 +25,11 @@ Los cambios integrados quedan disponibles para preparar una entrega posterior. E
 
 Ante un pedido explícito de `release`, determiná el SHA que se entregará y comparalo con la última etiqueta publicada. `main` puede incluir varias integraciones posteriores a esa etiqueta. Para la instalación y el retorno a una versión previa, seguí la [guía de operación](despliegue.md).
 
-1. Revisá las etiquetas con `git tag --list 'v*' --sort=-version:refname` y `git ls-remote --tags origin`. Compará los cambios con la última versión publicada. La primera entrega etiquetada es `v0.2.0`.
+1. Revisá las etiquetas con `git tag --list 'v*' --sort=-version:refname` y `git ls-remote --tags origin`. Compará los cambios con la última versión publicada.
 2. Actualizá la versión raíz de `package.json`, la versión superior y la del paquete raíz en `package-lock.json`. Agregá al [historial de cambios](../CHANGELOG.md) una entrada fechada con las novedades para usuarios y operadores.
 3. En un checkout limpio con la versión de Node indicada en el paquete, ejecutá `npm ci`, `npm run typecheck`, `npm test` y `npm run build`. Probá el flujo que cambió con datos sintéticos. Si hay una migración SQLite, verificá que se aplique sobre la base de destino y que se pueda volver a ejecutar. Para cambios compatibles, comprobá que se conserven los registros anteriores. Una instalación nueva usa un directorio independiente. Para una instalación con datos reales, prepará una copia de seguridad recuperable antes de migrar.
 4. Revisá la diferencia que se va a publicar. Mantené privados CV, postulaciones, direcciones de correo, credenciales, tokens, bases SQLite y copias de seguridad. El archivo `.env.example` admite nombres de variables y valores de ejemplo.
-5. Integrá el commit verificado y comprobá su identificador. En esta release, creá la etiqueta anotada apuntando a ese commit. Para la entrega inicial, el comando es `git tag -a v0.2.0 <commit-verificado> -m "Empleo 3F 0.2.0"`. Publicá la referencia exacta con `git push origin refs/tags/v0.2.0` y verificála con `git ls-remote --tags origin 'refs/tags/v0.2.0*'`.
+5. Integrá el commit verificado y comprobá su identificador. En esta release, creá la etiqueta anotada apuntando a ese commit. Usá `git tag -a vX.Y.Z <commit-verificado> -m "Empleo 3F X.Y.Z"`. Publicá la referencia con `git push origin refs/tags/vX.Y.Z` y verificála con `git ls-remote --tags origin 'refs/tags/vX.Y.Z*'`.
 
 Una etiqueta publicada es permanente. Ante un problema, prepará una versión de corrección desde la revisión afectada. El despliegue sigue el procedimiento del entorno.
 

@@ -2,7 +2,7 @@
 
 ## Compilación interrumpida por falta de espacio
 
-Una compilación completa anterior encontró el disco sin espacio suficiente. Antes de reintentar una release, ubicá el volumen afectado y comprobá si se agotaron los bytes o los inodos. La instalación de dependencias, los archivos temporales de npm y la salida de Next.js pueden ocupar volúmenes distintos.
+Si falla una compilación por falta de espacio, ubicá el volumen afectado y comprobá bytes e inodos antes de reintentar. La instalación de dependencias, los archivos temporales de npm y la salida de Next.js pueden ocupar volúmenes distintos.
 
 ```sh
 df -h /srv/empleo3f/releases /var/lib/empleo3f /tmp

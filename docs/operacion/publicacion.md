@@ -4,20 +4,20 @@ Abrí este procedimiento ante un pedido explícito de `release`. Identificá el 
 
 ## Transferir y activar
 
-Para activar una revisión que reúne el catálogo y las alertas en la portada, actualizá el control HTTPS de `/srv/empleo3f/activate-release` para exigir un 200 en `/`. El control anterior espera un 200 en `/ofertas`, que ahora devuelve un 308 hacia `/#ofertas`. La portada también devuelve un 200 en la revisión anterior, por lo que sirve para comprobar una reversión.
+Comprobá que el activador verifique `GET /` por HTTPS. Las rutas `/ofertas` y `/alertas` redirigen a la portada.
 
-El despliegue transfiere únicamente el árbol registrado en Git. Para actualizar la rama pública, hacé un push normal a `main`. Ante un rechazo por historial divergente, revisá la diferencia antes de continuar.
+Definí `RELEASE_SHA` con el commit verificado y `DEPLOY_HOST` con el destino SSH del entorno. La transferencia usa el árbol registrado en Git.
 
 ```sh
 set -eu
 git rev-parse --verify "${RELEASE_SHA:?Definí el SHA aprobado}^{commit}" >/dev/null
 release=$(git rev-parse --short=7 "$RELEASE_SHA")
-git push origin "$RELEASE_SHA:refs/heads/main"
-ssh dl-latest "test ! -e /srv/empleo3f/releases/$release && install -d -m 0755 -o empleo3f -g empleo3f /srv/empleo3f/releases/$release"
-git archive "$RELEASE_SHA" | ssh dl-latest "runuser -u empleo3f -- tar -xf - -C /srv/empleo3f/releases/$release"
+: "${DEPLOY_HOST:?Definí el destino SSH}"
+ssh "$DEPLOY_HOST" "test ! -e /srv/empleo3f/releases/$release && install -d -m 0755 -o empleo3f -g empleo3f /srv/empleo3f/releases/$release"
+git archive "$RELEASE_SHA" | ssh "$DEPLOY_HOST" "runuser -u empleo3f -- tar -xf - -C /srv/empleo3f/releases/$release"
 ```
 
-Antes de la primera publicación con Drizzle, prepará un directorio nuevo, por ejemplo `/var/lib/empleo3f/drizzle`, y tomá una copia de la base actual. Si hay registros que deben seguir disponibles, acordá su importación antes de activar la revisión. Registrá el valor anterior de `EMPLEO_DATA_DIR` para poder revertir la web y el worker juntos. [Copias y recuperación](datos.md)
+Para una instalación nueva o que parte de una base anterior a Drizzle, prepará un directorio independiente. Antes de migrar una instalación activa, hacé una copia de la base. Si hay registros que deben seguir disponibles, acordá su importación antes de activar la revisión. Registrá el valor anterior de `EMPLEO_DATA_DIR` para poder revertir la web y el worker juntos. [Copias y recuperación](datos.md)
 
 En una sesión en el servidor, definí la variable `release` con el mismo identificador que quedó en la ruta remota. Usá ese identificador para instalar dependencias fijadas por el lockfile y compilar como el usuario del servicio. La instalación actual usa Node 22 y Linux x86-64. Si cambia el dominio, configurá también el origen público antes de compilar para que las rutas generadas utilicen el destino correcto.
 
@@ -32,7 +32,7 @@ runuser -u empleo3f -- env EMPLEO_DATA_DIR="$data_dir" npm run db:seed
 runuser -u empleo3f -- env HOME=/var/lib/empleo3f NEXT_TELEMETRY_DISABLED=1 APP_BASE_URL="$public_origin" NODE_OPTIONS=--max-old-space-size=2048 npm run build
 ```
 
-Antes de la primera activación con el catálogo en `src/data/offers/`, revisá el activador instalado. Si todavía exige o copia `src/content/jobs.json`, retirale esa comprobación y esa copia. `db:seed` lee el catálogo desde el árbol completo de la revisión. La distribución standalone usa SQLite para consultar las ofertas. Comprobá la sintaxis del activador con `bash -n /srv/empleo3f/activate-release`.
+Comprobá la sintaxis del activador con `bash -n /srv/empleo3f/activate-release`. `db:seed` lee el catálogo del árbol de la revisión y la distribución standalone consulta SQLite.
 
 Al activar una instalación que cambie de directorio, asigná `EMPLEO_DATA_DIR` en `/etc/empleo3f/portal.env` al valor usado para migrar. Si la activación vuelve al enlace anterior, restaurá también el valor de entorno anterior y reiniciá ambos servicios.
 

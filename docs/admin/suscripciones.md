@@ -10,4 +10,4 @@ En **Suscripciones**, buscá la dirección de correo y filtrá por estado. Disti
 
 La confirmación inicial y el enlace para cambiar preferencias se procesan por separado del boletín. Si el problema afecta varias entregas, consultá la operación del trabajador de correo.
 
-[Recorrido de la persona suscripta](../portal/alertas.md) · [Operación del correo](../asistente-alertas.md) · [Índice funcional](../funcionalidad.md)
+[Recorrido de la persona suscripta](../portal/alertas.md) · [Operación del correo](../operacion/correo.md) · [Índice funcional](../funcionalidad.md)

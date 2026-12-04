@@ -44,15 +44,3 @@ Elegí una variante de la escala compartida según la función del texto. Ajust�
 Importá los íconos SVG desde `src/assets/icons/`. El catálogo reexporta las piezas de Lucide que usa el sitio y conserva sus propiedades de tamaño, trazo y accesibilidad.
 
 Las ilustraciones SVG del portal y del panel viven en `src/assets/illustrations/`. `HelpIllustration` admite escenas de la guía y una entrada opcional con `animateIn`. Los keyframes y las clases de movimiento reutilizables están en `src/assets/animations/`. Las animaciones de entrada y de interacción respetan la preferencia de movimiento reducido.
-
-## Auditoría de reutilización
-
-| Revisión | Corrección y comprobación |
-| --- | --- |
-| Controles de selección y fecha | El selector y el calendario tienen módulos propios. Comparten la superficie emergente y separan sus interacciones en hooks. Se verificaron selección con teclado, Escape, edición en el campo y límites de fechas. |
-| Superficies y contenedores | El login usa `PageContainer` y `Card`. El asistente y el generador de CV comparten la superficie recortada. La selección masiva y el aviso de credencial comparten la superficie menta. Los emergentes, desplegables y pestañas segmentadas reutilizan la superficie del kit con su semántica propia. |
-| Formularios y tablas | Los cuerpos de las tablas del panel usan `TableBody`. Los formularios públicos y administrativos usan `Fieldset`, `Legend` y `HiddenInput`. Los desplegables de contenido usan `Disclosure`. |
-| Piezas de varias rutas | El directorio y sus tarjetas viven en `components/offers/`. La revisión de postulaciones comparte diálogo, hooks y cliente de API. El encabezado y el pie del sitio se separan para que el pie se renderice en el servidor. |
-| Interacción real | En la demo se eligió una localidad con teclado, se cambió la pestaña de resultados y se comprobó el retorno de foco al cerrar el asistente. Con datos ficticios se seleccionó una fila en el panel y se abrió una ficha. La descarga del CV ficticio habilitó la revisión y el aviso quedó visible dentro del diálogo. También se eligió una fecha en el formulario, se verificó que las fechas futuras estuvieran deshabilitadas y se abrió el directorio en un viewport de 390 píxeles sin desborde horizontal. |
-
-La segunda pasada revisó 87 módulos JSX fuera del kit y de los renderizadores gráficos. El inventario abarcó botones, enlaces, campos, encabezados, párrafos, tablas y desplegables. Las primitivas nativas se mantienen dentro del kit, en recursos gráficos y en el renderizado específico de las tarjetas sociales.
