@@ -3,7 +3,7 @@ import { APIError } from "better-auth/api";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/database/connection";
 import { loginFailures } from "@/database/schema/auth/login-failure";
-import { acceptAdminSession } from "./admin-sign-in";
+import { acceptBrowserSession } from "./admin-sign-in";
 import { bootstrapAdmin } from "./bootstrap";
 import { getAuth } from "./config";
 
@@ -40,7 +40,7 @@ export async function signInWithPassword(
       body: { ...input, rememberMe: true },
       headers: requestHeaders,
     });
-    if (!result.token || !acceptAdminSession(result.token, result.user.id, requestHeaders))
+    if (!result.token || !acceptBrowserSession(result.token, requestHeaders, true))
       return false;
     database.delete(loginFailures).where(eq(loginFailures.scope, scope)).run();
     return true;

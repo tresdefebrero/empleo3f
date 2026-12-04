@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.18.0 · 2026-12-04
+
+- El panel empieza por el correo o usuario. Las casillas municipales verificadas pueden administrar, la cuenta administrativa conserva el ingreso con contraseña y otros correos verificados pueden consultar el catálogo en modo lectura.
+- Mi Primer Empleo incorpora la inscripción de empresas dentro del portal, la confirmación por correo y la revisión privada de las solicitudes en el panel y por MCP.
+- La sección Para empleadores reúne la presentación de vacantes y los programas de contratación y formación. La navegación, el pie y el asistente enlazan a los programas y sus trámites.
+- La instalación requiere aplicar las migraciones de la cola de códigos, las inscripciones de empresas y el acceso de las sesiones antes de reiniciar la web y el worker de correo.
+
 ## 0.17.0 · 2026-12-03
 
 - Las fichas de ofertas usan enlaces con el nombre del puesto y su identificador. Los enlaces numéricos siguen funcionando. El contenido mantiene su espacio durante la carga, el botón dice «Postularme» y el pie enlaza a Vaca Inteligente.

@@ -1,17 +1,15 @@
 import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
-import { adminAccess } from "@/services/auth/admin-access";
+import { portalAccess } from "@/services/auth/admin-access";
 
 export async function requireAdminIdentity() {
-  const { admin } = await adminAccess(await headers());
-  if (!admin)
-    return redirect({ href: "/admin/login", locale: await getLocale() });
-  return admin;
-}
-
-export async function authenticated() {
-  return !!(await adminAccess(await headers())).admin;
+  const access = await portalAccess(await headers());
+  if (access.status === 200 && access.mode === "admin") return access.admin;
+  return redirect({
+    href: access.status === 200 ? "/admin/lectura" : "/admin/login",
+    locale: await getLocale(),
+  });
 }
 
 export async function requireAdmin() {

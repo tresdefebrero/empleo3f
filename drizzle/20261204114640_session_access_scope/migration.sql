@@ -1,0 +1,1 @@
+ALTER TABLE `auth_sessions` ADD `viewer_only` integer DEFAULT false NOT NULL;

@@ -2,33 +2,33 @@ import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
 import { db } from "@/database/connection";
 import { authUsers } from "@/database/schema/auth/user";
-import { municipalMailbox } from "@/schemas/auth/municipal-mailbox";
-import { municipalCode } from "@/schemas/auth/municipal-code";
+import { signInEmail } from "@/schemas/auth/sign-in-email";
+import { emailCode } from "@/schemas/auth/email-code";
 import { retryAfter } from "@/services/rate-limits/requests";
-import { canUseAdminPanel } from "./admin-access";
-import { acceptAdminSession } from "./admin-sign-in";
-import { queueMunicipalCode } from "./code-delivery";
+
+import { acceptBrowserSession } from "./admin-sign-in";
+import { queueSignInCode } from "./code-delivery";
 import { getAuth } from "./config";
 
 function eligibleMailbox(email: string) {
-  const user = db().select({ role: authUsers.role, banned: authUsers.banned })
+  const user = db().select({ banned: authUsers.banned })
     .from(authUsers).where(eq(authUsers.email, email)).get();
-  return !user || canUseAdminPanel(user);
+  return !user?.banned;
 }
 
-export function requestMunicipalSignIn(address: unknown, headers: Headers) {
-  const parsed = municipalMailbox.safeParse(address);
+export function requestEmailSignIn(address: unknown, headers: Headers) {
+  const parsed = signInEmail.safeParse(address);
   if (!parsed.success) return { error: "municipalMailbox" } as const;
   const email = parsed.data;
   if (!getAuth() || retryAfter({ headers }, "municipalCodeSend", {
     address: email, bucket: { limit: 3, seconds: 600 },
   })) return { error: "municipalCodeRequest" } as const;
-  if (eligibleMailbox(email)) queueMunicipalCode(db(), email);
+  if (eligibleMailbox(email)) queueSignInCode(db(), email);
   return { email } as const;
 }
 
-export async function signInWithMunicipalCode(input: unknown, headers: Headers) {
-  const parsed = municipalCode.safeParse(input);
+export async function signInWithEmailCode(input: unknown, headers: Headers) {
+  const parsed = emailCode.safeParse(input);
   const auth = getAuth();
   if (!parsed.success || !auth) return false;
   const { email, code } = parsed.data;
@@ -40,7 +40,7 @@ export async function signInWithMunicipalCode(input: unknown, headers: Headers) 
       body: { email, otp: code, name: email.split("@")[0] },
       headers,
     });
-    return acceptAdminSession(result.token, result.user.id, headers);
+    return acceptBrowserSession(result.token, headers);
   } catch (error) {
     if (error instanceof APIError) return false;
     throw error;

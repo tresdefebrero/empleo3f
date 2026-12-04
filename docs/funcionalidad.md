@@ -25,7 +25,7 @@ El portal reúne ofertas de trabajo de Tres de Febrero y permite postularse, pro
 | Aplicar una acción a varias filas o a todas las coincidencias | [Acciones en lote](admin/lotes.md) |
 | Consultar preferencias y programar el boletín | [Suscripciones y boletín](admin/suscripciones.md) |
 | Ver quién cambió un registro y qué campos se modificaron | [Consultar el historial](admin/historial.md) |
-| Ingresar con el correo municipal, consultar sesiones o conectar un cliente MCP | [Perfil e integraciones](admin/perfil.md) |
+| Ingresar con correo, consultar ofertas en modo lectura o administrar sesiones e integraciones | [Perfil e integraciones](admin/perfil.md) |
 
 ## Operar la instalación
 

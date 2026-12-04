@@ -2,9 +2,13 @@
 
 ## Ingresar al panel
 
-En `/admin/login`, ingresá tu dirección `@tresdefebrero.gob.ar` y elegí **Recibir código**. Abrí el correo e ingresá los seis dígitos dentro de los cinco minutos. Si necesitás otro código, elegí **Reenviar código** y usá el último que recibas. **Cambiar correo** permite corregir la dirección. Si ya tenés credenciales administrativas, también podés elegir **Ingresar con usuario y contraseña**.
+En `/admin/login`, ingresá tu correo o el usuario de una cuenta administrativa. El portal indica cómo continuar.
 
-La primera verificación de una casilla municipal nueva crea una cuenta con rol administrador. Si la cuenta ya existe, se respetan su rol y su estado de bloqueo. Si una cuenta administrativa tenía una dirección municipal sin verificar, al verificarla por primera vez con un código Better Auth revoca sus sesiones anteriores y elimina su contraseña anterior. Podés volver a ingresar con un código.
+- **Correo municipal.** Una dirección nueva del dominio exacto `tresdefebrero.gob.ar` recibe acceso administrativo al verificar su correo. Las cuentas existentes conservan su rol y se respetan los bloqueos.
+- **Usuario administrativo.** Ingresá la contraseña de esa cuenta para acceder a la administración.
+- **Otro correo.** Verificá tu casilla para ingresar al panel de lectura en `/admin/lectura`. Allí podés buscar ofertas publicadas, abrir sus fichas y cerrar la sesión. Los datos personales de postulantes, las propuestas privadas y la gestión del portal requieren acceso administrativo.
+
+Cuando el portal te pida el código, usá los seis dígitos del último correo dentro de los cinco minutos. Al verificar por primera vez una casilla que tenía una contraseña y una dirección sin verificar, Better Auth revoca las sesiones anteriores y elimina esa contraseña.
 
 ## Consultar sesiones
 

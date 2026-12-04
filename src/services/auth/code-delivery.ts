@@ -1,24 +1,24 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, gt, lte } from "drizzle-orm";
-import { municipalCodeMinutes } from "@/constants/auth/municipal-otp";
+import { emailCodeMinutes } from "@/constants/auth/email-otp";
 import { minuteMs } from "@/constants/time";
 import { authCodeDeliveries as queue } from "@/database/schema/auth/code-delivery";
 import type { Database } from "@/types/database/connection";
-import { municipalMailbox } from "@/schemas/auth/municipal-mailbox";
+import { signInEmail } from "@/schemas/auth/sign-in-email";
 import { mailDelivery } from "@/services/mail/delivery";
-import { municipalCodeMessage } from "@/services/mail/templates/municipal-code";
+import { emailCodeMessage } from "@/services/mail/templates/email-code";
 import { getAuth } from "./config";
 
-export function queueMunicipalCode(database: Database, email: string) {
+export function queueSignInCode(database: Database, email: string) {
   const now = Date.now();
-  const expires = now + municipalCodeMinutes * minuteMs;
+  const expires = now + emailCodeMinutes * minuteMs;
   database.insert(queue)
     .values({ email, available: now, expires })
     .onConflictDoUpdate({ target: queue.email, set: { expires } })
     .run();
 }
 
-export async function drainMunicipalCodes(database: Database) {
+export async function drainSignInCodes(database: Database) {
   const now = Date.now();
   database.delete(queue).where(lte(queue.expires, now)).run();
   let sent = 0;
@@ -35,9 +35,9 @@ export async function drainMunicipalCodes(database: Database) {
     try {
       const auth = getAuth();
       if (!auth) throw new Error("Authentication is unavailable");
-      const email = municipalMailbox.parse(row.email);
+      const email = signInEmail.parse(row.email);
       const code = await auth.api.createVerificationOTP({ body: { email, type: "sign-in" } });
-      await mailDelivery(database)(municipalCodeMessage(email, code), lease);
+      await mailDelivery(database)(emailCodeMessage(email, code), lease);
       database.delete(queue).where(and(eq(queue.email, row.email), eq(queue.lease, lease))).run();
       sent++;
     } catch {

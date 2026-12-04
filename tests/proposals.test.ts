@@ -40,7 +40,7 @@ async function delivered(now = Date.now()) {
   await drainProposalMail(
     db(),
     async (m) => {
-      const reference = m.text.match(/Referencia: ([0-9a-f-]{36})/)?.[1];
+      const reference = m.text.match(/\b[0-9a-f-]{36}\b/)?.[0];
       assert.ok(reference);
       const token = m.text.match(/token=([a-f0-9]{64})/)?.[1];
       assert.ok(token);

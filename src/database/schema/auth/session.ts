@@ -1,4 +1,4 @@
-import { index, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { authUsers } from "./user";
 import { date } from "../../timestamp";
 
@@ -15,6 +15,7 @@ export const authSessions = sqliteTable(
     updatedAt: date("updated_at").notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
+    viewerOnly: integer("viewer_only", { mode: "boolean" }).notNull().default(false),
     impersonatedBy: text("impersonated_by"),
     clientLocation: text("client_location"),
     lastSeen: date("last_seen"),

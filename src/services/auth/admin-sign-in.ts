@@ -4,20 +4,16 @@ import { canUseAdminPanel } from "./admin-access";
 import { authSchema } from "./auth-tables";
 import { recordBrowserSession } from "./sessions";
 
-export function acceptAdminSession(token: string, userId: string, requestHeaders: Headers) {
+export function acceptBrowserSession(token: string, requestHeaders: Headers, requireAdmin = false) {
   const database = db();
-
   const { user, session } = authSchema;
-  const signedInUser = database
-    .select({ role: user.role, banned: user.banned })
-    .from(user)
-    .where(eq(user.id, userId))
-    .get();
-  if (!signedInUser || !canUseAdminPanel(signedInUser)) {
+  const account = database.select({ role: user.role, banned: user.banned, viewerOnly: session.viewerOnly })
+    .from(session).innerJoin(user, eq(user.id, session.userId)).where(eq(session.token, token)).get();
+  const admin = account && !account.viewerOnly && canUseAdminPanel(account);
+  if (!account || account.banned || (requireAdmin && !admin)) {
     database.delete(session).where(eq(session.token, token)).run();
     return false;
   }
-
   recordBrowserSession(token, requestHeaders);
-  return true;
+  return admin ? "admin" : "viewer";
 }

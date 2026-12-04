@@ -1,4 +1,4 @@
-import { municipalMailDomain } from "@/constants/auth/municipal-otp";
+import { municipalMailDomain } from "@/constants/auth/email-otp";
 import { normalizedEmailAddress } from "@/schemas/shared/email-address";
 
 export const municipalMailbox = normalizedEmailAddress.refine(

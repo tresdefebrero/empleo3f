@@ -1,5 +1,7 @@
+import { eq } from "drizzle-orm";
+import { signInEmail } from "@/schemas/auth/sign-in-email";
 import { createHmac } from "node:crypto";
-import { municipalCodeDigits, municipalCodeMinutes } from "@/constants/auth/municipal-otp";
+import { emailCodeDigits, emailCodeMinutes } from "@/constants/auth/email-otp";
 import { municipalMailbox } from "@/schemas/auth/municipal-mailbox";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth/minimal";
@@ -21,9 +23,21 @@ function createAuth({ secret, baseURL }: { secret: string; baseURL: string }) {
         create: {
           async before(user, context) {
             if (context?.path !== "/sign-in/email-otp") return;
-            if (!user.emailVerified || !municipalMailbox.safeParse(user.email).success)
+            if (!user.emailVerified || !signInEmail.safeParse(user.email).success)
               return false;
-            return { data: { ...user, role: "admin" } };
+            const role = municipalMailbox.safeParse(user.email).success ? "admin" : "user";
+            return { data: { ...user, role } };
+          },
+        },
+      },
+      session: {
+        create: {
+          async before(session, context) {
+            if (context?.path !== "/sign-in/email-otp") return;
+            const user = db().select({ email: authSchema.user.email }).from(authSchema.user)
+              .where(eq(authSchema.user.id, session.userId)).get();
+            if (!user) return false;
+            return { data: { ...session, viewerOnly: !municipalMailbox.safeParse(user.email).success } };
           },
         },
       },
@@ -35,6 +49,7 @@ function createAuth({ secret, baseURL }: { secret: string; baseURL: string }) {
       maxPasswordLength: 256,
     },
     session: {
+      additionalFields: { viewerOnly: { type: "boolean", input: false, defaultValue: false } },
       expiresIn: sessionSeconds,
       disableSessionRefresh: true,
       cookieCache: { enabled: false },
@@ -54,15 +69,15 @@ function createAuth({ secret, baseURL }: { secret: string; baseURL: string }) {
       }),
       admin({ defaultRole: "user" }),
       emailOTP({
-        otpLength: municipalCodeDigits,
-        expiresIn: municipalCodeMinutes * 60,
+        otpLength: emailCodeDigits,
+        expiresIn: emailCodeMinutes * 60,
         allowedAttempts: 5,
         storeOTP: {
           hash: async (otp) => createHmac("sha256", secret).update("municipal-code:" + otp).digest("hex"),
         },
         async sendVerificationOTP() {
           // Only the mail worker issues codes, through Better Auth's server-only API.
-          throw new Error("Municipal codes require the mail worker");
+          throw new Error("Sign-in codes require the mail worker");
         },
       }),
       nextCookies(),

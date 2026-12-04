@@ -1149,10 +1149,10 @@
       },
       "sesiones": {
         "title": "Administrar tus sesiones",
-        "summary": "Ingresá con tu correo municipal y revisá las sesiones de tu cuenta desde el perfil.",
-        "keywords": "perfil sesión sesiones cerrar salir acceso dispositivo navegador seguridad cuenta ingresar correo municipal código contraseña OTP",
+        "summary": "Conocé las opciones de acceso al portal y consultá las sesiones de tu cuenta administrativa.",
+        "keywords": "perfil sesión sesiones cerrar salir acceso dispositivo navegador seguridad cuenta ingresar correo municipal externo modo lectura código contraseña OTP",
         "steps": [
-          "En el ingreso al panel, escribí tu dirección @tresdefebrero.gob.ar y elegí Recibir código. Ingresá los seis dígitos del correo antes de que pasen cinco minutos. Si tenés usuario y contraseña, también podés ingresar con esa opción.",
+          "En el ingreso al panel, escribí tu correo o tu usuario administrativo. Para verificar un correo, ingresá el código de seis dígitos dentro de los cinco minutos. Las casillas municipales habilitadas acceden a la administración y las externas al catálogo de lectura. Si usás tu usuario administrativo, ingresá la contraseña cuando se te pida.",
           "Abrí Perfil desde el panel y buscá la sección de sesiones.",
           "Identificá tu sesión actual y revisá cuándo se inició, su última actividad y cuándo vence. La tabla también muestra tus otras sesiones activas.",
           "Para salir del equipo que estás usando, cerrá tu sesión. Cuando vuelvas a entrar, descargá nuevamente el CV antes de marcar una nueva revisión."
@@ -1488,6 +1488,10 @@
       "habilidad": "Habilidad"
     }
   },
+  "viewerPanel": {
+    "title": "Panel de lectura",
+    "intro": "Ingresaste con {email}. Podés buscar ofertas publicadas y consultar sus fichas."
+  },
   "adminNavigation": {
     "title": "Administración",
     "pageTitle": "Administración | Portal de empleo",
@@ -1508,19 +1512,22 @@
   },
   "adminLogin": {
     "title": "Ingresá a <strong>Empleo 3F</strong>",
-    "intro": "Acceso al panel de administración",
-    "email": "Correo municipal",
-    "emailHelp": "Usá tu dirección @tresdefebrero.gob.ar para recibir un código de acceso.",
-    "sendCode": "Recibir código",
+    "intro": "Accedé al panel de empleo.",
+    "identifier": "Correo electrónico o usuario",
+    "identifierHelp": "Ingresá tu correo. Si ya tenés un usuario de administración, también podés usarlo.",
+    "continue": "Continuar",
+    "continuing": "Continuando…",
+    "municipalAccess": "Ingresás con una cuenta municipal. Verificá tu correo para acceder con los permisos de tu cuenta.",
+    "viewerAccess": "Vas a ingresar en modo lectura. Podrás consultar las ofertas del portal.",
+    "passwordFor": "Ingresá la contraseña de {username} para acceder al panel de administración.",
     "sending": "Enviando…",
     "codeSent": "Revisá la bandeja de entrada de {email}. El código vence en 5 minutos.",
     "codeLabel": "Código de 6 dígitos",
     "resend": "Reenviar código",
     "resent": "Te enviamos un nuevo código. Usá el del último correo.",
-    "changeEmail": "Cambiar correo",
-    "passwordAccess": "Ingresar con usuario y contraseña",
+    "changeIdentifier": "Cambiar cuenta",
+    "passwordAccess": "Usar mi contraseña de administración",
     "back": "Volver al portal de empleo",
-    "username": "Usuario",
     "password": "Contraseña",
     "hidePassword": "Ocultar contraseña",
     "showPassword": "Mostrar contraseña",
@@ -1643,7 +1650,7 @@
     }
   },
   "adminErrors": {
-    "municipalMailbox": "Ingresá tu correo institucional de tresdefebrero.gob.ar.",
+    "municipalMailbox": "Ingresá una dirección de correo válida o tu usuario de administración.",
     "municipalCodeRequest": "No pudimos procesar el pedido. Esperá unos minutos y volvé a intentarlo.",
     "municipalCodeInvalid": "No pudimos iniciar sesión con ese código. Verificá que sea el último que recibiste y que siga vigente.",
     "pageNotFound": "No encontramos este registro.",
