@@ -9,6 +9,7 @@ import { Button, ChoiceInput, Textarea } from "@/components/ui/Controls";
 
 import { SelectInput } from "@/components/ui/SelectInput";
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
 import {
   hasOfferTerm,
@@ -23,6 +24,8 @@ export function SingleTerm({
   value,
   onChange,
 }: TermProps) {
+  const t = useTranslations("adminOfferEditor.details.terms");
+  const locale = useLocale();
   const lines = value.split(/\r?\n/);
   const first = options.find((option) => sameOfferTerm(lines[0], option));
   const [other, setOther] = useState(Boolean(value && !first));
@@ -42,15 +45,14 @@ export function SingleTerm({
         value={selected}
         onChange={choose}
         options={[
-          { value: "", label: "Sin especificar" },
+          { value: "", label: t("unspecified") },
           ...options,
-          { value: "other", label: "Otra opción" },
+          { value: "other", label: t("otherOption") },
         ]}
       />
       {selected && (
         <Label variant="uppercase">
-          {selected === "other" ? "Especificar" : "Detalles adicionales"} ·{" "}
-          {title.toLocaleLowerCase("es-AR")}
+          {t(selected === "other" ? "specify" : "additional", { title: title.toLocaleLowerCase(locale) })}
           <Textarea
             rows={2}
             maxLength={20000}
@@ -77,6 +79,8 @@ export function PresetTerms({
   onChange,
   dropdown = false,
 }: TermProps & { dropdown?: boolean }) {
+  const t = useTranslations("adminOfferEditor.details.terms");
+  const locale = useLocale();
   const [custom, setCustom] = useState(false);
   const rows = value.split(/\r?\n/);
   const customText = rows
@@ -111,8 +115,8 @@ export function PresetTerms({
                 {selected.length
                   ? selected.join(", ")
                   : customText
-                    ? "Turno personalizado"
-                    : "Elegir turnos"}
+                    ? t("customShift")
+                    : t("chooseShifts")}
               </span>
               <span aria-hidden>▾</span>
             </>
@@ -126,12 +130,11 @@ export function PresetTerms({
       {custom || customText ? (
         <div className="grid gap-1">
           <Label variant="uppercase" htmlFor={"offer-custom-" + name}>
-            {dropdown ? "Otro turno u horario" : "Otros detalles"} ·{" "}
-            {title.toLocaleLowerCase("es-AR")}
+            {t(dropdown ? "otherShift" : "otherDetails", { title: title.toLocaleLowerCase(locale) })}
           </Label>
           {name === "requirements" && (
             <Paragraph id="offer-requirements-hint" variant="small" tone="muted">
-              Escribí un requisito por línea.
+              {t("requirementHint")}
             </Paragraph>
           )}
           <Textarea
@@ -163,7 +166,7 @@ export function PresetTerms({
           className="w-fit py-1 text-sm font-semibold text-blue underline"
           onClick={() => setCustom(true)}
         >
-          {dropdown ? "Agregar otro turno u horario" : "Agregar texto propio"}
+          {t(dropdown ? "addOtherShift" : "addCustomText")}
         </Button>
       )}
     </Fieldset>

@@ -1,45 +1,49 @@
 import type { ApplicationField } from "@/types/applications/application-sections";
 import type { Job } from "@/types/offers/offer";
 import { Card } from "@/components/ui/Card";
-import { fieldTypes } from "@/constants/admin/applications";
-import { applicationSteps } from "@/constants/application";
+import { applicationSteps, optionTypes } from "@/constants/application";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { applicationSections } from "@/lib/applications/application-sections";
+import { useTranslations } from "next-intl";
 
-function controlName(field: ApplicationField) {
-  if (field.autocomplete) return "Lista con autocompletado";
-  if (field.type === "checkbox" && field.options?.length)
-    return "Varias opciones";
-  return fieldTypes[field.type] || field.type;
-}
 export function ApplicationPreview({ fields }: { fields: Job["fields"] }) {
-  const groups = applicationSections(fields);
+  const t = useTranslations("adminOfferEditor.preview");
+  const application = useTranslations("application");
+  const groups = applicationSections(fields, (name) => application(`defaultFields.${name}`));
+
+  function controlName(field: ApplicationField) {
+    if (field.autocomplete) return t("autocomplete");
+    if (field.type === "checkbox" && field.options?.length)
+      return application("fieldTypes.multiselect");
+    if (field.type === "file") return application("pdfHint");
+    const key = `fieldTypes.${field.type}` as const;
+    return application.has(key) ? application(key) : field.type;
+  }
+
   return (
     <section
-      aria-label="Vista previa de la postulación"
+      aria-label={t("label")}
       className="space-y-5 text-navy"
     >
       {applicationSteps.map((step, index) => (
         <Card key={step} className="px-4 py-3">
           <Heading as="h3" variant="label" className="mb-2">
-            {index + 1}. {step}
+            {index + 1}. {application(`stepLabels.${step}`)}
           </Heading>
           {index < 2 ? (
             <dl className="divide-y divide-line">
               {groups[index].map((field) => (
                 <div key={field.name} className="py-2">
                   <dt className="font-medium break-words">
-                    {field.label || "Campo sin título"}
+                    {field.label || t("untitled")}
                   </dt>
                   <dd className="text-sm text-slate-600">
                     {controlName(field)} ·{" "}
-                    {field.required ? "Obligatorio" : "Opcional"}
+                    {application(field.required ? "required" : "optionalLabel")}
                     {field.options?.length &&
-                    ["select", "radio", "multiselect", "checkbox"].includes(
-                      field.type,
-                    ) ? (
-                      <ul aria-label="Opciones" className="mt-1 list-disc pl-5">
+                    (optionTypes.has(field.type) || field.type === "checkbox") ? (
+                      <ul aria-label={t("options")} className="mt-1 list-disc pl-5">
                         {field.options.map((option, i) => (
                           <li key={i} className="break-words">
                             {option}
@@ -54,15 +58,14 @@ export function ApplicationPreview({ fields }: { fields: Job["fields"] }) {
           ) : (
             <>
               <Paragraph variant="small" tone="secondary">
-                La persona revisa estas respuestas y el nombre del archivo
-                adjunto antes de enviar la postulación.
+                {t("summary")}
               </Paragraph>
               <ul
-                aria-label="Campos del resumen"
+                aria-label={t("summaryFields")}
                 className="mt-2 list-disc pl-5 text-sm"
               >
                 {groups.flat().map((field) => (
-                  <li key={field.name}>{field.label || "Campo sin título"}</li>
+                  <li key={field.name}>{field.label || t("untitled")}</li>
                 ))}
               </ul>
             </>

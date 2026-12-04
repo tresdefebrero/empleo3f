@@ -4,39 +4,46 @@ import { Heading } from "@/components/ui/Typography";
 import { ArrowLeft } from "@/assets/icons";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
+import { getTranslations } from "next-intl/server";
 import { Editor } from "../editor";
+
 export default async function NewJob() {
   await requireAdmin();
+  const [t, nav, breadcrumbs] = await Promise.all([
+    getTranslations("adminOfferEditor.pages"),
+    getTranslations("adminNavigation.sections"),
+    getTranslations("breadcrumbs"),
+  ]);
   return (
     <>
       <nav
-        aria-label="Ruta de navegación"
+        aria-label={breadcrumbs("label")}
         className="mt-3 text-sm text-slate-600"
       >
         <ol className="flex flex-wrap items-center gap-2">
           <li>
             <Link href="/admin" variant="inline">
-              Resumen
+              {nav("overview")}
             </Link>
           </li>
           <li>
             <span aria-hidden="true">/ </span>
             <Link href="/admin/ofertas" variant="inline">
-              Ofertas
+              {nav("offers")}
             </Link>
           </li>
           <li aria-current="page">
-            <span aria-hidden="true">/ </span>Crear oferta
+            <span aria-hidden="true">/ </span>{t("create")}
           </li>
         </ol>
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Heading as="h1" variant="page" className="my-6">
-          Crear oferta
+          {t("create")}
         </Heading>
         <Link href="/admin/ofertas" variant="secondary">
           <ArrowLeft size={16} aria-hidden />
-          Volver a ofertas
+          {t("backToOffers")}
         </Link>
       </div>
       <Editor />

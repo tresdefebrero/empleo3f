@@ -7,6 +7,7 @@ import { Button, ChoiceInput } from "@/components/ui/Controls";
 
 import { useErrorNotice } from "@/hooks/feedback/useErrorNotice";
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import { Archive, ArchiveRestore, EyeOff } from "@/assets/icons";
 
 import { HiddenInput, Form } from "@/components/ui/FormLayout";
@@ -21,6 +22,7 @@ export function PublicationActions({
   revision: number;
   publication: Publication;
 }) {
+  const t = useTranslations("adminOfferEditor.publication");
   const [error, action, pending] = useActionState(
     useErrorNotice(changePublication),
     "",
@@ -39,7 +41,7 @@ export function PublicationActions({
             disabled={pending}
           >
             <ArchiveRestore size={16} aria-hidden />
-            Restaurar como borrador
+            {t("restore")}
           </Button>
         </>
       ) : (
@@ -52,7 +54,7 @@ export function PublicationActions({
               disabled={pending}
             >
               <EyeOff size={16} aria-hidden />
-              Retirar publicación
+              {t("withdraw")}
             </Button>
           )}
           <Button
@@ -62,7 +64,7 @@ export function PublicationActions({
             disabled={pending}
           >
             <Archive size={16} aria-hidden />
-            Archivar
+            {t("archive")}
           </Button>
         </>
       )}
@@ -81,6 +83,7 @@ export function DeleteOffer({
   id: string;
   revision: number;
 }) {
+  const t = useTranslations("adminOfferEditor.publication");
   const [error, action, pending] = useActionState(
     useErrorNotice(removeJob),
     "",
@@ -90,22 +93,21 @@ export function DeleteOffer({
       variant="plain"
       className="mt-8 border-t border-line pt-4 text-sm"
       summaryClassName="w-fit text-slate-700 underline"
-      summary="Eliminar definitivamente esta oferta"
+      summary={t("deleteSummary")}
     >
       <Form action={action} className="mt-3 grid justify-items-start gap-3">
         <HiddenInput name="id" value={id} />
         <HiddenInput name="revision" value={revision} />
         <Label variant="choice">
           <ChoiceInput required name="confirmar" value="si" />
-          Confirmo la eliminación definitiva de la oferta. Las postulaciones
-          recibidas se conservarán.
+          {t("deleteConfirmation")}
         </Label>
         <Button
           variant="custom"
           className="rounded-lg border border-red-700 px-3 py-2 font-semibold text-red-800"
           disabled={pending}
         >
-          Eliminar oferta
+          {t("delete")}
         </Button>
         {error && (
           <Paragraph tone="danger" role="alert">

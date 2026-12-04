@@ -461,6 +461,33 @@
     "received": "Postulación recibida",
     "backToOffers": "Volver a las ofertas",
     "steps": "Pasos de la postulación",
+    "stepLabels": {
+      "contact": "Datos de contacto",
+      "questions": "Preguntas y CV",
+      "review": "Revisar y enviar"
+    },
+    "defaultFields": {
+      "name": "Nombre y apellido",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "cv": "CV en PDF"
+    },
+    "required": "Obligatorio",
+    "optionalLabel": "Opcional",
+    "fieldTypes": {
+      "text": "Texto breve",
+      "textarea": "Texto extenso",
+      "email": "Correo electrónico",
+      "tel": "Teléfono",
+      "url": "Enlace",
+      "number": "Número",
+      "date": "Fecha",
+      "select": "Lista de opciones",
+      "radio": "Una opción",
+      "multiselect": "Varias opciones",
+      "checkbox": "Casilla de aceptación",
+      "file": "CV en PDF"
+    },
     "privacy": "Este portal de Vaca Inteligente guarda tus respuestas y tu CV para que los revise el equipo que administra el portal.",
     "back": "Atrás",
     "working": "Procesando…",
@@ -1016,6 +1043,260 @@
       "shortcuts": "Consultas frecuentes",
       "empty": "No encontré una guía para esa consulta. Probá con el nombre de la tarea o del módulo.",
       "viewAll": "Ver la base de conocimiento"
+    }
+  },
+  "adminOfferEditor": {
+    "stepsLabel": "Pasos de la oferta",
+    "pages": {
+      "create": "Crear oferta",
+      "edit": "Editar oferta",
+      "backToOffers": "Volver a ofertas",
+      "backToArchive": "Volver al archivo"
+    },
+    "publication": {
+      "summary": "Publicación: {status}",
+      "status": {
+        "draft": "Borrador",
+        "published": "Publicada",
+        "archived": "Archivada"
+      },
+      "archivedHint": "Al restaurarla, podrás editarla y elegir cuándo publicarla.",
+      "archiveHint": "Archivar conserva la oferta y sus postulaciones. Podés restaurarla desde el archivo.",
+      "restore": "Restaurar como borrador",
+      "withdraw": "Retirar publicación",
+      "archive": "Archivar",
+      "deleteSummary": "Eliminar definitivamente esta oferta",
+      "deleteConfirmation": "Confirmo la eliminación definitiva de la oferta. Las postulaciones recibidas se conservarán.",
+      "delete": "Eliminar oferta"
+    },
+    "steps": {
+      "details": "Ficha del puesto",
+      "questions": "Formulario de postulación"
+    },
+    "continue": "Continuar al formulario",
+    "back": "Volver a la ficha",
+    "saving": "Guardando…",
+    "saveChanges": "Guardar cambios",
+    "saveDraft": "Guardar borrador",
+    "saveAndPublish": "Guardar y publicar",
+    "publish": "Publicar oferta",
+    "questions": {
+      "legend": "Preguntas adicionales",
+      "intro": "Las preguntas de nombre completo, correo, teléfono y CV que ya figuren acá se usan como datos de contacto, sin repetirlas.",
+      "presetList": "Agregar preguntas frecuentes",
+      "addPreset": "+ {label}",
+      "question": "Pregunta {index, number}",
+      "type": "Tipo",
+      "options": "Opciones, una por línea",
+      "required": "Obligatoria",
+      "remove": "Quitar pregunta {index, number}",
+      "add": "Agregar pregunta"
+    },
+    "presets": {
+      "locality": "Localidad de residencia",
+      "birthday": "Fecha de nacimiento",
+      "dni": "DNI",
+      "disability": "¿Cuenta con CUD?",
+      "experience": "Experiencia relacionada con el puesto",
+      "otherLocality": "Otra localidad",
+      "disabilityOptions": [
+        "Sí",
+        "No",
+        "Prefiero no responder"
+      ]
+    },
+    "preview": {
+      "title": "Vista previa para postulantes",
+      "label": "Vista previa de la postulación",
+      "autocomplete": "Lista con autocompletado",
+      "untitled": "Campo sin título",
+      "options": "Opciones",
+      "summaryFields": "Campos del resumen",
+      "summary": "La persona revisa estas respuestas y el nombre del archivo adjunto antes de enviar la postulación."
+    },
+    "details": {
+      "title": "Título del puesto",
+      "source": "Organización",
+      "locality": "Localidad del puesto",
+      "localityPlaceholder": "Buscá una localidad",
+      "otherLocalityName": "Nombre de la localidad",
+      "status": "Estado de la convocatoria",
+      "statuses": {
+        "unverified": "Sin verificar",
+        "open": "Abierta a postulaciones",
+        "closed": "Cerrada"
+      },
+      "content": "Contenido de la oferta",
+      "intro": "Completá la descripción o las tareas del puesto. Agregá los demás detalles que correspondan a la búsqueda.",
+      "headings": {
+        "overview": "Descripción del puesto",
+        "duties": "Tareas del puesto",
+        "requirements": "Requisitos excluyentes",
+        "skills": "Habilidades deseadas",
+        "schedule": "Jornada laboral",
+        "modality": "Modalidad",
+        "contract": "Tipo de contratación",
+        "shifts": "Turnos",
+        "inclusion": "Inclusión y accesibilidad",
+        "conditions": "Condiciones de contratación"
+      },
+      "hints": {
+        "overview": "Presentá la búsqueda y el contexto del puesto.",
+        "duties": "Indicá las tareas principales de una jornada habitual."
+      },
+      "inclusion": {
+        "cud": "Quiero difundir esta vacante entre personas con Certificado Único de Discapacidad (CUD)",
+        "adjustments": "Podemos ofrecer ajustes en el proceso de selección"
+      },
+      "terms": {
+        "unspecified": "Sin especificar",
+        "otherOption": "Otra opción",
+        "specify": "Especificar · {title}",
+        "additional": "Detalles adicionales · {title}",
+        "customShift": "Turno personalizado",
+        "chooseShifts": "Elegir turnos",
+        "otherShift": "Otro turno u horario · {title}",
+        "otherDetails": "Otros detalles · {title}",
+        "requirementHint": "Escribí un requisito por línea.",
+        "addOtherShift": "Agregar otro turno u horario",
+        "addCustomText": "Agregar texto propio"
+      }
+    }
+  },
+  "adminHistory": {
+    "title": "Historial de actividad",
+    "searchLabel": "Buscar por usuario o ID de registro",
+    "searchPlaceholder": "Usuario o ID de registro",
+    "search": "Buscar",
+    "clear": "Limpiar",
+    "allActions": "Todas",
+    "activityTable": "Actividad administrativa",
+    "actionsCount": "{count, plural, one {# acción registrada} other {# acciones registradas}}",
+    "columns": {
+      "date": "Fecha (Argentina)",
+      "actor": "Usuario",
+      "action": "Acción",
+      "affected": "Filas modificadas",
+      "detail": "Detalle"
+    },
+    "viewRecords": "Ver registros",
+    "empty": "No hay acciones registradas para esta consulta.",
+    "pages": "Páginas del historial",
+    "detail": {
+      "back": "Volver al historial",
+      "summary": "{actor} · <date></date> (Argentina) · {count, plural, one {# registro} other {# registros}}",
+      "record": "{entity} · {id}",
+      "comparison": "Comparación de valores",
+      "field": "Campo",
+      "before": "Antes",
+      "after": "Después",
+      "noChanges": "Sin cambios en los datos del registro.",
+      "showAll": "Ver todos los campos registrados",
+      "recordMissing": "El registro no existía.",
+      "pages": "Páginas de registros"
+    },
+    "actions": {
+      "mcp": {
+        "create": "Crear credencial MCP",
+        "revoke": "Revocar credencial MCP"
+      },
+      "job": {
+        "create": "Crear oferta",
+        "update": "Editar oferta",
+        "publish": "Publicar oferta",
+        "unpublish": "Retirar publicación",
+        "archive": "Archivar oferta",
+        "restore": "Restaurar oferta",
+        "delete": "Eliminar oferta"
+      },
+      "batch": {
+        "offers": {
+          "publish": "Publicar ofertas",
+          "unpublish": "Retirar publicaciones",
+          "archive": "Archivar ofertas",
+          "restore": "Restaurar ofertas",
+          "open": "Abrir convocatorias",
+          "close": "Cerrar convocatorias",
+          "unverified": "Marcar convocatorias sin verificar"
+        },
+        "proposals": {
+          "approve": "Aprobar propuestas",
+          "reject": "Rechazar propuestas"
+        }
+      },
+      "application": {
+        "unreview": "Anular revisión de postulación",
+        "review": "Marcar postulación como revisada",
+        "dismiss": "Descartar postulación",
+        "restore": "Restaurar postulación",
+        "email": "Enviar postulación por correo"
+      },
+      "proposal": {
+        "approve": "Aprobar propuesta",
+        "reject": "Rechazar propuesta"
+      },
+      "newsletter": {
+        "frequency": "Cambiar frecuencia del boletín"
+      }
+    },
+    "entities": {
+      "mcp": "Credencial MCP",
+      "session": "Sesión",
+      "section": "Sección",
+      "offer": "Oferta",
+      "job": "Oferta",
+      "publication": "Evento de publicación",
+      "application": "Postulación",
+      "proposal": "Propuesta",
+      "application_email": "Envío de correo",
+      "newsletter": "Boletín"
+    },
+    "fields": {
+      "id": "ID",
+      "title": "Título",
+      "description": "Descripción",
+      "location": "Ubicación",
+      "source": "Huella del origen",
+      "source_url": "Huella del enlace de origen",
+      "has_note": "Tiene nota de revisión",
+      "status": "Estado",
+      "publication": "Publicación",
+      "revision": "Revisión",
+      "fields": "Campos de postulación",
+      "created_at": "Fecha de creación",
+      "expires_at": "Fecha de vencimiento",
+      "revoked_at": "Fecha de revocación",
+      "reviewed_at": "Fecha de revisión",
+      "dismissed_at": "Fecha de descarte",
+      "frequency": "Frecuencia",
+      "job_id": "ID de oferta",
+      "application_id": "ID de postulación",
+      "review_note": "Nota de revisión",
+      "kind": "Tipo",
+      "job_key": "Referencia de la oferta"
+    },
+    "values": {
+      "unavailable": "—",
+      "empty": "Sin valor",
+      "yes": "Sí",
+      "no": "No",
+      "noQuestions": "Sin campos",
+      "invalidQuestionnaire": "Formulario inválido",
+      "question": "{label} · {type} · {requirement}{options}",
+      "questionOptions": " · {options}",
+      "draft": "Borrador",
+      "published": "Publicada",
+      "archived": "Archivada",
+      "daily": "Diaria",
+      "weekly": "Semanal",
+      "open": "Abierta",
+      "closed": "Cerrada",
+      "unverified": "Sin verificar",
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "rejected": "Rechazada",
+      "empleo": "Oferta de empleo",
+      "habilidad": "Habilidad"
     }
   },
   "adminNavigation": {

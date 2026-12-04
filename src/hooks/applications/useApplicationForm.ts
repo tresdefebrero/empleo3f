@@ -12,7 +12,10 @@ import type { ApplicationReviewRow, ApplyFormProps } from "@/types/applications/
 
 export function useApplicationForm(job: ApplyFormProps["job"]) {
   const t = useTranslations("application");
-  const groups = useMemo(() => applicationSections(job.fields), [job.fields]);
+  const groups = useMemo(
+    () => applicationSections(job.fields, (name) => t(`defaultFields.${name}`)),
+    [job.fields, t],
+  );
   const [step, setStep] = useState(0),
     [error, setError] = useState(""),
     [rows, setRows] = useState<ApplicationReviewRow[]>([]),

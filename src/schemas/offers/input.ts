@@ -1,3 +1,4 @@
+import { maxOfferQuestions } from "@/constants/application";
 import { z } from "zod";
 import { webUrl } from "@/utils/url/web-url";
 import { fieldSchema } from "./application-field";
@@ -21,7 +22,7 @@ export const jobSchema = z.object({
   status: offerStatus,
   fields: z
     .array(fieldSchema)
-    .max(80)
+    .max(maxOfferQuestions)
     .refine((fields) => fields.filter((f) => f.type === "file").length <= 1, {
       params: { translationKey: "singleCv" },
     }),

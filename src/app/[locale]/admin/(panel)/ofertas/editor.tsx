@@ -1,263 +1,83 @@
 "use client";
-import type { Publication } from "@/types/offers/contracts";
-import type { DraftField } from "@/types/offers/editor";
-import type { Job } from "@/types/offers/offer";
-import { Label, Legend } from "@/components/ui/Label";
-import { typeLabels, presets } from "@/constants/admin/offer-editor";
-import { fieldTypes } from "@/constants/application";
 
+import { Button } from "@/components/ui/Controls";
+import { Fieldset, Form, HiddenInput } from "@/components/ui/FormLayout";
+import { FormSteps } from "@/components/ui/FormSteps";
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
-
+import { offerEditorSteps } from "@/constants/admin/offer-editor";
 import { useErrorNotice } from "@/hooks/feedback/useErrorNotice";
-import { SelectInput } from "@/components/ui/SelectInput";
-
-import { HiddenInput, Fieldset, Form } from "@/components/ui/FormLayout";
-import { useState, useActionState, useRef } from "react";
+import { useOfferQuestions } from "@/hooks/offers/useOfferQuestions";
+import type { OfferEditorProps } from "@/types/offers/editor";
+import { useTranslations } from "next-intl";
+import { useActionState, useRef, useState } from "react";
 import { writeJob } from "../../actions";
-import { OfferDetails } from "./offer-details";
+import { OfferQuestions } from "./_components/OfferQuestions";
 import { ApplicationPreview } from "./application-preview";
+import { OfferDetails } from "./offer-details";
 
-export function Editor({
-  job,
-  revision,
-  publication = "draft",
-}: {
-  job?: Job;
-  revision?: number;
-  publication?: Publication;
-}) {
-  const [step, setStep] = useState(1);
-  const details = useRef<HTMLFieldSetElement>(null);
+export function Editor({ job, revision, publication = "draft" }: OfferEditorProps) {
+  const t = useTranslations("adminOfferEditor");
+  const [step, setStep] = useState(0);
   const stepTitle = useRef<HTMLHeadingElement>(null);
+  const [error, action, pending] = useActionState(useErrorNotice(writeJob), "");
+  const { fields, ...questions } = useOfferQuestions(job?.fields);
+  const steps = offerEditorSteps.map((key) => t(`steps.${key}`));
+  const editingDetails = step === 0;
+  const published = publication === "published";
+
   function move(next: number) {
-    if (next === 2) {
-      const inputs = details.current?.querySelectorAll<
-        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-      >("input,select,textarea");
-      if (inputs && [...inputs].some((input) => !input.reportValidity()))
-        return;
-    }
     setStep(next);
     requestAnimationFrame(() => stepTitle.current?.focus());
   }
-  const [error, action, pending] = useActionState(useErrorNotice(writeJob), "");
-  const [fields, setFields] = useState<DraftField[]>(
-    (job?.fields || []).map((f) => ({
-      ...f,
-      choices: (f.options || []).join("\n"),
-    })),
-  );
-  const change = (i: number, patch: Partial<DraftField>) =>
-    setFields((fs) => fs.map((f, idx) => (idx === i ? { ...f, ...patch } : f)));
-  const serialized = fields.map(({ choices, ...f }) =>
-    ["select", "radio", "multiselect"].includes(f.type) ||
-    (f.type === "checkbox" && choices.trim() !== "")
-      ? {
-          ...f,
-          options: choices
-            .split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean),
-        }
-      : f,
-  );
+
   return (
-    <>
-      <Form
-        variant="grid"
-        action={action}
-        onSubmit={(event) => {
-          if (step === 1) {
-            event.preventDefault();
-            move(2);
-          }
-        }}
-      >
-        <ol
-          aria-label="Pasos de la oferta"
-          className="grid grid-cols-2 gap-2 text-sm"
-        >
-          {["Ficha del puesto", "Formulario de postulación"].map((name, i) => (
-            <li
-              key={name}
-              aria-current={step === i + 1 ? "step" : undefined}
-              className="border-b-2 border-line py-2 text-slate-600 aria-[current]:border-navy aria-[current]:font-bold aria-[current]:text-navy"
+    <Form
+      variant="grid"
+      action={action}
+      onSubmit={(event) => {
+        if (!editingDetails) return;
+        event.preventDefault();
+        move(1);
+      }}
+    >
+      <FormSteps label={t("stepsLabel")} steps={steps} current={step} variant="underlined" />
+      <Heading as="h2" tabIndex={-1} ref={stepTitle} variant="subsection" tone="brand">
+        {steps[step]}
+      </Heading>
+      <HiddenInput name="id" value={job?.id ?? ""} />
+      <HiddenInput name="revision" value={revision ?? ""} />
+      <HiddenInput name="fields" value={JSON.stringify(fields)} />
+      <Fieldset hidden={!editingDetails} className={editingDetails ? "grid min-w-0 gap-5" : "hidden"}>
+        <OfferDetails job={job} />
+        {editingDetails && <Button type="submit">{t("continue")}</Button>}
+      </Fieldset>
+      {!editingDetails && (
+        <>
+          <OfferQuestions {...questions} />
+          <Heading as="h3" variant="card" tone="brand">{t("preview.title")}</Heading>
+          <ApplicationPreview fields={fields} />
+          {error && <Paragraph tone="danger" role="alert">{error}</Paragraph>}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" type="button" disabled={pending} onClick={() => move(0)}>
+              {t("back")}
+            </Button>
+            <Button
+              type="submit"
+              name="publication"
+              value={publication}
+              variant={published ? "primary" : "secondary"}
+              disabled={pending}
             >
-              {i + 1}. {name}
-            </li>
-          ))}
-        </ol>
-        <Heading
-          as="h2"
-          tabIndex={-1}
-          ref={stepTitle}
-          variant="subsection"
-          tone="brand"
-        >
-          {" "}
-          {step === 1 ? "Ficha del puesto" : "Formulario de postulación"}
-        </Heading>
-        <HiddenInput name="id" value={job?.id || ""} />
-        <HiddenInput name="revision" value={revision || ""} />
-        <HiddenInput name="fields" value={JSON.stringify(serialized)} />
-        <Fieldset
-          ref={details}
-          hidden={step !== 1}
-          className={step === 1 ? "grid min-w-0 gap-5" : "hidden"}
-        >
-          <OfferDetails job={job} />
-          <Button type="button" onClick={() => move(2)}>
-            Continuar al formulario
-          </Button>
-        </Fieldset>
-        {step === 2 && (
-          <>
-            <Fieldset className="min-w-0 rounded-[0.4rem] border border-[#bdcec7] p-4">
-              <Legend variant="uppercase" className="px-[0.4rem]">
-                Preguntas adicionales
-              </Legend>
-              <Paragraph>
-                Las preguntas de nombre completo, correo, teléfono y CV que ya
-                figuren acá se usan como datos de contacto, sin repetirlas.
-              </Paragraph>
-              <div
-                className="my-3 flex flex-wrap gap-2"
-                aria-label="Agregar preguntas frecuentes"
-              >
-                {presets.map((preset) => (
-                  <Button
-                    variant="custom"
-                    key={preset.label}
-                    type="button"
-                    className="rounded-full border border-line px-3 py-2 text-sm text-navy hover:bg-mint disabled:opacity-50"
-                    disabled={
-                      fields.length >= 80 ||
-                      fields.some(
-                        (f) =>
-                          f.label.toLowerCase() === preset.label.toLowerCase(),
-                      )
-                    }
-                    onClick={() => setFields((fs) => [...fs, { ...preset }])}
-                  >
-                    + {preset.label}
-                  </Button>
-                ))}
-              </div>
-              {fields.map((f, i) => (
-                <div
-                  className="mb-4 grid gap-[0.6rem] border-b border-[#c7d3cf] py-4"
-                  key={i}
-                >
-                  <Label variant="uppercase">
-                    Pregunta {i + 1}
-                    <Input
-                      value={f.label}
-                      onChange={(e) => change(i, { label: e.target.value })}
-                      maxLength={200}
-                      required
-                    />
-                  </Label>
-                  <SelectInput
-                    label="Tipo"
-                    value={f.type}
-                    onChange={(type) => change(i, { type })}
-                    options={fieldTypes.map((value) => ({
-                      value,
-                      label: typeLabels[value],
-                    }))}
-                  />
-                  {["select", "radio", "multiselect", "checkbox"].includes(
-                    f.type,
-                  ) && (
-                    <Label variant="uppercase">
-                      Opciones, una por línea
-                      <Textarea
-                        value={f.choices}
-                        onChange={(e) => change(i, { choices: e.target.value })}
-                        required={f.type !== "checkbox"}
-                      />
-                    </Label>
-                  )}
-                  <Label variant="choice">
-                    <ChoiceInput
-                      checked={f.required}
-                      onChange={(e) =>
-                        change(i, { required: e.target.checked })
-                      }
-                    />
-                    Obligatoria
-                  </Label>
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    onClick={() =>
-                      setFields((fs) => fs.filter((_, idx) => i !== idx))
-                    }
-                  >
-                    Quitar pregunta {i + 1}
-                  </Button>
-                </div>
-              ))}
-              <Button
-                variant="secondary"
-                type="button"
-                disabled={fields.length >= 80}
-                onClick={() =>
-                  setFields((fs) => [
-                    ...fs,
-                    { label: "", type: "text", required: false, choices: "" },
-                  ])
-                }
-              >
-                Agregar pregunta
+              {pending ? t("saving") : t(published ? "saveChanges" : "saveDraft")}
+            </Button>
+            {publication === "draft" && (
+              <Button type="submit" name="publication" value="published" disabled={pending}>
+                {t(job ? "saveAndPublish" : "publish")}
               </Button>
-            </Fieldset>
-            <Heading as="h3" variant="card" tone="brand">
-              Vista previa para postulantes
-            </Heading>
-            <ApplicationPreview fields={serialized} />
-            {error && (
-              <Paragraph tone="danger" role="alert">
-                {error}
-              </Paragraph>
             )}
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="secondary"
-                type="button"
-                disabled={pending}
-                onClick={() => move(1)}
-              >
-                Volver a la ficha
-              </Button>
-              <Button
-                type="submit"
-                name="publication"
-                value={publication}
-                variant={publication === "published" ? "primary" : "secondary"}
-                disabled={pending}
-              >
-                {pending
-                  ? "Guardando…"
-                  : publication === "published"
-                    ? "Guardar cambios"
-                    : "Guardar borrador"}
-              </Button>
-              {publication === "draft" && (
-                <Button
-                  type="submit"
-                  name="publication"
-                  value="published"
-                  disabled={pending}
-                >
-                  {job ? "Guardar y publicar" : "Publicar oferta"}
-                </Button>
-              )}
-            </div>
-          </>
-        )}
-      </Form>
-    </>
+          </div>
+        </>
+      )}
+    </Form>
   );
 }

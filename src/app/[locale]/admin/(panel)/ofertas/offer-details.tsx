@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { Legend, Label } from "@/components/ui/Label";
 import {
   narrativeFields,
-  hints,
+  contractTerms,
+  modalities,
   skillPresets,
 } from "@/constants/admin/offer-editor";
 import {
@@ -14,7 +15,7 @@ import {
   workSchedules,
   quickRequirements,
 } from "@/constants/proposals";
-import { inclusionStatements, offerHeadings, offerLocations, otherLocality } from "@/constants/offers";
+import { inclusionStatements, offerLocations, otherLocality } from "@/constants/offers";
 
 import { Paragraph } from "@/components/ui/Typography";
 import { Input, Switch, Textarea } from "@/components/ui/Controls";
@@ -34,7 +35,8 @@ import {
 } from "@/lib/offers/offer-details";
 
 export function OfferDetails({ job }: { job?: Job }) {
-  const t = useTranslations("adminErrors");
+  const t = useTranslations("adminOfferEditor.details");
+  const errors = useTranslations("adminErrors");
   const [title, setTitle] = useState(job?.title ?? "");
   const [source, setSource] = useState(job?.source ?? "");
   const [status, setStatus] = useState<string>(job?.status ?? "unverified");
@@ -56,7 +58,7 @@ export function OfferDetails({ job }: { job?: Job }) {
     job?.description ?? "",
     description,
   );
-  const contentError = contentErrorKey ? t(contentErrorKey) : "";
+  const contentError = contentErrorKey ? errors(contentErrorKey) : "";
   useEffect(() => {
     overviewRef.current?.setCustomValidity(contentError);
   }, [contentError]);
@@ -64,9 +66,9 @@ export function OfferDetails({ job }: { job?: Job }) {
     localityRef.current?.setCustomValidity(
       knownLocality(other) && other.trim() !== otherLocality
         ? ""
-        : t("missingOtherLocality"),
+        : errors("missingOtherLocality"),
     );
-  }, [locality, other, t]);
+  }, [locality, other, errors]);
   const overviewRequired =
     !parts.duties.trim() &&
     (!job?.description || !Object.values(parts).some((value) => value.trim()));
@@ -75,7 +77,7 @@ export function OfferDetails({ job }: { job?: Job }) {
       <HiddenInput name="detailsFormat" value="sections" />
       <HiddenInput name="description" value={description} />
       <Label variant="uppercase">
-        Título del puesto
+        {t("title")}
         <Input
           name="title"
           value={title}
@@ -85,7 +87,7 @@ export function OfferDetails({ job }: { job?: Job }) {
         />
       </Label>
       <Label variant="uppercase">
-        Organización
+        {t("source")}
         <Input
           name="source"
           value={source}
@@ -97,8 +99,8 @@ export function OfferDetails({ job }: { job?: Job }) {
       <SelectInput
         id="offer-location"
         name="location"
-        label="Localidad del puesto"
-        placeholder="Buscá una localidad"
+        label={t("locality")}
+        placeholder={t("localityPlaceholder")}
         required
         autocomplete
         options={offerLocations}
@@ -107,7 +109,7 @@ export function OfferDetails({ job }: { job?: Job }) {
       />
       {locality === otherLocality && (
         <Label variant="uppercase">
-          Nombre de la localidad
+          {t("otherLocalityName")}
           <Input
             ref={localityRef}
             name="otherLocation"
@@ -120,29 +122,28 @@ export function OfferDetails({ job }: { job?: Job }) {
         </Label>
       )}
       <SelectInput
-        label="Estado de la convocatoria"
+        label={t("status")}
         name="status"
         value={status}
         onChange={setStatus}
         options={[
-          { value: "unverified", label: "Sin verificar" },
-          { value: "open", label: "Abierta a postulaciones" },
-          { value: "closed", label: "Cerrada" },
+          { value: "unverified", label: t("statuses.unverified") },
+          { value: "open", label: t("statuses.open") },
+          { value: "closed", label: t("statuses.closed") },
         ]}
       />
       <Fieldset className="grid min-w-0 gap-4 rounded-lg border border-line p-4">
         <Legend className="px-1 font-semibold text-navy">
-          Contenido de la oferta
+          {t("content")}
         </Legend>
         <Paragraph variant="small" tone="muted">
-          Completá la descripción o las tareas del puesto. Agregá los demás
-          detalles que correspondan a la búsqueda.
+          {t("intro")}
         </Paragraph>
         {narrativeFields.map((key) => (
           <Label variant="uppercase" key={key}>
-            {offerHeadings[key]}
+            {t(`headings.${key}`)}
             <span className="text-sm font-normal tracking-normal text-slate-600 normal-case">
-              {hints[key]}
+              {t(`hints.${key}`)}
             </span>
             <Textarea
               ref={key === "overview" ? overviewRef : undefined}
@@ -159,35 +160,35 @@ export function OfferDetails({ job }: { job?: Job }) {
         ))}
         <PresetTerms
           name="requirements"
-          title={offerHeadings.requirements}
+          title={t("headings.requirements")}
           options={quickRequirements}
           value={parts.requirements}
           onChange={update("requirements")}
         />
         <PresetTerms
           name="skills"
-          title={offerHeadings.skills}
+          title={t("headings.skills")}
           options={skillPresets}
           value={parts.skills}
           onChange={update("skills")}
         />
         <SingleTerm
           name="modality"
-          title={offerHeadings.modality}
-          options={["Presencial", "Híbrida", "Remota"]}
+          title={t("headings.modality")}
+          options={modalities}
           value={parts.modality}
           onChange={update("modality")}
         />
         <SingleTerm
           name="schedule"
-          title={offerHeadings.schedule}
+          title={t("headings.schedule")}
           options={workSchedules}
           value={parts.schedule}
           onChange={update("schedule")}
         />
         <PresetTerms
           name="shifts"
-          title={offerHeadings.shifts}
+          title={t("headings.shifts")}
           options={[...timeSlots, "Rotativos"]}
           value={parts.shifts}
           onChange={update("shifts")}
@@ -195,19 +196,13 @@ export function OfferDetails({ job }: { job?: Job }) {
         />
         <SingleTerm
           name="contract"
-          title={offerHeadings.contract}
-          options={[
-            "Por tiempo indeterminado",
-            "A plazo fijo",
-            "Eventual",
-            "Por temporada",
-            "Pasantía",
-          ]}
+          title={t("headings.contract")}
+          options={contractTerms}
           value={parts.contract}
           onChange={update("contract")}
         />
         <Label variant="uppercase">
-          {offerHeadings.conditions}
+          {t("headings.conditions")}
           <Textarea
             name="offer_conditions"
             rows={3}
@@ -218,26 +213,15 @@ export function OfferDetails({ job }: { job?: Job }) {
         </Label>
         <Fieldset className="grid gap-3 rounded-lg bg-mint p-4">
           <Legend className="px-1 text-sm font-semibold text-navy">
-            {offerHeadings.inclusion}
+            {t("headings.inclusion")}
           </Legend>
           <HiddenInput name="offer_inclusion" value={parts.inclusion} />
-          {(
-            [
-              [
-                inclusionStatements.cud,
-                "Quiero difundir esta vacante entre personas con Certificado Único de Discapacidad (CUD)",
-              ],
-              [
-                inclusionStatements.adjustments,
-                "Podemos ofrecer ajustes en el proceso de selección",
-              ],
-            ] as const
-          ).map(([term, text]) => (
+          {Object.entries(inclusionStatements).map(([key, term]) => (
             <Label
-              key={term}
+              key={key}
               className="flex items-center justify-between gap-4 text-sm"
             >
-              {text}
+              {t(`inclusion.${key}`)}
               <Switch
                 checked={hasOfferTerm(parts.inclusion, term)}
                 onChange={(e) =>
@@ -251,7 +235,7 @@ export function OfferDetails({ job }: { job?: Job }) {
         </Fieldset>
         {description.length > 20000 && (
           <Paragraph role="alert" variant="small" tone="danger">
-            {t("descriptionLength")}
+            {errors("descriptionLength")}
           </Paragraph>
         )}
       </Fieldset>

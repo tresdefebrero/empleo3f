@@ -4,7 +4,8 @@ import { offersHref } from "@/constants/home-sections";
 import { Label, Legend } from "@/components/ui/Label";
 import { Fieldset, Form, HiddenInput } from "@/components/ui/FormLayout";
 import { Card } from "@/components/ui/Card";
-import { applicationSteps as steps } from "@/constants/application";
+import { applicationSteps } from "@/constants/application";
+import { FormSteps } from "@/components/ui/FormSteps";
 
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -147,6 +148,7 @@ function Question({ field, jobTitle }: ApplyQuestionProps) {
 
 export function ApplyForm({ job, revision }: ApplyFormProps) {
   const t = useTranslations("application");
+  const steps = applicationSteps.map((key) => t(`stepLabels.${key}`));
   const { done, error, groups, heading, move, rows, sending, step, submit } =
     useApplicationForm(job);
   if (done)
@@ -175,32 +177,7 @@ export function ApplyForm({ job, revision }: ApplyFormProps) {
     );
   return (
     <Card variant="plain" className="max-w-3xl rounded-lg border border-[#bad7ca] bg-white p-5 shadow-sm sm:p-9 print:hidden">
-      <ol
-        aria-label={t("steps")}
-        className="mb-6 grid grid-cols-3 gap-2 border-b border-line pb-4"
-      >
-        {steps.map((s, i) => (
-          <li
-            key={s}
-            aria-current={i === step ? "step" : undefined}
-            className={
-              "flex items-start gap-1.5 text-xs sm:items-center sm:gap-2 sm:text-sm " +
-              (i === step ? "font-bold text-navy" : "text-slate-600")
-            }
-          >
-            <span
-              aria-hidden
-              className={
-                "grid size-5 shrink-0 place-items-center rounded-full sm:size-6 " +
-                (i === step ? "bg-navy text-white" : "bg-slate-100")
-              }
-            >
-              {i + 1}
-            </span>
-            {s}
-          </li>
-        ))}
-      </ol>
+      <FormSteps label={t("steps")} steps={steps} current={step} />
       <Heading
         as="h2"
         ref={heading}

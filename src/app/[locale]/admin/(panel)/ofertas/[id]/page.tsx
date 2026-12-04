@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/auth/admin-session";
 
 import { Editor } from "../editor";
 import { PublicationActions, DeleteOffer } from "../publication-actions";
-import { publicationLabels } from "@/constants/admin/publication";
+import { getTranslations } from "next-intl/server";
 
 export default async function EditJob({
   params,
@@ -18,6 +18,7 @@ export default async function EditJob({
   await requireAdmin();
   const data = getAdminJobDetails((await params).id);
   if (!data) notFound();
+  const t = await getTranslations("adminOfferEditor");
   const { job, revision, publication } = data;
   const archived = publication === "archived";
   return (
@@ -26,19 +27,17 @@ export default async function EditJob({
         href={archived ? "/admin/ofertas/archivo" : "/admin/ofertas"}
         className="inline-block pt-4 text-sm text-blue underline"
       >
-        {archived ? "Volver al archivo" : "Volver a ofertas"}
+        {t(archived ? "pages.backToArchive" : "pages.backToOffers")}
       </Link>
       <Heading as="h1" variant="page" className="my-6">
-        {archived ? job.title : "Editar oferta"}
+        {archived ? job.title : t("pages.edit")}
       </Heading>
       <Card padding="compact" className="mb-6 max-w-2xl">
         <Heading as="h2" variant="label" className="mb-2">
-          Publicación: {publicationLabels[publication]}
+          {t("publication.summary", { status: t(`publication.status.${publication}`) })}
         </Heading>
         <Paragraph variant="small" className="mb-3">
-          {archived
-            ? "Al restaurarla, podrás editarla y elegir cuándo publicarla."
-            : "Archivar conserva la oferta y sus postulaciones. Podés restaurarla desde el archivo."}
+          {t(archived ? "publication.archivedHint" : "publication.archiveHint")}
         </Paragraph>
         <PublicationActions {...{ id: job.id, revision, publication }} />
       </Card>

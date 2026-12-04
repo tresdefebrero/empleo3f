@@ -1,12 +1,6 @@
-import type { DraftField } from "@/types/offers/editor";
-import { proposalLocations } from "@/constants/proposals";
+export const offerEditorSteps = ["details", "questions"] as const;
 
 export const narrativeFields = ["overview", "duties"] as const;
-
-export const hints = {
-  overview: "Presentá la búsqueda y el contexto del puesto.",
-  duties: "Indicá las tareas principales de una jornada habitual.",
-};
 
 export const skillPresets = [
   "Trabajo en equipo",
@@ -16,40 +10,19 @@ export const skillPresets = [
   "Organización y planificación",
 ];
 
-export const typeLabels: Record<string, string> = {
-  text: "Texto breve",
-  textarea: "Texto extenso",
-  email: "Correo",
-  tel: "Teléfono",
-  url: "Enlace",
-  number: "Número",
-  date: "Fecha",
-  select: "Lista",
-  radio: "Una opción",
-  multiselect: "Varias opciones",
-  checkbox: "Casilla de aceptación",
-  file: "CV en PDF",
-};
+export const questionPresets = [
+  { key: "locality", type: "select" },
+  { key: "birthday", type: "date" },
+  { key: "dni", type: "text" },
+  { key: "disability", type: "radio" },
+  { key: "experience", type: "textarea" },
+] as const;
 
-export const presets: DraftField[] = [
-  {
-    label: "Localidad de residencia",
-    type: "select",
-    choices: [...proposalLocations, "Otra localidad"].join("\n"),
-    required: false,
-  },
-  { label: "Fecha de nacimiento", type: "date", choices: "", required: false },
-  { label: "DNI", type: "text", choices: "", required: false },
-  {
-    label: "¿Cuenta con CUD?",
-    type: "radio",
-    choices: "Sí\nNo\nPrefiero no responder",
-    required: false,
-  },
-  {
-    label: "Experiencia relacionada con el puesto",
-    type: "textarea",
-    choices: "",
-    required: false,
-  },
-];
+export const modalities = ["Presencial", "Híbrida", "Remota"] as const;
+export const contractTerms = [
+  "Por tiempo indeterminado",
+  "A plazo fijo",
+  "Eventual",
+  "Por temporada",
+  "Pasantía",
+] as const;

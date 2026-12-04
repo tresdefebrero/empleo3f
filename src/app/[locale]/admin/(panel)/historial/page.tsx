@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Controls";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
-import { auditActionLabel } from "@/lib/admin/audit-presentation";
+import { getAuditPresentation } from "@/lib/admin/audit-presentation";
 import { historyList } from "@/services/audit/audit-history";
 import { tableSort, tableUrl } from "@/utils/tables/sort";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
@@ -38,6 +38,7 @@ export default async function History({
   >;
 }) {
   await requireAdmin();
+  const { t, label } = await getAuditPresentation();
   const params = await searchParams;
   const filters = { q: params.q ?? "", accion: params.accion ?? "" };
   const sort = tableSort(params, historyColumns, "fecha", "desc");
@@ -51,50 +52,50 @@ export default async function History({
   return (
     <>
       <Heading as="h1" variant="page" className="my-6">
-        Historial de actividad
+        {t("title")}
       </Heading>
       <FilterSearchForm
         action={base}
         initialQuery={filters.q}
-        label="Buscar por usuario o ID de registro"
-        placeholder="Usuario o ID de registro"
+        label={t("searchLabel")}
+        placeholder={t("searchPlaceholder")}
       >
         <TableSortInputs sort={sort} />
         <SelectInput
           name="accion"
           variant="filter"
-          label="Acción"
+          label={t("columns.action")}
           defaultValue={filters.accion}
           options={[
-            { value: "", label: "Todas" },
+            { value: "", label: t("allActions") },
             ...actions.map((action) => ({
               value: action,
-              label: auditActionLabel(action),
+              label: label("actions", action),
             })),
           ]}
         />
-        <Button>Buscar</Button>
+        <Button>{t("search")}</Button>
         <Link href={base} variant="inline">
-          Limpiar
+          {t("clear")}
         </Link>
       </FilterSearchForm>
-      <DataTable label="Actividad administrativa">
+      <DataTable label={t("activityTable")}>
         <TableCaption>
-          {total} {total === 1 ? "acción registrada" : "acciones registradas"}
+          {t("actionsCount", { count: total })}
         </TableCaption>
         <TableHead>
           <TableRow>
             <SortableTableHeaders
               columns={[
-                ["fecha", "Fecha (Argentina)"],
-                ["usuario", "Usuario"],
-                ["accion", "Acción"],
-                ["filas", "Filas modificadas"],
+                ["fecha", t("columns.date")],
+                ["usuario", t("columns.actor")],
+                ["accion", t("columns.action")],
+                ["filas", t("columns.affected")],
               ]}
               sort={sort}
               hrefForSort={(next) => tableUrl(base, filters, next)}
             />
-            <TableHeader scope="col">Detalle</TableHeader>
+            <TableHeader scope="col">{t("columns.detail")}</TableHeader>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -104,21 +105,21 @@ export default async function History({
                 <DateTime value={row.fecha} format="withSeconds" />
               </TableCell>
               <TableCell>{row.actor}</TableCell>
-              <TableHeader scope="row">{auditActionLabel(row.action)}</TableHeader>
+              <TableHeader scope="row">{label("actions", row.action)}</TableHeader>
               <TableCell>{row.affected}</TableCell>
               <TableCell>
                 <Link
                   href={base + "/" + encodeURIComponent(row.id)}
                   variant="inline"
                 >
-                  Ver registros
+                  {t("viewRecords")}
                 </Link>
               </TableCell>
             </TableRow>
           ))}
           {!rows.length && (
             <TableEmptyRow columns={5}>
-              No hay acciones registradas para esta consulta.
+              {t("empty")}
             </TableEmptyRow>
           )}
         </TableBody>
@@ -126,7 +127,7 @@ export default async function History({
       <TablePagination
         page={page}
         pages={pages}
-        label="Páginas del historial"
+        label={t("pages")}
         href={(next) => tableUrl(base, filters, sort, next)}
         className="my-5"
       />

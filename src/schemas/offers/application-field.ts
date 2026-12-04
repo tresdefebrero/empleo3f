@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { fieldTypes, optionTypes } from "@/constants/application";
+import { fieldTypes, maxQuestionLabelLength, optionTypes } from "@/constants/application";
 
 export const fieldSchema = z
   .object({
-    label: z.string().trim().min(1).max(200),
+    label: z.string().trim().min(1).max(maxQuestionLabelLength),
     type: z.enum(fieldTypes),
     required: z.boolean(),
     options: z.array(z.string().trim().min(1).max(180)).max(40).optional(),
