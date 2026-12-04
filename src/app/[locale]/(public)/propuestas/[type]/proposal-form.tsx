@@ -8,7 +8,8 @@ import { useProposalForm } from "@/hooks/proposals/useProposalForm";
 import type { HelpTopic, ProposalType } from "@/types/proposals/forms";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { ProposalContactFields, ProposalDetailsFields } from "./_components/ProposalFields";
+import { ProposalContactFields } from "@/components/proposals/ProposalContactFields";
+import { ProposalDetailsFields } from "./_components/ProposalFields";
 import { ProposalReceipt } from "@/components/proposals/ProposalReceipt";
 import { JobProposalHelp, topicFromTarget } from "./job-proposal-help";
 
@@ -44,7 +45,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
           {t("privacy")}
         </Paragraph>
         <ProposalDetailsFields type={type} disabled={sending} />
-        <ProposalContactFields disabled={sending} />
+        <ProposalContactFields disabled={sending} className="mt-7 border-t border-line pt-3" />
         <Paragraph variant="small" tone="brand" className="mt-5 rounded-lg bg-mint p-3">
           {t("beforeSubmit")}
         </Paragraph>

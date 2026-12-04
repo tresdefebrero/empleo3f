@@ -6,7 +6,6 @@ import { historyColumns } from "@/constants/admin/history";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
-import { Button } from "@/components/ui/Controls";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
@@ -74,10 +73,6 @@ export default async function History({
             })),
           ]}
         />
-        <Button>{t("search")}</Button>
-        <Link href={base} variant="inline">
-          {t("clear")}
-        </Link>
       </FilterSearchForm>
       <DataTable label={t("activityTable")}>
         <TableCaption>

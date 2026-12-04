@@ -97,8 +97,8 @@ export default function Directory({ jobs, filters }: DirectoryProps) {
             >
               <Label htmlFor="jobdir-search">{t("searchPrompt")}</Label>
             </Heading>
-            <div className="flex min-w-0 items-stretch rounded-md border border-[#96a8b1] bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
-              <div className="relative w-[9.75rem] shrink-0 border-r border-line sm:w-[min(30%,17rem)]">
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-stretch rounded-md border border-[#96a8b1] sm:flex bg-white text-navy [&_:focus-visible]:outline-offset-[-3px]!">
+              <div className="relative col-span-2 min-w-0 border-b border-line sm:w-[min(30%,17rem)] sm:shrink-0 sm:border-r sm:border-b-0">
                 <MapPin
                   size={17}
                   aria-hidden
@@ -128,7 +128,7 @@ export default function Directory({ jobs, filters }: DirectoryProps) {
               </div>
               <Button
                 variant="filled"
-                className="min-w-11 shrink-0 rounded-l-none px-3! font-[650] tracking-[0.045em] uppercase sm:px-7!"
+                className="min-w-11 shrink-0 rounded-t-none rounded-l-none px-3! sm:rounded-tr font-[650] tracking-[0.045em] uppercase sm:px-7!"
                 type="submit"
                 aria-label={t("searchButton")}
               >

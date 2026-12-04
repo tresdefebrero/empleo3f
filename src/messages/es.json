@@ -860,6 +860,8 @@
     "featuredLink": "Ver la guía de CV"
   },
   "controls": {
+    "submitSearch": "Buscar",
+    "resetFilters": "Limpiar",
     "loadingPage": "Cargando página…",
     "selectPlaceholder": "Seleccioná una opción",
     "emptyOptions": "Sin coincidencias.",
@@ -1351,8 +1353,6 @@
     "title": "Historial de actividad",
     "searchLabel": "Buscar por usuario o ID de registro",
     "searchPlaceholder": "Usuario o ID de registro",
-    "search": "Buscar",
-    "clear": "Limpiar",
     "allActions": "Todas",
     "activityTable": "Actividad administrativa",
     "actionsCount": "{count, plural, one {# acción registrada} other {# acciones registradas}}",
@@ -1824,6 +1824,19 @@
     "createFailed": "No se pudo crear la credencial. Volvé a intentarlo.",
     "revokeFailed": "No se pudo revocar la credencial. Actualizá la página antes de reintentar."
   },
+  "adminSubscriptionSettings": {
+    "open": "Configuración",
+    "title": "Configuración de suscripciones",
+    "close": "Cerrar",
+    "frequency": "Frecuencia de las alertas",
+    "timing": "Esta frecuencia se aplica a todas las suscripciones verificadas. Los horarios corresponden a Argentina.",
+    "options": {
+      "daily": { "label": "Diaria", "time": "Todos los días a las 09:00" },
+      "weekly": { "label": "Semanal", "time": "Los lunes a las 09:00" }
+    },
+    "save": "Guardar frecuencia",
+    "saving": "Guardando…"
+  },
   "adminSubscriptionFeedback": {
     "selectFrequency": "Elegí una frecuencia de envío.",
     "frequencyFailed": "No se pudo confirmar la frecuencia. Actualizá la página para ver la configuración.",
@@ -1858,8 +1871,6 @@
       "all": "Todas",
       "new": "Nuevas",
       "dismissed": "Descartadas",
-      "submitSearch": "Buscar",
-      "resetFilters": "Limpiar",
       "table": "Tabla de postulantes",
       "empty": "No se encontraron postulaciones para esta búsqueda.",
       "pages": "Páginas de postulaciones"

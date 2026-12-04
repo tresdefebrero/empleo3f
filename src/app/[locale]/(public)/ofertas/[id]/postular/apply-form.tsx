@@ -1,9 +1,8 @@
 "use client";
 import { FormErrorMessage } from "@/components/ui/FormErrorMessage";
-import type { ApplyFormProps, ApplyQuestionProps } from "@/types/applications/form";
+import type { ApplyFormProps } from "@/types/applications/form";
 import { offersHref } from "@/constants/home-sections";
-import { Label, Legend } from "@/components/ui/Label";
-import { Fieldset, Form, HiddenInput } from "@/components/ui/FormLayout";
+import { Form, FormGrid, FormGridItem, HiddenInput } from "@/components/ui/FormLayout";
 import { Card } from "@/components/ui/Card";
 import { applicationSteps } from "@/constants/application";
 import { FormSteps } from "@/components/ui/FormSteps";
@@ -11,141 +10,11 @@ import { FormSteps } from "@/components/ui/FormSteps";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
-import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
+import { Button } from "@/components/ui/Controls";
 
-import { ExternalLink } from "@/assets/icons";
-import { CalendarInput } from "@/components/ui/CalendarInput";
-import { SelectInput } from "@/components/ui/SelectInput";
-import { birthDateLimit } from "@/services/applications/field-validation";
 import { useApplicationForm } from "@/hooks/applications/useApplicationForm";
 
-function Question({ field, jobTitle }: ApplyQuestionProps) {
-  const t = useTranslations("application");
-  const { name, type, required, options } = field;
-  const text = field.label + (required ? " *" : " " + t("optional"));
-  const props = {
-    id: "pregunta-" + name,
-    name,
-    required,
-    label: required ? field.label : text,
-  };
-  if (type === "date")
-    return (
-      <CalendarInput
-        {...props}
-        max={birthDateLimit(field.label)}
-      />
-    );
-  if (type === "select")
-    return (
-      <SelectInput
-        {...props}
-        options={options || []}
-        autocomplete={field.autocomplete}
-      />
-    );
-  if (type === "checkbox" && !options?.length)
-    return (
-      <Label variant="choiceRow">
-        <ChoiceInput name={name} value="Sí" required={required} />
-        {text}
-      </Label>
-    );
-  if (type === "radio" || type === "multiselect" || type === "checkbox") {
-    return (
-      <Fieldset
-        className="min-w-0 rounded border border-line px-4 py-2"
-        data-required-group={required ? name : undefined}
-      >
-        <Legend className="px-2 text-xs font-semibold tracking-wide uppercase">
-          {text}
-        </Legend>
-        {options?.map((option) => (
-          <Label variant="choiceRow" key={option}>
-            <ChoiceInput
-              type={type === "radio" ? "radio" : "checkbox"}
-              name={name}
-              value={option}
-              required={required && type === "radio"}
-            />
-            {option}
-          </Label>
-        ))}
-      </Fieldset>
-    );
-  }
-  if (type === "file")
-    return (
-      <div className="grid gap-2">
-        <Label variant="application" htmlFor={"archivo-" + name}>
-          {text}
-        </Label>
-        <Input
-          id={"archivo-" + name}
-          type="file"
-          accept=".pdf,application/pdf"
-          name={name}
-          required
-          aria-describedby={"ayuda-archivo-" + name}
-        />
-        <Paragraph id={"ayuda-archivo-" + name} variant="caption" tone="muted">
-          {t("pdfHint")}
-        </Paragraph>
-        {name === "cv" && (
-          <Paragraph variant="small" tone="secondary">
-            {t("cvQuestion")}{" "}
-            <Link
-              className="font-semibold text-navy underline underline-offset-2"
-              href={"/ayuda/cv?puesto=" + encodeURIComponent(jobTitle)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t("cvGuideLink")}{" "}
-              <ExternalLink
-                size={14}
-                aria-hidden
-                className="inline align-baseline"
-              />
-              <span className="sr-only"> {t("opensInNewTab")}</span>
-            </Link>
-          </Paragraph>
-        )}
-      </div>
-    );
-  return (
-    <Label variant="application">
-      {text}
-      {type === "textarea" ? (
-        <Textarea rows={4} name={name} required={required} maxLength={4000} />
-      ) : (
-        <Input
-          name={name}
-          type={type}
-          autoComplete={
-            name === "name"
-              ? "name"
-              : name === "email"
-                ? "email"
-                : name === "phone"
-                  ? "tel"
-                  : undefined
-          }
-          maxLength={
-            name === "name"
-              ? 160
-              : name === "email"
-                ? 254
-                : name === "phone"
-                  ? 80
-                  : 4000
-          }
-          required={required}
-          step={type === "number" ? "any" : undefined}
-        />
-      )}
-    </Label>
-  );
-}
+import { ApplicationQuestion } from "./ApplicationQuestion";
 
 export function ApplyForm({ job, revision }: ApplyFormProps) {
   const t = useTranslations("application");
@@ -197,15 +66,17 @@ export function ApplyForm({ job, revision }: ApplyFormProps) {
         </Paragraph>
         <HiddenInput name="revision" value={revision} />
         {groups.map((group, i) => (
-          <div
-            key={i}
-            data-step={i}
-            hidden={step !== i}
-            className={step === i ? "grid min-w-0 gap-5" : "hidden"}
-          >
-            {group.map((f) => (
-              <Question field={f} key={f.name} jobTitle={job.title} />
-            ))}
+          <div key={i} data-step={i} hidden={step !== i}>
+            <FormGrid>
+              {group.map((field) => (
+                <FormGridItem
+                  key={field.name}
+                  full={field.name === "name" || ["textarea", "file", "radio", "checkbox", "multiselect"].includes(field.type)}
+                >
+                  <ApplicationQuestion field={field} jobTitle={job.title} />
+                </FormGridItem>
+              ))}
+            </FormGrid>
           </div>
         ))}
         {step === 2 && (

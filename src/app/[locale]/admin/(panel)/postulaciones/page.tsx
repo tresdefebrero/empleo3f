@@ -4,9 +4,7 @@ import { applicationSortColumns } from "@/constants/admin/sort";
 
 import { DateTime } from "@/components/ui/DateTime";
 import { TablePagination } from "@/components/ui/TablePagination";
-import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
-import { Button } from "@/components/ui/Controls";
 import {
   SortableTableHeader,
   SortableTableHeaders,
@@ -99,14 +97,6 @@ export default async function Applications({
             { value: "descartadas", label: t("list.dismissed") },
           ]}
         />
-        <Button>{t("list.submitSearch")}</Button>
-        <Link
-          variant="inline"
-          className="py-[0.6rem]"
-          href="/admin/postulaciones"
-        >
-          {t("list.resetFilters")}
-        </Link>
       </FilterSearchForm>
       <DataTable label={t("list.table")}>
         <TableCaption>

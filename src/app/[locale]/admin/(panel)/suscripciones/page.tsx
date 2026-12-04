@@ -5,9 +5,7 @@ import { states } from "@/constants/admin/subscriptions";
 import { subscriberSortColumns } from "@/constants/admin/sort";
 
 import { TablePagination } from "@/components/ui/TablePagination";
-import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
-import { Button } from "@/components/ui/Controls";
 import {
   SortableTableHeaders,
   TableSortInputs,
@@ -92,10 +90,6 @@ export default async function Subscriptions({
             })),
           ]}
         />
-        <Button>Buscar</Button>
-        <Link variant="inline" className="py-2" href={base}>
-          Limpiar
-        </Link>
       </FilterSearchForm>
       <DataTable label="Tabla de suscripciones">
         <TableCaption>

@@ -1,7 +1,7 @@
 "use client";
 import type { McpScope } from "@/types/mcp/contracts";
 import type { McpCredential } from "@/types/mcp/credentials";
-import { Form } from "@/components/ui/FormLayout";
+import { Form, FormGrid } from "@/components/ui/FormLayout";
 import { SelectInput } from "@/components/ui/SelectInput";
 import { Card } from "@/components/ui/Card";
 import { Label, StatusLabel } from "@/components/ui/Label";
@@ -51,7 +51,7 @@ export function Credentials({
   return (
     <div className="grid gap-5">
       <Form
-        className="flex flex-wrap items-end gap-3"
+        className="grid gap-3"
         action={async (form) => {
           try {
             const result = await createCredential(form);
@@ -69,36 +69,37 @@ export function Credentials({
           }
         }}
       >
-        <Label variant="uppercase">
-          {t("connection")}
-          <Input
+        <FormGrid>
+          <Label variant="uppercase">
+            {t("connection")}
+            <Input
+              required
+              maxLength={80}
+              name="label"
+              placeholder={t("connectionExample")}
+            />
+          </Label>
+          <SelectInput
+            label={t("scope")}
+            name="scope"
+            options={[
+              { value: "read", label: t("readScope") },
+              { value: "admin", label: t("adminScope") },
+            ]}
+            value={scope}
+            onChange={(value) => setScope(value === "admin" ? "admin" : "read")}
+            aria-describedby="mcp-scope-description"
             required
-            maxLength={80}
-            name="label"
-            placeholder={t("connectionExample")}
           />
-        </Label>
-        <SelectInput
-          label={t("scope")}
-          name="scope"
-          options={[
-            { value: "read", label: t("readScope") },
-            { value: "admin", label: t("adminScope") },
-          ]}
-          value={scope}
-          onChange={(value) => setScope(value === "admin" ? "admin" : "read")}
-          aria-describedby="mcp-scope-description"
-          required
-        />
-        <CreateButton />
+        </FormGrid>
         <Paragraph
           id="mcp-scope-description"
           variant="small"
           tone="muted"
-          className="w-full"
         >
           {t("scopeDescription")}
         </Paragraph>
+        <CreateButton />
       </Form>
       {secret && (
         <Card as="div" variant="tinted" padding="compact">

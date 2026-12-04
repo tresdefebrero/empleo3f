@@ -29,11 +29,6 @@ export function ProposalTextField({
         {label}
         {optional && <span className="font-normal"> {t("optional")}</span>}
       </Label>
-      {hint && (
-        <Paragraph id={name + "-hint"} variant="small" tone="muted" className="mt-1">
-          {hint}
-        </Paragraph>
-      )}
       {multiline ? (
         <Textarea
           variant="rounded"
@@ -43,6 +38,11 @@ export function ProposalTextField({
         />
       ) : (
         <Input variant="rounded" {...input} type={type} className="mt-1.5" />
+      )}
+      {hint && (
+        <Paragraph id={name + "-hint"} variant="small" tone="muted" className="mt-1">
+          {hint}
+        </Paragraph>
       )}
     </div>
   );

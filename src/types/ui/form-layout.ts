@@ -7,6 +7,10 @@ export type FormProps = ComponentProps<"form"> & { variant?: FormVariant };
 
 export type FormFieldProps = ComponentProps<"div"> & { variant?: "plain" | "filter" };
 
+export type FormGridProps = ComponentProps<"div"> & { variant?: "fields" | "choices" };
+
+export type FormGridItemProps = ComponentProps<"div"> & { full?: boolean };
+
 export type HiddenInputProps = Omit<ComponentProps<"input">, "type">;
 
 export type FormErrorMessageProps = Omit<ParagraphProps, "children" | "role" | "tone"> & {

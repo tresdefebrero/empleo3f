@@ -1,6 +1,8 @@
 "use client";
 import type { FilterSearchFormProps } from "@/types/ui/filter-search-form";
 import { Form, FormField } from "@/components/ui/FormLayout";
+import { Button } from "@/components/ui/Controls";
+import { Link } from "@/components/ui/Link";
 import { Label } from "@/components/ui/Label";
 
 import { useEffect, useId, useRef } from "react";
@@ -114,6 +116,10 @@ export function FilterSearchForm({
         </div>
       </FormField>
       {children}
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit">{t("submitSearch")}</Button>
+        <Link href={action} variant="inline">{t("resetFilters")}</Link>
+      </div>
     </Form>
   );
 }

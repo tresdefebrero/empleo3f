@@ -1,5 +1,5 @@
 "use client";
-import { HiddenInput, Fieldset } from "@/components/ui/FormLayout";
+import { HiddenInput, Fieldset, FormGrid } from "@/components/ui/FormLayout";
 import type { OfferPart } from "@/types/offers/details";
 import type { Job } from "@/types/offers/offer";
 import { useTranslations } from "next-intl";
@@ -82,66 +82,68 @@ export function OfferDetails({
     <div className="grid min-w-0 gap-5">
       <HiddenInput name="detailsFormat" value="sections" />
       <HiddenInput name="description" value={description} />
-      <Label variant="uppercase">
-        {t("title")}
-        <Input
-          name="title"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          required
-          maxLength={180}
-        />
-      </Label>
-      <Label variant="uppercase">
-        {t("source")}
-        <Input
-          name="source"
-          value={source}
-          onChange={(event) => setSource(event.target.value)}
-          required
-          maxLength={300}
-        />
-      </Label>
-      <SelectInput
-        id="offer-location"
-        name="location"
-        label={t("locality")}
-        placeholder={t("localityPlaceholder")}
-        required
-        autocomplete
-        options={offerLocations}
-        value={locality}
-        onChange={setLocality}
-      />
-      {locality === otherLocality && (
+      <FormGrid>
         <Label variant="uppercase">
-          {t("otherLocalityName")}
+          {t("title")}
           <Input
-            ref={localityRef}
-            name="otherLocation"
+            name="title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
             required
-            maxLength={200}
-            autoComplete="off"
-            value={other}
-            onChange={(event) => setOther(event.target.value)}
+            maxLength={180}
           />
         </Label>
-      )}
-      {fromProposal ? (
-        <HiddenInput name="status" value="open" />
-      ) : (
+        <Label variant="uppercase">
+          {t("source")}
+          <Input
+            name="source"
+            value={source}
+            onChange={(event) => setSource(event.target.value)}
+            required
+            maxLength={300}
+          />
+        </Label>
         <SelectInput
-          label={t("status")}
-          name="status"
-          value={status}
-          onChange={setStatus}
-          options={[
-            { value: "unverified", label: t("statuses.unverified") },
-            { value: "open", label: t("statuses.open") },
-            { value: "closed", label: t("statuses.closed") },
-          ]}
+          id="offer-location"
+          name="location"
+          label={t("locality")}
+          placeholder={t("localityPlaceholder")}
+          required
+          autocomplete
+          options={offerLocations}
+          value={locality}
+          onChange={setLocality}
         />
-      )}
+        {locality === otherLocality && (
+          <Label variant="uppercase">
+            {t("otherLocalityName")}
+            <Input
+              ref={localityRef}
+              name="otherLocation"
+              required
+              maxLength={200}
+              autoComplete="off"
+              value={other}
+              onChange={(event) => setOther(event.target.value)}
+            />
+          </Label>
+        )}
+        {fromProposal ? (
+          <HiddenInput name="status" value="open" />
+        ) : (
+          <SelectInput
+            label={t("status")}
+            name="status"
+            value={status}
+            onChange={setStatus}
+            options={[
+              { value: "unverified", label: t("statuses.unverified") },
+              { value: "open", label: t("statuses.open") },
+              { value: "closed", label: t("statuses.closed") },
+            ]}
+          />
+        )}
+      </FormGrid>
       <Fieldset className="grid min-w-0 gap-4 rounded-lg border border-line p-4">
         <Legend className="px-1 font-semibold text-navy">
           {t("content")}
@@ -162,9 +164,7 @@ export function OfferDetails({
               required={key === "overview" && overviewRequired}
               maxLength={20000}
               value={parts[key]}
-              onChange={(event) =>
-                setParts((prev) => ({ ...prev, [key]: event.target.value }))
-              }
+              onChange={(event) => update(key)(event.target.value)}
             />
           </Label>
         ))}
@@ -182,35 +182,37 @@ export function OfferDetails({
           value={parts.skills}
           onChange={update("skills")}
         />
-        <SingleTerm
-          name="modality"
-          title={t("headings.modality")}
-          options={modalities}
-          value={parts.modality}
-          onChange={update("modality")}
-        />
-        <SingleTerm
-          name="schedule"
-          title={t("headings.schedule")}
-          options={workSchedules}
-          value={parts.schedule}
-          onChange={update("schedule")}
-        />
-        <PresetTerms
-          name="shifts"
-          title={t("headings.shifts")}
-          options={[...timeSlots, "Rotativos"]}
-          value={parts.shifts}
-          onChange={update("shifts")}
-          dropdown
-        />
-        <SingleTerm
-          name="contract"
-          title={t("headings.contract")}
-          options={contractTerms}
-          value={parts.contract}
-          onChange={update("contract")}
-        />
+        <FormGrid>
+          <SingleTerm
+            name="modality"
+            title={t("headings.modality")}
+            options={modalities}
+            value={parts.modality}
+            onChange={update("modality")}
+          />
+          <SingleTerm
+            name="schedule"
+            title={t("headings.schedule")}
+            options={workSchedules}
+            value={parts.schedule}
+            onChange={update("schedule")}
+          />
+          <PresetTerms
+            name="shifts"
+            title={t("headings.shifts")}
+            options={[...timeSlots, "Rotativos"]}
+            value={parts.shifts}
+            onChange={update("shifts")}
+            dropdown
+          />
+          <SingleTerm
+            name="contract"
+            title={t("headings.contract")}
+            options={contractTerms}
+            value={parts.contract}
+            onChange={update("contract")}
+          />
+        </FormGrid>
         <Label variant="uppercase">
           {t("headings.conditions")}
           <Textarea

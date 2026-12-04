@@ -5,7 +5,6 @@ import { jobSortColumns } from "@/constants/admin/sort";
 
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { Button } from "@/components/ui/Controls";
 import {
   SortableTableHeaders,
   TableSortInputs,
@@ -156,10 +155,6 @@ export async function JobsTable({
             ]}
           />
         )}
-        <Button>Buscar</Button>
-        <Link variant="inline" className="py-[0.6rem]" href={base}>
-          Limpiar
-        </Link>
       </FilterSearchForm>
       <AdminBulkSelection
         kind="offers"

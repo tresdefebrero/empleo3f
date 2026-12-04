@@ -3,7 +3,7 @@ import { FormErrorMessage } from "@/components/ui/FormErrorMessage";
 import { useHomeSectionScroll } from "@/hooks/navigation/useHomeSectionScroll";
 import { homeSections } from "@/constants/home-sections";
 import { useSubscriptionForm } from "@/hooks/subscriptions/useSubscriptionForm";
-import { Fieldset, Form } from "@/components/ui/FormLayout";
+import { Fieldset, Form, FormGrid } from "@/components/ui/FormLayout";
 import { Card } from "@/components/ui/Card";
 import { Label, Legend } from "@/components/ui/Label";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -131,12 +131,9 @@ export default function Subscribe() {
                     />
                     {t("allSectors")}
                   </Label>
-                  <div className="grid gap-x-4 sm:grid-cols-2">
+                  <FormGrid variant="choices">
                     {sectorNames.map((name) => (
-                      <Label
-                        key={name}
-                        className="flex min-h-10 cursor-pointer items-center gap-2 text-sm"
-                      >
+                      <Label key={name} variant="choiceRow" className="cursor-pointer">
                         <ChoiceInput
                           checked={selected.includes(name)}
                           onChange={() => toggle(name)}
@@ -144,7 +141,7 @@ export default function Subscribe() {
                         {name}
                       </Label>
                     ))}
-                  </div>
+                  </FormGrid>
                 </Fieldset>
                 <Paragraph variant="caption" className="my-3">
                   {t("confirmationHint")}

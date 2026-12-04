@@ -4,7 +4,7 @@ import type { CvGoal } from "@/types/cv/guide";
 import { Card } from "@/components/ui/Card";
 import { FormSteps } from "@/components/ui/FormSteps";
 import { useFormStep } from "@/hooks/forms/useFormStep";
-import { Fieldset, Form } from "@/components/ui/FormLayout";
+import { Fieldset, Form, FormGrid } from "@/components/ui/FormLayout";
 import { Label, Legend } from "@/components/ui/Label";
 import { cvAssistantProviders, cvGoals, cvGuideSteps, cvProfileFields } from "@/constants/cv/guide";
 import { CvFieldHint } from "./CvFieldHint";
@@ -195,11 +195,11 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     >
                       <Fieldset aria-describedby="cv-ayuda-objetivo">
                         <Legend variant="uppercase">{t("goalQuestion")}</Legend>
-                        <div className="mt-2 grid gap-1">
+                        <FormGrid variant="choices" className="mt-2">
                           {cvGoals.map((key) => (
                             <Label
                               key={key}
-                              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-line px-3 py-2 has-checked:border-blue has-checked:bg-mint/60 motion-safe:transition-colors"
+                              variant="option"
                             >
                               <ChoiceInput
                                 type="radio"
@@ -210,7 +210,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                               {t(`goals.${key}.title`)}
                             </Label>
                           ))}
-                        </div>
+                        </FormGrid>
                       </Fieldset>
                     </FieldRow>
                     <FieldRow

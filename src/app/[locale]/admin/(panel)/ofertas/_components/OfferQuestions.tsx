@@ -1,5 +1,5 @@
 import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
-import { Fieldset } from "@/components/ui/FormLayout";
+import { Fieldset, FormGrid } from "@/components/ui/FormLayout";
 import { Label, Legend } from "@/components/ui/Label";
 import { SelectInput } from "@/components/ui/SelectInput";
 import { Paragraph } from "@/components/ui/Typography";
@@ -25,21 +25,23 @@ function QuestionFields({
 
   return (
     <div className="mb-4 grid gap-2.5 border-b border-line py-4">
-      <Label variant="uppercase">
-        {t("question", { index })}
-        <Input
-          value={question.label}
-          onChange={(event) => onChange({ label: event.target.value })}
-          maxLength={maxQuestionLabelLength}
-          required
+      <FormGrid>
+        <Label variant="uppercase">
+          {t("question", { index })}
+          <Input
+            value={question.label}
+            onChange={(event) => onChange({ label: event.target.value })}
+            maxLength={maxQuestionLabelLength}
+            required
+          />
+        </Label>
+        <SelectInput
+          label={t("type")}
+          value={question.type}
+          onChange={(type) => onChange({ type })}
+          options={options}
         />
-      </Label>
-      <SelectInput
-        label={t("type")}
-        value={question.type}
-        onChange={(type) => onChange({ type })}
-        options={options}
-      />
+      </FormGrid>
       {(optionTypes.has(question.type) || question.type === "checkbox") && (
         <Label variant="uppercase">
           {t("options")}
@@ -50,16 +52,18 @@ function QuestionFields({
           />
         </Label>
       )}
-      <Label variant="choice">
-        <ChoiceInput
-          checked={question.required}
-          onChange={(event) => onChange({ required: event.target.checked })}
-        />
-        {t("required")}
-      </Label>
-      <Button variant="secondary" type="button" onClick={onRemove}>
-        {t("remove", { index })}
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Label variant="choice">
+          <ChoiceInput
+            checked={question.required}
+            onChange={(event) => onChange({ required: event.target.checked })}
+          />
+          {t("required")}
+        </Label>
+        <Button variant="secondary" type="button" onClick={onRemove}>
+          {t("remove", { index })}
+        </Button>
+      </div>
     </div>
   );
 }

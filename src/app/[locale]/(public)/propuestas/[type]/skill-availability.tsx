@@ -1,10 +1,11 @@
-import { Fieldset } from "@/components/ui/FormLayout";
+import { Fieldset, FormGrid } from "@/components/ui/FormLayout";
 import { Label, Legend } from "@/components/ui/Label";
 import { timeSlots, workSchedules } from "@/constants/proposals";
 
 import { Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
-import { ChoiceInput, Input } from "@/components/ui/Controls";
+import { Input } from "@/components/ui/Controls";
+import { ProposalChoiceGroup } from "./_components/ProposalChoiceGroup";
 import { useState } from "react";
 
 export function SkillAvailability() {
@@ -25,35 +26,22 @@ export function SkillAvailability() {
         {t("heading")}
       </Legend>
       <Paragraph variant="small" tone="muted">{t("hint")}</Paragraph>
-      <Fieldset>
-        <Legend className="mb-2 text-sm font-semibold text-navy">
-          {t("schedule")}
-        </Legend>
-        <div className="flex flex-wrap gap-2">
-          {[
-            ...workSchedules.map((value) => ({ value, label: value })),
+      <FormGrid>
+        <ProposalChoiceGroup
+          name="workSchedule"
+          legend={t("schedule")}
+          type="radio"
+          options={[
+            ...workSchedules.map(value => ({ value, label: value })),
             { value: "", label: t("unspecified") },
-          ].map(({ value, label }) => (
-            <Label variant="option" key={value}>
-              <ChoiceInput type="radio" name="workSchedule" value={value} />
-              {label}
-            </Label>
-          ))}
-        </div>
-      </Fieldset>
-      <Fieldset>
-        <Legend className="mb-2 text-sm font-semibold text-navy">
-          {t("timeSlots")}
-        </Legend>
-        <div className="flex flex-wrap gap-2">
-          {timeSlots.map((slot) => (
-            <Label variant="option" key={slot}>
-              <ChoiceInput name="timeSlots" value={slot} />
-              {slot}
-            </Label>
-          ))}
-        </div>
-      </Fieldset>
+          ]}
+        />
+        <ProposalChoiceGroup
+          name="timeSlots"
+          legend={t("timeSlots")}
+          options={timeSlots.map(value => ({ value, label: value }))}
+        />
+      </FormGrid>
       <Label variant="field">
         {t("frequency")}
         <Input

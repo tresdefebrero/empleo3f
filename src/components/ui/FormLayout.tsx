@@ -1,4 +1,4 @@
-import type { FormFieldProps, FormProps, FormVariant, HiddenInputProps } from "@/types/ui/form-layout";
+import type { FormFieldProps, FormGridItemProps, FormGridProps, FormProps, FormVariant, HiddenInputProps } from "@/types/ui/form-layout";
 import type { ComponentProps } from "react";
 
 import { cardVariants } from "./Card";
@@ -39,6 +39,21 @@ export function FormField({
     .filter(Boolean)
     .join(" ");
   return <div {...props} className={classes || undefined} />;
+}
+
+export function FormGrid({ variant = "fields", className, children, ...props }: FormGridProps) {
+  const spacing = variant === "choices" ? "gap-x-4 gap-y-1" : "gap-4";
+  return (
+    <div {...props} className={["@container/fields min-w-0", className].filter(Boolean).join(" ")}>
+      <div className={`grid grid-cols-1 items-start @md/fields:grid-cols-2 [&>*]:min-w-0 ${spacing}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function FormGridItem({ full, className, ...props }: FormGridItemProps) {
+  return <div {...props} className={[full && "col-span-full", className].filter(Boolean).join(" ") || undefined} />;
 }
 
 export function Fieldset(props: ComponentProps<"fieldset">) {
