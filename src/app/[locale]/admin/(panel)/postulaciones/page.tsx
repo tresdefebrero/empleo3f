@@ -2,12 +2,14 @@ import { getTranslations } from "next-intl/server";
 import type { SortQuery } from "@/types/tables/sort";
 import { applicationSortColumns } from "@/constants/admin/sort";
 
+import { DateTime } from "@/components/ui/DateTime";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 import {
   SortableTableHeader,
+  SortableTableHeaders,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
 import { tableSort, tableUrl } from "@/utils/tables/sort";
@@ -52,6 +54,7 @@ export default async function Applications({
   const sort = tableSort(raw, applicationSortColumns, "fecha", "desc");
   const base = "/admin/postulaciones";
   const sortFilters = { q, oferta, estado };
+  const hrefForSort = (next: typeof sort) => tableUrl(base, sortFilters, next);
   const { total, page, pages, results, options } = listAdminApplications({
     q,
     estado,
@@ -111,20 +114,16 @@ export default async function Applications({
         </TableCaption>
         <TableHead>
           <TableRow>
-            {[
-              ["postulante", t("columns.applicant")],
-              ["oferta", t("columns.offer")],
-              ["contacto", t("columns.contact")],
-              ["fecha", t("columns.dateUtc")],
-            ].map(([column, label]) => (
-              <SortableTableHeader
-                key={column}
-                column={column}
-                label={label}
-                sort={sort}
-                hrefForSort={(next) => tableUrl(base, sortFilters, next)}
-              />
-            ))}
+            <SortableTableHeaders
+              columns={[
+                ["postulante", t("columns.applicant")],
+                ["oferta", t("columns.offer")],
+                ["contacto", t("columns.contact")],
+                ["fecha", t("columns.dateUtc")],
+              ]}
+              sort={sort}
+              hrefForSort={hrefForSort}
+            />
             <TableHeader className="whitespace-nowrap" scope="col">
               {t("columns.detail")}
             </TableHeader>
@@ -132,7 +131,7 @@ export default async function Applications({
               column="revision"
               label={t("columns.review")}
               sort={sort}
-              hrefForSort={(next) => tableUrl(base, sortFilters, next)}
+              hrefForSort={hrefForSort}
             />
           </TableRow>
         </TableHead>
@@ -152,7 +151,9 @@ export default async function Applications({
                   </>
                 ) : null}
               </TableCell>
-              <TableCell>{String(row.created_at)}</TableCell>
+              <TableCell>
+                <DateTime value={row.created_at} format="utc" />
+              </TableCell>
               <ApplicationReview
                 id={String(row.id)}
                 name={String(row.name)}

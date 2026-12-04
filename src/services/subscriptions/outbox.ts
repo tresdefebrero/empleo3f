@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { deliveryRetryDelayMs } from "@/services/mail/retry";
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
-import { dayMs, hourMs, minuteMs } from "@/constants/time";
+import { dayMs, minuteMs } from "@/constants/time";
 import { mailOutbox } from "@/database/schema/subscriptions/outbox";
 import { mailBaseUrl, mailDelivery } from "@/services/mail/delivery";
 import { subscriptionConfirmation } from "@/services/mail/templates/confirmation";
@@ -10,7 +11,8 @@ import type { Delivery } from "@/types/mail/message";
 import type { NewsletterBatch } from "@/types/subscriptions/newsletter";
 import { newsletterOffers } from "./newsletter-offers";
 import { enqueueNewsletter } from "./schedule";
-import { hashSubscriptionToken, subscriberForDelivery } from "./subscriber";
+import { subscriberForDelivery } from "./subscriber";
+import { sha256Hex } from "@/utils/crypto/sha256";
 
 export async function drainSubscriptionMail(
   database: Database,
@@ -69,7 +71,7 @@ export async function drainSubscriptionMail(
     const verificationReady =
       verification &&
       !!sub?.confirmation &&
-      sub.confirmation === hashSubscriptionToken(String(row.secret)) &&
+      sub.confirmation === sha256Hex(String(row.secret)) &&
       Number(sub.requested_at) >= now - dayMs;
     try {
       const message = !sub
@@ -102,13 +104,12 @@ export async function drainSubscriptionMail(
         .run();
     } catch {
       failed++;
-      const retryDelay = Math.min(
-        hourMs,
-        30_000 * 2 ** Math.min(7, row.attempts - 1),
-      );
       database
         .update(mailOutbox)
-        .set({ lease: null, available: now + retryDelay })
+        .set({
+          lease: null,
+          available: now + deliveryRetryDelayMs(row.attempts),
+        })
         .where(leaseFilter)
         .run();
     }

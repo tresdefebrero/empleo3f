@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/seo/localized-metadata";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, CircleCheck, MapPin, Search } from "@/assets/icons";
 import { publicOfferDetails } from "@/lib/offers/public-offers";
-import { listingCopy } from "./listing-copy";
+import { listingCopy } from "@/lib/offers/listing-copy";
 import { ListingTools } from "./listing-tools";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { SectionIndex } from "./SectionIndex";

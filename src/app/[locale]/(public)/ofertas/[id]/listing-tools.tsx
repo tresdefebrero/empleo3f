@@ -5,6 +5,7 @@ import { Heading } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";
 
+import { downloadBlob } from "@/lib/browser/download";
 import { useEffect, useState } from "react";
 import {
   Download,
@@ -30,14 +31,11 @@ export function ListingTools({
   }, [id]);
   const message = [title, url].filter(Boolean).join("\n");
   function download() {
-    const data = URL.createObjectURL(
+    downloadBlob(
       new Blob([publicText], { type: "text/plain;charset=utf-8" }),
+      "oferta-" + id.replace(/[^\w-]+/g, "-") + ".txt",
+      1000,
     );
-    const anchor = document.createElement("a");
-    anchor.href = data;
-    anchor.download = "oferta-" + id.replace(/[^\w-]+/g, "-") + ".txt";
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(data), 1000);
   }
   return (
     <section aria-labelledby="compartir-oferta" className="print:hidden">

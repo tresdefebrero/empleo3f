@@ -23,6 +23,7 @@ import {
 
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 import { cvPrompt } from "@/lib/cv/cv-guidance";
+import { prefersReducedMotion } from "@/lib/browser/motion-preference";
 
 function StepProgress({ step }: { step: number }) {
   const t = useTranslations("cvGuide");
@@ -147,7 +148,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
   useEffect(() => {
     if (!navigated.current) return;
     heading.current?.focus();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     const offset = 9 * direction.current;
     const start = window.matchMedia("(min-width: 48rem)").matches
       ? `translateX(${offset}px)`

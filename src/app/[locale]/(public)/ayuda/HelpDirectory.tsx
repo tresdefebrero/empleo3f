@@ -1,5 +1,5 @@
 "use client";
-import { foldText } from "@/utils/text/fold";
+import { filterHelp } from "@/lib/help/search";
 import type { HelpDirectoryGuide as Guide, HelpDirectoryProps as Props, HelpDirectorySection as Section } from "@/types/help/directory";
 import type { HelpGuideKind } from "@/types/help/guides";
 import { Form } from "@/components/ui/FormLayout";
@@ -21,35 +21,8 @@ import { Tabs, TabPanel } from "@/components/ui/Tabs";
 import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
 import { SearchInput } from "@/components/ui/search";
 
-import { openAssistantInPlace } from "@/components/assistant-launch";
+import { openAssistantInPlace } from "@/lib/assistant/open-in-place";
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
-
-const fold = (text: string) =>
-  foldText(text, "es-AR");
-
-function filterHelp(
-  query: string,
-  { guides, questions, terms }: Props,
-  cvGuide: Guide,
-  cvKeywords: string,
-) {
-  const words = fold(query.trim()).split(/\s+/).filter(Boolean);
-  function matches(text: string) {
-    const searchable = fold(text);
-    return words.every((word) => searchable.includes(word));
-  }
-  const guidesFound = guides.filter((guide) =>
-    matches([guide.title, guide.action, ...guide.steps].join(" ")),
-  );
-  return {
-    guias:
-      words.length && matches([cvGuide.title, cvKeywords].join(" "))
-        ? [cvGuide, ...guidesFound]
-        : guidesFound,
-    preguntas: questions.filter((entry) => matches(entry.join(" "))),
-    glosario: terms.filter((entry) => matches(entry.join(" "))),
-  };
-}
 
 const guideStripes = {
   search: "border-b-[#66afab]",

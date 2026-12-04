@@ -1,5 +1,5 @@
 import { StatusLabel } from "@/components/ui/Label";
-import { shortArgentinaDateTime } from "@/constants/date-formats";
+import { DateTime } from "@/components/ui/DateTime";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import {
@@ -16,14 +16,7 @@ import { browserSessions } from "@/services/auth/sessions";
 import { requireAdminIdentity } from "@/lib/auth/admin-session";
 
 function Moment({ value }: { value: number }) {
-  return (
-    <time
-      className="whitespace-nowrap"
-      dateTime={new Date(value).toISOString()}
-    >
-      {shortArgentinaDateTime.format(value)}
-    </time>
-  );
+  return <DateTime className="whitespace-nowrap" value={value} />;
 }
 
 export default async function SessionsTable() {

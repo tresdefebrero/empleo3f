@@ -12,3 +12,10 @@ export const fieldTypes: Record<string, string> = {
   checkbox: "Casilla de aceptación",
   file: "Archivo PDF de hasta 4 MB",
 };
+
+export const applicantsDialogQuery = {
+  offer: "postulaciones",
+  application: "app",
+  sort: "ordenPostulantes",
+  direction: "dirPostulantes",
+} as const;

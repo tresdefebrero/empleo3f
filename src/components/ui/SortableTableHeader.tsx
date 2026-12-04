@@ -1,9 +1,10 @@
-import type { SortableTableHeaderProps, TableSortInputsProps } from "@/types/ui/sortable-table-header";
+import type { SortableTableHeaderProps, SortableTableHeadersProps, TableSortInputsProps } from "@/types/ui/sortable-table-header";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "@/assets/icons";
 
 import { useTranslations } from "next-intl";
 import { Button } from "./Controls";
 import { TableHeader } from "./DataTable";
+import { HiddenInput } from "./FormLayout";
 import { Link } from "./Link";
 
 const sortControlClass =
@@ -72,11 +73,28 @@ export function SortableTableHeader({
   );
 }
 
+export function SortableTableHeaders({
+  columns,
+  sort,
+  ...navigation
+}: SortableTableHeadersProps) {
+  return columns.map(([column, label, firstDirection]) => (
+    <SortableTableHeader
+      key={column}
+      column={column}
+      label={label}
+      sort={sort}
+      firstDirection={firstDirection}
+      {...navigation}
+    />
+  ));
+}
+
 export function TableSortInputs({ sort }: TableSortInputsProps) {
   return (
     <>
-      <input type="hidden" name="orden" value={sort.orden} />
-      <input type="hidden" name="dir" value={sort.dir} />
+      <HiddenInput name="orden" value={sort.orden} />
+      <HiddenInput name="dir" value={sort.dir} />
     </>
   );
 }

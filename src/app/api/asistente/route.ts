@@ -1,6 +1,6 @@
-import { readJson, crossSite } from "@/lib/api/request";
-import { retryAfter } from "@/services/rate-limits/requests";
-import { apiError, privateHeaders } from "@/lib/api/response";
+import { readJson } from "@/lib/api/request";
+import { publicRequestError } from "@/lib/api/public-request";
+import { privateHeaders } from "@/lib/api/response";
 import { assistantQuestion } from "@/schemas/assistant/question";
 import { assistantReady } from "@/schemas/assistant/readiness";
 import { assistantReply } from "@/schemas/assistant/reply";
@@ -40,11 +40,8 @@ function response(
   return result;
 }
 export function GET(request: NextRequest) {
-  const api = apiTranslator("api");
-  if (crossSite(request)) return apiError(api("invalidOrigin"), 403);
-  const delay = retryAfter(request, "assistantSession");
-  if (delay)
-    return apiError(api("rateLimited"), 429, { "Retry-After": String(delay) });
+  const blocked = publicRequestError(request, "assistantSession");
+  if (blocked) return blocked;
   const session = visitor(db(), request.cookies.get("empleo_consultas")?.value);
   return response(
     request,
@@ -58,10 +55,7 @@ export function GET(request: NextRequest) {
 }
 export async function POST(request: NextRequest) {
   const t = apiTranslator("assistant");
-  const api = apiTranslator("api");
-  if (crossSite(request)) return apiError(api("invalidOrigin"), 403);
-  const delay = retryAfter(request, "assistant");
-  if (delay) {
+  const blocked = publicRequestError(request, "assistant", (delay) => {
     const limited = response(
       request,
       undefined,
@@ -70,7 +64,8 @@ export async function POST(request: NextRequest) {
     );
     limited.headers.set("Retry-After", String(delay));
     return limited;
-  }
+  });
+  if (blocked) return blocked;
   const body = await readJson(request, assistantQuestion, {
     validationMessage: t("invalidQuestion"),
   });

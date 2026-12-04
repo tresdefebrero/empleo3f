@@ -4,7 +4,7 @@ import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { TabNavigation } from "@/components/ui/TabNavigation";
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
+import { SortableTableHeaders } from "@/components/ui/SortableTableHeader";
 import { proposalSortColumns } from "@/constants/admin/sort";
 import { statusLabels, typeLabels } from "@/constants/proposals";
 import { tableSort, tableUrl } from "@/utils/tables/sort";
@@ -69,21 +69,15 @@ export default async function ProposalList({
             <TableHead>
               <TableRow>
                 <BulkHeader />
-                {[
-                  ["propuesta", "Propuesta"],
-                  ["tipo", "Tipo"],
-                  ["fecha", "Recepción (UTC)"],
-                ].map(([column, label]) => (
-                  <SortableTableHeader
-                    key={column}
-                    column={column}
-                    label={label}
-                    sort={sort}
-                    hrefForSort={(next) =>
-                      tableUrl(base, { estado: status }, next)
-                    }
-                  />
-                ))}
+                <SortableTableHeaders
+                  columns={[
+                    ["propuesta", "Propuesta"],
+                    ["tipo", "Tipo"],
+                    ["fecha", "Recepción (UTC)"],
+                  ]}
+                  sort={sort}
+                  hrefForSort={(next) => tableUrl(base, { estado: status }, next)}
+                />
               </TableRow>
             </TableHead>
             <TableBody>

@@ -3,7 +3,8 @@ import { definitions } from "@/constants/admin/audit";
 
 import { eq } from "drizzle-orm";
 import { auditContext, createAuditContext } from "@/database/audit-context";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { sha256Hex } from "@/utils/crypto/sha256";
 import { transaction } from "@/database/transaction";
 
 const registeredFunctions = new WeakSet<Database["$client"]>();
@@ -32,7 +33,7 @@ function activateTriggers(database: Database) {
       (value) =>
         value == null
           ? null
-          : createHash("sha256").update(String(value)).digest("hex"),
+          : sha256Hex(String(value)),
     );
     database.$client.function(
       "audit_caption",

@@ -1,12 +1,9 @@
 "use client";
 
 import { assistantOpenEvent } from "@/constants/assistant/events";
+import { prefersReducedMotion } from "@/lib/browser/motion-preference";
 import type { AssistantBubbleHint } from "@/types/assistant/client";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 export function useAssistantBubble() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -19,7 +16,7 @@ export function useAssistantBubble() {
       setHint(null);
       return;
     }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     const timer = window.setTimeout(
       () =>
         setHint((current) => (current === "greeting" ? "invitation" : current)),
@@ -44,7 +41,7 @@ export function useAssistantBubble() {
     setActivated(true);
     if (!el.open) {
       el.showModal();
-      if (!reducedMotion())
+      if (!prefersReducedMotion())
         animation.current = el.animate(
           [
             { opacity: 0, transform: "translateY(10px) scale(.98)" },
@@ -74,7 +71,7 @@ export function useAssistantBubble() {
     const el = dialog.current;
     if (!el?.open) return;
     animation.current?.cancel();
-    if (reducedMotion()) {
+    if (prefersReducedMotion()) {
       el.close();
       return;
     }

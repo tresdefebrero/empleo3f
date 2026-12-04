@@ -1,3 +1,4 @@
+import { DateTime } from "@/components/ui/DateTime";
 import type { SortQuery } from "@/types/tables/sort";
 import { historyPath as base } from "@/constants/admin/routes";
 import { historyColumns } from "@/constants/admin/history";
@@ -9,7 +10,8 @@ import { Button } from "@/components/ui/Controls";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
-import { actionName, auditDate, historyList } from "@/services/audit/audit-history";
+import { auditActionLabel } from "@/lib/admin/audit-presentation";
+import { historyList } from "@/services/audit/audit-history";
 import { tableSort, tableUrl } from "@/utils/tables/sort";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import { SelectInput } from "@/components/ui/SelectInput";
@@ -24,7 +26,7 @@ import {
   TableEmptyRow,
 } from "@/components/ui/DataTable";
 import {
-  SortableTableHeader,
+  SortableTableHeaders,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
 
@@ -67,7 +69,7 @@ export default async function History({
             { value: "", label: "Todas" },
             ...actions.map((action) => ({
               value: action,
-              label: actionName(action),
+              label: auditActionLabel(action),
             })),
           ]}
         />
@@ -82,27 +84,27 @@ export default async function History({
         </TableCaption>
         <TableHead>
           <TableRow>
-            {[
-              ["fecha", "Fecha (Argentina)"],
-              ["usuario", "Usuario"],
-              ["accion", "Acción"],
-              ["filas", "Filas modificadas"],
-            ].map(([column, label]) => (
-              <SortableTableHeader
-                key={column}
-                {...{ column, label, sort }}
-                hrefForSort={(next) => tableUrl(base, filters, next)}
-              />
-            ))}
+            <SortableTableHeaders
+              columns={[
+                ["fecha", "Fecha (Argentina)"],
+                ["usuario", "Usuario"],
+                ["accion", "Acción"],
+                ["filas", "Filas modificadas"],
+              ]}
+              sort={sort}
+              hrefForSort={(next) => tableUrl(base, filters, next)}
+            />
             <TableHeader scope="col">Detalle</TableHeader>
           </TableRow>
         </TableHead>
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.id}>
-              <TableCell>{auditDate(row.fecha)}</TableCell>
+              <TableCell>
+                <DateTime value={row.fecha} format="withSeconds" />
+              </TableCell>
               <TableCell>{row.actor}</TableCell>
-              <TableHeader scope="row">{actionName(row.action)}</TableHeader>
+              <TableHeader scope="row">{auditActionLabel(row.action)}</TableHeader>
               <TableCell>{row.affected}</TableCell>
               <TableCell>
                 <Link

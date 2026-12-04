@@ -1,10 +1,10 @@
 "use client";
 
 import { CalendarDays, ChevronLeft, ChevronRight } from "@/assets/icons";
-import { fullDate, months } from "@/constants/date-formats";
+import { calendarMonthNames, formatCalendarDayLabel } from "@/utils/date/format";
 import { useCalendarInput } from "@/hooks/forms/useCalendarInput";
 import type { CalendarInputProps } from "@/types/ui/calendar-input";
-import { formatCalendarDate } from "@/utils/date/calendar";
+import { formatCalendarDate } from "@/utils/date/date-only";
 import { useTranslations } from "next-intl";
 import { Button, Input } from "./Controls";
 import { FieldPopover, fieldControlClass } from "./FieldPopover";
@@ -101,7 +101,7 @@ export function CalendarInput(props: CalendarInputProps) {
                   adjustMonth(Number(event.target.value) - month)
                 }
               >
-                {months.map((name, i) => (
+                {calendarMonthNames.map((name, i) => (
                   <option key={name} value={i}>
                     {name}
                   </option>
@@ -152,7 +152,7 @@ export function CalendarInput(props: CalendarInputProps) {
                     ref={current ? dayRef : undefined}
                     disabled={!canChoose(date)}
                     tabIndex={current ? 0 : -1}
-                    aria-label={fullDate.format(date)}
+                    aria-label={formatCalendarDayLabel(date)}
                     aria-pressed={value === formatCalendarDate(date)}
                     className="min-h-9 rounded disabled:text-slate-400 enabled:hover:bg-mint aria-pressed:bg-navy aria-pressed:text-white"
                     onKeyDown={key}

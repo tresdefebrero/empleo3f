@@ -16,9 +16,16 @@ function useBulkSelectionContext() {
   return context;
 }
 
+function countChecked(
+  entries: readonly SelectionEntry[],
+  checked: ReadonlyMap<string, SelectionEntry>,
+) {
+  return entries.filter(({ id }) => checked.has(id)).length;
+}
+
 export function useBulkHeader() {
   const { store, entries, toggleAll } = useBulkSelectionContext();
-  const size = useStore(store, ({ checked }) => entries.filter(({ id }) => checked.has(id)).length);
+  const size = useStore(store, ({ checked }) => countChecked(entries, checked));
   const busy = useStore(store, (state) => state.busy);
   return { total: entries.length, size, toggleAll, busy };
 }
@@ -37,7 +44,7 @@ export function useBulkSelection<Entry extends SelectionEntry>(
 ) {
   const intent = useStore(store, (state) => state.intent);
   const busy = useStore(store, (state) => state.busy);
-  const size = useStore(store, ({ checked }) => entries.filter(({ id }) => checked.has(id)).length);
+  const size = useStore(store, ({ checked }) => countChecked(entries, checked));
   const { setIntent, clear } = store.getState();
 
   async function apply() {

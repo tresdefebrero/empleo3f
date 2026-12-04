@@ -4,6 +4,7 @@ import { db } from "@/database/connection";
 import { applications } from "@/database/schema/applications/application";
 import { jobs } from "@/database/schema/offers/offer";
 import { transaction } from "@/database/transaction";
+import { OfferMutationError } from "@/services/offers/mutation-error";
 
 export function saveApplication(
   id: string,
@@ -28,7 +29,8 @@ export function saveApplication(
       .where(and(eq(jobs.id, id), eq(jobs.publication, "published")))
       .get();
     if (!row || row.status !== "open" || Number(row.revision) !== revision) {
-      throw new Error(
+      throw new OfferMutationError(
+        "staleOffer",
         "La oferta cambió. Actualizá la página antes de continuar.",
       );
     }

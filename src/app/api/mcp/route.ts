@@ -1,7 +1,7 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { authenticateMcpToken } from "@/services/mcp/credentials";
 import { mcpAdminIdentity } from "@/schemas/mcp/identity";
-import { createPortalMcp } from "./catalog";
+import { createPortalMcp } from "@/services/mcp/portal";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const handler = createMcpHandler(

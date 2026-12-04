@@ -4,10 +4,9 @@ import { visitorSeconds } from "@/constants/assistant/quota";
 import { eq, lte, sql } from "drizzle-orm";
 import { assistantVisitors } from "@/database/schema/assistant/visitor";
 import { quotaStatus, pruneAssistantQuota } from "./assistant-quota";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
+import { sha256Hex } from "@/utils/crypto/sha256";
 
-const digest = (value: string) =>
-  createHash("sha256").update(value).digest("hex");
 export function visitor(database: Database, cookie?: string, now = Date.now()) {
   pruneAssistantQuota(database, now);
   database
@@ -15,7 +14,7 @@ export function visitor(database: Database, cookie?: string, now = Date.now()) {
     .where(lte(assistantVisitors.expires, now))
     .run();
   if (cookie && /^[0-9a-f]{64}$/.test(cookie)) {
-    const id = digest(cookie);
+    const id = sha256Hex(cookie);
     const known = database
       .select({ exists: sql<number>`1` })
       .from(assistantVisitors)
@@ -25,7 +24,7 @@ export function visitor(database: Database, cookie?: string, now = Date.now()) {
       return { id, token: undefined, ...quotaStatus(database, id, now) };
   }
   const token = randomBytes(32).toString("hex"),
-    id = digest(token);
+    id = sha256Hex(token);
   database
     .insert(assistantVisitors)
     .values({ token_hash: id, expires: now + visitorSeconds * 1000 })

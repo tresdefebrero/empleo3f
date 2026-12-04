@@ -11,7 +11,7 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 
-import { SortableTableHeader } from "@/components/ui/SortableTableHeader";
+import { SortableTableHeaders } from "@/components/ui/SortableTableHeader";
 import { useEffect, useId, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useApplicantsDialog, useCloseApplicantsDialog } from "@/hooks/applications/useApplicantsDialog";
@@ -165,20 +165,16 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
               <DataTable label={t("offer.table")}>
                 <TableHead>
                   <TableRow>
-                    {[
-                      ["postulante", t("columns.applicant")],
-                      ["contacto", t("columns.contact")],
-                      ["fecha", t("columns.date")],
-                      ["estado", t("columns.status")],
-                    ].map(([column, label]) => (
-                      <SortableTableHeader
-                        key={column}
-                        column={column}
-                        label={label}
-                        sort={sort}
-                        onSort={changeSort}
-                      />
-                    ))}
+                    <SortableTableHeaders
+                      columns={[
+                        ["postulante", t("columns.applicant")],
+                        ["contacto", t("columns.contact")],
+                        ["fecha", t("columns.date")],
+                        ["estado", t("columns.status")],
+                      ]}
+                      sort={sort}
+                      onSort={changeSort}
+                    />
                     <TableHeader scope="col">{t("columns.actions")}</TableHeader>
                   </TableRow>
                 </TableHead>

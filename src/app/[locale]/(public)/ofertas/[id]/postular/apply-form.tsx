@@ -14,7 +14,7 @@ import { Button, ChoiceInput, Input, Textarea } from "@/components/ui/Controls";
 import { ExternalLink } from "@/assets/icons";
 import { CalendarInput } from "@/components/ui/CalendarInput";
 import { SelectInput } from "@/components/ui/SelectInput";
-import { birthDateMax } from "@/lib/forms/field-validation";
+import { birthDateLimit } from "@/services/applications/field-validation";
 import { useApplicationForm } from "@/hooks/applications/useApplicationForm";
 
 function Question({ field, jobTitle }: ApplyQuestionProps) {
@@ -31,7 +31,7 @@ function Question({ field, jobTitle }: ApplyQuestionProps) {
     return (
       <CalendarInput
         {...props}
-        max={/nacimiento/i.test(field.label) ? birthDateMax() : undefined}
+        max={birthDateLimit(field.label)}
       />
     );
   if (type === "select")

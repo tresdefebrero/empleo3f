@@ -1,5 +1,7 @@
 "use client";
 
+import { applicantsDialogQuery } from "@/constants/admin/applications";
+import { replaceBrowserQuery } from "@/lib/navigation/browser-query";
 import { ApplicantsDialogContext } from "@/providers/applications/ApplicantsStoreProvider";
 import type { ApplicantsDialogState } from "@/types/applications/applicants-dialog";
 import { useContext } from "react";
@@ -16,10 +18,9 @@ export function useCloseApplicantsDialog() {
 
   return () => {
     close();
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has("postulaciones")) return;
-    for (const name of ["postulaciones", "app", "ordenPostulantes", "dirPostulantes"])
-      url.searchParams.delete(name);
-    window.history.replaceState(window.history.state, "", url);
+    replaceBrowserQuery((params) => {
+      if (!params.has(applicantsDialogQuery.offer)) return;
+      for (const key of Object.values(applicantsDialogQuery)) params.delete(key);
+    });
   };
 }

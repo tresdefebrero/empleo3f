@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { deliveryRetryDelayMs } from "@/services/mail/retry";
 import { and, eq, gt, isNotNull, lte, sql } from "drizzle-orm";
-import { hourMs, minuteMs } from "@/constants/time";
+import { minuteMs } from "@/constants/time";
 import { proposalConfirmationMail } from "@/database/schema/proposals/confirmation-mail";
 import { proposalSubmissionQueue } from "@/database/schema/proposals/submission";
 import { proposalConfirmation } from "@/services/mail/templates/confirmation";
@@ -82,13 +83,12 @@ export async function drainProposalMail(
         .run();
     } catch {
       failed++;
-      const wait = Math.min(
-        hourMs,
-        30_000 * 2 ** Math.min(Number(row.attempts) - 1, 7),
-      );
       database
         .update(proposalConfirmationMail)
-        .set({ lease: null, available: now + wait })
+        .set({
+          lease: null,
+          available: now + deliveryRetryDelayMs(Number(row.attempts)),
+        })
         .where(leaseFilter)
         .run();
     }

@@ -1,3 +1,4 @@
+import { dayMs } from "@/constants/time";
 import type { SortQuery } from "@/types/tables/sort";
 import { subscriptionsPath as base } from "@/constants/admin/routes";
 import { states } from "@/constants/admin/subscriptions";
@@ -8,7 +9,7 @@ import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 import {
-  SortableTableHeader,
+  SortableTableHeaders,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
 import { tableSort, tableUrl } from "@/utils/tables/sort";
@@ -62,6 +63,7 @@ export default async function Subscriptions({
   function pageUrl(next: number) {
     return tableUrl(base, sortFilters, sort, next);
   }
+  const staleRequestCutoff = Date.now() - dayMs;
   return (
     <>
       <header className="flex items-center justify-between gap-2">
@@ -101,20 +103,16 @@ export default async function Subscriptions({
         </TableCaption>
         <TableHead>
           <TableRow>
-            {[
-              ["correo", "Correo electrónico"],
-              ["estado", "Estado"],
-              ["activos", "Sectores activos"],
-              ["pendientes", "Sectores pendientes de confirmación"],
-            ].map(([column, label]) => (
-              <SortableTableHeader
-                key={column}
-                column={column}
-                label={label}
-                sort={sort}
-                hrefForSort={(next) => tableUrl(base, sortFilters, next)}
-              />
-            ))}
+            <SortableTableHeaders
+              columns={[
+                ["correo", "Correo electrónico"],
+                ["estado", "Estado"],
+                ["activos", "Sectores activos"],
+                ["pendientes", "Sectores pendientes de confirmación"],
+              ]}
+              sort={sort}
+              hrefForSort={(next) => tableUrl(base, sortFilters, next)}
+            />
           </TableRow>
         </TableHead>
         <TableBody>
@@ -143,7 +141,7 @@ export default async function Subscriptions({
                 {row.pending === null
                   ? "Sin cambios pendientes"
                   : sectorText(row.pending)}
-                {row.pending && row.requestedAt < Date.now() - 86400000 && (
+                {row.pending && row.requestedAt < staleRequestCutoff && (
                   <span className="mt-1 block text-xs text-slate-600">
                     El enlace de confirmación venció.
                   </span>

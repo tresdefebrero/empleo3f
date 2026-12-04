@@ -1,17 +1,8 @@
 import { apiTranslator } from "@/i18n/messages";
-import { isSameOriginRequest } from "@/lib/api/request-origin";
 import type { z } from "zod";
 import { apiError, apiJson } from "./response";
 
 const t = apiTranslator("api");
-export function crossSite(request: Request) {
-  const origin = request.headers.get("origin");
-  return (
-    request.headers.get("sec-fetch-site") === "cross-site" ||
-    (origin !== null && !isSameOriginRequest(request))
-  );
-}
-
 export async function readJson<T extends z.ZodType>(
   request: Request,
   schema: T,

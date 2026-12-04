@@ -1,7 +1,7 @@
 import { apiTranslator } from "@/i18n/messages";
 import { db } from "@/database/connection";
-import { crossSite, readJson } from "@/lib/api/request";
-import { retryAfter } from "@/services/rate-limits/requests";
+import { readJson } from "@/lib/api/request";
+import { publicRequestError } from "@/lib/api/public-request";
 import { apiData, apiError } from "@/lib/api/response";
 import {
   subscriptionEnvelope,
@@ -12,13 +12,10 @@ import { subscribe } from "@/services/subscriptions/subscriber";
 
 export const runtime = "nodejs";
 const t = apiTranslator("subscription");
-const api = apiTranslator("api");
 
 export async function POST(request: Request) {
-  if (crossSite(request)) return apiError(api("invalidOrigin"), 403);
-  const delay = retryAfter(request, "subscription");
-  if (delay)
-    return apiError(api("rateLimited"), 429, { "Retry-After": String(delay) });
+  const blocked = publicRequestError(request, "subscription");
+  if (blocked) return blocked;
 
   const body = await readJson(request, subscriptionEnvelope);
   if (body.response) return body.response;

@@ -1,6 +1,5 @@
 import { and, eq, exists, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
-import { argentinaTimeZone } from "@/constants/date-formats";
-import { dayMs, minuteMs } from "@/constants/time";
+import { dayMs } from "@/constants/time";
 import { jobPublications } from "@/database/schema/offers/publication";
 import { mailOutbox } from "@/database/schema/subscriptions/outbox";
 import { newsletterSchedule } from "@/database/schema/subscriptions/newsletter-schedule";
@@ -8,6 +7,9 @@ import { subscribers } from "@/database/schema/subscriptions/subscriber";
 import { transaction } from "@/database/transaction";
 import type { Database } from "@/types/database/connection";
 import type { NewsletterFrequency } from "@/types/subscriptions/newsletter";
+import { argentinaClock } from "@/utils/date/argentina-clock";
+import { mondayFirstIndex } from "@/utils/date/date-only";
+import { formatSqliteTimestamp } from "@/utils/date/sqlite";
 
 export function readNewsletterFrequency(
   database: Database,
@@ -39,37 +41,14 @@ export function setNewsletterFrequency(
   );
 }
 
-const localClock = new Intl.DateTimeFormat("en-CA", {
-  timeZone: argentinaTimeZone,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  hourCycle: "h23",
-  timeZoneName: "longOffset",
-});
-
 function latestSlot(now: number, frequency: NewsletterFrequency) {
-  const parts = Object.fromEntries(
-    localClock.formatToParts(now).map((part) => [part.type, part.value]),
-  );
-  let date = Date.UTC(
-    Number(parts.year),
-    Number(parts.month) - 1,
-    Number(parts.day),
-    9,
-  );
-  if (Number(parts.hour) < 9) date -= dayMs;
-  if (frequency === "weekly")
-    date -= ((new Date(date).getUTCDay() + 6) % 7) * dayMs;
-  const offset = localClock
-    .formatToParts(date)
-    .find((part) => part.type === "timeZoneName")!.value;
-  const [, sign, hours, minutes] = /^GMT([+-])(\d\d):(\d\d)$/.exec(offset)!;
-  return (
-    date -
-    (sign === "-" ? -1 : 1) * (Number(hours) * 60 + Number(minutes)) * minuteMs
-  );
+  const { year, month, day, hour } = argentinaClock(now);
+  let date = Date.UTC(year, month - 1, day, 9);
+  if (hour < 9) date -= dayMs;
+  if (frequency === "weekly") {
+    date -= mondayFirstIndex(new Date(date).getUTCDay()) * dayMs;
+  }
+  return date - argentinaClock(date).offsetMs;
 }
 
 export function enqueueNewsletter(database: Database, now: number) {
@@ -95,7 +74,7 @@ export function enqueueNewsletter(database: Database, now: number) {
     const frequency = schedule.frequency;
     const slot = latestSlot(now, frequency);
     if (slot <= schedule.last_slot) return;
-    const cutoff = new Date(slot).toISOString().slice(0, 19).replace("T", " ");
+    const cutoff = formatSqliteTimestamp(slot);
     const { id: end } = database
       .select({
         id: sql<number>`coalesce(max(${jobPublications.id}), 0)`.mapWith(

@@ -5,10 +5,10 @@ import {
   calendarKeyboardDate,
   calendarMonth,
   clampCalendarDate,
-  formatCalendarDate,
   parseCalendarDate,
   shiftCalendarMonth,
 } from "@/utils/date/calendar";
+import { formatCalendarDate } from "@/utils/date/date-only";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useDisclosure } from "./useDisclosure";
 import { useInput } from "./useInput";

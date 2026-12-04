@@ -5,7 +5,7 @@ import { Form } from "@/components/ui/FormLayout";
 import { SelectInput } from "@/components/ui/SelectInput";
 import { Card } from "@/components/ui/Card";
 import { Label, StatusLabel } from "@/components/ui/Label";
-import { shortArgentinaDateTime } from "@/constants/date-formats";
+import { DateTime } from "@/components/ui/DateTime";
 
 import { Paragraph } from "@/components/ui/Typography";
 import { Button, Input } from "@/components/ui/Controls";
@@ -186,14 +186,14 @@ export function Credentials({
                     </StatusLabel>
                   </TableCell>
                   <TableCell>
-                    {shortArgentinaDateTime.format(item.created_at)}
+                    <DateTime value={item.created_at} />
                   </TableCell>
                   <TableCell>
-                    {shortArgentinaDateTime.format(item.expires_at)}
+                    <DateTime value={item.expires_at} />
                   </TableCell>
                   <TableCell>
                     {item.last_used_at
-                      ? shortArgentinaDateTime.format(item.last_used_at)
+                      ? <DateTime value={item.last_used_at} />
                       : t("unused")}
                   </TableCell>
                   <TableCell>

@@ -28,7 +28,7 @@ import { CheckCircle2 } from "@/assets/icons";
 import { SkillAvailability } from "./skill-availability";
 import { ScreeningQuestionEditor } from "./screening-question-editor";
 import { JobProposalHelp, topicFromTarget } from "./job-proposal-help";
-import { applicationFieldError } from "@/lib/forms/field-validation";
+import { phoneNumber } from "@/schemas/shared/phone-number";
 
 import { SelectInput } from "@/components/ui/SelectInput";
 
@@ -216,14 +216,15 @@ export function ProposalForm({ type }: { type: ProposalType }) {
       }
     }
     const phone = form.elements.namedItem("contactPhone");
-    if (phone instanceof HTMLInputElement) {
-      const message = applicationFieldError("tel", t("phone"), phone.value);
-      if (message) {
-        phone.setCustomValidity(message);
-        phone.reportValidity();
-        phone.setCustomValidity("");
-        return;
-      }
+    if (
+      phone instanceof HTMLInputElement &&
+      phone.value.trim() &&
+      !phoneNumber.safeParse(phone.value).success
+    ) {
+      phone.setCustomValidity(t("contactPhoneInvalid"));
+      phone.reportValidity();
+      phone.setCustomValidity("");
+      return;
     }
     const fingerprint = JSON.stringify(data);
     if (request.current.fingerprint !== fingerprint)

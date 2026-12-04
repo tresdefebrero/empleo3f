@@ -1,5 +1,7 @@
 "use client";
 import { Heading } from "@/components/ui/Typography";
+import { hasModifierKey } from "@/lib/browser/input";
+import { preferredScrollBehavior } from "@/lib/browser/motion-preference";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";
 
@@ -37,9 +39,7 @@ export function RelatedCarousel({ children }: { children: ReactNode }) {
       (parseFloat(getComputedStyle(node).columnGap) || 0);
     node.scrollBy({
       left: direction * distance,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
+      behavior: preferredScrollBehavior(),
     });
   }
   return (
@@ -91,8 +91,7 @@ export function RelatedCarousel({ children }: { children: ReactNode }) {
         aria-labelledby="related-offers-heading"
         tabIndex={edges.start && edges.end ? undefined : 0}
         onKeyDown={(event) => {
-          if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey)
-            return;
+          if (hasModifierKey(event)) return;
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
             move(event.key === "ArrowLeft" ? -1 : 1);

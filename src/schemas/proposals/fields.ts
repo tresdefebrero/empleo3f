@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { normalizedEmailAddress } from "@/schemas/shared/email-address";
-import { applicationFieldError } from "@/lib/forms/field-validation";
+import { phoneNumber } from "@/schemas/shared/phone-number";
 
 export const proposalLine = (max: number) => z.string().trim().min(1).max(max);
 const optional = (max: number) =>
@@ -13,7 +13,7 @@ export const proposalFields = {
   description: proposalLine(5000),
   contactName: proposalLine(160),
   contactPhone: proposalLine(80).refine(
-    (v) => !applicationFieldError("tel", "Teléfono", v),
+    (value) => phoneNumber.safeParse(value).success,
     "Ingresá un teléfono válido.",
   ),
   contactEmail: normalizedEmailAddress,

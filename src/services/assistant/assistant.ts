@@ -12,7 +12,7 @@ import { suggestions } from "@/constants/assistant/questions";
 import { eq, sql } from "drizzle-orm";
 import { assistantAnswers } from "@/database/schema/assistant/answer";
 import { reserveQuestion, quotaStatus } from "./assistant-quota";
-import { createHash } from "node:crypto";
+import { sha256Hex } from "@/utils/crypto/sha256";
 import { canShareAssistantText } from "@/services/assistant/context";
 import { directoryFacts } from "@/lib/offers/directory-facts";
 import { sectorName } from "@/lib/offers/job-sectors";
@@ -23,8 +23,6 @@ import { geminiModel, generateAnswer } from "./gemini-answer";
 import { cacheQuestion } from "./question-cache";
 import { officeAnswer } from "./office-answers";
 
-const digest = (value: string) =>
-  createHash("sha256").update(value).digest("hex");
 const normalize = (value: string) =>
   value.trim().normalize("NFKC").toLocaleLowerCase("es").replace(/\s+/g, " ");
 const jobLink = (job: Job) => ({
@@ -177,7 +175,7 @@ export async function ask(
   const publicQuestion = canShareAssistantText(question);
   const useGemini = !quick && publicQuestion && !!process.env.GEMINI_API_KEY;
   const provider = useGemini ? geminiModel() : "local";
-  const cacheKey = digest(
+  const cacheKey = sha256Hex(
     JSON.stringify([
       14,
       provider,

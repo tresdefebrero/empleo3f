@@ -2,7 +2,7 @@
 import type { ApplicantEmailProps, ApplicantRowProps } from "@/types/applications/applicant-actions";
 import { Form } from "@/components/ui/FormLayout";
 import { Label } from "@/components/ui/Label";
-import { mediumArgentinaDateTime } from "@/constants/date-formats";
+import { DateTime } from "@/components/ui/DateTime";
 
 import { Link } from "@/components/ui/Link";
 import { Paragraph } from "@/components/ui/Typography";
@@ -18,16 +18,6 @@ import { ActionTooltip } from "@/components/ui/ActionTooltip";
 
 import { Download, LinkIcon, Mail, RotateCcw, UserMinus } from "@/assets/icons";
 
-function displayDate(raw: string) {
-  const date = new Date(
-    /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)
-      ? raw.replace(" ", "T") + "Z"
-      : raw,
-  );
-  return Number.isNaN(date.valueOf())
-    ? raw
-    : mediumArgentinaDateTime.format(date);
-}
 function ApplicantEmail({ id, formId }: ApplicantEmailProps) {
   const copy = useTranslations("adminApplications");
   const { to, busy, result, error, send, changeRecipient } = useApplicantEmail(id);
@@ -111,7 +101,7 @@ export function ApplicantRow({
           {phone || copy("unknown")}
         </TableCell>
         <TableCell>
-          <time dateTime={createdAt}>{displayDate(createdAt)}</time>
+          <DateTime value={createdAt} format="medium" />
         </TableCell>
         <TableCell>
           <ApplicationReview

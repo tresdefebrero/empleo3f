@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { formatCalendarDate } from "../src/utils/date/date-only";
 import {
   calendarKeyboardDate,
   calendarMonth,
   clampCalendarDate,
-  formatCalendarDate,
   parseCalendarDate,
   shiftCalendarMonth,
 } from "@/utils/date/calendar";

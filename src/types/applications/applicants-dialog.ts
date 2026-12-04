@@ -29,3 +29,9 @@ export type ApplicantsRequest = {
   app?: string;
   attempt: number;
 };
+
+export type ApplicantPageMessages = {
+  missing: string;
+  expired: string;
+  failed: string;
+};

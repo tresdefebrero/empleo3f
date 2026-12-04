@@ -1,16 +1,14 @@
 import { optionTypes } from "@/constants/application";
-import { applicationFieldError } from "@/lib/forms/field-validation";
+import { applicationFieldError } from "@/services/applications/field-validation";
 import type { ApplicationAnswer } from "@/types/applications/contracts";
 import type { Job } from "@/types/offers/offer";
+import { foldBasicText } from "@/utils/text/fold";
 import { webUrl } from "@/utils/url/web-url";
 
 export function fieldBindings(fields: Job["fields"]): string[] {
   const used = new Set<string>();
   return fields.map((field, index) => {
-    const label = field.label
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
+    const label = foldBasicText(field.label);
     let binding = "field_" + index;
     if (field.type === "file") binding = "cv";
     else if (

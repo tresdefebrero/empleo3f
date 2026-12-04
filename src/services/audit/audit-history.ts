@@ -1,13 +1,8 @@
 import type { Database } from "@/types/database/connection";
 import type { TableSort } from "@/types/tables/sort";
 import { auditPageSize } from "@/constants/pagination";
-import { historyColumns, auditActions } from "@/constants/admin/history";
+import { historyColumns } from "@/constants/admin/history";
 
-export {
-  historyColumns,
-  auditActions,
-  entityNames,
-} from "@/constants/admin/history";
 import {
   and,
   count,
@@ -24,16 +19,6 @@ import { adminChanges } from "@/database/schema/audit/changes";
 import { sqlOrder } from "@/lib/tables/sql-order";
 import { pageBounds } from "@/utils/tables/pagination";
 
-export const actionName = (key: string) => auditActions[key] ?? key;
-
-export function auditDate(value: string) {
-  const utc = value.includes("T") ? value : value.replace(" ", "T") + "Z";
-  return new Date(utc).toLocaleString("es-AR", {
-    timeZone: "America/Argentina/Buenos_Aires",
-    dateStyle: "short",
-    timeStyle: "medium",
-  });
-}
 export function historyList(
   database: Database,
   filter: string,

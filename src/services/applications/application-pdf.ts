@@ -6,6 +6,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { applications } from "@/database/schema/applications/application";
 import { jobs } from "@/database/schema/offers/offer";
 import { join } from "node:path";
+import { formatUtcDateTime } from "@/utils/date/format";
 import PDFKit from "pdfkit";
 import { PDFDocument, PDFName } from "pdf-lib";
 
@@ -13,10 +14,6 @@ const fontPath = (filename: string) =>
   join(process.cwd(), "node_modules", "dejavu-fonts-ttf", "ttf", filename);
 const regular = fontPath("DejaVuSans.ttf"),
   bold = fontPath("DejaVuSans-Bold.ttf");
-
-function utc(raw: string) {
-  return raw.replace(/T/, " ").replace(/(\.\d+)?Z$/, "") + " UTC";
-}
 
 // PDFKit writes text as PDF text operators. Input is never interpreted as HTML or a link.
 function printable(value: string) {
@@ -169,17 +166,17 @@ async function appendApplication(
       .moveDown(0.7);
     field(doc, "Referencia de la oferta", row.job_key);
     field(doc, "Referencia de la postulación", row.id);
-    field(doc, "Fecha de postulación", utc(row.created_at));
+    field(doc, "Fecha de postulación", formatUtcDateTime(row.created_at));
     field(
       doc,
       "Revisión",
-      row.reviewed_at ? utc(row.reviewed_at) : "Pendiente",
+      row.reviewed_at ? formatUtcDateTime(row.reviewed_at) : "Pendiente",
     );
     field(
       doc,
       "Estado",
       row.dismissed_at
-        ? "Descartada · " + utc(row.dismissed_at)
+        ? "Descartada · " + formatUtcDateTime(row.dismissed_at)
         : "En consideración",
     );
     section(doc, "Datos de contacto");
@@ -280,7 +277,7 @@ export async function createOfferApplicationsPdf(
     for (const [index, row] of rows.entries())
       field(
         doc,
-        `Ficha ${index + 1} · ${utc(String(row.created_at))}`,
+        `Ficha ${index + 1} · ${formatUtcDateTime(String(row.created_at))}`,
         String(row.name),
       );
   });

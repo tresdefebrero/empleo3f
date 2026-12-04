@@ -7,8 +7,7 @@ import { adminLanding } from "@/lib/admin/admin-landing";
 import { headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
-import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { revalidateOfferViews } from "@/lib/offers/revalidate-offers";
 import { OfferMutationError } from "@/services/offers/mutation-error";
 import type { ZodIssue } from "zod";
 import { signInWithPassword, signOutBrowser } from "@/services/auth/login";
@@ -43,21 +42,6 @@ export async function signOut() {
   await signOutBrowser(await headers());
   return redirect({ href: "/admin/login", locale: await getLocale() });
 }
-async function refreshOffers(id: string) {
-  revalidatePublicOffers();
-  const key = encodeURIComponent(id);
-  await revalidateLocalized([
-    "/",
-    "/ofertas/" + key,
-    "/ofertas/" + key + "/postular",
-    "/admin",
-    "/admin/ofertas",
-    "/admin/ofertas/archivo",
-    "/admin/ofertas/" + key,
-    "/admin/postulaciones",
-  ]);
-}
-
 function offerError(t: Errors, error: unknown) {
   return t(
     error instanceof OfferMutationError ? error.code : "offerChangeFailed",
@@ -173,7 +157,7 @@ export async function writeJob(_prev: string, form: FormData) {
           ? "published"
           : "unpublished"
         : "updated";
-  await refreshOffers(saved.id);
+  await revalidateOfferViews(saved.id);
   return redirect({
     href: withNotice("/admin/ofertas/" + encodeURIComponent(saved.id), code),
     locale: await getLocale(),
@@ -209,7 +193,7 @@ export async function changePublication(_prev: string, form: FormData) {
   } catch (error) {
     return offerError(t, error);
   }
-  await refreshOffers(id);
+  await revalidateOfferViews(id);
   const path =
     target === "archived"
       ? "/admin/ofertas/archivo"
@@ -238,7 +222,7 @@ export async function removeJob(_prev: string, form: FormData) {
   } catch (error) {
     return offerError(t, error);
   }
-  await refreshOffers(id);
+  await revalidateOfferViews(id);
   return redirect({
     href: withNotice("/admin/ofertas", "deleted"),
     locale: await getLocale(),

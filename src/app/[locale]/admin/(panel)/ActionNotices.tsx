@@ -1,6 +1,7 @@
 "use client";
 import { actionNotices } from "@/constants/admin/notices";
 import { useToast } from "@/hooks/feedback/useToast";
+import { replaceBrowserQuery } from "@/lib/navigation/browser-query";
 import { useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -11,13 +12,14 @@ export function ActionNotices() {
   const notify = useToast();
   const t = useTranslations("adminNotices");
   useEffect(() => {
-    const url = new URL(window.location.href);
-    const code = url.searchParams.get("aviso"),
-      id = url.searchParams.get("operacion");
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("aviso"),
+      id = params.get("operacion");
     if (!id || !code || !Object.hasOwn(actionNotices, code)) return;
-    url.searchParams.delete("aviso");
-    url.searchParams.delete("operacion");
-    window.history.replaceState(window.history.state, "", url);
+    replaceBrowserQuery((query) => {
+      query.delete("aviso");
+      query.delete("operacion");
+    });
     // An older router entry may still point to this operation after a back navigation.
     try {
       const key = "admin:avisos";

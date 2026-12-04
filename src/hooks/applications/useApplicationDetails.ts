@@ -2,6 +2,7 @@
 
 import { useToast } from "@/hooks/feedback/useToast";
 import { apiMessage } from "@/lib/api/client";
+import { downloadBlob } from "@/lib/browser/download";
 import { fetchApplicationCv, fetchApplicationDetail } from "@/services/applications/review-client";
 import type { ApplicationAnswer, ApplicationDetail } from "@/types/applications/contracts";
 import type { ReviewDialogProps } from "@/types/applications/review-ui";
@@ -60,14 +61,7 @@ export function useApplicationDetails(id: string, change: ReviewDialogProps["cha
 
     try {
       const file = await fetchApplicationCv(record.cvUrl, t("cvDownloadFailed"), t("emptyCv"));
-      const url = URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "curriculum.pdf";
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      downloadBlob(file, "curriculum.pdf");
       setRecord((previous) => previous && ({ ...previous, canReview: !previous.dismissed }));
     } catch (error) {
       notify({ tone: "error", message: apiMessage(error, t("connectionFailed")) });

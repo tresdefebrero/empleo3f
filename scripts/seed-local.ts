@@ -1,3 +1,5 @@
+import { dayMs } from "../src/constants/time";
+import { formatSqliteTimestamp, parseStoredTimestamp } from "../src/utils/date/sqlite";
 import { eq } from "drizzle-orm";
 import { applications } from "@/database/schema/applications/application";
 import { jobs } from "@/database/schema/offers/offer";
@@ -158,10 +160,7 @@ function sampleCv() {
       `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`,
   );
 }
-const day = 86_400_000;
 const now = Date.now();
-const timestamp = (ms: number) =>
-  new Date(ms).toISOString().slice(0, 19).replace("T", " ");
 const serial = (n: number) => String(n + 1).padStart(3, "0");
 const jobId = (i: number) => "demo-local-oferta-" + serial(i);
 const sampleName = (i: number) =>
@@ -169,7 +168,7 @@ const sampleName = (i: number) =>
 const sampleEmail = (i: number) => "perfil-" + serial(i) + "@example.invalid";
 const samplePhone = (i: number) => "0000000" + serial(i);
 const jobCreated = (i: number) =>
-  now - (((i * 47) % 170) + 2) * day - i * 97_000;
+  now - (((i * 47) % 170) + 2) * dayMs - i * 97_000;
 
 const database = localDatabase();
 try {
@@ -203,7 +202,7 @@ try {
             source,
             status,
             fields: JSON.stringify(fields),
-            created_at: timestamp(jobCreated(i)),
+            created_at: formatSqliteTimestamp(jobCreated(i)),
           })
           .onConflictDoNothing({ target: jobs.id })
           .run().changes,
@@ -225,9 +224,9 @@ try {
         .get();
       if (!record || record.source !== source)
         throw new Error("Una referencia sintética coincide con otra oferta.");
-      const created = Date.parse(
-        String(record.created_at).replace(" ", "T") + "Z",
-      );
+      const created = parseStoredTimestamp(record.created_at)?.getTime();
+      if (created === undefined)
+        throw new Error("La oferta sintética tiene una fecha de creación inválida.");
       const applied =
         created + (now - created) * (0.05 + ((i * 23) % 90) / 100);
       const answer = {
@@ -247,10 +246,10 @@ try {
             phone: samplePhone(i),
             answers: JSON.stringify([answer]),
             cv,
-            created_at: timestamp(applied),
+            created_at: formatSqliteTimestamp(applied),
             reviewed_at:
               i % 5 < 3
-                ? timestamp(Math.min(now, applied + ((i % 4) + 1) * day))
+                ? formatSqliteTimestamp(Math.min(now, applied + ((i % 4) + 1) * dayMs))
                 : null,
           })
           .onConflictDoNothing({ target: applications.id })
@@ -294,14 +293,14 @@ try {
               timeSlots: [timeSlots[i % 3]],
             },
       );
-      const created = now - (((i * 43) % 150) + 1) * day;
+      const created = now - (((i * 43) % 150) + 1) * dayMs;
       const state = (i * 17) % 100;
       const status =
         state < 40 ? "pending" : state < 86 ? "approved" : "rejected";
       const reviewed =
         status === "pending"
           ? null
-          : timestamp(Math.min(now, created + ((i % 7) + 1) * day));
+          : formatSqliteTimestamp(Math.min(now, created + ((i % 7) + 1) * dayMs));
       counts.propuestas += Number(
         database
           .insert(proposals)
@@ -313,7 +312,7 @@ try {
             status,
             review_note: reviewed ? "Revisión simulada." : "",
             reviewed_at: reviewed,
-            created_at: timestamp(created),
+            created_at: formatSqliteTimestamp(created),
           })
           .onConflictDoNothing({ target: proposals.id })
           .run().changes,

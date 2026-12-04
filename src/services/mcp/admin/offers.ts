@@ -1,5 +1,6 @@
-import { foldText } from "@/utils/text/fold";
-import { revalidatePublicOffers } from "@/lib/offers/revalidate-public-offers";
+import { offsetPage } from "@/utils/tables/pagination";
+import { filterMcpOffers } from "@/services/mcp/offer-search";
+import { revalidateOfferViews } from "@/lib/offers/revalidate-offers";
 import { auditMutation } from "@/services/audit/admin-audit";
 import { applyAdminBatch } from "@/services/admin/bulk";
 import { db } from "@/database/connection";
@@ -9,7 +10,6 @@ import {
   setJobPublication,
 } from "@/services/offers/writes";
 import { getAdminJobDetails, listAdminJobs } from "@/services/offers/queries";
-import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
 import { offerBatch } from "@/schemas/mcp/offers/batch";
 import { offerCreate } from "@/schemas/mcp/offers/create";
 import { offerDelete } from "@/schemas/mcp/offers/delete";
@@ -20,68 +20,40 @@ import { idInput } from "@/schemas/mcp/shared/record";
 import { requireRecord, McpOperationError } from "../admin-results";
 import { adminTool } from "../admin-tool";
 
-async function refreshOffers(id?: string) {
-  revalidatePublicOffers();
-  await revalidateLocalized([
-    "/",
-    "/admin",
-    "/admin/ofertas",
-    "/admin/ofertas/archivo",
-    "/admin/postulaciones",
-    ...(id
-      ? [
-          "/ofertas/" + encodeURIComponent(id),
-          "/ofertas/" + encodeURIComponent(id) + "/postular",
-          "/admin/ofertas/" + encodeURIComponent(id),
-        ]
-      : ["/ofertas/[id]", "/ofertas/[id]/postular", "/admin/ofertas/[id]"]),
-  ]);
-}
-
-function normalize(value: string) {
-  return foldText(value, "es");
-}
-
 export const offerTools = [
   adminTool(
     "admin_list_offers",
     "Listar las ofertas del panel, incluidos los borradores y el archivo. Devuelve la revisión requerida para editarlas.",
     offerList,
     ({ query, publication, status, offset, limit }) => {
-      const term = normalize(query);
-      const rows = listAdminJobs().filter(
+      const available = listAdminJobs().filter(
         (job) =>
           (!publication || job.publication === publication) &&
-          (!status || job.status === status) &&
-          (!term ||
-            normalize([job.id, job.title, job.location].join(" ")).includes(
-              term,
-            )),
+          (!status || job.status === status),
       );
+      const page = offsetPage(filterMcpOffers(available, query), offset, limit);
       return {
-        total: rows.length,
-        nextOffset: offset + limit < rows.length ? offset + limit : null,
-        offers: rows
-          .slice(offset, offset + limit)
-          .map(
-            ({
-              id,
-              title,
-              location,
-              status,
-              publication,
-              revision,
-              applicationCount,
-            }) => ({
-              id,
-              title,
-              location,
-              status,
-              publication,
-              revision,
-              applicationCount,
-            }),
-          ),
+        total: page.total,
+        nextOffset: page.nextOffset,
+        offers: page.items.map(
+          ({
+            id,
+            title,
+            location,
+            status,
+            publication,
+            revision,
+            applicationCount,
+          }) => ({
+            id,
+            title,
+            location,
+            status,
+            publication,
+            revision,
+            applicationCount,
+          }),
+        ),
       };
     },
   ),
@@ -102,7 +74,7 @@ export const offerTools = [
           publication: offer.publication ?? "draft",
         }),
       );
-      await refreshOffers(saved.id);
+      await revalidateOfferViews(saved.id);
       return requireRecord(getAdminJobDetails(saved.id));
     },
     { write: true },
@@ -115,7 +87,7 @@ export const offerTools = [
       const saved = auditMutation(db(), admin.username, "job.update", () =>
         saveJobWithResult(id, offer, revision),
       );
-      if (saved.changed) await refreshOffers(id);
+      if (saved.changed) await revalidateOfferViews(id);
       return requireRecord(getAdminJobDetails(id));
     },
     { write: true },
@@ -136,7 +108,7 @@ export const offerTools = [
       const result = auditMutation(db(), admin.username, action, () =>
         setJobPublication(id, publication, revision),
       );
-      if (result === "updated") await refreshOffers(id);
+      if (result === "updated") await revalidateOfferViews(id);
       return requireRecord(getAdminJobDetails(id));
     },
     { write: true },
@@ -149,7 +121,7 @@ export const offerTools = [
       auditMutation(db(), admin.username, "job.delete", () =>
         deleteJob(id, revision),
       );
-      await refreshOffers(id);
+      await revalidateOfferViews(id);
       return { id, deleted: true };
     },
     { write: true, destructive: true },
@@ -170,7 +142,7 @@ export const offerTools = [
         throw new McpOperationError(
           "La selección o acción del lote es inválida.",
         );
-      if (result.changed) await refreshOffers();
+      if (result.changed) await revalidateOfferViews();
       return result;
     },
     { write: true },

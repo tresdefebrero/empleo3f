@@ -7,10 +7,11 @@ import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Controls";
 import {
-  SortableTableHeader,
+  SortableTableHeaders,
   TableSortInputs,
 } from "@/components/ui/SortableTableHeader";
 import { compareTableValues, tableSort, tableUrl } from "@/utils/tables/sort";
+import { foldBasicText } from "@/utils/text/fold";
 import { BulkCell, BulkHeader } from "@/components/ui/BulkSelection";
 import { AdminBulkSelection } from "../AdminBulkSelection";
 import { SelectInput } from "@/components/ui/SelectInput";
@@ -37,11 +38,6 @@ import { Archive } from "@/assets/icons";
 
 import { ApplicantsProvider, ApplicantCount } from "./applicants-dialog";
 
-const normalize = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("es");
 export async function JobsTable({
   searchParams,
   archived = false,
@@ -60,7 +56,7 @@ export async function JobsTable({
     app,
   } = await searchParams;
   const base = archived ? "/admin/ofertas/archivo" : "/admin/ofertas";
-  const query = normalize(q.trim());
+  const query = foldBasicText(q.trim(), "es");
   const inventory = listAdminJobs();
   const shared = postulaciones
     ? inventory.find((job) => job.id === postulaciones)
@@ -82,7 +78,7 @@ export async function JobsTable({
         : job.publication !== "archived") &&
       (!publicacion || archived || job.publication === publicacion) &&
       (!estado || job.status === estado) &&
-      normalize([job.title, job.location, job.id].join(" ")).includes(query),
+      foldBasicText([job.title, job.location, job.id].join(" "), "es").includes(query),
   );
   const sort = tableSort({ orden, dir }, jobSortColumns, "");
   const sortFilters = { q, estado, publicacion };
@@ -178,22 +174,17 @@ export async function JobsTable({
           <TableHead>
             <TableRow>
               <BulkHeader />
-              {[
-                ["puesto", "Puesto"],
-                ["ubicacion", "Ubicación"],
-                ["estado", "Estado de la convocatoria"],
-                ["publicacion", "Publicación"],
-                ["postulaciones", "Postulaciones"],
-              ].map(([column, label]) => (
-                <SortableTableHeader
-                  key={column}
-                  column={column}
-                  label={label}
-                  sort={sort}
-                  firstDirection={column === "postulaciones" ? "desc" : "asc"}
-                  hrefForSort={(next) => tableUrl(base, sortFilters, next)}
-                />
-              ))}
+              <SortableTableHeaders
+                columns={[
+                  ["puesto", "Puesto"],
+                  ["ubicacion", "Ubicación"],
+                  ["estado", "Estado de la convocatoria"],
+                  ["publicacion", "Publicación"],
+                  ["postulaciones", "Postulaciones", "desc"],
+                ]}
+                sort={sort}
+                hrefForSort={(next) => tableUrl(base, sortFilters, next)}
+              />
               <TableHeader className="whitespace-nowrap" scope="col">
                 Acciones
               </TableHeader>

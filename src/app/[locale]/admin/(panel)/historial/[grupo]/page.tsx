@@ -1,3 +1,4 @@
+import { DateTime } from "@/components/ui/DateTime";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { Card } from "@/components/ui/Card";
 import { fields, entityNames } from "@/constants/admin/history";
@@ -9,11 +10,8 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
-import {
-  actionName,
-  auditDate,
-  historyDetail,
-} from "@/services/audit/audit-history";
+import { auditActionLabel, formatAuditValue } from "@/lib/admin/audit-presentation";
+import { historyDetail } from "@/services/audit/audit-history";
 import {
   TableBody,
   DataTable,
@@ -23,66 +21,6 @@ import {
   TableRow,
 } from "@/components/ui/DataTable";
 
-function display(value: unknown, field?: string) {
-  if (value === undefined) return "—";
-  if (value === null || value === "") return "Sin valor";
-  if (field === "has_note") return value ? "Sí" : "No";
-  if (
-    field === "fields" &&
-    typeof value === "string" &&
-    value.startsWith("[")
-  ) {
-    try {
-      const entries = JSON.parse(value) as {
-        label: string;
-        type: string;
-        required: boolean;
-        options?: string[];
-      }[];
-      return (
-        entries
-          .map((entry) =>
-            [
-              entry.label,
-              entry.type,
-              entry.required ? "Obligatorio" : "Opcional",
-              entry.options?.join(", "),
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          )
-          .join("\n") || "Sin campos"
-      );
-    } catch {
-      return value;
-    }
-  }
-  if (typeof value === "boolean") return value ? "Sí" : "No";
-  if (
-    typeof value === "string" &&
-    ["publication", "frequency", "status", "kind"].includes(field ?? "")
-  ) {
-    const labels: Record<string, string> = {
-      draft: "Borrador",
-      published: "Publicada",
-      archived: "Archivada",
-      daily: "Diaria",
-      weekly: "Semanal",
-      open: "Abierta",
-      closed: "Cerrada",
-      unverified: "Sin verificar",
-      pending: "Pendiente",
-      approved: "Aprobada",
-      rejected: "Rechazada",
-      empleo: "Oferta de empleo",
-      habilidad: "Habilidad",
-    };
-    return labels[value] ?? value;
-  }
-  return typeof value === "object"
-    ? JSON.stringify(value, null, 2)
-    : String(value);
-}
 export default async function Detail({
   params,
   searchParams,
@@ -100,10 +38,10 @@ export default async function Detail({
         Volver al historial
       </Link>
       <Heading as="h1" variant="page">
-        {actionName(data.action)}
+        {auditActionLabel(data.action)}
       </Heading>
       <Paragraph className="mb-5">
-        {data.actor} · {auditDate(data.fecha)} (Argentina) · {data.total}{" "}
+        {data.actor} · <DateTime value={data.fecha} format="withSeconds" /> (Argentina) · {data.total}{" "}
         {data.total === 1 ? "registro" : "registros"}
       </Paragraph>
       <div className="space-y-5">
@@ -143,7 +81,7 @@ export default async function Detail({
                             key={i}
                             className="max-w-prose whitespace-pre-wrap [overflow-wrap:anywhere]"
                           >
-                            {display(snap?.[k], k)}
+                            {formatAuditValue(snap?.[k], k)}
                           </TableCell>
                         ))}
                       </TableRow>
@@ -170,7 +108,7 @@ export default async function Detail({
                                 {fields[k] ?? k}
                               </dt>
                               <dd className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-                                {display(v, k)}
+                                {formatAuditValue(v, k)}
                               </dd>
                             </div>
                           ))}

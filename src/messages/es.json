@@ -537,6 +537,7 @@
     "contactEmail": "Correo electrónico",
     "contactPhone": "Teléfono de contacto",
     "contactPhoneHint": "Ingresá de 8 a 15 dígitos, con código de área. También podés incluir el código de país.",
+    "contactPhoneInvalid": "Ingresá un teléfono de 8 a 15 dígitos. Podés incluir el código de país.",
     "beforeSubmit": "Al enviar, recibirás un enlace por correo electrónico. Confirmá tu correo para que el equipo pueda revisar la propuesta.",
     "sending": "Enviando…",
     "submit": "Enviar propuesta",

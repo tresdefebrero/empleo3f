@@ -1,7 +1,7 @@
 import { auditMutation } from "@/services/audit/admin-audit";
 import { applyAdminBatch } from "@/services/admin/bulk";
 import { db } from "@/database/connection";
-import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { revalidateProposalViews } from "@/lib/navigation/revalidate-proposals";
 import { getProposal, listProposals, reviewProposal } from "@/services/proposals/review";
 import { proposalBatch } from "@/schemas/mcp/proposals/batch";
 import { proposalList } from "@/schemas/mcp/proposals/list";
@@ -38,12 +38,7 @@ export const proposalTools = [
         throw new McpOperationError(
           "La propuesta ya no admite esa decisión. Volvé a consultar el registro.",
         );
-      if (result === "updated")
-        await revalidateLocalized([
-          "/admin",
-          "/admin/propuestas",
-          "/admin/propuestas/" + encodeURIComponent(id),
-        ]);
+      if (result === "updated") await revalidateProposalViews(id);
       return { id, decision, changed: result === "updated" };
     },
     { write: true, idempotent: true },
@@ -69,12 +64,7 @@ export const proposalTools = [
         throw new McpOperationError(
           "La selección o acción del lote es inválida.",
         );
-      if (result.changed)
-        await revalidateLocalized([
-          "/admin",
-          "/admin/propuestas",
-          "/admin/propuestas/[id]",
-        ]);
+      if (result.changed) await revalidateProposalViews();
       return result;
     },
     { write: true, idempotent: true },

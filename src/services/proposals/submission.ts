@@ -1,4 +1,5 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
+import { sha256Hex } from "@/utils/crypto/sha256";
 import { and, count, eq, gt, sql } from "drizzle-orm";
 import { dayMs, hourMs } from "@/constants/time";
 import { db } from "@/database/connection";
@@ -8,8 +9,6 @@ import { proposalSubmissionQueue } from "@/database/schema/proposals/submission"
 import { transaction } from "@/database/transaction";
 import type { Proposal } from "@/types/proposals/contracts";
 
-const digest = (value: string) =>
-  createHash("sha256").update(value).digest("hex");
 
 export function saveProposal(proposal: Proposal, now = Date.now()) {
   const database = db(),
@@ -44,7 +43,7 @@ export function saveProposal(proposal: Proposal, now = Date.now()) {
         .get()
     )
       return "duplicate";
-    const recipient = digest(proposal.contactEmail);
+    const recipient = sha256Hex(proposal.contactEmail);
     const recent = database
       .select({ n: count() })
       .from(proposalConfirmationMail)
@@ -69,7 +68,7 @@ export function saveProposal(proposal: Proposal, now = Date.now()) {
     database
       .insert(proposalConfirmationMail)
       .values({
-        digest: digest(token),
+        digest: sha256Hex(token),
         proposal_id: id,
         issued: now,
         expires: now + dayMs,
@@ -93,7 +92,7 @@ function confirmationRow(token: string) {
       proposalSubmissionQueue,
       eq(proposalSubmissionQueue.id, proposalConfirmationMail.proposal_id),
     )
-    .where(eq(proposalConfirmationMail.digest, digest(token)))
+    .where(eq(proposalConfirmationMail.digest, sha256Hex(token)))
     .get();
 }
 
@@ -129,7 +128,7 @@ export function confirmProposal(token: string, now = Date.now()) {
     database
       .update(proposalConfirmationMail)
       .set({ consumed_at: now, secret: null, lease: null })
-      .where(eq(proposalConfirmationMail.digest, digest(token)))
+      .where(eq(proposalConfirmationMail.digest, sha256Hex(token)))
       .run();
     database
       .update(proposalSubmissionQueue)

@@ -1,7 +1,7 @@
-import { createHash } from "node:crypto";
-import { mcpDocs } from "../catalog";
+import { sha256Hex } from "@/utils/crypto/sha256";
+import { mcpDocs } from "@/services/mcp/portal";
 const body = JSON.stringify(mcpDocs);
-const etag = '"' + createHash("sha256").update(body).digest("hex") + '"';
+const etag = '"' + sha256Hex(body) + '"';
 export function GET(request: Request) {
   const headers = {
     ETag: etag,

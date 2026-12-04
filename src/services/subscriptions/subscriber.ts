@@ -1,4 +1,5 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
+import { sha256Hex } from "@/utils/crypto/sha256";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { sectorNames } from "@/constants/job-sectors";
 import { dayMs, hourMs } from "@/constants/time";
@@ -9,8 +10,6 @@ import { subscribers } from "@/database/schema/subscriptions/subscriber";
 import { transaction } from "@/database/transaction";
 import type { Database } from "@/types/database/connection";
 
-export const hashSubscriptionToken = (text: string) =>
-  createHash("sha256").update(text).digest("hex");
 const createSubscriptionToken = () => randomBytes(32).toString("hex");
 
 function subscriberSelection(database: Database) {
@@ -61,7 +60,7 @@ export function subscribe(
     )
       return;
     const raw = createSubscriptionToken();
-    const confirmation = hashSubscriptionToken(raw);
+    const confirmation = sha256Hex(raw);
     const { id } = database
       .insert(subscribers)
       .values({
@@ -106,7 +105,7 @@ export function confirmSubscription(
       .from(subscribers)
       .where(
         and(
-          eq(subscribers.confirmation, hashSubscriptionToken(value)),
+          eq(subscribers.confirmation, sha256Hex(value)),
           gte(subscribers.requested_at, now - dayMs),
         ),
       )

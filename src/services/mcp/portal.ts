@@ -1,8 +1,8 @@
-import { foldText } from "@/utils/text/fold";
+import { offsetPage } from "@/utils/tables/pagination";
+import { filterMcpOffers } from "./offer-search";
 import type { McpAdminIdentity } from "@/types/mcp/contracts";
 import { revision, base, uriFields, usage } from "@/constants/mcp";
 
-export { revision } from "@/constants/mcp";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { publicOfferList } from "@/schemas/mcp/public/offer-list";
@@ -10,16 +10,14 @@ import { publicRecord } from "@/schemas/mcp/public/record";
 import { noInput } from "@/schemas/mcp/shared/no-input";
 import { getJob, listJobs } from "@/services/offers/queries";
 import { adminGuides } from "@/lib/admin/admin-guides";
-import { adminTools } from "@/lib/mcp/admin/catalog";
+import { adminTools } from "./admin/catalog";
 import { absolute } from "@/lib/seo/seo";
 import messages from "@/messages/es.json";
-import pkg from "../../../../package.json";
+import pkg from "../../../package.json";
 
 const absence = () => {
   throw new Error("No se encontró el recurso solicitado.");
 };
-const normalize = (text: string) =>
-  foldText(text, "es");
 const offerSummary = (job: NonNullable<ReturnType<typeof getJob>>) => ({
   id: job.id,
   title: job.title,
@@ -135,22 +133,13 @@ const catalog = [
     "Listar ofertas publicadas por referencia, puesto o localidad. La respuesta indica el total y el siguiente desplazamiento.",
     publicOfferList,
     "ofertas",
-    (args) => {
-      const term = normalize(args.query ?? "");
-      const rows = listJobs(args.status).filter(
-        (job) =>
-          !term ||
-          normalize([job.id, job.title, job.location].join(" ")).includes(term),
-      );
+    ({ query, status, offset, limit }) => {
+      const matching = filterMcpOffers(listJobs(status), query ?? "");
+      const page = offsetPage(matching, offset, limit);
       return {
-        total: rows.length,
-        nextOffset:
-          args.offset + args.limit < rows.length
-            ? args.offset + args.limit
-            : null,
-        offers: rows
-          .slice(args.offset, args.offset + args.limit)
-          .map(offerSummary),
+        total: page.total,
+        nextOffset: page.nextOffset,
+        offers: page.items.map(offerSummary),
       };
     },
   ),

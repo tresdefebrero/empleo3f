@@ -1,5 +1,5 @@
 import { MAX_CV } from "@/constants/application";
-import { applicationFieldError } from "@/lib/forms/field-validation";
+import { applicationFieldError } from "@/services/applications/field-validation";
 import { applicantContact } from "@/schemas/applications/contact";
 import type { Job } from "@/types/offers/offer";
 import { parseAnswers } from "./answers";

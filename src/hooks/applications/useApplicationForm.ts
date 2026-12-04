@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { MAX_CV } from "@/constants/application";
 import { apiMessage, fetchJson } from "@/lib/api/client";
 import { applicationSections } from "@/lib/applications/application-sections";
-import { applicationFieldError } from "@/lib/forms/field-validation";
+import { applicationFieldError } from "@/services/applications/field-validation";
 import { applicationReceipt } from "@/schemas/applications/receipt";
 import { parseAnswers } from "@/services/applications/answers";
 import type { ApplicationReviewRow, ApplyFormProps } from "@/types/applications/form";

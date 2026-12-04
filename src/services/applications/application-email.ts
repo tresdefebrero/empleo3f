@@ -6,6 +6,7 @@ import { and, eq, isNull, lte, sql } from "drizzle-orm";
 import { applicationEmailQueue } from "@/database/schema/applications/email-queue";
 import { applications } from "@/database/schema/applications/application";
 import { randomUUID } from "node:crypto";
+import { deliveryRetryDelayMs } from "@/services/mail/retry";
 
 export function queueApplicationEmail(
   db: Database,
@@ -116,12 +117,11 @@ export async function drainApplicationEmails(
         .run();
       sent++;
     } catch {
-      const retryDelay = Math.min(
-        3600000,
-        30000 * 2 ** Math.min(row.attempts - 1, 7),
-      );
       db.update(applicationEmailQueue)
-        .set({ lease: null, available: now + retryDelay })
+        .set({
+          lease: null,
+          available: now + deliveryRetryDelayMs(row.attempts),
+        })
         .where(leaseFilter)
         .run();
       failed++;

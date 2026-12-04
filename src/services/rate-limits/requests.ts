@@ -1,37 +1,15 @@
-import type { Bucket } from "@/types/api/rate-limit";
+import type { Bucket, RateLimitScope } from "@/types/api/rate-limit";
+import { publicRateLimits } from "@/constants/api/rate-limits";
 import { lt, lte, sql } from "drizzle-orm";
 import { createHmac } from "node:crypto";
 import { sessionContext } from "@/lib/auth/session-context";
 import { db } from "@/database/connection";
 import { apiRateLimits } from "@/database/schema/rate-limits/rate-limit";
 
-const limits = {
-  assistantSession: {
-    global: { limit: 180, seconds: 60 },
-    client: { limit: 30, seconds: 60 },
-  },
-  assistant: {
-    global: { limit: 120, seconds: 60 },
-    client: { limit: 20, seconds: 60 },
-  },
-  subscription: {
-    global: { limit: 150, seconds: 1800 },
-    client: { limit: 12, seconds: 1800 },
-  },
-  proposal: {
-    global: { limit: 120, seconds: 1800 },
-    client: { limit: 10, seconds: 1800 },
-  },
-  application: {
-    global: { limit: 120, seconds: 60 },
-    client: { limit: 20, seconds: 60 },
-  },
-} satisfies Record<string, { global: Bucket; client: Bucket }>;
-
-export function retryAfter(request: Request, scope: keyof typeof limits) {
+export function retryAfter(request: Request, scope: RateLimitScope) {
   const database = db();
   const now = Math.floor(Date.now() / 1000);
-  const { global, client } = limits[scope];
+  const { global, client } = publicRateLimits[scope];
   const { ip } = sessionContext(request.headers);
   const secret = process.env.BETTER_AUTH_SECRET;
   const identity =

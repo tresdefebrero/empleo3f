@@ -1,3 +1,5 @@
+import { formatCalendarDate, mondayFirstIndex, parseIsoDate } from "./date-only";
+
 const arrowOffsets = new Map([
   ["ArrowLeft", -1],
   ["ArrowRight", 1],
@@ -5,18 +7,12 @@ const arrowOffsets = new Map([
   ["ArrowDown", 7],
 ]);
 
-export function formatCalendarDate(date: Date) {
-  return [
-    String(date.getFullYear()).padStart(4, "0"),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-}
-
 export function parseCalendarDate(value?: string) {
-  if (!value || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return;
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day, 12);
+  if (!value) return;
+  const utc = parseIsoDate(value);
+  if (!utc || utc.getUTCFullYear() < 1000) return;
+
+  const date = new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate(), 12);
   if (formatCalendarDate(date) === value) return date;
 }
 
@@ -40,7 +36,7 @@ export function calendarKeyboardDate(date: Date, key: string, shift: boolean) {
   if (key === "PageUp" || key === "PageDown") {
     return shiftCalendarMonth(date, (key === "PageUp" ? -1 : 1) * (shift ? 12 : 1));
   }
-  const weekday = (date.getDay() + 6) % 7;
+  const weekday = mondayFirstIndex(date.getDay());
   const offset = key === "Home" ? -weekday : key === "End" ? 6 - weekday : arrowOffsets.get(key);
   if (offset === undefined) return;
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12);
@@ -49,7 +45,7 @@ export function calendarKeyboardDate(date: Date, key: string, shift: boolean) {
 export function calendarMonth(cursor: Date) {
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
-  const offset = (new Date(year, month, 1, 12).getDay() + 6) % 7;
+  const offset = mondayFirstIndex(new Date(year, month, 1, 12).getDay());
   const days = Array.from({ length: new Date(year, month + 1, 0, 12).getDate() }, (_, i) =>
     new Date(year, month, i + 1, 12),
   );

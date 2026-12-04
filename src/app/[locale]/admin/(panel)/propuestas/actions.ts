@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
 import { reviewProposal } from "@/services/proposals/review";
 import { redirect } from "@/i18n/navigation";
-import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { revalidateProposalViews } from "@/lib/navigation/revalidate-proposals";
 
 export async function decide(form: FormData) {
   const actor = await requireAdmin();
@@ -37,7 +37,7 @@ export async function decide(form: FormData) {
       locale: await getLocale(),
     });
   }
-  await revalidateLocalized(["/admin", "/admin/propuestas", path]);
+  await revalidateProposalViews(id);
   const code =
     result === "conflict"
       ? "conflictProposal"

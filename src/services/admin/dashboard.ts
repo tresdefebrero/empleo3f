@@ -1,13 +1,15 @@
 import type { Database } from "@/types/database/connection";
-import { buenosAiresOffset, dayMs } from "@/constants/time";
+import { buenosAiresOffset, dayMs, hourMs } from "@/constants/time";
 
 import { and, count, desc, eq, gte, isNull, lt, ne, sql } from "drizzle-orm";
 import { applications } from "@/database/schema/applications/application";
 import { jobs } from "@/database/schema/offers/offer";
 import { proposals } from "@/database/schema/proposals/proposal";
 
-const sqlTimestamp = (ms: number) =>
-  new Date(ms).toISOString().slice(0, 19).replace("T", " ");
+import { formatIsoUtcDate } from "@/utils/date/date-only";
+import { formatSqliteTimestamp } from "@/utils/date/sqlite";
+
+const localDayOffset = `${-buenosAiresOffset / hourMs} hours`;
 
 export function adminDashboard(
   db: Database,
@@ -17,9 +19,9 @@ export function adminDashboard(
   const today = Math.floor((now - buenosAiresOffset) / dayMs) * dayMs;
   const end = today + dayMs + buenosAiresOffset;
   const first = end - days * dayMs;
-  const start = sqlTimestamp(first),
-    until = sqlTimestamp(end),
-    previous = sqlTimestamp(first - days * dayMs);
+  const start = formatSqliteTimestamp(first),
+    until = formatSqliteTimestamp(end),
+    previous = formatSqliteTimestamp(first - days * dayMs);
   const periods = (
     table: typeof jobs | typeof applications | typeof proposals,
   ) => {
@@ -43,7 +45,7 @@ export function adminDashboard(
     gte(applications.created_at, start),
     lt(applications.created_at, until),
   );
-  const date = sql<string>`date(${applications.created_at}, '-3 hours')`;
+  const date = sql<string>`date(${applications.created_at}, ${localDayOffset})`;
   const rows = db
     .select({ date, n: count() })
     .from(applications)
@@ -52,10 +54,7 @@ export function adminDashboard(
     .all();
   const totals = new Map(rows.map((row) => [row.date, row.n]));
   const daily = Array.from({ length: days }, (_, i) => {
-    const date = sqlTimestamp(first - buenosAiresOffset + i * dayMs).slice(
-      0,
-      10,
-    );
+    const date = formatIsoUtcDate(first - buenosAiresOffset + i * dayMs);
     return { date, count: totals.get(date) ?? 0 };
   });
   const title =

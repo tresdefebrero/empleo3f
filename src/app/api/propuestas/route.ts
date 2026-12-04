@@ -1,21 +1,20 @@
 import { maxBytes } from "@/constants/proposals";
 import { apiTranslator } from "@/i18n/messages";
-import { crossSite, readJson } from "@/lib/api/request";
-import { retryAfter } from "@/services/rate-limits/requests";
-import { apiData, apiError } from "@/lib/api/response";
+import { readJson } from "@/lib/api/request";
+import { publicRequestError } from "@/lib/api/public-request";
+import { apiData, apiError, apiRateLimited } from "@/lib/api/response";
 import { saveProposal } from "@/services/proposals/submission";
 import { proposalSchema } from "@/schemas/proposals/submission";
 import { proposalReceipt } from "@/schemas/proposals/receipt";
 
 export const runtime = "nodejs";
 const t = apiTranslator("proposalForm");
-const api = apiTranslator("api");
 
 export async function POST(request: Request) {
-  if (crossSite(request)) return apiError(api("invalidOrigin"), 403);
-  const delay = retryAfter(request, "proposal");
-  if (delay)
-    return apiError(t("rateLimited"), 429, { "Retry-After": String(delay) });
+  const blocked = publicRequestError(request, "proposal", (delay) =>
+    apiRateLimited(t("rateLimited"), delay),
+  );
+  if (blocked) return blocked;
 
   const body = await readJson(request, proposalSchema, {
     maxBytes,
@@ -31,7 +30,7 @@ export async function POST(request: Request) {
   if (body.response) return body.response;
   const result = saveProposal(body.data);
   if (result === "limited")
-    return apiError(t("rateLimited"), 429, { "Retry-After": "3600" });
+    return apiRateLimited(t("rateLimited"), 3600);
   if (result === "conflict") return apiError(t("conflictingRequest"), 409);
   return apiData(
     proposalReceipt,

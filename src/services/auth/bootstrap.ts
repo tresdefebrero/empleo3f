@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { sha256Hex } from "@/utils/crypto/sha256";
 import { eq } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { appMeta } from "@/database/schema/metadata/metadata";
@@ -20,7 +21,7 @@ export async function bootstrapAdmin(username: string) {
   if (!password.success) return;
   const database = db();
   const { user, account } = authSchema;
-  const id = "bootstrap_" + createHash("sha256").update(username).digest("hex");
+  const id = "bootstrap_" + sha256Hex(username);
   if (database.select().from(appMeta).where(eq(appMeta.key, marker)).get())
     return;
 

@@ -1,10 +1,12 @@
 "use client";
 
+import { applicantsDialogQuery } from "@/constants/admin/applications";
+import { replaceBrowserQuery } from "@/lib/navigation/browser-query";
 import { applicantSortColumns } from "@/constants/admin/sort";
-import { apiMessage, decodeJson } from "@/lib/api/client";
+import { apiMessage } from "@/lib/api/client";
 import { tableSort } from "@/utils/tables/sort";
 import type { TableSort } from "@/types/tables/sort";
-import { applicantsResponse } from "@/schemas/applications/list-response";
+import { fetchApplicantPage } from "@/services/applications/applicant-client";
 import type { ApplicantPage } from "@/types/applications/contracts";
 import type { ApplicantsDialogTarget, ApplicantsRequest } from "@/types/applications/applicants-dialog";
 import { useTranslations } from "next-intl";
@@ -19,7 +21,10 @@ export function useApplicantPage({ job, applicationId }: ApplicantsDialogTarget)
   const [sort, setSort] = useState(() => {
     const query = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
     return tableSort(
-      { orden: query.get("ordenPostulantes"), dir: query.get("dirPostulantes") },
+      {
+        orden: query.get(applicantsDialogQuery.sort),
+        dir: query.get(applicantsDialogQuery.direction),
+      },
       applicantSortColumns, "fecha", "desc",
     );
   });
@@ -33,22 +38,11 @@ export function useApplicantPage({ job, applicationId }: ApplicantsDialogTarget)
 
     async function load() {
       try {
-        const query = new URLSearchParams(
-          request.app ? { app: request.app } : { page: String(request.page) },
-        );
-        query.set("orden", sort.orden);
-        query.set("dir", sort.dir);
-        const response = await fetch(endpoint + "?" + query, {
-          cache: "no-store",
-          signal: controller.signal,
+        const result = await fetchApplicantPage(endpoint, request, sort, controller.signal, {
+          missing: t("jobOrApplicationMissing"),
+          expired: t("sessionExpired"),
+          failed: t("applicationsLoadFailed"),
         });
-        const key =
-          response.status === 404
-            ? "jobOrApplicationMissing"
-            : response.status === 401 || response.status === 403
-              ? "sessionExpired"
-              : "applicationsLoadFailed";
-        const result = await decodeJson(response, applicantsResponse, t(key));
         if (!controller.signal.aborted) setData(result);
       } catch (err) {
         if (!controller.signal.aborted)
@@ -66,12 +60,12 @@ export function useApplicantPage({ job, applicationId }: ApplicantsDialogTarget)
   function changeSort(next: TableSort) {
     setSort(next);
     move(1);
-    const url = new URL(window.location.href);
-    url.searchParams.set("postulaciones", job.id);
-    url.searchParams.delete("app");
-    url.searchParams.set("ordenPostulantes", next.orden);
-    url.searchParams.set("dirPostulantes", next.dir);
-    window.history.replaceState(window.history.state, "", url);
+    replaceBrowserQuery((params) => {
+      params.set(applicantsDialogQuery.offer, job.id);
+      params.delete(applicantsDialogQuery.application);
+      params.set(applicantsDialogQuery.sort, next.orden);
+      params.set(applicantsDialogQuery.direction, next.dir);
+    });
   }
 
   function refresh() {

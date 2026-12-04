@@ -1,10 +1,12 @@
+import { dayMs } from "@/constants/time";
 import type { AdminIdentity } from "@/types/auth/session";
 import type { McpAdminIdentity, McpScope } from "@/types/mcp/contracts";
 import type { McpCredential, McpIdentity, TokenOwner } from "@/types/mcp/credentials";
 import { tokenLifetimeDays } from "@/constants/mcp";
 import { and, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { mcpTokens } from "@/database/schema/mcp/token";
-import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { sha256Hex } from "@/utils/crypto/sha256";
 import { authSchema } from "@/services/auth/auth-tables";
 import { auditMutation } from "@/services/audit/admin-audit";
 import { db } from "@/database/connection";
@@ -32,9 +34,6 @@ export function listMcpTokens(username: string): McpCredential[] {
       scope: ownerId === null ? "read" : "admin",
     }));
 }
-
-const digestToken = (token: string) =>
-  createHash("sha256").update(token).digest("hex");
 
 function legacyTokenDigest(token: string) {
   const username = process.env.ADMIN_USERNAME;
@@ -88,7 +87,7 @@ function persistToken(
   const access = administrator ? "managed" : ownerAccess(username);
   const digest =
     access === "managed"
-      ? digestToken(token)
+      ? sha256Hex(token)
       : access === "legacy"
         ? legacyTokenDigest(token)
         : null;
@@ -104,7 +103,7 @@ function persistToken(
         label,
         digest,
         created_at: now,
-        expires_at: now + tokenLifetimeDays * 86400000,
+        expires_at: now + tokenLifetimeDays * dayMs,
       })
       .run();
     if (administrator)
@@ -222,7 +221,7 @@ export function authenticateMcpToken(
         ),
       )
       .get();
-  const current = find(digestToken(token));
+  const current = find(sha256Hex(token));
   const legacyDigest = current ? null : legacyTokenDigest(token);
   const legacy = legacyDigest ? find(legacyDigest) : null;
   const row = current ?? legacy;

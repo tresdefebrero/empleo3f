@@ -17,12 +17,7 @@ import { db } from "@/database/connection";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { adminDashboard } from "@/services/admin/dashboard";
 
-const dateLabel = (date: string) =>
-  new Intl.DateTimeFormat("es-AR", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(date + "T00:00:00Z"));
+import { formatShortDay } from "@/utils/date/format";
 
 export default async function AdminHome({
   searchParams,
@@ -148,8 +143,8 @@ export default async function AdminHome({
             Postulaciones por día
           </Heading>
           <Paragraph variant="muted" className="mt-1">
-            {dateLabel(data.daily[0].date)} –{" "}
-            {dateLabel(data.daily[days - 1].date)}
+            {formatShortDay(data.daily[0].date)} –{" "}
+            {formatShortDay(data.daily[days - 1].date)}
           </Paragraph>
           {data.applications.current ? (
             <>
@@ -160,7 +155,7 @@ export default async function AdminHome({
                 {data.daily.map((d) => (
                   <div
                     key={d.date}
-                    title={dateLabel(d.date) + ": " + d.count}
+                    title={formatShortDay(d.date) + ": " + d.count}
                     className="min-w-0 flex-1 rounded-t-sm bg-blue"
                     style={{ height: (d.count / peak) * 100 + "%" }}
                   />
@@ -173,7 +168,7 @@ export default async function AdminHome({
                 <dl className="mt-2 grid max-h-48 grid-cols-[1fr_auto] gap-x-3 overflow-auto">
                   {data.daily.map((d) => (
                     <div key={d.date} className="contents">
-                      <dt>{dateLabel(d.date)}</dt>
+                      <dt>{formatShortDay(d.date)}</dt>
                       <dd>{d.count}</dd>
                     </div>
                   ))}
