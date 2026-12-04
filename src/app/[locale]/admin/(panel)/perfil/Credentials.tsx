@@ -24,7 +24,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useToast } from "@/hooks/feedback/useToast";
 
-import { createCredential, revokeCredential } from "./actions";
+import { createCredential, revokeCredential } from "@/actions/mcp/credentials";
 
 function CreateButton() {
   const t = useTranslations("adminCredentialFeedback");

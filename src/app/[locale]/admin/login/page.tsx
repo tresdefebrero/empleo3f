@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/Card";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { adminLanding } from "@/lib/admin/admin-landing";
+import { adminLanding } from "@/lib/auth/admin-landing";
 
 import { LoginForm } from "./login-form";
 import { authenticated } from "@/lib/auth/admin-session";

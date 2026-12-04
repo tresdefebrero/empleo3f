@@ -27,7 +27,7 @@ import {
 } from "../src/services/offers/writes";
 import { saveApplication } from "../src/services/applications/writes";
 import { listAdminApplications } from "@/services/applications/queries";
-import { readApplicantForm } from "../src/lib/api/applicant-form";
+import { readApplicantForm } from "../src/app/api/ofertas/[id]/postular/applicant-form";
 import { parseApplicant } from "../src/services/applications/applicant";
 
 const temp = mkdtempSync(join(tmpdir(), "empleo-app-test-"));

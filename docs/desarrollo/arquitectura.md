@@ -11,9 +11,19 @@ Empleo 3F combina una aplicación Next.js App Router con un proceso Node.js que 
 | Interfaz compartida | [Componentes](../../src/components/) y [mensajes](../../src/messages/es.json) | Estructura pública, buscadores, controles, formularios y textos. Las variantes y los estilos viven dentro de los componentes y las secciones que los usan. |
 | Constantes y datos estáticos | [Constantes](../../src/constants/) y [datos](../../src/data/) | Identificadores, opciones y registros estructurados por módulo. Los textos visibles se resuelven desde los mensajes de next-intl. |
 | Entradas HTTP | [Route Handlers](../../src/app/api/) y [esquemas](../../src/schemas/) | Reciben formularios y consultas, comprueban el acceso y aplican contratos Zod compartidos con los clientes y las acciones de servidor. |
-| Persistencia y reglas | [Biblioteca del portal](../../src/lib/) | Inicialización y acceso a SQLite, validación de formularios y modelos, sesiones, estados de publicación e historial. |
+| Mutaciones de formularios | [Server Actions por módulo](../../src/actions/) | Verifican permisos, validan la entrada y llaman al servicio. Los archivos se nombran por operación. |
+| Persistencia | [Base de datos](../../src/database/) | Conexión, transacciones y definiciones de Drizzle. Las operaciones de cada entidad consultan estas definiciones desde los servicios. |
+| Bibliotecas y utilidades | [Bibliotecas](../../src/lib/) y [utilidades](../../src/utils/) | Bibliotecas de HTTP, caché, navegación y SEO. Utilidades pequeñas para fechas, URLs y texto. |
 | Servicios de aplicación | [Servicios](../../src/services/) | Respuestas del asistente, suscripciones, correos e informes PDF. Los scripts de [operación local](../../scripts/) invocan esos servicios fuera del ciclo HTTP. |
 | Recursos distribuidos | [Recursos públicos](../../public/) y [catálogo inicial](../../src/data/offers/jobs.json) | Imágenes, ejemplos ficticios de CV y ofertas que se importan al inicializar la base. Los CV recibidos por postulación permanecen en almacenamiento privado. |
+
+## Cómo seguir un flujo
+
+**Guardar una oferta.** El [editor](../../src/app/%5Blocale%5D/admin/(panel)/ofertas/editor.tsx) conserva el borrador y el paso actual. [Guardar](../../src/actions/offers/save.ts) comprueba el acceso y aplica el [esquema del formulario](../../src/schemas/offers/input.ts). El [servicio de escritura](../../src/services/offers/writes.ts) aplica las reglas de publicación y revisión y guarda con Drizzle. La acción actualiza la vista mediante [la caché de ofertas](../../src/lib/cache/revalidate-offers.ts).
+
+**Postularse.** El [hook de postulación](../../src/hooks/applications/useApplicationForm.ts) coordina los pasos, la vista previa y el envío. El [cliente de postulación](../../src/services/applications/client/submission.ts) envía el formulario a la [ruta HTTP](../../src/app/api/ofertas/%5Bid%5D/postular/route.ts). La ruta comprueba la vigencia de la oferta, valida el contenido y llama al [servicio de escritura](../../src/services/applications/writes.ts).
+
+**Seleccionar filas.** El [store de selección](../../src/stores/tables/bulk-selection.ts) modifica la selección visible de cada tabla. Si la persona confirma un cambio, la [acción masiva](../../src/actions/admin/bulk.ts) comprueba su sesión y llama al [servicio](../../src/services/admin/bulk.ts). Next.js ejecuta las Server Actions en el servidor. Una acción de Zustand modifica el estado de la interfaz. Redux usa acciones y reducers para gestionar transiciones de estado y puede coordinar solicitudes mediante middleware. [Server Functions de Next.js](https://nextjs.org/docs/app/api-reference/directives/use-server) · [Alcance de stores en Zustand](https://zustand.docs.pmnd.rs/learn/guides/nextjs) · [Flujo de datos de Redux](https://redux.js.org/tutorials/fundamentals/part-2-concepts-data-flow)
 
 ## Fronteras de proceso y datos
 
@@ -40,11 +50,11 @@ La web y el worker se ejecutan con el código de la revisión desplegada y compa
 
 ## Autenticación, contratos HTTP y correo
 
-Better Auth administra usuarios, roles y sesiones en SQLite con Drizzle. La cuenta inicial se crea una sola vez desde la configuración administrativa existente. El panel exige el rol `admin` tanto en las páginas como en las acciones y entradas HTTP. Las operaciones de usuarios y roles están disponibles en `src/lib/auth/management.ts` para integraciones del servidor. La inscripción pública y las operaciones de administración de cuentas por HTTP quedan deshabilitadas.
+Better Auth administra usuarios, roles y sesiones en SQLite con Drizzle. La cuenta inicial se crea una sola vez desde la configuración administrativa existente. El panel exige el rol `admin` tanto en las páginas como en las acciones y entradas HTTP. Las operaciones de usuarios y roles para integraciones del servidor están en [el servicio de cuentas](../../src/services/auth/accounts.ts). La inscripción pública y las operaciones de administración de cuentas por HTTP quedan deshabilitadas.
 
 Los manejadores HTTP usan `src/lib/api/` para autorizar, limitar el tamaño de entrada, validar JSON y formar respuestas privadas. Los contratos de validación viven en `src/schemas/`, agrupados por dominio y tipo de entrada o salida. Las definiciones que usa el compilador viven en `src/types/`. Para los contratos Zod, inferí los tipos a partir del esquema. Las rutas, las acciones y los componentes importan esos esquemas directamente. Las operaciones públicas sensibles tienen límites compartidos por instalación y límites por IP cuando el proxy acredita su procedencia. El protocolo MCP conserva sus credenciales Bearer. Los enlaces de confirmación conservan sus tokens individuales.
 
-El worker y las rutas comparten los módulos de `src/services/`, agrupados por funcionalidad. `src/lib/` agrupa acceso a datos, autenticación, API, SEO y otros módulos reutilizables. Las plantillas están en `src/services/mail/templates/` y toman asuntos y textos del catálogo en español, incluido el contenido HTML cuando corresponde.
+El worker y las rutas comparten los módulos de `src/services/`, agrupados por funcionalidad. `src/lib/` contiene adaptadores reutilizables de autenticación, HTTP, caché y SEO. Los clientes HTTP de cada dominio viven en `services/<módulo>/client.ts` o `services/<módulo>/client/` y comparten el transporte de `lib/api/client.ts`. Las plantillas están en `src/services/mail/templates/` y toman asuntos y textos del catálogo en español, incluido el contenido HTML cuando corresponde.
 
 
 ## Navegación y caché pública

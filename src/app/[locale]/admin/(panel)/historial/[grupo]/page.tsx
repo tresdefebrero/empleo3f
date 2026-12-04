@@ -10,7 +10,7 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
-import { getAuditPresentation } from "@/lib/admin/audit-presentation";
+import { getAuditPresentation } from "../audit-presentation";
 import { historyDetail } from "@/services/audit/audit-history";
 import {
   TableBody,

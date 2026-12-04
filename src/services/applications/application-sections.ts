@@ -1,7 +1,7 @@
 import type { ApplicationField, DefaultApplicationField } from "@/types/applications/application-sections";
 import type { Job } from "@/types/offers/offer";
 import { contactNames, defaults } from "@/constants/application";
-import { fieldBindings } from "@/services/applications/answers";
+import { fieldBindings } from "./field-bindings";
 
 export function applicationSections(
   configured: Job["fields"],

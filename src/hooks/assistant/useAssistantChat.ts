@@ -1,18 +1,12 @@
 "use client";
 
 import { suggestions } from "@/constants/assistant/questions";
-import { decodeJson, fetchJson, jsonBody } from "@/lib/api/client";
+import { requestAssistantReadiness, requestAssistantReply } from "@/services/assistant/client";
 import { priorFromChat } from "@/services/assistant/context";
 import { AssistantChatContext } from "@/providers/assistant/assistant-context";
-import { assistantQuestion } from "@/schemas/assistant/question";
-import { assistantQuota } from "@/schemas/assistant/quota";
-import { assistantReady } from "@/schemas/assistant/readiness";
-import { assistantReply } from "@/schemas/assistant/reply";
 import type { AssistantSession } from "@/types/assistant/client";
 import { useCallback, useContext, useEffect, useRef } from "react";
 import { useStore } from "zustand";
-
-const endpoint = "/api/asistente";
 
 export function useAssistantChat(fallback: string) {
   const context = useContext(AssistantChatContext);
@@ -31,12 +25,7 @@ export function useAssistantChat(fallback: string) {
   const initialize = useCallback(
     (signal: AbortSignal) => {
       if (session.current?.signal === signal) return session.current.ready;
-      const ready = fetchJson(
-        endpoint,
-        { cache: "no-store", signal },
-        assistantReady,
-        fallback,
-      )
+      const ready = requestAssistantReadiness(signal, fallback)
         .then((quota) => {
           if (!signal.aborted) store.getState().applyQuota(quota, Date.now());
         })
@@ -86,25 +75,16 @@ export function useAssistantChat(fallback: string) {
       const state = store.getState();
       if (signal.aborted || (state.cooldownUntil > Date.now() && !suggested))
         return;
-      const response = await fetch(endpoint, {
-        method: "POST",
+      const response = await requestAssistantReply(
+        text,
+        priorFromChat(state.turns),
         signal,
-        ...jsonBody(
-          assistantQuestion.parse({
-            question: text,
-            prior: priorFromChat(state.turns),
-          }),
-        ),
-      });
-      if (response.status === 429) {
-        const quota = assistantQuota.parse(await response.json());
-        if (!signal.aborted) state.applyQuota(quota, Date.now());
-        return;
-      }
-      const reply = await decodeJson(response, assistantReply, fallback);
+        fallback,
+      );
       if (signal.aborted) return;
-      state.addReply({ question: text, answer: reply.answer });
-      state.applyQuota(reply, Date.now());
+      if (response.kind === "reply")
+        state.addReply({ question: text, answer: response.value.answer });
+      state.applyQuota(response.value, Date.now());
     } catch {
       failed = true;
     } finally {

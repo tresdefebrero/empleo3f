@@ -1,7 +1,7 @@
 import { auditMutation } from "@/services/audit/admin-audit";
 import { applyAdminBatch } from "@/services/admin/bulk";
 import { db } from "@/database/connection";
-import { revalidateProposalViews } from "@/lib/navigation/revalidate-proposals";
+import { revalidateProposalViews } from "@/lib/cache/revalidate-proposals";
 import { getProposal, listProposals, reviewProposal } from "@/services/proposals/review";
 import { proposalBatch } from "@/schemas/mcp/proposals/batch";
 import { proposalList } from "@/schemas/mcp/proposals/list";

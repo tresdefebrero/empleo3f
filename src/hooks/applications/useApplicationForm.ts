@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { MAX_CV } from "@/constants/application";
-import { apiMessage, fetchJson } from "@/lib/api/client";
-import { applicationSections } from "@/lib/applications/application-sections";
+import { apiMessage } from "@/lib/api/client";
+import { applicationSections } from "@/services/applications/application-sections";
 import { applicationFieldError } from "@/services/applications/field-validation";
-import { applicationReceipt } from "@/schemas/applications/receipt";
+import { submitApplication } from "@/services/applications/client/submission";
 import { parseAnswers } from "@/services/applications/answers";
 import { useFormStep } from "@/hooks/forms/useFormStep";
-import { useFormSubmission } from "@/hooks/forms/useFormSubmission";
+import { usePendingTask } from "@/hooks/async/usePendingTask";
 import type { ApplicationReviewRow, ApplyFormProps } from "@/types/applications/form";
 
 export function useApplicationForm(job: ApplyFormProps["job"]) {
@@ -19,7 +19,7 @@ export function useApplicationForm(job: ApplyFormProps["job"]) {
     [job.fields, t],
   );
   const { step, move: goToStep, heading } = useFormStep();
-  const { pending: sending, isPending, run } = useFormSubmission();
+  const { pending: sending, isPending, run } = usePendingTask();
   const [error, setError] = useState("");
   const [rows, setRows] = useState<ApplicationReviewRow[]>([]);
   const [done, setDone] = useState(false);
@@ -124,12 +124,7 @@ export function useApplicationForm(job: ApplyFormProps["job"]) {
 
     await run(async () => {
       try {
-        await fetchJson(
-          "/api/ofertas/" + encodeURIComponent(job.id) + "/postular",
-          { method: "POST", body: data },
-          applicationReceipt,
-          t("sendError"),
-        );
+        await submitApplication(job.id, data, t("sendError"));
         setDone(true);
       } catch (error) {
         setError(apiMessage(error, t("networkError")));

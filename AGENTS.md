@@ -24,6 +24,9 @@
 
 ## Contratos, persistencia y acceso
 
+- Ubicá las Server Actions en `src/actions/<módulo>/`. Nombrá cada archivo por su operación, como `offers/save.ts` o `proposals/confirmation.ts`. Exportá solo funciones asíncronas desde archivos con `"use server"`. La acción autoriza, valida la entrada y delega en un servicio. Los redirects y la invalidación de vistas quedan en la entrada web.
+- Mantené en el componente los borradores y el estado de un solo control. Usá la URL para filtros navegables, hooks para coordinar interacciones y las acciones del store para transiciones de estado compartido. La sesión y las escrituras persistentes se resuelven en el servidor.
+- Para código exclusivo de una ruta, agrupá sus piezas en la ruta. Para un cliente HTTP de una funcionalidad, usá `src/services/<módulo>/client.ts` o `client/` cuando haya varios flujos y reutilizá `src/lib/api/client.ts`. Los clientes HTTP y los módulos importados por ellos deben poder ejecutarse en el navegador.
 - Poné los esquemas Zod en `src/schemas/<módulo>/`, con un archivo por contrato reutilizable y un nombre que indique qué valida. Importalos directamente en rutas, acciones, servicios y clientes. Validá entradas y respuestas en los límites de ejecución e inferí los tipos de TypeScript del esquema cuando describan el mismo contrato.
 - Guardá los tipos de dominio, contratos de API, propiedades de componentes y estados en `src/types/<módulo>/`. Usá `import type` e inferí los tipos de los contratos Zod sin duplicar sus campos.
 - Reservá `src/lib/<módulo>/` para bibliotecas reutilizables con una responsabilidad clara, como HTTP, SEO o navegación. Poné en `src/utils/` los helpers pequeños y sin estado que compartan varias funcionalidades. Usá `src/services/<módulo>/` para reglas de negocio, consultas y escrituras por entidad, y adaptadores a servicios como Better Auth, Gemini, MCP y correo.

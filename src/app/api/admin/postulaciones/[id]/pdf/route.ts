@@ -1,3 +1,4 @@
+import { db } from "@/database/connection";
 import type { NextRequest } from "next/server";
 import { adminPdfResponse } from "@/lib/api/admin-pdf";
 import { createApplicationPdf } from "@/services/applications/application-pdf";
@@ -7,5 +8,5 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  return adminPdfResponse(request, params, createApplicationPdf, "application");
+  return adminPdfResponse(request, params, (id) => createApplicationPdf(db(), id), "application");
 }

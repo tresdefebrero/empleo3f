@@ -1,6 +1,6 @@
 "use client";
 import { Heading } from "@/components/ui/Typography";
-import { hasModifierKey } from "@/lib/browser/input";
+import { hasModifierKey } from "@/utils/browser/modifier-keys";
 import { preferredScrollBehavior } from "@/lib/browser/motion-preference";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Controls";

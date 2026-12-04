@@ -5,7 +5,7 @@ import { idParams } from "@/schemas/shared/record-params";
 import { apiTranslator } from "@/i18n/messages";
 import { jobDetails } from "@/services/offers/queries";
 import { saveApplication } from "@/services/applications/writes";
-import { readApplicantForm } from "@/lib/api/applicant-form";
+import { readApplicantForm } from "./applicant-form";
 import { parseApplicant } from "@/services/applications/applicant";
 import { FormError } from "@/services/applications/form-error";
 import { OfferMutationError } from "@/services/offers/mutation-error";

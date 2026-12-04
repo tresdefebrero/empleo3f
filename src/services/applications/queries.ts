@@ -18,7 +18,7 @@ import {
   adminApplicationPageSize,
   applicationPageSize,
 } from "@/constants/pagination";
-import { sqlOrder } from "@/lib/tables/sql-order";
+import { sqlOrder } from "@/database/sql-order";
 import { tableSort } from "@/utils/tables/sort";
 import { pageBounds } from "@/utils/tables/pagination";
 import { db } from "@/database/connection";

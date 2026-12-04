@@ -6,7 +6,7 @@ import {
   publicOfferCacheSeconds,
   publicOffersTag,
 } from "@/constants/offers/cache";
-import { directoryFacts } from "./directory-facts";
+import { directoryFacts } from "@/lib/offers/directory-facts";
 
 export const publicOfferCatalog = unstable_cache(
   async () => {

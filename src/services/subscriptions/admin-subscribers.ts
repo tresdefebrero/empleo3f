@@ -7,7 +7,7 @@ import { and, count, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { subscriberPreferences } from "@/database/schema/subscriptions/preferences";
 import { subscribers } from "@/database/schema/subscriptions/subscriber";
-import { sqlOrder } from "@/lib/tables/sql-order";
+import { sqlOrder } from "@/database/sql-order";
 import { tableSort } from "@/utils/tables/sort";
 import { pageBounds } from "@/utils/tables/pagination";
 

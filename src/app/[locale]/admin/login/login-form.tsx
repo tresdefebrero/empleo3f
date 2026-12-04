@@ -8,7 +8,7 @@ import { Button, Input } from "@/components/ui/Controls";
 import { useTranslations } from "next-intl";
 import { useState, useActionState } from "react";
 import { Eye, EyeOff } from "@/assets/icons";
-import { signIn } from "../actions";
+import { signIn } from "@/actions/auth/session";
 
 export function LoginForm({
   oferta,

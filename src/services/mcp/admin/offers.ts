@@ -1,6 +1,6 @@
 import { offsetPage } from "@/utils/tables/pagination";
 import { filterMcpOffers } from "@/services/mcp/offer-search";
-import { revalidateOfferViews } from "@/lib/offers/revalidate-offers";
+import { revalidateOfferViews } from "@/lib/cache/revalidate-offers";
 import { auditMutation } from "@/services/audit/admin-audit";
 import { applyAdminBatch } from "@/services/admin/bulk";
 import { db } from "@/database/connection";

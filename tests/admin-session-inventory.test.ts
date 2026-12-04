@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { authSchema } from "@/services/auth/auth-tables";
 import { getAuth } from "@/services/auth/config";
 import { adminAccess } from "../src/services/auth/admin-access";
-import { sessionContext } from "../src/lib/auth/session-context";
+import { sessionContext } from "../src/services/auth/proxy-context";
 import {
   browserSessions,
   recordBrowserSession,

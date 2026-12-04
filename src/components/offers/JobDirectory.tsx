@@ -1,6 +1,6 @@
 import type { JobDirectoryProps } from "@/types/offers/directory";
 import Directory from "./Directory";
-import { publicOfferCatalog } from "@/lib/offers/public-offers";
+import { publicOfferCatalog } from "@/services/offers/public-queries";
 
 export async function JobDirectory({ filters }: JobDirectoryProps) {
   const { directory: jobs } = await publicOfferCatalog();

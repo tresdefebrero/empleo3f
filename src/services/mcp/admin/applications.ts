@@ -11,7 +11,7 @@ import {
   searchAdminApplications,
 } from "@/services/applications/queries";
 import { setApplicationDismissed } from "@/services/applications/writes";
-import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { revalidateLocalized } from "@/lib/cache/revalidate-localized";
 import {
   createApplicationPdf,
   createOfferApplicationsPdf,

@@ -1,9 +1,9 @@
 "use client";
 
 import { useToast } from "@/hooks/feedback/useToast";
-import { useFormSubmission } from "@/hooks/forms/useFormSubmission";
+import { usePendingTask } from "@/hooks/async/usePendingTask";
 import { apiMessage } from "@/lib/api/client";
-import { sendApplicantEmail } from "@/services/applications/applicant-client";
+import { sendApplicantEmail } from "@/services/applications/client/applicant";
 import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 
@@ -11,7 +11,7 @@ export function useApplicantEmail(id: string) {
   const t = useTranslations("adminApplicationFeedback");
   const notify = useToast();
   const [to, setTo] = useState("");
-  const { pending: busy, isPending, run } = useFormSubmission();
+  const { pending: busy, isPending, run } = usePendingTask();
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
   const request = useRef({ to: "", requestId: "" });

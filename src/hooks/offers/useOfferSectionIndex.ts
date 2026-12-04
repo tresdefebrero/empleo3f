@@ -1,6 +1,6 @@
 "use client";
 
-import { hasModifierKey } from "@/lib/browser/input";
+import { hasModifierKey } from "@/utils/browser/modifier-keys";
 import { preferredScrollBehavior } from "@/lib/browser/motion-preference";
 import type { OfferIndexSection } from "@/types/offers/listing";
 import { useEffect, useState, type MouseEvent } from "react";

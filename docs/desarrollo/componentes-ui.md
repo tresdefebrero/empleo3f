@@ -33,7 +33,7 @@ El portal y el panel comparten un kit de controles, campos, navegación, tablas,
 
 ## Estado de los formularios
 
-Usá `useFormStep` para mover el foco al encabezado cuando cambia el paso. En formularios que llaman a una API desde el cliente, `useFormSubmission` comparte el estado pendiente y el bloqueo de envíos simultáneos. Cada módulo decide cómo leer sus campos, validar los datos y formar la solicitud. Los formularios que usan Server Actions y muestran el resultado en la misma pantalla obtienen su estado pendiente de `useActionState`.
+Usá `useFormStep` para mover el foco al encabezado cuando cambia el paso. En formularios que llaman a una API desde el cliente, `usePendingTask` comparte el estado pendiente y el bloqueo de envíos simultáneos. Cada módulo decide cómo leer sus campos, validar los datos y formar la solicitud. Los formularios que usan Server Actions y muestran el resultado en la misma pantalla obtienen su estado pendiente de `useActionState`.
 
 ## Tipografía
 

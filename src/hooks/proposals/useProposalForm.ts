@@ -1,9 +1,9 @@
 "use client";
 
 import { remoteLocation } from "@/constants/proposals";
-import { useFormSubmission } from "@/hooks/forms/useFormSubmission";
-import { apiMessage, fetchJson, jsonBody } from "@/lib/api/client";
-import { proposalReceipt } from "@/schemas/proposals/receipt";
+import { usePendingTask } from "@/hooks/async/usePendingTask";
+import { apiMessage } from "@/lib/api/client";
+import { submitProposal } from "@/services/proposals/client";
 import { proposalSchema } from "@/schemas/proposals/submission";
 import { phoneNumber } from "@/schemas/shared/phone-number";
 import type { ProposalFormReceipt, ProposalType } from "@/types/proposals/forms";
@@ -38,7 +38,7 @@ function proposalFields(form: FormData, type: ProposalType) {
 
 export function useProposalForm(type: ProposalType) {
   const t = useTranslations("proposalForm");
-  const { pending: sending, isPending, run } = useFormSubmission();
+  const { pending: sending, isPending, run } = usePendingTask();
   const [receipt, setReceipt] = useState<ProposalFormReceipt | null>(null);
   const [error, setError] = useState("");
   const request = useRef({ fingerprint: "", id: "" });
@@ -82,12 +82,7 @@ export function useProposalForm(type: ProposalType) {
           setError(t("invalidFields"));
           return;
         }
-        const result = await fetchJson(
-          "/api/propuestas",
-          { method: "POST", ...jsonBody(payload.data) },
-          proposalReceipt,
-          t("failed"),
-        );
+        const result = await submitProposal(payload.data, t("failed"));
         setReceipt({
           id: result.id,
           confirmed: result.status === "confirmed",

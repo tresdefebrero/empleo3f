@@ -1,6 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { publicOffersTag } from "@/constants/offers/cache";
-import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { revalidateLocalized } from "./revalidate-localized";
 
 export async function revalidateOfferViews(id?: string) {
   revalidateTag(publicOffersTag, { expire: 0 });

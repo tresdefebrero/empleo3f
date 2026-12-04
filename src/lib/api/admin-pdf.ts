@@ -1,13 +1,11 @@
-import type { Database } from "@/types/database/connection";
 import { idParams } from "@/schemas/shared/record-params";
 import type { NextRequest } from "next/server";
 import { downloadAccess } from "./admin-download";
-import { db } from "@/database/connection";
 
 export async function adminPdfResponse(
   request: NextRequest,
   params: Promise<{ id: string }>,
-  generate: (database: Database, id: string) => Promise<Uint8Array | null>,
+  generate: (id: string) => Promise<Uint8Array | null>,
   entityType: "application" | "offer",
 ) {
   const access = await downloadAccess(request);
@@ -16,8 +14,7 @@ export async function adminPdfResponse(
   const route = idParams.safeParse(await params);
   if (!route.success) return new Response(null, { status: 404, headers });
   const { id } = route.data;
-  const database = db();
-  const pdf = await generate(database, id);
+  const pdf = await generate(id);
   if (!pdf) return new Response(null, { status: 404, headers });
   const filename =
     entityType === "application"

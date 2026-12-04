@@ -11,7 +11,8 @@ import { useTranslations } from "next-intl";
 import { Archive, ArchiveRestore, EyeOff } from "@/assets/icons";
 
 import { HiddenInput, Form } from "@/components/ui/FormLayout";
-import { changePublication, removeJob } from "../../actions";
+import { changePublication } from "@/actions/offers/publication";
+import { removeJob } from "@/actions/offers/delete";
 
 export function PublicationActions({
   id,

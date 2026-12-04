@@ -6,7 +6,7 @@ import { applicantSortColumns } from "@/constants/admin/sort";
 import { apiMessage } from "@/lib/api/client";
 import { tableSort } from "@/utils/tables/sort";
 import type { TableSort } from "@/types/tables/sort";
-import { fetchApplicantPage } from "@/services/applications/applicant-client";
+import { fetchApplicantPage } from "@/services/applications/client/applicant";
 import type { ApplicantPage } from "@/types/applications/contracts";
 import type { ApplicantsDialogTarget, ApplicantsRequest } from "@/types/applications/applicants-dialog";
 import { useTranslations } from "next-intl";

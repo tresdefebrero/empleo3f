@@ -12,7 +12,7 @@ import { useOfferQuestions } from "@/hooks/offers/useOfferQuestions";
 import type { OfferEditorProps } from "@/types/offers/editor";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { writeJob } from "../../actions";
+import { writeJob } from "@/actions/offers/save";
 import { OfferQuestions } from "./_components/OfferQuestions";
 import { ApplicationPreview } from "./application-preview";
 import { OfferDetails } from "./offer-details";

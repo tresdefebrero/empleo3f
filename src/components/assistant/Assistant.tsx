@@ -27,7 +27,7 @@ import type {
   AssistantProps,
   SuggestedQuestionsProps,
 } from "@/types/assistant/client";
-import { composerKeyAction } from "@/lib/assistant/composer-key";
+import { composerKeyAction } from "./composer-key";
 import { AssistantAnswer } from "./AssistantAnswer";
 
 function SuggestedQuestions({

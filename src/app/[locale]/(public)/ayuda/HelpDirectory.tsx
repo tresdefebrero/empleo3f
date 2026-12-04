@@ -21,7 +21,7 @@ import { Tabs, TabPanel } from "@/components/ui/Tabs";
 import { useDebouncedSearch } from "@/hooks/search/useDebouncedSearch";
 import { SearchInput } from "@/components/ui/search";
 
-import { openAssistantInPlace } from "@/lib/assistant/open-in-place";
+import { openAssistantInPlace } from "@/components/assistant/open-in-place";
 import { HelpIllustration } from "@/assets/illustrations/HelpIllustration";
 
 const guideStripes = {

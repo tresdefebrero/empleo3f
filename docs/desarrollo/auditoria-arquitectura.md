@@ -6,7 +6,8 @@ La primera revisión se hizo sobre `v0.16.0`. La segunda comprobó el código de
 
 | Carpeta | Responsabilidad | Ejemplo |
 | --- | --- | --- |
-| `app/` | Entradas de App Router, composición de páginas, acciones de servidor y manejadores HTTP. | `app/[locale]/` y `app/api/`. |
+| `app/` | Entradas de App Router, composición de páginas, manejadores HTTP y piezas exclusivas de una ruta. | `app/[locale]/` y `app/api/`. |
+| `actions/<módulo>/` | Server Actions invocadas por formularios y controles. Autorizan, validan y delegan en servicios. | [Guardar oferta](../../src/actions/offers/save.ts) · [Confirmar propuesta](../../src/actions/proposals/confirmation.ts) |
 | `database/` | Conexión SQLite, transacciones, instalación y esquema relacional. Cada tabla o vista está en un archivo de `schema/<módulo>/`. Las migraciones y snapshots van en `drizzle/`. | [Conexión](../../src/database/connection.ts) · [Esquemas de ofertas](../../src/database/schema/offers/) |
 | `services/<módulo>/` | Operaciones de dominio y adaptadores a infraestructura o sistemas externos. El servicio decide qué leer o escribir y coordina las transacciones necesarias para la operación. | [Ofertas](../../src/services/offers/) · [Better Auth](../../src/services/auth/config.ts) · [Gemini](../../src/services/assistant/gemini-answer.ts) |
 | `lib/<módulo>/` | Módulos reutilizables con una responsabilidad definida y una interfaz compartida. | [HTTP](../../src/lib/api/) · [SEO](../../src/lib/seo/) |
@@ -23,7 +24,7 @@ Next.js deja la organización fuera de sus convenciones de rutas a criterio del 
 
 1. Las tablas de Drizzle y la conexión compartían carpeta con las operaciones del dominio. La conexión, el contexto temporal de auditoría y las tablas declarativas pasaron a `database/`. Drizzle Kit conserva el historial SQL y genera desde el nuevo árbol.
 2. El código de aplicación mezclaba políticas administrativas, manejo de HTTP, validación y funciones auxiliares. Las operaciones de dominio quedaron en servicios. Los adaptadores HTTP siguen en `lib/api/` y las utilidades reutilizadas de URL, texto, paginación y ordenamiento están en `utils/`. Suscripciones distingue altas y bajas, agenda, selección del boletín y cola de envío. Propuestas distingue recepción y confirmación, correo de confirmación y revisión administrativa.
-3. El botón de revisión de postulaciones se importaba entre rutas del panel. El control y su diálogo pasaron a [componentes compartidos](../../src/components/applications/). Sus [hooks](../../src/hooks/applications/) manejan las solicitudes, el estado de descarga y la actualización del registro. El [cliente del servicio](../../src/services/applications/review-client.ts) valida las respuestas.
+3. El botón de revisión de postulaciones se importaba entre rutas del panel. El control y su diálogo pasaron a [componentes compartidos](../../src/components/applications/). Sus [hooks](../../src/hooks/applications/) manejan las solicitudes, el estado de descarga y la actualización del registro. El [cliente del servicio](../../src/services/applications/client/review.ts) valida las respuestas.
 4. La selección masiva mantiene la revisión de la fila escogida cuando se refrescan los datos. El asistente separa sus instancias de página y burbuja. El diálogo de postulantes vuelve a inicializar su alcance cuando cambia la postulación del enlace directo. Los filtros navegables viven en la URL y los formularios de una sola pantalla conservan el estado local.
 
 ## Segunda revisión
@@ -45,3 +46,15 @@ La revisión posterior a `v0.16.1` siguió las llamadas de conversión de fechas
 | El registro MCP vivía en el directorio de rutas y las herramientas administrativas se alojaban en `lib`. | El [registro y sus herramientas](../../src/services/mcp/) viven con el servicio MCP. Las rutas HTTP adaptan el protocolo y publican el contrato. |
 
 La segunda pasada comprobó sintaxis, rutas de importación, símbolos exportados y ciclos estáticos. El análisis de bloques idénticos de dos o más sentencias y al menos 160 caracteres no encontró copias en `src/`. Se conservaron por separado las implementaciones con contratos distintos, como HMAC frente a SHA-256 simple, solicitudes JSON frente a multipart y operaciones de calendario local frente a timestamps UTC.
+
+## Revisión de puntos de entrada y estado
+
+| Alternativa | Qué implica en este proyecto |
+| --- | --- |
+| Agrupar las Server Actions por dominio en un directorio compartido | Permite ubicar el punto de entrada por operación. Varias pantallas pueden invocar la misma acción. El mismo servicio se reutiliza desde HTTP, MCP y el worker cuando corresponde. |
+| Mantener cada acción junto a una ruta | Facilita una operación exclusiva de una página. Los formularios compartidos, como el editor de ofertas, necesitan navegar entre rutas para encontrar sus acciones cuando se adopta este criterio para todo el sistema. |
+| Agrupar todo por funcionalidad | Acerca acciones, componentes, hooks y contratos dentro de cada dominio. Implica migrar los directorios existentes y revisar el límite entre servidor y navegador en cada módulo. Conviene aplicar ese cambio cuando una funcionalidad concreta crezca y el costo de seguir el flujo lo justifique. |
+
+La estructura actual agrupa las Server Actions por dominio. Las piezas exclusivas siguen junto a su ruta. Las consultas públicas con persistencia viven en el servicio de ofertas, el orden SQL en `database/` y la invalidación de Next.js en `lib/cache/`. Los clientes HTTP manejan el transporte y decodifican las respuestas. Los hooks conservan las decisiones de interfaz y reutilizan el bloqueo de operaciones pendientes.
+
+El estado de selección de filas, el diálogo de postulantes, el chat, la base de conocimiento y las notificaciones tiene un proveedor con el alcance de su pantalla o layout. Cada flujo que escribe en SQLite conserva su propia entrada de servidor. Para seguir los tres recorridos, consultá la [guía de arquitectura](arquitectura.md#cómo-seguir-un-flujo).

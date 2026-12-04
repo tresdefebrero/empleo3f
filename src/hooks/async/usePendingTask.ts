@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 
-export function useFormSubmission() {
+export function usePendingTask() {
   const running = useRef(false);
   const [pending, setPending] = useState(false);
 
@@ -10,12 +10,12 @@ export function useFormSubmission() {
     return running.current;
   }
 
-  async function run(submit: () => Promise<void>) {
+  async function run<T>(task: () => Promise<T>) {
     if (running.current) return;
     running.current = true;
     setPending(true);
     try {
-      await submit();
+      return await task();
     } finally {
       running.current = false;
       setPending(false);

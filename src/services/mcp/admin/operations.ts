@@ -3,7 +3,7 @@ import { adminDashboard } from "@/services/admin/dashboard";
 import { listAdminSubscribers } from "@/services/subscriptions/admin-subscribers";
 import { historyDetail, historyList } from "@/services/audit/audit-history";
 import { db } from "@/database/connection";
-import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { revalidateLocalized } from "@/lib/cache/revalidate-localized";
 import { readNewsletterFrequency, setNewsletterFrequency } from "@/services/subscriptions/schedule";
 import { dashboardRange } from "@/schemas/mcp/dashboard/range";
 import { auditEntry } from "@/schemas/mcp/history/entry";

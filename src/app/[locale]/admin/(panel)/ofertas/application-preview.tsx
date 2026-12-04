@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/Card";
 import { applicationSteps, optionTypes } from "@/constants/application";
 
 import { Heading, Paragraph } from "@/components/ui/Typography";
-import { applicationSections } from "@/lib/applications/application-sections";
+import { applicationSections } from "@/services/applications/application-sections";
 import { useTranslations } from "next-intl";
 
 export function ApplicationPreview({ fields }: { fields: Job["fields"] }) {

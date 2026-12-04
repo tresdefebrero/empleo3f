@@ -16,7 +16,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { adminChanges } from "@/database/schema/audit/changes";
-import { sqlOrder } from "@/lib/tables/sql-order";
+import { sqlOrder } from "@/database/sql-order";
 import { pageBounds } from "@/utils/tables/pagination";
 
 export function historyList(

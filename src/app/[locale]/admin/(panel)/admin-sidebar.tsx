@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 import { useRef, useState } from "react";
 import { LogOut, Menu, UserRound, X } from "@/assets/icons";
-import { signOut } from "../actions";
+import { signOut } from "@/actions/auth/session";
 
 export function AdminSidebar({ username }: { username: string }) {
   const t = useTranslations("adminNavigation");

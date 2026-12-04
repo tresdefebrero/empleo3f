@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Controls";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { submitConfirmation } from "./actions";
+import { submitConfirmation } from "@/actions/proposals/confirmation";
 
 export function Confirmation({
   token,

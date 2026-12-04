@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/feedback/useToast";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { bulkAdminAction } from "../bulk-actions";
+import { bulkAdminAction } from "@/actions/admin/bulk";
 
 const changedMessages = {
   publish: "changedPublish",

@@ -2,29 +2,8 @@ import { optionTypes } from "@/constants/application";
 import { applicationFieldError } from "@/services/applications/field-validation";
 import type { ApplicationAnswer } from "@/types/applications/contracts";
 import type { Job } from "@/types/offers/offer";
-import { foldBasicText } from "@/utils/text/fold";
+import { fieldBindings } from "./field-bindings";
 import { webUrl } from "@/utils/url/web-url";
-
-export function fieldBindings(fields: Job["fields"]): string[] {
-  const used = new Set<string>();
-  return fields.map((field, index) => {
-    const label = foldBasicText(field.label);
-    let binding = "field_" + index;
-    if (field.type === "file") binding = "cv";
-    else if (
-      field.type === "email" ||
-      /correo electronico|^e-?mail\b/.test(label)
-    )
-      binding = "email";
-    else if (/nombre.*apellido|apellido.*nombre|nombre completo/.test(label))
-      binding = "name";
-    else if (field.type === "tel" || /telefono|celular/.test(label))
-      binding = "phone";
-    if (used.has(binding)) binding = "field_" + index;
-    used.add(binding);
-    return binding;
-  });
-}
 
 export function parseAnswers(
   fields: Job["fields"],

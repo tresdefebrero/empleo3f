@@ -2,7 +2,7 @@ import { and, count, eq, sql } from "drizzle-orm";
 import { proposalSortColumns } from "@/constants/admin/sort";
 import { db } from "@/database/connection";
 import { proposals } from "@/database/schema/proposals/proposal";
-import { sqlOrder } from "@/lib/tables/sql-order";
+import { sqlOrder } from "@/database/sql-order";
 import { tableSort } from "@/utils/tables/sort";
 import type { Proposal } from "@/types/proposals/contracts";
 import type { ProposalStatus } from "@/types/proposals/proposals";

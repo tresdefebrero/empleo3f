@@ -1,5 +1,5 @@
 import { assistantOpenEvent } from "@/constants/assistant/events";
-import { hasModifierKey } from "@/lib/browser/input";
+import { hasModifierKey } from "@/utils/browser/modifier-keys";
 import type { MouseEvent } from "react";
 
 // Keep the link usable for modified clicks, standalone navigation and before hydration.

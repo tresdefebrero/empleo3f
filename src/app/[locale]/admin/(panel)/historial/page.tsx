@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Controls";
 
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
-import { getAuditPresentation } from "@/lib/admin/audit-presentation";
+import { getAuditPresentation } from "./audit-presentation";
 import { historyList } from "@/services/audit/audit-history";
 import { tableSort, tableUrl } from "@/utils/tables/sort";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";

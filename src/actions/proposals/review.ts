@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
 import { reviewProposal } from "@/services/proposals/review";
 import { redirect } from "@/i18n/navigation";
-import { revalidateProposalViews } from "@/lib/navigation/revalidate-proposals";
+import { revalidateProposalViews } from "@/lib/cache/revalidate-proposals";
 
 export async function decide(form: FormData) {
   const actor = await requireAdmin();

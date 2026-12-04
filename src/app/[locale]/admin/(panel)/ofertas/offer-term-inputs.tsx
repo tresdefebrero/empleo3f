@@ -15,7 +15,7 @@ import {
   hasOfferTerm,
   sameOfferTerm,
   toggleOfferTerm,
-} from "@/lib/offers/offer-details";
+} from "@/services/offers/editor-details";
 
 export function SingleTerm({
   name,

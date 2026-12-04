@@ -1,6 +1,6 @@
 "use server";
 import { getTranslations } from "next-intl/server";
-import { revalidateLocalized } from "@/lib/navigation/revalidate-localized";
+import { revalidateLocalized } from "@/lib/cache/revalidate-localized";
 import { requireAdminIdentity } from "@/lib/auth/admin-session";
 import {
   issueAdminMcpToken,

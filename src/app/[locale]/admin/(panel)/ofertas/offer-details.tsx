@@ -32,7 +32,7 @@ import {
   knownLocality,
   readOfferParts,
   writeOfferParts,
-} from "@/lib/offers/offer-details";
+} from "@/services/offers/editor-details";
 
 export function OfferDetails({ job }: { job?: Job }) {
   const t = useTranslations("adminOfferEditor.details");

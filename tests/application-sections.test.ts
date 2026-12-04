@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applicationSections } from "../src/lib/applications/application-sections";
+import { applicationSections } from "../src/services/applications/application-sections";
+
+const defaultLabel = (name: string) => name;
 
 test("comparte los datos de contacto, el CV obligatorio, los controles y el orden de revisión con la vista previa", () => {
   const [contact, questions] = applicationSections([
@@ -14,7 +16,7 @@ test("comparte los datos de contacto, el CV obligatorio, los controles y el orde
     { label: "Correo alternativo", type: "email", required: false },
     { label: "Tu CV", type: "file", required: false },
     { label: "Celular", type: "text", required: true },
-  ]);
+  ], defaultLabel);
   assert.deepEqual(
     contact.map((f) => [f.name, f.type, f.required]),
     [
@@ -34,7 +36,7 @@ test("comparte los datos de contacto, el CV obligatorio, los controles y el orde
   assert.equal(questions[0].autocomplete, true);
   assert.deepEqual(questions[0].options, ["Caseros", "Santos Lugares"]);
   assert.deepEqual(
-    applicationSections([])
+    applicationSections([], defaultLabel)
       .flat()
       .map((f) => [f.name, f.required]),
     [

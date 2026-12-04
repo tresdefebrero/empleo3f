@@ -1,13 +1,14 @@
 "use client";
 
+import { usePendingTask } from "@/hooks/async/usePendingTask";
 import { useToast } from "@/hooks/feedback/useToast";
 import { apiMessage } from "@/lib/api/client";
 import { downloadBlob } from "@/lib/browser/download";
-import { fetchApplicationCv, fetchApplicationDetail } from "@/services/applications/review-client";
+import { fetchApplicationCv, fetchApplicationDetail } from "@/services/applications/client/review";
 import type { ApplicationAnswer, ApplicationDetail } from "@/types/applications/contracts";
 import type { ReviewDialogProps } from "@/types/applications/review-ui";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export function useApplicationDetails(id: string, change: ReviewDialogProps["change"]) {
   const t = useTranslations("adminApplicationFeedback");
@@ -18,8 +19,7 @@ export function useApplicationDetails(id: string, change: ReviewDialogProps["cha
   const [more, setMore] = useState(false);
   const [all, setAll] = useState<ApplicationAnswer[] | null>(null);
   const [answersError, setAnswersError] = useState("");
-  const [downloading, setDownloading] = useState(false);
-  const downloadLock = useRef(false);
+  const { pending: downloading, run } = usePendingTask();
 
   useEffect(() => {
     const abort = new AbortController();
@@ -55,20 +55,17 @@ export function useApplicationDetails(id: string, change: ReviewDialogProps["cha
   }, [id, more, all, t]);
 
   async function download() {
-    if (!record?.cvUrl || downloadLock.current) return;
-    downloadLock.current = true;
-    setDownloading(true);
-
-    try {
-      const file = await fetchApplicationCv(record.cvUrl, t("cvDownloadFailed"), t("emptyCv"));
-      downloadBlob(file, "curriculum.pdf");
-      setRecord((previous) => previous && ({ ...previous, canReview: !previous.dismissed }));
-    } catch (error) {
-      notify({ tone: "error", message: apiMessage(error, t("connectionFailed")) });
-    } finally {
-      downloadLock.current = false;
-      setDownloading(false);
-    }
+    const url = record?.cvUrl;
+    if (!url) return;
+    await run(async () => {
+      try {
+        const file = await fetchApplicationCv(url, t("cvDownloadFailed"), t("emptyCv"));
+        downloadBlob(file, "curriculum.pdf");
+        setRecord((previous) => previous && ({ ...previous, canReview: !previous.dismissed }));
+      } catch (error) {
+        notify({ tone: "error", message: apiMessage(error, t("connectionFailed")) });
+      }
+    });
   }
 
   async function review(reviewed: boolean) {

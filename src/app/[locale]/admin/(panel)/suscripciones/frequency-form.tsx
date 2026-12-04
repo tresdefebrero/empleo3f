@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/feedback/useToast";
 import type { ToastNotice } from "@/types/ui/toast";
 import { useActionState, useRef, useState } from "react";
 import { Settings } from "@/assets/icons";
-import { saveFrequency } from "./actions";
+import { saveFrequency } from "@/actions/subscriptions/frequency";
 
 export function FrequencySettings({ current }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);

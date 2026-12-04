@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/auth/admin-session";
 import { statusLabels, typeLabels } from "@/constants/proposals";
 import { getProposal } from "@/services/proposals/review";
 
-import { decide } from "../actions";
+import { decide } from "@/actions/proposals/review";
 
 export default async function ProposalDetail({
   params,

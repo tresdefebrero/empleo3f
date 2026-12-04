@@ -2,7 +2,7 @@ import type { Bucket, RateLimitScope } from "@/types/api/rate-limit";
 import { publicRateLimits } from "@/constants/api/rate-limits";
 import { lt, lte, sql } from "drizzle-orm";
 import { createHmac } from "node:crypto";
-import { sessionContext } from "@/lib/auth/session-context";
+import { sessionContext } from "@/services/auth/proxy-context";
 import { db } from "@/database/connection";
 import { apiRateLimits } from "@/database/schema/rate-limits/rate-limit";
 

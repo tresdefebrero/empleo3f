@@ -1,7 +1,7 @@
 "use client";
 
 import { sectorNames } from "@/constants/job-sectors";
-import { useFormSubmission } from "@/hooks/forms/useFormSubmission";
+import { usePendingTask } from "@/hooks/async/usePendingTask";
 import { apiMessage } from "@/lib/api/client";
 import { requestSubscription } from "@/services/subscriptions/client";
 import { useTranslations } from "next-intl";
@@ -12,7 +12,7 @@ export function useSubscriptionForm() {
   const [step, setStep] = useState<"email" | "categories" | "sent">("email");
   const [email, setEmail] = useState("");
   const [selected, setSelected] = useState<string[]>(() => [...sectorNames]);
-  const { pending: busy, isPending, run } = useFormSubmission();
+  const { pending: busy, isPending, run } = usePendingTask();
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState("");
   const shouldFocus = useRef(false);
