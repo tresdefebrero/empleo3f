@@ -6,6 +6,7 @@ import { Link } from "@/components/ui/Link";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { alertsHref, offersHref } from "@/constants/home-sections";
+import { employmentLinkGroups } from "@/constants/navigation/employment";
 import { officeDirections, officeEmail, whatsapp } from "@/constants/office";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
@@ -58,6 +59,25 @@ export async function SiteFooter() {
             </Link>
           ))}
         </nav>
+        <div className="mt-8 grid gap-6 sm:grid-cols-3">
+          {employmentLinkGroups.map(({ title, links }) => (
+            <nav key={title} aria-labelledby={`footer-${title}`}>
+              <Heading as="h2" id={`footer-${title}`} variant="small" weight="bold">
+                {t(`directory.${title}`)}
+              </Heading>
+              <ul className="mt-2 grid gap-1 text-sm">
+                {links.map(([key, href]) => (
+                  <li key={key}>
+                    <Link href={href} navigation={href.startsWith("https:") ? "native" : undefined}
+                      className="inline-block py-1 underline underline-offset-4 hover:text-mint">
+                      {t(`directory.${key}`)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
         <div className="mt-8 grid items-start gap-8 border-t border-white/25 pt-7 text-sm md:grid-cols-[minmax(13rem,1fr)_minmax(0,2fr)]">
           <div>
             <Link

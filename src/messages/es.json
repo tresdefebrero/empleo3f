@@ -7,6 +7,7 @@
     "home": "Inicio",
     "help": "Ayuda",
     "homeLabel": "Empleo 3F, inicio",
+    "firstJob": "Mi Primer Empleo",
     "primary": "Principal"
   },
   "home": {
@@ -791,6 +792,25 @@
     }
   },
   "footer": {
+    "directory": {
+      "local": "Servicios de Empleo 3F",
+      "programs": "Programas para empleadores",
+      "resources": "Trámites y orientación",
+      "vacancy": "Proponer una vacante",
+      "skill": "Ofrecer un oficio, servicio o taller",
+      "help": "Centro de ayuda",
+      "cv": "Guía para preparar tu CV",
+      "firstJob": "Mi Primer Empleo · Inscripción de empresas",
+      "talent": "Conectá Talentos",
+      "pil": "Programa de Inserción Laboral (PIL)",
+      "rifl": "Régimen de Incentivo de Formación Laboral (RIFL)",
+      "training": "Entrenamiento para el Trabajo",
+      "national": "Portal Empleo de Nación",
+      "mi3f": "Trámites municipales en Mi3F",
+      "incentive": "Ordenanza de Estímulo al Empleo",
+      "law": "Ley de Modernización Laboral",
+      "advice": "Asesoramiento sobre la ley laboral"
+    },
     "services": "Servicios de empleo",
     "municipalSite": "Municipalidad de Tres de Febrero, sitio oficial",
     "municipality": "Municipalidad de Tres de Febrero",

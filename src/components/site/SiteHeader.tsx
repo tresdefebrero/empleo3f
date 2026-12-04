@@ -3,6 +3,7 @@
 import { Link } from "@/components/ui/Link";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { alertsHref, offersHref } from "@/constants/home-sections";
+import { firstJobForm } from "@/constants/navigation/employment";
 import { usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
@@ -19,7 +20,7 @@ export function SiteHeader() {
         {t("skip")}
       </Link>
       <header className="border-b border-line bg-white print:hidden">
-        <PageContainer className="flex h-16 items-center justify-between sm:h-20">
+        <PageContainer className="flex flex-wrap items-center justify-between gap-x-3 py-2 sm:min-h-20">
           <Link
             href="/"
             className="flex items-center gap-1.5 text-lg font-semibold tracking-tight text-navy sm:gap-3 sm:text-2xl"
@@ -35,19 +36,21 @@ export function SiteHeader() {
           </Link>
           <nav
             aria-label={t("primary")}
-            className="flex items-center self-stretch"
+            className="flex w-full flex-wrap items-center justify-between sm:w-auto"
           >
             {(
               [
                 ["/", "home"],
                 [offersHref, "jobs", "/ofertas"],
                 [alertsHref, "alerts", "/alertas"],
+                [firstJobForm, "firstJob"],
                 ["/ayuda", "help", "/ayuda"],
               ] as const
             ).map(([href, key, section]) => (
               <Link
-                className="inline-flex items-center border-b-[3px] border-transparent px-1 text-[11px] min-[375px]:px-1.5 font-extrabold text-[#292929] uppercase hover:text-blue aria-[current]:border-[#418dff] aria-[current]:text-[#246cd3] sm:px-4 sm:text-sm lg:text-base"
+                className="inline-flex min-h-11 items-center border-b-[3px] border-transparent px-1 text-[11px] min-[375px]:px-1.5 font-extrabold text-[#292929] uppercase hover:text-blue aria-[current]:border-[#418dff] aria-[current]:text-[#246cd3] sm:px-4 sm:text-sm lg:text-base"
                 key={href}
+                navigation={href === firstJobForm ? "native" : undefined}
                 href={href}
                 aria-current={
                   href === pathname
