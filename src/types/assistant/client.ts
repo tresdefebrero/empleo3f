@@ -13,9 +13,10 @@ export type AssistantChatState = {
   question: string;
   turns: AssistantTurn[];
   request: "idle" | "sending" | "error";
+  pendingQuestion: string;
   cooldownUntil: number;
   setQuestion: (question: string) => void;
-  beginRequest: () => boolean;
+  beginRequest: (question: string) => boolean;
   finishRequest: (failed?: boolean) => void;
   addReply: (turn: AssistantTurn) => void;
   applyQuota: (quota: AssistantQuota, now: number) => void;
@@ -38,10 +39,5 @@ export type AssistantAnswerProps = {
 };
 
 export type CopyDetail = NonNullable<AssistantAnswer["copies"]>[number];
-
-export type AssistantSession = {
-  signal: AbortSignal;
-  ready: Promise<void>;
-};
 
 export type AssistantBubbleHint = "greeting" | "invitation" | null;

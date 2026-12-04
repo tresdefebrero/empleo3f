@@ -1,11 +1,9 @@
 "use client";
 
-import { suggestions } from "@/constants/assistant/questions";
-import { requestAssistantReadiness, requestAssistantReply } from "@/services/assistant/client";
+import { requestAssistantReply } from "@/services/assistant/client";
 import { priorFromChat } from "@/services/assistant/context";
 import { AssistantChatContext } from "@/providers/assistant/assistant-context";
-import type { AssistantSession } from "@/types/assistant/client";
-import { useCallback, useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useStore } from "zustand";
 
 export function useAssistantChat(fallback: string) {
@@ -16,40 +14,22 @@ export function useAssistantChat(fallback: string) {
   const question = useStore(store, (state) => state.question);
   const turns = useStore(store, (state) => state.turns);
   const request = useStore(store, (state) => state.request);
+  const pendingQuestion = useStore(store, (state) => state.pendingQuestion);
   const cooldownUntil = useStore(store, (state) => state.cooldownUntil);
   const setQuestion = useStore(store, (state) => state.setQuestion);
 
   const active = useRef<AbortController | null>(null);
-  const session = useRef<AssistantSession | null>(null);
-
-  const initialize = useCallback(
-    (signal: AbortSignal) => {
-      if (session.current?.signal === signal) return session.current.ready;
-      const ready = requestAssistantReadiness(signal, fallback)
-        .then((quota) => {
-          if (!signal.aborted) store.getState().applyQuota(quota, Date.now());
-        })
-        .catch((error: unknown) => {
-          if (session.current?.signal === signal) session.current = null;
-          throw error;
-        });
-      session.current = { signal, ready };
-      return ready;
-    },
-    [fallback, store],
-  );
 
   useEffect(() => {
     const controller = new AbortController();
     active.current = controller;
-    void initialize(controller.signal).catch(() => {});
     return () => {
       controller.abort();
       active.current = null;
       const state = store.getState();
       if (state.request === "sending") state.finishRequest();
     };
-  }, [initialize, store]);
+  }, [store]);
 
   useEffect(() => {
     if (!cooldownUntil) return;
@@ -68,13 +48,11 @@ export function useAssistantChat(fallback: string) {
     };
   }, [cooldownUntil, store]);
 
-  async function send(text: string, suggested: boolean, signal: AbortSignal) {
+  async function send(text: string, signal: AbortSignal) {
     let failed = false;
     try {
-      await initialize(signal);
       const state = store.getState();
-      if (signal.aborted || (state.cooldownUntil > Date.now() && !suggested))
-        return;
+      if (signal.aborted) return;
       const response = await requestAssistantReply(
         text,
         priorFromChat(state.turns),
@@ -94,19 +72,19 @@ export function useAssistantChat(fallback: string) {
 
   function ask(raw: string) {
     const text = raw.trim();
-    const suggested = suggestions.some((item) => item === text);
     const state = store.getState();
     const controller = active.current;
-    if (!controller || !text || (state.cooldownUntil && !suggested))
+    if (!controller || !text || state.cooldownUntil)
       return false;
-    if (!state.beginRequest()) return false;
-    void send(text, suggested, controller.signal);
+    if (!state.beginRequest(text)) return false;
+    void send(text, controller.signal);
     return true;
   }
 
   return {
     question,
     turns,
+    pendingQuestion,
     setQuestion,
     ask,
     handoff: cooldownUntil > 0,

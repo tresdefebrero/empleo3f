@@ -8,6 +8,7 @@
 - La instancia de demostración incluye datos identificados para recorrer ofertas, postulaciones, propuestas, suscripciones e historial. Los contactos de demostración quedan fuera de los envíos masivos.
 - El acceso al panel exige una cuenta administradora activa desde el inicio de sesión. MCP amplía la cobertura de las operaciones administrativas y vincula los permisos a su cuenta.
 - Las decisiones de propuestas por MCP requieren `confirm: true`, tanto individuales como por lote. La publicación desde una propuesta tiene la misma confirmación.
+- El asistente responde saludos informales y reconoce correcciones. Las consultas libres usan el contexto actual sin caché de respuestas ni pausa de tres turnos. El chat muestra la pregunta enseguida y revela la respuesta progresivamente.
 
 ## 0.16.1 · 2026-12-03
 

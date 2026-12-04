@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { Paragraph } from "@/components/ui/Typography";
 import { useToast } from "@/hooks/feedback/useToast";
+import { useProgressiveReply } from "@/hooks/assistant/useProgressiveReply";
 import { useTranslations } from "next-intl";
 import { Button, Input } from "@/components/ui/Controls";
 
@@ -64,13 +65,14 @@ function CopyField({ label, value }: CopyDetail) {
 
 export function AssistantAnswer({ answer }: AssistantAnswerProps) {
   const t = useTranslations("assistant");
+  const reply = useProgressiveReply(answer.text);
   return (
     <div className="w-fit min-w-0 max-w-[95%] justify-self-start rounded-xl rounded-bl-sm bg-mint px-3.5 py-2.5 text-ink">
       <Paragraph variant="reading" className="whitespace-pre-line [overflow-wrap:anywhere]">
-        <span className="sr-only">{t("answerAnnouncement")} </span>
-        {answer.text}
+        <span className="sr-only">{t("answerAnnouncement")} {answer.text}</span>
+        <span aria-hidden="true">{reply.text}</span>
       </Paragraph>
-      {answer.links.length > 0 && (
+      {reply.complete && answer.links.length > 0 && (
         <ul className="mt-3 divide-y divide-line overflow-hidden rounded-md border border-line bg-white">
           {answer.links.map((item, index) => (
             <li key={item.href + index}>
@@ -99,7 +101,7 @@ export function AssistantAnswer({ answer }: AssistantAnswerProps) {
           ))}
         </ul>
       )}
-      {answer.copies?.length ? (
+      {reply.complete && answer.copies?.length ? (
         <div className="mt-3 grid gap-2">
           {answer.copies.map((item, i) => (
             <CopyField key={item.label + i} {...item} />

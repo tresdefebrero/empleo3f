@@ -2,15 +2,9 @@ import type { PriorTurn } from "@/types/assistant/contracts";
 import type { Job } from "@/types/offers/offer";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drizzle } from "drizzle-orm/node-sqlite";
-import { migrateDatabase } from "@/database/migrate";
 import { ask } from "../src/services/assistant/assistant";
-import { visitor } from "../src/services/assistant/identity";
 
-test("Contacto, conversación y referencias usan sólo fichas públicas actuales", async (t) => {
-  const db = drizzle(":memory:");
-  migrateDatabase(db);
-  t.after(() => db.$client.close());
+test("Contacto, conversación y referencias usan sólo fichas públicas actuales", async () => {
   const job: Job = {
     id: "45",
     title: "Recepción",
@@ -25,8 +19,7 @@ test("Contacto, conversación y referencias usan sólo fichas públicas actuales
     { ...job, id: "47", title: "Chofer" },
     { ...job, id: "48", status: "closed" as const },
   ];
-  const answer = async (q: string, prior: PriorTurn[] = []) =>
-    (await ask(db, visitor(db).id, q, jobs, prior))!.answer;
+  const answer = (q: string, prior: PriorTurn[] = []) => ask(q, jobs, prior);
   assert.match((await answer("Hola")).text, /Hola/);
   assert.match((await answer("muchas gracias")).text, /nada/);
   const named = await answer("quiero hablar con marte");
@@ -87,6 +80,6 @@ test("Contacto, conversación y referencias usan sólo fichas públicas actuales
   assert.match(
     (await answer("el clima?", [{ question: "qué edad tenés", offerIds: [] }]))
       .text,
-    /Querés consultar/,
+    /No estoy seguro/,
   );
 });

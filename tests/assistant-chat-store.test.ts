@@ -8,9 +8,10 @@ test("cada instancia del asistente conserva su borrador y conversación", () => 
   const answer = { text: "Podés buscar ofertas en la portada.", links: [] };
 
   page.getState().setQuestion("Ofertas");
-  assert.equal(page.getState().beginRequest(), true);
-  assert.equal(page.getState().beginRequest(), false);
-  assert.equal(bubble.getState().beginRequest(), true);
+  assert.equal(page.getState().beginRequest("Ofertas"), true);
+  assert.equal(page.getState().beginRequest("Ofertas"), false);
+  assert.equal(page.getState().pendingQuestion, "Ofertas");
+  assert.equal(bubble.getState().beginRequest("Ayuda"), true);
 
   page.getState().setQuestion("¿Y los cursos?");
   page.getState().addReply({ question: "Ofertas", answer });
@@ -20,6 +21,7 @@ test("cada instancia del asistente conserva su borrador y conversación", () => 
   assert.deepEqual(page.getState().turns, [{ question: "Ofertas", answer }]);
   assert.deepEqual(bubble.getState().turns, []);
   assert.equal(bubble.getState().question, "");
+  assert.equal(page.getState().pendingQuestion, "");
   assert.equal(bubble.getState().request, "sending");
 });
 

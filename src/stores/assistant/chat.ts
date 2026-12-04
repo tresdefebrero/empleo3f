@@ -7,18 +7,27 @@ export function createAssistantChatStore() {
     question: "",
     turns: [],
     request: "idle",
+    pendingQuestion: "",
     cooldownUntil: 0,
 
     setQuestion: (question) => set({ question }),
-    beginRequest: () => {
+    beginRequest: (question) => {
       if (get().request === "sending") return false;
-      set({ request: "sending" });
+      set((state) => ({
+        request: "sending",
+        pendingQuestion: question,
+        question: state.question.trim() === question ? "" : state.question,
+      }));
       return true;
     },
-    finishRequest: (failed) => set({ request: failed ? "error" : "idle" }),
+    finishRequest: (failed) => set(({ question, pendingQuestion }) => ({
+      request: failed ? "error" : "idle",
+      pendingQuestion: "",
+      question: question || pendingQuestion,
+    })),
     addReply: (turn) =>
-      set(({ question, turns }) => ({
-        question: question.trim() === turn.question ? "" : question,
+      set(({ turns }) => ({
+        pendingQuestion: "",
         turns: [...turns, turn],
       })),
     applyQuota: ({ handoff, retryAfterMs }, now) => {

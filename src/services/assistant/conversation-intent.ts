@@ -11,17 +11,22 @@ import {
 import { catalogIntent } from "./catalog-intent";
 
 import { normalizeSearch } from "./portal-intent";
+import messages from "@/messages/es.json";
+
+export const greetingReply: Answer = { text: messages.assistant.replies.greeting, links: [] };
+export const repairReply: Answer = { text: messages.assistant.replies.repair, links: [] };
 
 export function socialAnswer(q: string): Answer | undefined {
   if (
-    /^(?:hola|buenas|buenos dias|buenas (?:tardes|noches)|hola (?:buenas|que tal)|que tal)$/.test(
+    /^(?:hola|buenas|buenos dias|buenas (?:tardes|noches)|hola ?(?:buenas|que tal)|que tal|(?:hola *)?como (?:estas|andas|va|te va))$/.test(
       q,
     )
   )
-    return {
-      text: "¡Hola! ¿Qué puesto o localidad te interesa? También puedo ayudarte con tu CV o con una postulación.",
-      links: [browse],
-    };
+    return greetingReply;
+  if (
+    /^(?:no (?:me (?:entendiste|estas respondiendo bien|estarias respondiendo bien|respondiste bien)|era eso|responde a mi pregunta)|eso no (?:pregunte|es lo que pregunte)|me entendiste mal)$/.test(q)
+  )
+    return repairReply;
   if (/^(?:hi|hello|hey|good (?:morning|afternoon|evening))$/.test(q))
     return {
       text: "Hello! What role or location are you interested in? I can also help with your CV or an application.",

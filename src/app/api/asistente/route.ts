@@ -1,98 +1,80 @@
 import { readJson } from "@/lib/api/request";
 import { publicRequestError } from "@/lib/api/public-request";
-import { privateHeaders } from "@/lib/api/response";
+import { apiJson, privateHeaders } from "@/lib/api/response";
 import { assistantQuestion } from "@/schemas/assistant/question";
 import { assistantReady } from "@/schemas/assistant/readiness";
 import { assistantReply } from "@/schemas/assistant/reply";
-import { assistantQuota } from "@/schemas/assistant/quota";
 import { apiTranslator } from "@/i18n/messages";
-import { NextRequest, NextResponse } from "next/server";
-import { quotaStatus } from "@/services/assistant/assistant-quota";
 import { readPrior } from "@/services/assistant/context";
 import { ask } from "@/services/assistant/assistant";
-import { visitorSeconds } from "@/constants/assistant/quota";
+import { assistantStreamType } from "@/constants/assistant/stream";
 import { whatsapp } from "@/constants/office";
-import { visitor } from "@/services/assistant/identity";
-
-import { db } from "@/database/connection";
 import { listJobs } from "@/services/offers/queries";
+import type { AssistantStreamEvent } from "@/types/assistant/contracts";
+
 export const runtime = "nodejs";
-function response(
-  request: NextRequest,
-  token: string | undefined,
-  payload: unknown,
-  status = 200,
-) {
-  const result = NextResponse.json(payload, {
-    status,
-    headers: privateHeaders,
-  });
-  if (token)
-    result.cookies.set("empleo_consultas", token, {
-      path: "/",
-      httpOnly: true,
-      secure:
-        process.env.NODE_ENV === "production" ||
-        request.nextUrl.protocol === "https:",
-      sameSite: "lax",
-      maxAge: visitorSeconds,
-    });
-  return result;
-}
-export function GET(request: NextRequest) {
+const available = { handoff: false, retryAfterMs: 0 };
+
+export function GET(request: Request) {
   const blocked = publicRequestError(request, "assistantSession");
-  if (blocked) return blocked;
-  const session = visitor(db(), request.cookies.get("empleo_consultas")?.value);
-  return response(
-    request,
-    session.token,
-    assistantReady.parse({
-      ready: true,
-      handoff: session.handoff,
-      retryAfterMs: session.retryAfterMs,
-    }),
-  );
+  return blocked ?? apiJson(assistantReady.parse({ ready: true, ...available }));
 }
-export async function POST(request: NextRequest) {
+
+export async function POST(request: Request) {
   const t = apiTranslator("assistant");
-  const blocked = publicRequestError(request, "assistant", (delay) => {
-    const limited = response(
-      request,
-      undefined,
+  const blocked = publicRequestError(request, "assistant", (delay) =>
+    apiJson(
       { whatsapp, handoff: true, retryAfterMs: delay * 1000 },
       429,
-    );
-    limited.headers.set("Retry-After", String(delay));
-    return limited;
-  });
+      { "Retry-After": String(delay) },
+    ),
+  );
   if (blocked) return blocked;
   const body = await readJson(request, assistantQuestion, {
     validationMessage: t("invalidQuestion"),
   });
   if (body.response) return body.response;
-  const session = visitor(db(), request.cookies.get("empleo_consultas")?.value);
   const jobs = listJobs();
   const prior = readPrior(body.data.prior, new Set(jobs.map((job) => job.id)));
-  if (prior === null)
-    return response(
-      request,
-      session.token,
-      { error: t("invalidContext") },
-      400,
-    );
-  const result = await ask(db(), session.id, body.data.question, jobs, prior);
-  if (result)
-    return response(request, session.token, assistantReply.parse(result));
-  const quota = quotaStatus(db(), session.id);
-  const limited = response(
-    request,
-    session.token,
-    { whatsapp, ...assistantQuota.parse(quota) },
-    429,
-  );
-  limited.headers.set(
-    "Retry-After",
-    String(Math.max(1, Math.ceil(quota.retryAfterMs / 1000))),
-  );
-  return limited;
+  if (prior === null) return apiJson({ error: t("invalidContext") }, 400);
+
+  const reply = async (signal: AbortSignal) =>
+    assistantReply.parse({
+      ...available,
+      answer: await ask(body.data.question, jobs, prior, signal),
+    });
+  if (!request.headers.get("accept")?.includes(assistantStreamType))
+    return apiJson(await reply(request.signal));
+
+  const encoder = new TextEncoder();
+  const cancellation = new AbortController();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const send = (event: AssistantStreamEvent) =>
+        controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+      send({ kind: "working" });
+      const signal = AbortSignal.any([request.signal, cancellation.signal]);
+      void reply(signal)
+        .then(
+          ({ answer: { text, ...answer }, ...status }) => {
+            if (signal.aborted) return;
+            for (const delta of text.match(/.{1,48}/gsu) ?? [])
+              send({ kind: "text", delta });
+            send({ kind: "reply", value: { ...status, answer } });
+          },
+          () => { if (!signal.aborted) send({ kind: "error" }); },
+        )
+        .finally(() => { if (!cancellation.signal.aborted) controller.close(); });
+    },
+    cancel() {
+      cancellation.abort();
+    },
+  });
+  return new Response(stream, {
+    headers: {
+      ...privateHeaders,
+      "Content-Type": assistantStreamType + "; charset=utf-8",
+      "X-Accel-Buffering": "no",
+    },
+  });
 }

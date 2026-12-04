@@ -1,19 +1,10 @@
 import { foldWords } from "@/utils/text/fold";
 import type { AssistantAnswer as Answer, PriorTurn } from "@/types/assistant/contracts";
-import type { Database } from "@/types/database/connection";
 import type { Job } from "@/types/offers/offer";
 import { alertsHref } from "@/constants/home-sections";
-import {
-  official,
-  cacheDays,
-  localFallbackMs,
-} from "@/constants/assistant/answers";
+import { official } from "@/constants/assistant/answers";
 import { suggestions } from "@/constants/assistant/questions";
 
-import { eq, sql } from "drizzle-orm";
-import { assistantAnswers } from "@/database/schema/assistant/answer";
-import { reserveQuestion, quotaStatus } from "./assistant-quota";
-import { sha256Hex } from "@/utils/crypto/sha256";
 import { canShareAssistantText } from "@/services/assistant/context";
 import { directoryFacts } from "@/lib/offers/directory-facts";
 import { sectorName } from "@/lib/offers/job-sectors";
@@ -21,8 +12,7 @@ import { publicOfferPath } from "@/lib/offers/public-paths";
 import { catalogIntent, uncertain } from "./catalog-intent";
 import { normalizeSearch, portalIntent } from "./portal-intent";
 import { followUp, socialAnswer } from "./conversation-intent";
-import { geminiModel, generateAnswer } from "./gemini-answer";
-import { cacheQuestion } from "./question-cache";
+import { generateAnswer } from "./gemini-answer";
 import { officeAnswer } from "./office-answers";
 
 const normalize = (value: string) =>
@@ -153,95 +143,29 @@ function localAnswer(question: string, jobs: Job[]): Answer {
     : empty;
 }
 
-const inFlight = new Map<string, Promise<Answer | undefined>>();
-
 export async function ask(
-  database: Database,
-  id: string,
   question: string,
   allJobs: Job[],
   prior: readonly PriorTurn[] = [],
-) {
-  const normalized = normalize(question);
-  const index = suggestions.findIndex((s) => normalize(s) === normalized);
-  if (index < 0 && !reserveQuestion(database, id)) return null;
-
+  signal?: AbortSignal,
+): Promise<Answer> {
   const jobs = allJobs
-    .filter((j) => j.status !== "closed")
+    .filter((job) => job.status !== "closed")
     .sort((a, b) => a.id.localeCompare(b.id));
-  const history = prior
-    .slice(-3)
-    .filter((turn) => canShareAssistantText(turn.question));
-  const query = foldWords(question);
-  const quick = index >= 0 ? suggested(index, jobs) : socialAnswer(query);
-  const publicQuestion = canShareAssistantText(question);
-  const useGemini = !quick && publicQuestion && !!process.env.GEMINI_API_KEY;
-  const provider = useGemini ? geminiModel() : "local";
-  const cacheKey = sha256Hex(
-    JSON.stringify([
-      14,
-      provider,
-      index >= 0 ? normalized : cacheQuestion(question),
-      jobs,
-      quick
-        ? []
-        : history.map((turn) => [cacheQuestion(turn.question), turn.offerIds]),
-    ]),
-  );
-  const now = Date.now();
-  database
-    .delete(assistantAnswers)
-    .where(
-      sql`COALESCE(json_extract(${assistantAnswers.answer}, '$.expires'), 0) <= ${now}`,
-    )
-    .run();
-  const cached =
-    publicQuestion &&
-    database
-      .select({ answer: assistantAnswers.answer })
-      .from(assistantAnswers)
-      .where(eq(assistantAnswers.key, cacheKey))
-      .get();
-  if (cached) {
-    return {
-      answer: JSON.parse(String(cached.answer)).result as Answer,
-      ...quotaStatus(database, id),
-    };
-  }
+  const index = suggestions.findIndex((item) => normalize(item) === normalize(question));
+  if (index >= 0 && index < 3) return suggested(index, jobs);
 
-  let fallback =
-    quick ??
+  const history = prior.filter((turn) => canShareAssistantText(turn.question)).slice(-3);
+  const query = foldWords(question);
+  const quick = socialAnswer(query);
+  if (quick) return quick;
+
+  const fallback =
     followUp(query, history, jobs) ??
     officeAnswer(question) ??
     localAnswer(question, jobs);
-  if (history.length && fallback.text === uncertain().text) {
-    fallback = uncertain(
-      "¿Querés consultar una oferta, preparar tu CV o hablar con la Oficina de Empleo? Si buscás trabajo, decime el puesto o la localidad.",
-    );
-  }
-
-  let generated: Answer | undefined;
-  if (useGemini) {
-    let pending = inFlight.get(cacheKey);
-    if (!pending) {
-      pending = generateAnswer(question, jobs, history, fallback).finally(() =>
-        inFlight.delete(cacheKey),
-      );
-      inFlight.set(cacheKey, pending);
-    }
-    generated = await pending;
-  }
-  const answer = generated ?? fallback;
-  if (publicQuestion) {
-    const ttl = useGemini && !generated ? localFallbackMs : cacheDays;
-    database
-      .insert(assistantAnswers)
-      .values({
-        key: cacheKey,
-        answer: JSON.stringify({ expires: Date.now() + ttl, result: answer }),
-      })
-      .onConflictDoNothing({ target: assistantAnswers.key })
-      .run();
-  }
-  return { answer, ...quotaStatus(database, id) };
+  const generated = canShareAssistantText(question)
+    ? await generateAnswer(question, jobs, history, fallback, signal)
+    : undefined;
+  return generated ?? fallback;
 }

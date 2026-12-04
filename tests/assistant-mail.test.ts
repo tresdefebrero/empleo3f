@@ -1,65 +1,26 @@
 import type { Job } from "@/types/offers/offer";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { drizzle } from "drizzle-orm/node-sqlite";
-import { migrateDatabase } from "@/database/migrate";
 import { ask } from "../src/services/assistant/assistant";
 import { suggestions } from "@/constants/assistant/questions";
-import { visitor } from "../src/services/assistant/identity";
 
-function fixture() {
-  const database = drizzle(":memory:");
-  migrateDatabase(database);
-  return database;
-}
-test("Las sugerencias son ilimitadas y cada cookie anónima conserva su cuota en el servidor", async () => {
-  const database = fixture(),
-    session = visitor(database);
-  try {
-    assert.ok(session.token);
-    for (let i = 0; i < 5; i++)
-      assert.ok(await ask(database, session.id, suggestions[0], []));
-    assert.equal(
-      database.$client.prepare("SELECT COUNT(*) n FROM assistant_answers").get()
-        ?.n,
-      1,
-    );
-    assert.equal(visitor(database, session.token).id, session.id);
-    const attempts = await Promise.all(
-      Array.from({ length: 5 }, () =>
-        ask(database, session.id, "¿Hay ofertas de logística?", []),
-      ),
-    );
-    assert.equal(attempts.filter(Boolean).length, 3);
-    assert.equal(attempts.filter((a) => !a).length, 2);
-    assert.ok(await ask(database, session.id, suggestions[0], []));
-    const other = visitor(database);
-    assert.ok(await ask(database, other.id, "¿Hay ofertas de logística?", []));
-    assert.notEqual(other.id, session.id);
-    assert.equal(
-      database.$client.prepare("SELECT COUNT(*) n FROM assistant_answers").get()
-        ?.n,
-      2,
-    );
-    assert.equal(
-      database.$client
-        .prepare("SELECT COUNT(*) n FROM assistant_visitors WHERE token_hash=?")
-        .get(session.token)?.n,
-      0,
-    );
-  } finally {
-    database.$client.close();
-  }
+test("El asistente reconoce saludos informales y repara una conversación sin ofrecer WhatsApp", async () => {
+  const greeting = await ask("holacomo estas", []);
+  assert.match(greeting.text, /Hola/);
+  assert.deepEqual(greeting.links, []);
+  const repair = await ask("no me estarias respondiendo bien", [], [
+    { question: "holacomo estas", offerIds: [] },
+  ]);
+  assert.match(repair.text, /Entendí mal/);
+  assert.deepEqual(repair.links, []);
 });
-test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando cambian", async (t) => {
-  const database = fixture();
-  const session = visitor(database);
+
+test("Las respuestas se generan de nuevo y sólo citan las fichas vigentes", async (t) => {
   const oldKey = process.env.GEMINI_API_KEY;
   process.env.GEMINI_API_KEY = "test-only";
   t.after(() => {
     if (oldKey === undefined) delete process.env.GEMINI_API_KEY;
     else process.env.GEMINI_API_KEY = oldKey;
-    database.$client.close();
   });
   const job: Job = {
     id: "r",
@@ -92,59 +53,36 @@ test("El modelo sólo puede citar fichas del catálogo y la caché caduca cuando
       ],
     }),
   );
-  const first = await ask(database, session.id, "¿Dónde queda recepción?", [
-    job,
-  ]);
-  assert.ok(first);
-  assert.equal(first.answer.links.length, 1);
-  assert.equal(first.answer.links[0].detail, "Atención presencial");
-  assert.doesNotMatch(JSON.stringify(first.answer), /garantizado|inventada/);
-  assert.deepEqual(
-    (await ask(database, session.id, "¿Dónde queda recepción?", [job])) &&
-      mock.mock.callCount(),
-    1,
-  );
-  const updated = await ask(database, session.id, "¿Dónde queda recepción?", [
+  const first = await ask("¿Dónde queda recepción?", [job]);
+  assert.equal(first.links.length, 1);
+  assert.equal(first.links[0].detail, "Atención presencial");
+  assert.doesNotMatch(JSON.stringify(first), /garantizado|inventada/);
+  await ask("¿Dónde queda recepción?", [job]);
+  assert.equal(mock.mock.callCount(), 2);
+  const updated = await ask("¿Dónde queda recepción?", [
     { ...job, description: "Sólo atención telefónica" },
   ]);
-  assert.doesNotMatch(JSON.stringify(updated?.answer), /Atención presencial/i);
-  assert.equal(mock.mock.callCount(), 2);
+  assert.doesNotMatch(JSON.stringify(updated), /Atención presencial/i);
+  assert.equal(mock.mock.callCount(), 3);
 });
 
 test("Una consulta de atención presencial no devuelve vacantes aunque existan", async () => {
-  const database = fixture();
-  try {
-    const job: Job = {
-      id: "1512",
-      title: "Operario de logística",
-      location: "Caseros",
-      description: "Trabajo presencial",
-      source: "Oficina",
-      status: "open",
-      fields: [],
-    };
-    const result = await ask(
-      database,
-      visitor(database).id,
-      "where can i go and check",
-      [job],
-    );
-    assert.ok(result);
-    assert.ok(
-      result.answer.copies?.some((item) => item.value.includes("Alberdi 4840")),
-    );
-    assert.ok(result.answer.links.some((item) => item.href === "/#ofertas"));
-    assert.ok(
-      result.answer.links.every((item) => !item.href.startsWith("/ofertas/")),
-    );
-  } finally {
-    database.$client.close();
-  }
+  const job: Job = {
+    id: "1512",
+    title: "Operario de logística",
+    location: "Caseros",
+    description: "Trabajo presencial",
+    source: "Oficina",
+    status: "open",
+    fields: [],
+  };
+  const result = await ask("where can i go and check", [job]);
+  assert.ok(result.copies?.some((item) => item.value.includes("Alberdi 4840")));
+  assert.ok(result.links.some((item) => item.href === "/#ofertas"));
+  assert.ok(result.links.every((item) => !item.href.startsWith("/ofertas/")));
 });
 
-test("Las consultas desconocidas derivan a una persona sin convertir una coincidencia incidental en una oferta", async (t) => {
-  const db = fixture();
-  t.after(() => db.$client.close());
+test("Las consultas desconocidas derivan a una persona sin convertir una coincidencia incidental en una oferta", async () => {
   const job: Job = {
     id: "1513",
     title: "Chofer",
@@ -155,8 +93,7 @@ test("Las consultas desconocidas derivan a una persona sin convertir una coincid
     status: "open",
     fields: [],
   };
-  const askOnce = async (q: string, jobs = [job]) =>
-    (await ask(db, visitor(db).id, q, jobs))!.answer;
+  const askOnce = (q: string, jobs = [job]) => ask(q, jobs);
   for (const q of [
     "que edad tenes",
     "¿Cuántos años tienes?",
@@ -219,14 +156,12 @@ test("Las consultas desconocidas derivan a una persona sin convertir una coincid
     assert.ok((await askOnce(q)).links.some((x) => x.href === "/ayuda/cv"));
 });
 
-test("Gemini responde una consulta libre sobre el portal y comparte la caché de preguntas equivalentes", async (t) => {
-  const database = fixture();
+test("Gemini responde una consulta libre sobre el portal y responde cada consulta actual", async (t) => {
   const previousKey = process.env.GEMINI_API_KEY;
   process.env.GEMINI_API_KEY = "test-only";
   t.after(() => {
     if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
     else process.env.GEMINI_API_KEY = previousKey;
-    database.$client.close();
   });
   const mock = t.mock.method(globalThis, "fetch", async () =>
     Response.json({
@@ -247,23 +182,13 @@ test("Gemini responde una consulta libre sobre el portal y comparte la caché de
       ],
     }),
   );
-  const first = visitor(database);
-  const second = visitor(database);
   const asked = await Promise.all([
-    ask(database, first.id, "¿Dónde queda la Oficina de Empleo?", []),
-    ask(
-      database,
-      second.id,
-      "¿Cuál es la dirección de la oficina de empleo?",
-      [],
-    ),
+    ask("¿Dónde queda la Oficina de Empleo?", []),
+    ask("¿Cuál es la dirección de la oficina de empleo?", []),
   ]);
-  assert.equal(mock.mock.callCount(), 1);
-  assert.equal(
-    asked[0]?.answer.text,
-    "Podés ir a la Oficina de Empleo para recibir orientación.",
-  );
-  assert.deepEqual(asked[0]?.answer, asked[1]?.answer);
-  await ask(database, first.id, suggestions[0], []);
-  assert.equal(mock.mock.callCount(), 1);
+  assert.equal(mock.mock.callCount(), 2);
+  assert.equal(asked[0].text, "Podés ir a la Oficina de Empleo para recibir orientación.");
+  assert.deepEqual(asked[0], asked[1]);
+  await ask(suggestions[0], []);
+  assert.equal(mock.mock.callCount(), 2);
 });

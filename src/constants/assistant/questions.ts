@@ -1,26 +1,3 @@
-export const aliases: Readonly<Record<string, readonly string[]>> = {
-  "es:ofertas-abiertas": [
-    "qué ofertas están abiertas",
-    "cuáles son las ofertas abiertas",
-    "qué ofertas de empleo están abiertas",
-  ],
-  "es:postular-a-oferta": [
-    "cómo me postulo a una oferta",
-    "cómo puedo postularme a una oferta",
-    "cómo hago para postularme a una oferta",
-  ],
-  "es:ubicacion-oficina-empleo": [
-    "dónde queda la oficina de empleo",
-    "dónde está la oficina de empleo",
-    "cuál es la dirección de la oficina de empleo",
-  ],
-  "en:location-employment-office": [
-    "where is the employment office",
-    "where is the employment office located",
-    "what is the address of the employment office",
-  ],
-};
-
 export const suggestions = [
   "¿Qué ofertas están abiertas?",
   "¿Cómo me postulo a una oferta?",

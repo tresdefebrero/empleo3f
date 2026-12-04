@@ -10,9 +10,10 @@ import { publicOfferPath } from "@/lib/offers/public-paths";
 
 import { priorFromChat } from "@/services/assistant/context";
 import { catalogIntent } from "./catalog-intent";
+import { greetingReply, repairReply } from "./conversation-intent";
 import { officeAnswer } from "./office-answers";
 
-export const geminiModel = () =>
+const geminiModel = () =>
   process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 const guide = (
@@ -119,7 +120,7 @@ function sourcesFor(
   const candidates = publicJobs
     .map((job) => ({ job, score: score(job) }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, 400);
+    .slice(0, 24);
   const sources: Source[] = [...guides];
   for (const [i, { job }] of candidates.entries()) {
     const label =
@@ -163,6 +164,8 @@ function safeHistory(history: readonly PriorTurn[], publicIds: Set<string>) {
 // can reach the client, and each citation must be present verbatim in its supplied source.
 function decode(raw: string, sources: Source[]): Answer | undefined {
   const obj = JSON.parse(raw);
+  if (obj?.conversation === "greeting") return greetingReply;
+  if (obj?.conversation === "repair") return repairReply;
   if (
     !obj ||
     obj.supported !== true ||
@@ -175,7 +178,7 @@ function decode(raw: string, sources: Source[]): Answer | undefined {
   const text = obj.text.trim();
   if (
     !text ||
-    text.length > 800 ||
+    text.length > 1800 ||
     /(?:[a-z][a-z\d+.\-]*:\/\/|www\.|mailto:|tel:|[\w.+-]+@[\w.-]+|\b[\p{L}\d-]+\.[\p{L}]{2,}\b|(?:\d[ ().+-]*){7}|[<>\[\]\/])/iu.test(
       text,
     )
@@ -226,6 +229,7 @@ export async function generateAnswer(
   jobs: Job[],
   history: readonly PriorTurn[],
   fallback?: Answer,
+  signal?: AbortSignal,
 ): Promise<Answer | undefined> {
   const key = process.env.GEMINI_API_KEY;
   if (!key || !priorFromChat([{ question, answer: { links: [] } }]).length)
@@ -235,6 +239,7 @@ export async function generateAnswer(
     new Set(jobs.filter((j) => j.status !== "closed").map((j) => j.id)),
   );
   const sources = sourcesFor(question, jobs, recent, fallback);
+  const timeout = AbortSignal.timeout(15_000);
   try {
     const res = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/" +
@@ -243,7 +248,8 @@ export async function generateAnswer(
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        signal: AbortSignal.timeout(9000),
+        cache: "no-store",
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: instruction }] },
           contents: [
@@ -268,7 +274,10 @@ export async function generateAnswer(
         }),
       },
     );
-    if (!res.ok) return;
+    if (!res.ok) {
+      console.warn("Gemini assistant request failed", res.status);
+      return;
+    }
     const candidate = (await res.json()).candidates?.[0];
     if (candidate?.finishReason && candidate.finishReason !== "STOP") return;
     const raw = candidate?.content?.parts
@@ -278,6 +287,8 @@ export async function generateAnswer(
     if (typeof raw === "string" && raw.length < 10000)
       return decode(raw, sources);
   } catch {
+    if (!signal?.aborted)
+      console.warn(timeout.aborted ? "Gemini assistant timed out" : "Gemini assistant response could not be read");
     return;
   }
 }

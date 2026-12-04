@@ -1,15 +1,9 @@
 import type { Job } from "@/types/offers/offer";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drizzle } from "drizzle-orm/node-sqlite";
-import { migrateDatabase } from "@/database/migrate";
 import { ask } from "../src/services/assistant/assistant";
-import { visitor } from "../src/services/assistant/identity";
 
-test("Responde sobre el portal y las búsquedas sin confundir consultas específicas o ajenas", async (t) => {
-  const db = drizzle(":memory:");
-  migrateDatabase(db);
-  t.after(() => db.$client.close());
+test("Responde sobre el portal y las búsquedas sin confundir consultas específicas o ajenas", async () => {
   const job: Job = {
     id: "44",
     title: "Chofer",
@@ -19,8 +13,7 @@ test("Responde sobre el portal y las búsquedas sin confundir consultas específ
     status: "open",
     fields: [],
   };
-  const answer = async (question: string) =>
-    (await ask(db, visitor(db).id, question, [job]))!.answer;
+  const answer = (question: string) => ask(question, [job]);
   for (const q of [
     "tell me about this website",
     "How does this portal work?",

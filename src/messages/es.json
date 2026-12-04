@@ -512,11 +512,15 @@
     "greeting": "¿En qué te puedo ayudar?",
     "conversation": "Conversación con el asistente",
     "yourQuestionAnnouncement": "Tu pregunta.",
-    "loading": "Buscando una respuesta…",
+    "loading": "Preparando una respuesta…",
+    "replies": {
+      "greeting": "¡Hola! Bien, gracias. ¿En qué te puedo ayudar?",
+      "repair": "Gracias por avisarme. Entendí mal tu consulta. Empecemos de nuevo, ¿qué querías saber?"
+    },
     "moreQuestions": "Otras preguntas",
     "contact": "Contacto con la Oficina de Empleo",
     "contactTitle": "También podés hablar con la Oficina de Empleo",
-    "contactHint": "En un momento podrás escribir otra consulta. Mientras tanto, podés elegir una pregunta sugerida o contactar al equipo.",
+    "contactHint": "En un momento vas a poder enviar otra consulta. Mientras tanto, podés contactar al equipo.",
     "email": "Enviar correo",
     "yourQuestion": "Tu pregunta",
     "placeholder": "Escribí tu consulta…",
