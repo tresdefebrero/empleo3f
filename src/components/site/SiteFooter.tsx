@@ -174,7 +174,19 @@ export async function SiteFooter() {
       </PageContainer>
       <div className="bg-white text-navy">
         <PageContainer className="flex flex-wrap items-center justify-between gap-3 pt-4 pb-20 text-xs sm:py-4 sm:pr-16">
-          <span>{t("hostedBy")}</span>
+          <span>
+            {t.rich("hostedBy", {
+              link: (name) => (
+                <Link
+                  navigation="native"
+                  className="underline underline-offset-4"
+                  href="https://vacainteligente.com"
+                >
+                  {name}
+                </Link>
+              ),
+            })}
+          </span>
           <Link
             navigation="native"
             className="underline underline-offset-4"

@@ -13,8 +13,8 @@ export async function revalidateOfferViews(id?: string) {
     "/admin/ofertas",
     "/admin/ofertas/archivo",
     "/admin/postulaciones",
-    "/ofertas/" + key,
-    "/ofertas/" + key + "/postular",
+    "/ofertas/[id]",
+    "/ofertas/[id]/postular",
     "/admin/ofertas/" + key,
   ]);
 }

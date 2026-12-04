@@ -1,6 +1,7 @@
 import type { PriorTurn } from "@/types/assistant/contracts";
 import { assistantPrior } from "@/schemas/assistant/prior";
-import { maxOffers } from "@/constants/assistant/context";
+import { maxOffers, validId } from "@/constants/assistant/context";
+import { offerIdFromSegment } from "@/lib/offers/public-paths";
 
 export function canShareAssistantText(question: string) {
   // Do not repeat contact details, credentials, personal identifiers or private links.
@@ -17,10 +18,15 @@ export function priorFromChat(
     .filter((turn) => canShareAssistantText(turn.question))
     .map((turn) => {
       const ids = turn.answer.links.flatMap(({ href }) => {
-        const match = /^\/ofertas\/([a-zA-Z0-9_-]{1,128})(?:\/postular)?$/.exec(
+        const segment = /^\/ofertas\/([a-zA-Z0-9_-]+)(?:\/postular)?$/.exec(
           href,
-        );
-        return match ? [match[1]] : [];
+        )?.[1];
+        if (!segment) return [];
+        // Older replies link directly to demo IDs whose suffix resembles a slug.
+        const id = /^demo-local-oferta-\d+$/.test(segment)
+          ? segment
+          : offerIdFromSegment(segment);
+        return validId.test(id) ? [id] : [];
       });
       return {
         question: turn.question,

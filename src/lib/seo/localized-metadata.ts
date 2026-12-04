@@ -30,16 +30,14 @@ export async function pageMetadata(
     locale,
     indexable = true,
     revision,
-  }: { locale: string; indexable?: boolean; revision?: number },
+    imagePath = "/social" + (path === "/" ? "/inicio" : path) + ".png",
+  }: { locale: string; indexable?: boolean; revision?: number; imagePath?: string },
 ): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "seo" });
   const crawlable = allowsIndexing(publicOrigin, new URL(publicOrigin).host);
   const url = absolute(path);
   const image = absolute(
-    "/social" +
-      (path === "/" ? "/inicio" : path) +
-      ".png" +
-      (revision === undefined ? "" : "?v=" + revision),
+    imagePath + (revision === undefined ? "" : "?v=" + revision),
   );
   const alt = t("imageAlt", { title });
   const preview = { url, title, description };

@@ -17,16 +17,25 @@ test("context contains only recent questions and exact public offer links", () =
       text: "Texto privado",
       links: [
         { href: "/ofertas/123" },
-        { href: "/ofertas/123" },
-        { href: "/ofertas/123/postular" },
-        { href: "https://externo.example/ofertas/123" },
+        { href: "/ofertas/operario-123" },
+        { href: "/ofertas/operario-123/postular" },
+        { href: "/ofertas/demo-local-oferta-0001" },
+        { href: "/ofertas/operario--demo-local-oferta-0001" },
+        { href: "/ofertas/tecnico--abc-12" },
+        { href: "https://externo.example/ofertas/chofer-456" },
         { href: "/admin/ofertas" },
       ],
     },
   }));
   assert.deepEqual(priorFromChat(turns), [
-    { question: "segunda", offerIds: ["123"] },
-    { question: "cuarta", offerIds: ["123"] },
+    {
+      question: "segunda",
+      offerIds: ["123", "demo-local-oferta-0001", "abc-12"],
+    },
+    {
+      question: "cuarta",
+      offerIds: ["123", "demo-local-oferta-0001", "abc-12"],
+    },
   ]);
 });
 
@@ -55,7 +64,7 @@ test("Un enlace de postulación conserva la ficha y cada oferta retirada conserv
   const history = priorFromChat([
     {
       question: "¿Cómo me postulo?",
-      answer: { links: [{ href: "/ofertas/42/postular" }] },
+      answer: { links: [{ href: "/ofertas/operario-42/postular" }] },
     },
   ]);
   assert.deepEqual(history[0].offerIds, ["42"]);

@@ -1,6 +1,7 @@
 "use client";
 import type { CompactOfferHeaderProps as Props } from "@/types/offers/listing";
 import type { Job } from "@/types/offers/offer";
+import { publicApplicationPath } from "@/lib/offers/public-paths";
 import { offersHref } from "@/constants/home-sections";
 import { StatusLabel } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
@@ -51,7 +52,7 @@ export function CompactOfferHeader({ id, title, status }: Props) {
         </span>
         {status === "open" ? (
           <Link
-            href={"/ofertas/" + encodeURIComponent(id) + "/postular"}
+            href={publicApplicationPath({ id, title })}
             aria-label={t("applyFor", { title })}
             className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-navy px-3.5 text-sm font-semibold text-white hover:bg-blue sm:px-5"
           >

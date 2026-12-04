@@ -11,6 +11,7 @@ import {
 } from "@/constants/assistant/catalog";
 
 import { sectorName } from "@/lib/offers/job-sectors";
+import { publicOfferPath } from "@/lib/offers/public-paths";
 
 export function uncertain(
   text = "No estoy seguro de haber entendido tu consulta. Puedo ayudarte a buscar una oferta o a usar el portal. Si preferís hablar con una persona, escribile a la Oficina de Empleo.",
@@ -101,7 +102,7 @@ export function catalogIntent(
         return line
           ? [
               {
-                href: "/ofertas/" + encodeURIComponent(job.id),
+                href: publicOfferPath(job),
                 label:
                   job.title +
                   (job.status === "unverified"

@@ -4,6 +4,7 @@ import type { JobSector } from "@/types/offers/sector";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 import { useTranslations } from "next-intl";
+import { publicOfferPath } from "@/lib/offers/public-paths";
 import { sectorName } from "@/lib/offers/job-sectors";
 import {
   ArrowUpRight,
@@ -87,7 +88,7 @@ export function DirectoryJobCard({
   return (
     <Card as="article" variant="plain" className="min-w-0">
       <Link
-        href={"/ofertas/" + encodeURIComponent(job.id)}
+        href={publicOfferPath(job)}
         aria-label={t("viewWithReference", { title: job.title, id: job.id })}
         className={
           palette +

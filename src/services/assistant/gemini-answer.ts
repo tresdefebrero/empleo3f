@@ -6,6 +6,7 @@ import { offersHref, alertsHref } from "@/constants/home-sections";
 import { instruction, schema } from "@/constants/assistant/gemini";
 import { suggestions } from "@/constants/assistant/questions";
 import { whatsapp } from "@/constants/office";
+import { publicOfferPath } from "@/lib/offers/public-paths";
 
 import { priorFromChat } from "@/services/assistant/context";
 import { catalogIntent } from "./catalog-intent";
@@ -108,9 +109,7 @@ function sourcesFor(
     const heading = foldWords(job.title + " " + job.location).split(" ");
     return (
       (recent.has(job.id) ? 1000 : 0) +
-      (fallback?.links.some(
-        (l) => l.href === "/ofertas/" + encodeURIComponent(job.id),
-      )
+      (fallback?.links.some((link) => link.href === publicOfferPath(job))
         ? 100
         : 0) +
       (matched.includes(job) ? 30 : 0) +
@@ -136,7 +135,7 @@ function sourcesFor(
       ]
         .filter(Boolean)
         .join("\n"),
-      links: [{ href: "/ofertas/" + encodeURIComponent(job.id), label }],
+      links: [{ href: publicOfferPath(job), label }],
     });
   }
   return sources;

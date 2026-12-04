@@ -36,14 +36,14 @@ test("Contacto, conversación y referencias usan sólo fichas públicas actuales
   const loc = await answer("y en Caseros", [
     { question: "quiero buscar trajo", offerIds: [] },
   ]);
-  assert.equal(loc.links[0].href, "/ofertas/45");
+  assert.equal(loc.links[0].href, "/ofertas/recepcion-45");
   assert.equal(
     (
       await answer("la tercera", [
         { question: "ofertas", offerIds: ["", "", "47"] },
       ])
     ).links[0].href,
-    "/ofertas/47",
+    "/ofertas/chofer-47",
   );
   const turn = (...offerIds: string[]) => [
     { question: "Qué ofertas hay", offerIds },
@@ -54,19 +54,19 @@ test("Contacto, conversación y referencias usan sólo fichas públicas actuales
         { question: "Quiero buscar trajo de chofer", offerIds: ["47"] },
       ])
     ).links[0].href,
-    "/ofertas/47",
+    "/ofertas/chofer-47",
   );
   assert.equal(
     (await answer("la segunda", turn("47", "45"))).links[0].href,
-    "/ofertas/45",
+    "/ofertas/recepcion-45",
   );
   assert.equal(
     (await answer("la segunda", turn("45", "47"))).links[0].href,
-    "/ofertas/47",
+    "/ofertas/chofer-47",
   );
   assert.equal(
     (await answer("la segunda", turn("48", "47"))).links[0].href,
-    "/ofertas/47",
+    "/ofertas/chofer-47",
   );
   assert.equal(
     (await answer("¿Y el horario?", turn("45"))).links[0].detail,
@@ -78,7 +78,7 @@ test("Contacto, conversación y referencias usan sólo fichas públicas actuales
   );
   assert.equal(
     (await answer("¿Cómo me postulo?", turn("47"))).links[0].href,
-    "/ofertas/47/postular",
+    "/ofertas/chofer-47/postular",
   );
   assert.deepEqual(
     (await answer("la primera", turn("48"))).links.map((x) => x.href),

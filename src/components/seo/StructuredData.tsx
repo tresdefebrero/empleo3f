@@ -1,3 +1,4 @@
+import { publicOfferPath } from "@/lib/offers/public-paths";
 import { absolute } from "@/lib/seo/seo";
 import type { Job } from "@/types/offers/offer";
 import type { StructuredData } from "@/types/seo/breadcrumbs";
@@ -69,7 +70,7 @@ export async function PageSchema({
 
 export function JobSchema({ job, location }: { job: Job; location: string }) {
   if (job.status !== "open") return null;
-  const url = absolute("/ofertas/" + encodeURIComponent(job.id));
+  const url = absolute(publicOfferPath(job));
   return (
     <JsonLd
       data={{

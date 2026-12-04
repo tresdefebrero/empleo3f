@@ -1,6 +1,6 @@
 import type { Publication } from "@/types/offers/contracts";
 import type { Job } from "@/types/offers/offer";
-import { and, count, desc, eq, getColumns, sql } from "drizzle-orm";
+import { and, count, desc, eq, getColumns, inArray, ne, sql } from "drizzle-orm";
 import { db } from "@/database/connection";
 import { applications } from "@/database/schema/applications/application";
 import { jobs } from "@/database/schema/offers/offer";
@@ -28,14 +28,32 @@ export function getJob(id: string): Job | undefined {
     .get();
   return row && jobFromRow(row);
 }
-export function publishedJobRevision(id: string) {
-  const row = db()
-    .select({ revision: jobs.revision })
+export function publishedOfferRevision(ids: readonly string[]) {
+  if (!ids.length) return undefined;
+  const rows = db()
+    .select({ id: jobs.id, revision: jobs.revision })
     .from(jobs)
-    .where(and(eq(jobs.id, id), eq(jobs.publication, "published")))
-    .get();
-  return row ? Number(row.revision) : undefined;
+    .where(and(inArray(jobs.id, ids), eq(jobs.publication, "published")))
+    .all();
+  // An existing literal ID takes precedence over a suffix in a legacy URL.
+  return rows.find(({ id }) => id === ids[0]) ?? rows[0];
 }
+
+export function listOfferDirectoryRows() {
+  return db()
+    .select({
+      id: jobs.id,
+      title: jobs.title,
+      status: jobs.status,
+      location: jobs.location,
+      description: jobs.description,
+    })
+    .from(jobs)
+    .where(and(eq(jobs.publication, "published"), ne(jobs.status, "closed")))
+    .orderBy(desc(jobs.created_at), sql`rowid DESC`)
+    .all();
+}
+
 export function jobDetails(id: string) {
   const detail = getAdminJobDetails(id);
   return detail?.publication === "published" ? detail : undefined;
@@ -79,9 +97,9 @@ export function getSourceUrl(id: string) {
   return jobDetails(id)?.sourceUrl || null;
 }
 
-export function openOfferIds() {
+export function openOfferReferences() {
   return db()
-    .select({ id: jobs.id })
+    .select({ id: jobs.id, title: jobs.title })
     .from(jobs)
     .where(and(eq(jobs.publication, "published"), eq(jobs.status, "open")))
     .orderBy(jobs.id)

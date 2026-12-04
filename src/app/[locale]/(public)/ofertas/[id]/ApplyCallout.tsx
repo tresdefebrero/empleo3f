@@ -1,5 +1,6 @@
 "use client";
 import type { ApplyCalloutProps as Props } from "@/types/offers/listing";
+import { publicApplicationPath } from "@/lib/offers/public-paths";
 import { offersHref } from "@/constants/home-sections";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
@@ -48,14 +49,14 @@ export function ApplyCallout({ id, title, status }: Props) {
         <Link
           href={
             open
-              ? "/ofertas/" + encodeURIComponent(id) + "/postular"
+              ? publicApplicationPath({ id, title })
               : offersHref
           }
-          aria-label={open ? t("startApplicationFor", { title }) : undefined}
+          aria-label={open ? t("applyFor", { title }) : undefined}
           variant="primary"
           className="mt-4 max-w-full shrink-0 @min-[30rem]:mt-0"
         >
-          {open ? t("startApplication") : t("seeOther")}
+          {open ? t("apply") : t("seeOther")}
           <ArrowRight size={16} className="shrink-0" aria-hidden />
         </Link>
       </div>

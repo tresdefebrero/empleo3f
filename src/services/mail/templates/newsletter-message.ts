@@ -7,6 +7,7 @@ import { officeAddress } from "@/constants/office";
 import { socials } from "@/constants/subscriptions";
 
 import { sectorName } from "@/lib/offers/job-sectors";
+import { publicOfferPath } from "@/lib/offers/public-paths";
 
 const t = apiTranslator("mail");
 
@@ -47,7 +48,7 @@ export function newsletterMessage({
     detail: [sectorName(job.title), job.location?.trim()]
       .filter(Boolean)
       .join(" · "),
-    href: new URL("/ofertas/" + encodeURIComponent(job.id), origin).href,
+    href: new URL(publicOfferPath(job), origin).href,
   }));
   const footer = t(example ? "newsletter.exampleFooter" : "newsletter.footer");
   const text = [

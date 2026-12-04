@@ -17,6 +17,7 @@ import { sha256Hex } from "@/utils/crypto/sha256";
 import { canShareAssistantText } from "@/services/assistant/context";
 import { directoryFacts } from "@/lib/offers/directory-facts";
 import { sectorName } from "@/lib/offers/job-sectors";
+import { publicOfferPath } from "@/lib/offers/public-paths";
 import { catalogIntent, uncertain } from "./catalog-intent";
 import { normalizeSearch, portalIntent } from "./portal-intent";
 import { followUp, socialAnswer } from "./conversation-intent";
@@ -27,7 +28,7 @@ import { officeAnswer } from "./office-answers";
 const normalize = (value: string) =>
   value.trim().normalize("NFKC").toLocaleLowerCase("es").replace(/\s+/g, " ");
 const jobLink = (job: Job) => ({
-  href: "/ofertas/" + encodeURIComponent(job.id),
+  href: publicOfferPath(job),
   label:
     job.title + (job.status === "unverified" ? " · Vigencia a confirmar" : ""),
 });

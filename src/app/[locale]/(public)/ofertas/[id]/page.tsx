@@ -1,3 +1,8 @@
+import { entrance } from "@/assets/animations/entrance";
+import { absolute } from "@/lib/seo/seo";
+import { offerSocialImagePath, publicOfferPath } from "@/lib/offers/public-paths";
+import type { PublicOfferRouteProps } from "@/types/offers/public-route";
+import { Suspense } from "react";
 import { offersHref } from "@/constants/home-sections";
 import { StatusLabel } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
@@ -17,13 +22,16 @@ import { PageContainer } from "@/components/ui/PageContainer";
 import { SectionIndex } from "./SectionIndex";
 import { CompactOfferHeader } from "./CompactOfferHeader";
 import { ApplyCallout } from "./ApplyCallout";
-import { RelatedOffers } from "./RelatedOffers";
+import {
+  OfferDetailGrid,
+  OfferDetailHero,
+  OfferDetailMain,
+  OfferDetailSummary,
+} from "./OfferDetailLayout";
+import { readOfferRoute } from "./offer-route";
+import { RelatedOffers, RelatedOffersLoading } from "./RelatedOffers";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string; locale: string }>;
-}) {
+export async function generateMetadata({ params }: Pick<PublicOfferRouteProps, "params">) {
   const { id, locale } = await params;
   const data = await publicOfferDetails(id);
   if (!data) notFound();
@@ -32,25 +40,25 @@ export async function generateMetadata({
   const description =
     text.length > 170 ? text.slice(0, 167).replace(/\s+\S*$/, "") + "…" : text;
   return pageMetadata(
-    "/ofertas/" + encodeURIComponent(id),
+    publicOfferPath(job),
     job.title,
     description || job.title,
-    { locale, indexable: job.status === "open", revision: data.revision },
+    {
+      locale,
+      indexable: job.status === "open",
+      revision: data.revision,
+      imagePath: offerSocialImagePath(job.id),
+    },
   );
 }
 
-export default async function JobPage({
-  params,
-}: {
-  params: Promise<{ id: string; locale: string }>;
-}) {
-  const { id, locale } = await params;
-  if (locale !== "es") notFound();
-  const offersCrumb = await offersBreadcrumb();
-  const data = await publicOfferDetails(id);
-  if (!data) notFound();
-  const { job } = data;
-  const t = await getTranslations("offer");
+export default async function JobPage(props: PublicOfferRouteProps) {
+  const [{ job }, offersCrumb, t] = await Promise.all([
+    readOfferRoute(props),
+    offersBreadcrumb(),
+    getTranslations("offer"),
+  ]);
+  const path = publicOfferPath(job);
   const { intro, sections } = listingCopy(job.description);
   const status =
     job.status === "open"
@@ -69,60 +77,45 @@ export default async function JobPage({
     .filter(Boolean)
     .join("\n\n");
   return (
-    <main className="min-h-[70vh] bg-white text-navy [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-cyan-700">
+    <OfferDetailMain>
       <CompactOfferHeader id={job.id} title={job.title} status={job.status} />
-      <header
-        id="cabecera-oferta"
-        className="bg-[#b6e9df] pt-7 pb-9 lg:pt-10 lg:pb-12 print:bg-white print:py-0"
-      >
-        <PageContainer className="print:w-full">
-          <PublicBreadcrumbs
-            schema={job.status === "open"}
-            items={[
-              offersCrumb,
-              {
-                name: job.title,
-                path: "/ofertas/" + encodeURIComponent(job.id),
-              },
-            ]}
-          />
-          <JobSchema job={job} location={place} />
-          <div className="grid items-start gap-5 pt-6 md:grid-cols-[minmax(0,1fr)_auto] lg:gap-14 print:block">
-            <div>
-              <Heading
-                as="h1"
-                variant="display"
-                weight="light"
-                className="m-0 print:text-3xl"
-              >
-                {job.title}
-              </Heading>
-              {intro && (
-                <Paragraph variant="lead" className="mt-4 max-w-[75ch] print:text-[10pt]">
-                  {intro}
-                </Paragraph>
-              )}
-              <div className="mt-4 flex flex-wrap gap-2">
-                <StatusLabel variant="outline">{status}</StatusLabel>
+      <OfferDetailHero>
+        <PublicBreadcrumbs
+          schema={job.status === "open"}
+          items={[offersCrumb, { name: job.title, path }]}
+        />
+        <JobSchema job={job} location={place} />
+        <OfferDetailSummary>
+          <div>
+            <Heading as="h1" variant="display" weight="light" className="m-0 print:text-3xl">
+              {job.title}
+            </Heading>
+            {intro && (
+              <Paragraph variant="lead" className="mt-4 max-w-[75ch] print:text-[10pt]">
+                {intro}
+              </Paragraph>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <StatusLabel variant="outline">{status}</StatusLabel>
+              <StatusLabel variant="outline">
+                {t("referenceShort", { id: job.id })}
+              </StatusLabel>
+              {place && (
                 <StatusLabel variant="outline">
-                  {t("referenceShort", { id: job.id })}
+                  <MapPin size={13} />
+                  {place}
                 </StatusLabel>
-                {place && (
-                  <StatusLabel variant="outline">
-                    <MapPin size={13} />
-                    {place}
-                  </StatusLabel>
-                )}
-              </div>
+              )}
             </div>
-            <ListingTools
-              id={job.id}
-              title={job.title}
-              publicText={publicText}
-            />
           </div>
-        </PageContainer>
-      </header>
+          <ListingTools
+            id={job.id}
+            title={job.title}
+            publicText={publicText}
+            shareUrl={absolute(path)}
+          />
+        </OfferDetailSummary>
+      </OfferDetailHero>
       <nav
         aria-label={t("navigation")}
         className="border-b border-slate-200 bg-slate-50 print:hidden"
@@ -141,7 +134,7 @@ export default async function JobPage({
           </Link>
         </PageContainer>
       </nav>
-      <PageContainer className="print:w-full grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(8rem,.75fr)_minmax(0,2.7fr)_minmax(12rem,1.05fr)] lg:gap-9 lg:py-14 print:block print:py-2">
+      <OfferDetailGrid>
         <SectionIndex
           sections={[
             ...sections.map(({ id, title }) => ({ id, title })),
@@ -150,7 +143,10 @@ export default async function JobPage({
         />
         <article
           id="detalle-oferta"
-          className="order-3 min-w-0 md:order-none md:col-start-1 lg:col-start-2 [&_section]:mb-7 [&_section]:scroll-mt-[4.5rem] [&_h2]:mb-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_svg]:shrink-0 [&_svg]:text-teal-700 [&_p]:my-2 print:[&_h2]:break-after-avoid print:[&_p]:text-[10pt]"
+          className={
+            entrance +
+            " order-3 min-w-0 md:order-none md:col-start-1 lg:col-start-2 [&_section]:mb-7 [&_section]:scroll-mt-[4.5rem] [&_h2]:mb-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_svg]:shrink-0 [&_svg]:text-teal-700 [&_p]:my-2 print:[&_h2]:break-after-avoid print:[&_p]:text-[10pt]"
+          }
         >
           {sections.map((section) => (
             <section key={section.id} id={section.id}>
@@ -188,9 +184,13 @@ export default async function JobPage({
             )}
           </section>
         </article>
-        <ApplyCallout id={id} title={job.title} status={job.status} />
-      </PageContainer>
-      <RelatedOffers job={job} />
-    </main>
+        <ApplyCallout id={job.id} title={job.title} status={job.status} />
+      </OfferDetailGrid>
+      <Suspense
+        fallback={<RelatedOffersLoading title={t("related")} message={t("loadingRelated")} />}
+      >
+        <RelatedOffers job={job} />
+      </Suspense>
+    </OfferDetailMain>
   );
 }

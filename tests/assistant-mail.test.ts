@@ -193,7 +193,7 @@ test("Las consultas desconocidas derivan a una persona sin convertir una coincid
   );
   assert.equal(
     (await askOnce("¿Hay empleos en Caseros?")).links[0].href,
-    "/ofertas/1513",
+    "/ofertas/chofer-1513",
   );
   assert.match(
     (await askOnce("Busco ofertas de plomería")).text,

@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import {
+  offerIdFromSegment,
+  publicApplicationPath,
+  publicOfferPath,
+  publicOfferSegment,
+} from "../src/lib/offers/public-paths";
 import { inclusionStatements } from "@/constants/offers";
 import {
   readOfferParts,
@@ -8,6 +14,23 @@ import {
   validateOfferDetails,
 } from "../src/services/offers/editor-details";
 import { listingCopy } from "../src/app/[locale]/(public)/ofertas/[id]/listing-copy";
+
+test("las rutas públicas incluyen el puesto y conservan el identificador original", () => {
+  const offer = { id: "1511", title: "Técnico/a de Mantenimiento" };
+  assert.equal(publicOfferPath(offer), "/ofertas/tecnico-de-mantenimiento-1511");
+  assert.equal(publicApplicationPath(offer), "/ofertas/tecnico-de-mantenimiento-1511/postular");
+  assert.equal(offerIdFromSegment(publicOfferSegment(offer)), offer.id);
+  assert.equal(offerIdFromSegment(offer.id), offer.id);
+  assert.equal(offerIdFromSegment("nombre-anterior-1511"), offer.id);
+
+  const uuid = "00112233-4455-6677-8899-012345678901";
+  assert.equal(offerIdFromSegment(uuid), uuid);
+  for (const id of [uuid, "demo-local-oferta-0001", "marca local/2"]) {
+    const previous = { id, title: "Atención al cliente" };
+    const url = publicOfferPath(previous);
+    assert.equal(offerIdFromSegment(decodeURIComponent(url.slice("/ofertas/".length))), id);
+  }
+});
 
 test("el catálogo existente conserva cada descripción original al abrir y guardar", () => {
   const jobs: { description: string }[] = JSON.parse(

@@ -3,6 +3,10 @@ import type { AssistantAnswer as Answer, PriorTurn } from "@/types/assistant/con
 import type { Job } from "@/types/offers/offer";
 import { contact, browse } from "@/constants/assistant/answers";
 import { whatsapp } from "@/constants/office";
+import {
+  publicApplicationPath,
+  publicOfferPath,
+} from "@/lib/offers/public-paths";
 
 import { catalogIntent } from "./catalog-intent";
 
@@ -87,7 +91,7 @@ export function followUp(
               local[0].location +
               ".",
             links: matches.slice(0, 3).map((job) => ({
-              href: "/ofertas/" + encodeURIComponent(job.id),
+              href: publicOfferPath(job),
               label: job.title,
             })),
           }
@@ -130,7 +134,7 @@ export function followUp(
   const links = jobs
     .filter((job) => original.includes(job.id))
     .map((job) => ({
-      href: "/ofertas/" + encodeURIComponent(job.id),
+      href: publicOfferPath(job),
       label: job.title,
     }));
   const i = ordinal
@@ -152,14 +156,18 @@ export function followUp(
       text: "Esa referencia no está disponible entre las ofertas actuales. Podés elegir otra en el catálogo.",
       links: [browse],
     };
-  const href = "/ofertas/" + encodeURIComponent(job.id);
   if (apply.test(topic) && job.status === "open")
     return {
       text:
         "Para postularte a " +
         job.title +
         ", completá el formulario de la oferta y revisá tus datos antes de enviarlo.",
-      links: [{ href: href + "/postular", label: "Postularme a " + job.title }],
+      links: [
+        {
+          href: publicApplicationPath(job),
+          label: "Postularme a " + job.title,
+        },
+      ],
     };
   if (fact.test(topic)) {
     const match = catalogIntent(fact.exec(topic)![1] + " puesto " + job.id, [
@@ -174,6 +182,6 @@ export function followUp(
         : "Podés consultar las tareas y los requisitos publicados en la ficha de " +
           job.title +
           ".",
-    links: [{ href, label: job.title }],
+    links: [{ href: publicOfferPath(job), label: job.title }],
   };
 }

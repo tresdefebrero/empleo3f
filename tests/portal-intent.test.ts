@@ -54,7 +54,7 @@ test("Responde sobre el portal y las búsquedas sin confundir consultas específ
     "Looking for jobs in Caseros",
     "I’m looking for a job in Caseros",
   ])
-    assert.equal((await answer(q)).links[0].href, "/ofertas/44", q);
+    assert.equal((await answer(q)).links[0].href, "/ofertas/chofer-44", q);
   for (const q of [
     "Tell me about this website’s source code",
     "¿Quién trajo pizza?",

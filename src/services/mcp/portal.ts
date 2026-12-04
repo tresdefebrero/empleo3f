@@ -12,6 +12,7 @@ import { getJob, listJobs } from "@/services/offers/queries";
 import { adminGuides } from "@/lib/admin/admin-guides";
 import { adminTools } from "./admin/catalog";
 import { absolute } from "@/lib/seo/seo";
+import { publicOfferPath } from "@/lib/offers/public-paths";
 import messages from "@/messages/es.json";
 import pkg from "../../../package.json";
 
@@ -23,7 +24,7 @@ const offerSummary = (job: NonNullable<ReturnType<typeof getJob>>) => ({
   title: job.title,
   location: job.location,
   status: job.status,
-  url: absolute("/ofertas/" + encodeURIComponent(job.id)),
+  url: absolute(publicOfferPath(job)),
 });
 function entry<S extends z.ZodObject>(
   name: string,

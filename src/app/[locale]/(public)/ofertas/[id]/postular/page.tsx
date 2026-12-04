@@ -5,8 +5,9 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 import { getTranslations } from "next-intl/server";
 import { PublicBreadcrumbs, offersBreadcrumb } from "@/components/site/PublicBreadcrumbs";
 
-import { notFound } from "next/navigation";
-import { jobDetails } from "@/services/offers/queries";
+import { publicApplicationPath, publicOfferPath } from "@/lib/offers/public-paths";
+import type { PublicOfferRouteProps } from "@/types/offers/public-route";
+import { readOfferRoute } from "../offer-route";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { ApplyForm } from "./apply-form";
 
@@ -22,20 +23,14 @@ export async function generateMetadata({
   });
   return { title: t("application") };
 }
-export default async function ApplicationPage({
-  params,
-}: {
-  params: Promise<{ locale: string; id: string }>;
-}) {
-  const { locale, id } = await params;
-  if (locale !== "es") notFound();
-  const offersCrumb = await offersBreadcrumb();
-  const title = await getTranslations("seo.private");
-  const t = await getTranslations("application");
-  const details = jobDetails(id);
-  if (!details) notFound();
-  const { job, revision } = details;
-  const detailHref = "/ofertas/" + encodeURIComponent(id);
+export default async function ApplicationPage(props: PublicOfferRouteProps) {
+  const [{ job, revision }, offersCrumb, title, t] = await Promise.all([
+    readOfferRoute(props, true),
+    offersBreadcrumb(),
+    getTranslations("seo.private"),
+    getTranslations("application"),
+  ]);
+  const detailHref = publicOfferPath(job);
   return (
     <main className="min-h-[70vh] bg-paper pb-14 text-navy">
       <header className="bg-mint py-7 md:py-10">
@@ -45,7 +40,7 @@ export default async function ApplicationPage({
             items={[
               offersCrumb,
               { name: job.title, path: detailHref },
-              { name: title("application"), path: detailHref + "/postular" },
+              { name: title("application"), path: publicApplicationPath(job) },
             ]}
           />
           <Paragraph variant="eyebrow" weight="semibold" className="border-t border-white pt-3">

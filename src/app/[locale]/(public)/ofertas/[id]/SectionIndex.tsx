@@ -14,7 +14,7 @@ export function SectionIndex({ sections }: { sections: Section[] }) {
       aria-label={t("sections")}
       className="order-2 min-w-0 self-start md:order-none md:col-span-2 lg:sticky lg:top-[4.5rem] lg:col-span-1 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto print:hidden"
     >
-      <Heading as="h2" variant="label" className="mb-2">En esta página</Heading>
+      <Heading as="h2" variant="label" className="mb-2">{t("sectionIndexTitle")}</Heading>
       <ul className="flex flex-wrap gap-x-3 gap-y-1 lg:grid lg:gap-1">
         {sections.map(({ id, title }) => (
           <li key={id}>

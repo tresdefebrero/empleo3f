@@ -16,7 +16,11 @@ test("El boletín requiere novedades y la muestra utiliza el mismo HTML y texto 
   assert.throws(() => newsletterMessage(params));
   const sample = newsletterMessage({ ...params, example: true });
   assert.match(sample.subject, /Ejemplo.*semanal/);
-  assert.ok(sample.text.includes("https://portal.example.org/ofertas/a%20b"));
+  assert.ok(
+    sample.text.includes(
+      "https://portal.example.org/ofertas/diseno-digital--a%20b",
+    ),
+  );
   assert.ok(sample.html?.includes("Diseño &lt;digital&gt;"));
   assert.ok(sample.html?.includes("/alertas/baja?ejemplo=1"));
   assert.ok(!sample.html?.includes("token="));

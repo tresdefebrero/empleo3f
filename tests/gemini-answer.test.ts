@@ -46,7 +46,7 @@ test("Gemini sólo admite referencias conocidas, citas literales y navegación g
     );
   const first = await ask();
   assert.deepEqual(first?.links, [
-    { href: "/ofertas/9", label: "Operario", detail: "Horario diurno." },
+    { href: "/ofertas/operario-9", label: "Operario", detail: "Horario diurno." },
   ]);
   assert.doesNotMatch(payload, /privado@example|Puesto retirado|oculta/);
   for (const invalid of [
