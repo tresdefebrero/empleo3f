@@ -42,10 +42,10 @@ export default async function AdminHome({
     <div className="space-y-7 text-slate-800">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Heading as="h1" variant="sectionStrong">
+          <Heading as="h1" variant="section" tone="brand" weight="bold">
             Panel de empleo
           </Heading>
-          <Paragraph variant="muted" className="mt-2">
+          <Paragraph variant="small" tone="muted" className="mt-2">
             {data.open} ofertas abiertas hoy
           </Paragraph>
         </div>
@@ -65,7 +65,7 @@ export default async function AdminHome({
         </div>
       </header>
       <Card variant="panel" aria-labelledby="pending">
-        <Heading as="h2" id="pending" variant="panelSection">
+        <Heading as="h2" id="pending" variant="small" tone="brand" weight="bold">
           Pendientes de atención
         </Heading>
         <div className="mt-3 divide-y divide-line">
@@ -102,7 +102,7 @@ export default async function AdminHome({
       </Card>
       <section aria-labelledby="activity">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <Heading as="h2" id="activity" variant="panelSection">
+          <Heading as="h2" id="activity" variant="small" tone="brand" weight="bold">
             Actividad del período
           </Heading>
           <TabNavigation
@@ -130,7 +130,7 @@ export default async function AdminHome({
               <strong className="mt-3 block text-4xl tabular-nums text-navy">
                 {value.current}
               </strong>
-              <Paragraph variant="helper" className="mt-1">
+              <Paragraph variant="caption" tone="muted" className="mt-1">
                 {value.previous} en los {days} días anteriores
               </Paragraph>
             </Card>
@@ -139,10 +139,10 @@ export default async function AdminHome({
       </section>
       <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
         <Card variant="panel">
-          <Heading as="h2" variant="panelSection">
+          <Heading as="h2" variant="small" tone="brand" weight="bold">
             Postulaciones por día
           </Heading>
-          <Paragraph variant="muted" className="mt-1">
+          <Paragraph variant="small" tone="muted" className="mt-1">
             {formatShortDay(data.daily[0].date)} –{" "}
             {formatShortDay(data.daily[days - 1].date)}
           </Paragraph>
@@ -161,7 +161,7 @@ export default async function AdminHome({
                   />
                 ))}
               </div>
-              <Paragraph variant="helper" className="mt-2">
+              <Paragraph variant="caption" tone="muted" className="mt-2">
                 Máximo diario: {peak}
               </Paragraph>
               <Disclosure variant="text" className="mt-4 text-sm" summary="Ver desglose por día">
@@ -176,13 +176,13 @@ export default async function AdminHome({
               </Disclosure>
             </>
           ) : (
-            <Paragraph variant="muted" className="my-8">
+            <Paragraph variant="small" tone="muted" className="my-8">
               Todavía no hay postulaciones en este período.
             </Paragraph>
           )}
         </Card>
         <Card variant="panel">
-          <Heading as="h2" variant="panelSection">
+          <Heading as="h2" variant="small" tone="brand" weight="bold">
             Ofertas con más postulaciones
           </Heading>
           {data.top.length ? (
@@ -203,7 +203,7 @@ export default async function AdminHome({
               ))}
             </ol>
           ) : (
-            <Paragraph variant="muted" className="my-8">
+            <Paragraph variant="small" tone="muted" className="my-8">
               Aún no hay ofertas con postulaciones en este período.
             </Paragraph>
           )}

@@ -168,7 +168,7 @@ export function SelectInput(props: SelectInputProps) {
           }
         >
           {!filtered.length && (
-            <Paragraph role="status" className="p-2 text-sm">
+            <Paragraph variant="small" role="status" className="p-2">
               {t("emptyOptions")}
             </Paragraph>
           )}
@@ -197,7 +197,8 @@ export function SelectInput(props: SelectInputProps) {
         <Paragraph
           role="alert"
           id={id + "-error"}
-          variant="error"
+          variant="small"
+          tone="danger"
           className="mt-1"
         >
           {t("requiredOption")}

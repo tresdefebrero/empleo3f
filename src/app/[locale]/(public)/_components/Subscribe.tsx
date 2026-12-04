@@ -34,20 +34,21 @@ export default function Subscribe() {
         <header>
           <Heading
             as="h2"
-            className="text-2xl font-bold tracking-tight sm:text-3xl"
+            variant="subsection"
+            weight="bold"
           >
             {t("title")}
           </Heading>
-          <Paragraph className="mt-2 max-w-[44ch] text-sm">
+          <Paragraph variant="small" className="mt-2 max-w-[44ch]">
             {t("intro")}
           </Paragraph>
         </header>
         {step === "sent" ? (
           <Card as="div" variant="plain" className="min-w-0">
-            <Heading as="h3" tabIndex={-1} ref={headingRef} variant="dialog">
+            <Heading as="h3" tabIndex={-1} ref={headingRef} variant="card">
               {t("received")}
             </Heading>
-            <Paragraph variant="supporting" className="mt-2">
+            <Paragraph variant="small" className="mt-2">
               {receipt}
             </Paragraph>
             <Button
@@ -66,7 +67,7 @@ export default function Subscribe() {
             variant="plain"
             className="min-w-0"
           >
-            <Paragraph className="mb-2 text-xs font-semibold tracking-wide">
+            <Paragraph variant="caption" weight="semibold" className="mb-2">
               {t("step", { step: step === "email" ? 1 : 2, total: 2 })}
             </Paragraph>
             {step === "email" ? (
@@ -99,7 +100,7 @@ export default function Subscribe() {
                     {t("next")} <ArrowRight size={17} aria-hidden />
                   </Button>
                 </div>
-                <Paragraph className="mt-2 text-xs leading-normal">
+                <Paragraph variant="caption" className="mt-2">
                   {t("nextHint")}
                 </Paragraph>
               </>
@@ -109,11 +110,11 @@ export default function Subscribe() {
                   as="h3"
                   ref={headingRef}
                   tabIndex={-1}
-                  variant="dialog"
+                  variant="card"
                 >
                   {t("chooseSectors")}
                 </Heading>
-                <Paragraph className="mt-1 text-sm break-words">
+                <Paragraph variant="small" className="mt-1 break-words">
                   {t.rich("forEmail", {
                     email,
                     strong: (text) => <strong>{text}</strong>,
@@ -144,13 +145,14 @@ export default function Subscribe() {
                     ))}
                   </div>
                 </Fieldset>
-                <Paragraph className="my-3 text-xs leading-relaxed">
+                <Paragraph variant="caption" className="my-3">
                   {t("confirmationHint")}
                 </Paragraph>
                 {error && (
                   <Paragraph
                     role="alert"
-                    variant="error"
+                    variant="small"
+                    tone="danger"
                     className="mb-3 rounded bg-white px-3 py-2"
                   >
                     {error}

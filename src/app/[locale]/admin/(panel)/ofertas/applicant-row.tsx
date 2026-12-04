@@ -40,7 +40,7 @@ function ApplicantEmail({ id, formId }: ApplicantEmailProps) {
           onChange={(e) => changeRecipient(e.target.value)}
         />
       </Label>
-      <Paragraph className="text-xs leading-relaxed text-slate-700">
+      <Paragraph variant="caption" tone="secondary">
         {copy("row.emailIncludes")}
       </Paragraph>
       <Button
@@ -52,12 +52,12 @@ function ApplicantEmail({ id, formId }: ApplicantEmailProps) {
         {copy(busy ? "row.sending" : "row.sendEmail")}
       </Button>
       {result && (
-        <Paragraph role="status" className="text-sm text-navy">
+        <Paragraph variant="small" tone="brand" role="status">
           {result}
         </Paragraph>
       )}
       {error && (
-        <Paragraph role="alert" variant="error">
+        <Paragraph role="alert" variant="small" tone="danger">
           {error}
         </Paragraph>
       )}
@@ -166,7 +166,7 @@ export function ApplicantRow({
             <ApplicantEmail id={id} formId={formId} />
           </div>
           {feedback && (
-            <Paragraph role="status" className="mt-2 text-sm">
+            <Paragraph variant="small" role="status" className="mt-2">
               {feedback}
             </Paragraph>
           )}
@@ -182,7 +182,7 @@ export function ApplicantRow({
             </Label>
           )}
           {error && (
-            <Paragraph role="alert" variant="error" className="mt-2">
+            <Paragraph role="alert" variant="small" tone="danger" className="mt-2">
               {error}
             </Paragraph>
           )}

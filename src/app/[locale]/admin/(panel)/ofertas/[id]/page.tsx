@@ -28,14 +28,14 @@ export default async function EditJob({
       >
         {archived ? "Volver al archivo" : "Volver a ofertas"}
       </Link>
-      <Heading as="h1" variant="page">
+      <Heading as="h1" variant="page" className="my-6">
         {archived ? job.title : "Editar oferta"}
       </Heading>
       <Card padding="compact" className="mb-6 max-w-2xl">
-        <Heading as="h2" className="mb-2 font-semibold">
+        <Heading as="h2" variant="label" className="mb-2">
           Publicación: {publicationLabels[publication]}
         </Heading>
-        <Paragraph className="mb-3 text-sm">
+        <Paragraph variant="small" className="mb-3">
           {archived
             ? "Al restaurarla, podrás editarla y elegir cuándo publicarla."
             : "Archivar conserva la oferta y sus postulaciones. Podés restaurarla desde el archivo."}

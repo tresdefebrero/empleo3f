@@ -37,16 +37,21 @@ export default async function Home({
       <div className="bg-white text-navy">
         <PageContainer className="grid items-stretch gap-5 py-7 sm:grid-cols-[1.06fr_1fr] sm:gap-6">
           <div className="sm:py-2">
-            <Paragraph className="mb-3 flex items-center gap-2 text-sm font-semibold sm:mb-5">
+            <Paragraph
+              variant="small"
+              weight="semibold"
+              className="mb-3 flex items-center gap-2 sm:mb-5"
+            >
               <MapPin size={16} /> {t("location")}
             </Paragraph>
             <Heading
               as="h1"
-              className="max-w-[10em] text-balance text-[clamp(2.6rem,4.5vw,4.5rem)] leading-[1.04] font-semibold tracking-tight"
+              variant="display"
+              className="max-w-[10em]"
             >
               {t("headline")}
             </Heading>
-            <Paragraph className="my-3 max-w-[48ch] text-base sm:my-4 sm:text-lg">
+            <Paragraph variant="lead" className="my-3 max-w-[48ch] sm:my-4">
               {t("intro")}
             </Paragraph>
             <Link

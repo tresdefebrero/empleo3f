@@ -13,7 +13,7 @@ export default async function AdminNotFound() {
       aria-labelledby="admin-not-found-title"
     >
       <Card as="div" variant="feedback">
-        <Heading as="h1" id="admin-not-found-title">
+        <Heading as="h1" variant="card" id="admin-not-found-title">
           {t("pageNotFound")}
         </Heading>
         <Paragraph>{t("pageNotFoundHelp")}</Paragraph>

@@ -103,7 +103,7 @@ function TextField({
         {optional && <span className="font-normal"> {t("optional")}</span>}
       </Label>
       {hint && (
-        <Paragraph id={name + "-hint"} variant="muted" className="mt-1">
+        <Paragraph id={name + "-hint"} variant="small" tone="muted" className="mt-1">
           {hint}
         </Paragraph>
       )}
@@ -271,7 +271,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
           tabIndex={-1}
           ref={success}
           variant="subsection"
-          className="text-navy"
+          tone="brand"
         >
           {alreadyConfirmed ? t("alreadyConfirmed") : t("confirm")}
         </Heading>
@@ -285,7 +285,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
             })}
           </Paragraph>
         )}
-        <Paragraph className="mt-3 text-sm break-all">
+        <Paragraph variant="small" className="mt-3 break-all">
           {t.rich("reference", {
             id: receipt,
             strong: (text) => <strong>{text}</strong>,
@@ -311,7 +311,7 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         variant="surface"
         className={frame}
       >
-        <Paragraph variant="detail" className="mb-4">
+        <Paragraph variant="small" tone="secondary" className="mb-4">
           {t("privacy")}
         </Paragraph>
         <Fieldset disabled={sending} className="space-y-4">
@@ -417,15 +417,17 @@ export function ProposalForm({ type }: { type: ProposalType }) {
         </Fieldset>
 
         <Paragraph
-          variant="supporting"
-          className="mt-5 rounded-lg bg-mint p-3 text-navy"
+          variant="small"
+          tone="brand"
+          className="mt-5 rounded-lg bg-mint p-3"
         >
           {t("beforeSubmit")}
         </Paragraph>
         {error && (
           <Paragraph
             role="alert"
-            variant="error"
+            variant="small"
+            tone="danger"
             className="mt-3 rounded border border-red-200 bg-red-50 p-3"
           >
             {error}

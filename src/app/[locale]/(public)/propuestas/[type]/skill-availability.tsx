@@ -24,7 +24,7 @@ export function SkillAvailability() {
       <Legend className="text-sm font-semibold text-navy">
         {t("heading")}
       </Legend>
-      <Paragraph variant="muted">{t("hint")}</Paragraph>
+      <Paragraph variant="small" tone="muted">{t("hint")}</Paragraph>
       <Fieldset>
         <Legend className="mb-2 text-sm font-semibold text-navy">
           {t("schedule")}

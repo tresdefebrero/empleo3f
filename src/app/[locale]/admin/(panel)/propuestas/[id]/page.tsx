@@ -63,7 +63,7 @@ export default async function ProposalDetail({
       <Link href="/admin/propuestas" variant="inline">
         Volver a propuestas
       </Link>
-      <Heading as="h1" variant="page">
+      <Heading as="h1" variant="page" className="my-6">
         {p.title}
       </Heading>
       <dl className="max-w-3xl divide-y divide-line">
@@ -81,7 +81,7 @@ export default async function ProposalDetail({
           action={decide}
           className="my-7 grid max-w-2xl gap-4 rounded-lg border border-line p-5"
         >
-          <Heading as="h2" variant="dialog">
+          <Heading as="h2" variant="card">
             Revisar propuesta
           </Heading>
           <HiddenInput name="id" value={p.requestId} />

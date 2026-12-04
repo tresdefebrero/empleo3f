@@ -48,8 +48,8 @@ export function RelatedCarousel({ children }: { children: ReactNode }) {
         <Heading
           as="h2"
           id="related-offers-heading"
-          variant="subsectionResponsive"
-          className="text-navy"
+          variant="subsection"
+          tone="brand"
         >
           {t("related")}
         </Heading>

@@ -53,7 +53,7 @@ export function ApplicationPreview({ fields }: { fields: Job["fields"] }) {
             </dl>
           ) : (
             <>
-              <Paragraph variant="detail">
+              <Paragraph variant="small" tone="secondary">
                 La persona revisa estas respuestas y el nombre del archivo
                 adjunto antes de enviar la postulación.
               </Paragraph>

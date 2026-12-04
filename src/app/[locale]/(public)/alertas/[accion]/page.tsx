@@ -54,7 +54,7 @@ export default async function ManageAlert({
           { name: actionLabel, path: "/alertas/" + accion },
         ]}
       />
-      <Heading as="h1" className="mb-6 text-3xl text-navy">
+      <Heading as="h1" variant="section" tone="brand" weight="regular" className="mb-6">
         {accion === "baja" && estado === "baja"
           ? t("unsubscribeConfirmed")
           : actionLabel}

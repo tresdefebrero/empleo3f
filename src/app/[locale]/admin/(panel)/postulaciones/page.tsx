@@ -65,7 +65,7 @@ export default async function Applications({
   const pageHref = (n: number) => tableUrl(base, sortFilters, sort, n);
   return (
     <>
-      <Heading as="h1" variant="page">
+      <Heading as="h1" variant="page" className="my-6">
         {t("title")}
       </Heading>
       <FilterSearchForm

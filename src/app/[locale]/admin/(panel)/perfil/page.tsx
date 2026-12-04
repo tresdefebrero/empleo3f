@@ -23,7 +23,7 @@ export default async function ProfilePage() {
         </Link>{" "}
         / {t("title")}
       </nav>
-      <Heading as="h1" variant="page">
+      <Heading as="h1" variant="page" className="my-6">
         {t("title")}
       </Heading>
       <Paragraph className="mb-7">
@@ -43,6 +43,7 @@ export default async function ProfilePage() {
           as="h2"
           id="mcp-title"
           variant="card"
+          tone="brand"
           className="flex items-center gap-3"
         >
           <Cable aria-hidden />

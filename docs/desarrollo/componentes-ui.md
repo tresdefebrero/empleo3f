@@ -4,8 +4,8 @@ El portal y el panel comparten un kit de controles, campos, navegación, tablas,
 
 | Necesidad | Componente | Uso en el sitio |
 | --- | --- | --- |
-| Mostrar encabezados | `Heading` | Indicá el nivel semántico con `as` y elegí la variante visual según el contexto. Usá `page` para títulos de página, `section` o `subsection` para secciones y `cardLead` para un título de tarjeta con ancho de lectura. |
-| Mostrar un párrafo | `Paragraph` | Usá `reading` para texto de lectura, `supporting` o `helper` para ayuda y `cardLead` para acompañar un título de tarjeta. Podés extender el espaciado con `className` y conservar atributos como `role` y `aria-live`. |
+| Mostrar encabezados | `Heading` | Indicá el nivel semántico con `as` y elegí la variante visual según el contexto. Usá `display` para portadas, `page` para títulos de página, `section` y `subsection` para secciones, `card` y `small` para títulos compactos, `label` para rótulos y `eyebrow` para antetítulos. |
+| Mostrar un párrafo | `Paragraph` | Usá `body` para heredar el estilo del contenedor, `lead` para introducciones, `reading` para texto de lectura, `small` para ayudas, `caption` para notas breves y `eyebrow` para antetítulos. |
 | Navegar o abrir un recurso | `Link` | La navegación predeterminada usa next-intl en el portal y el panel. Usá `navigation="native"` para anclas locales, descargas, correo y enlaces externos. Las variantes `inline`, `primary` y `secondary` reutilizan los estilos municipales. |
 | Ejecutar una acción | `Button` en `Controls.tsx` | Acciones principales y secundarias, controles compactos, botones de ícono y acciones con presentación propia. Indicá `type="button"` para acciones internas de un formulario. Los enlaces de navegación conservan su destino y semántica de enlace. |
 | Etiquetar un campo o mostrar un estado | `Label`, `Legend` y `StatusLabel` | Las etiquetas de formulario mantienen la asociación con el campo y pueden mostrar su obligatoriedad. Los indicadores de estado comparten variantes para texto breve. |
@@ -28,6 +28,10 @@ El portal y el panel comparten un kit de controles, campos, navegación, tablas,
 | Mostrar paneles y diálogos | `Card`, `Dialog`, `DialogHeader`, `DialogBody` y `DialogClose` | Comparten los contenedores, encabezados y el botón de cierre. Cada diálogo conserva su título accesible y su ciclo de apertura y cierre. |
 
 `src/components/ui/` contiene el kit transversal. Cada componente define sus variantes de presentación. Elegí una variante del kit para repetir un patrón. Aplicá clases locales donde la pantalla defina su layout. `src/components/<funcionalidad>/` reúne piezas de un mismo módulo que se usan desde varias rutas, como el asistente. Las piezas de una sola pantalla viven junto a su ruta. Los hooks propios se agrupan por módulo en `src/hooks/`.
+
+## Tipografía
+
+Elegí una variante de la escala compartida según la función del texto. Ajustá el color con `tone`, el peso con `weight` y el uso de mayúsculas con `uppercase`. Usá `className` para espaciado, ancho y ajustes de impresión. Mantené atributos semánticos y accesibles como `as`, `role` y `aria-live`.
 
 ## Íconos, ilustraciones y animaciones
 

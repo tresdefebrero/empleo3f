@@ -23,10 +23,10 @@ export default async function SessionsTable() {
   const inventory = browserSessions(await requireAdminIdentity());
   return (
     <section aria-labelledby="perfil-sesiones" className="min-w-0">
-      <Heading as="h2" id="perfil-sesiones" variant="card">
+      <Heading as="h2" id="perfil-sesiones" variant="card" tone="brand">
         Sesiones de navegador
       </Heading>
-      <Paragraph variant="detail" className="my-3">
+      <Paragraph variant="small" tone="secondary" className="my-3">
         {inventory.lastLogin && (
           <>
             Último inicio de sesión: <Moment value={inventory.lastLogin} />

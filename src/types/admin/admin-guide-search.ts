@@ -1,7 +1,7 @@
-import type { guideRoutes } from "@/constants/admin/knowledge";
+import type { KnowledgeGuideSlug } from "./knowledge";
 
 export type AdminGuide = {
-  slug: string;
+  slug: KnowledgeGuideSlug;
   title: string;
   summary: string;
   steps: string[];
@@ -12,4 +12,4 @@ export type AdminGuide = {
 
 export type GuideCopy = Pick<AdminGuide, "title" | "summary" | "steps" | "keywords">;
 
-export type GuideMessages = Record<(typeof guideRoutes)[number]["slug"], GuideCopy>;
+export type GuideMessages = Record<KnowledgeGuideSlug, GuideCopy>;

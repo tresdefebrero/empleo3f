@@ -44,10 +44,10 @@ export async function CommunityOpportunities() {
               >
                 <Icon size={23} aria-hidden />
               </span>
-              <Heading as="h2" variant="cardLead">
+              <Heading as="h2" variant="subsection" weight="bold" className="max-w-[24ch] text-balance">
                 {t(`${type}.title`)}
               </Heading>
-              <Paragraph variant="cardLead">{t(`${type}.body`)}</Paragraph>
+              <Paragraph variant="reading" tone="ink" className="mt-3 mb-6 max-w-[50ch]">{t(`${type}.body`)}</Paragraph>
               <Link
                 href={`/propuestas/${type}`}
                 variant="pill"
@@ -84,7 +84,7 @@ export async function CommunityOpportunities() {
                   </>
                 }
               >
-                <Paragraph variant="reading" className="max-w-prose pb-5 pr-7">
+                <Paragraph variant="reading" tone="ink" className="max-w-prose pb-5 pr-7">
                   {t(`faq.${key}.answer`)}
                 </Paragraph>
               </Disclosure>

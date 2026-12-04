@@ -91,12 +91,14 @@ export default async function JobPage({
             <div>
               <Heading
                 as="h1"
-                className="m-0 text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1.08] font-light tracking-[-.045em] text-balance print:text-3xl"
+                variant="display"
+                weight="light"
+                className="m-0 print:text-3xl"
               >
                 {job.title}
               </Heading>
               {intro && (
-                <Paragraph className="mt-4 max-w-[75ch] text-base leading-relaxed lg:text-lg print:text-[10pt]">
+                <Paragraph variant="lead" className="mt-4 max-w-[75ch] print:text-[10pt]">
                   {intro}
                 </Paragraph>
               )}
@@ -148,11 +150,11 @@ export default async function JobPage({
         />
         <article
           id="detalle-oferta"
-          className="order-3 min-w-0 md:order-none md:col-start-1 lg:col-start-2 [&_section]:mb-7 [&_section]:scroll-mt-[4.5rem] [&_h2]:mb-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-tight lg:[&_h2]:text-2xl [&_svg]:shrink-0 [&_svg]:text-teal-700 [&_p]:my-2 [&_p]:text-[.96rem] [&_p]:leading-relaxed [&_p]:text-slate-700 print:[&_h2]:break-after-avoid print:[&_p]:text-[10pt]"
+          className="order-3 min-w-0 md:order-none md:col-start-1 lg:col-start-2 [&_section]:mb-7 [&_section]:scroll-mt-[4.5rem] [&_h2]:mb-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_svg]:shrink-0 [&_svg]:text-teal-700 [&_p]:my-2 print:[&_h2]:break-after-avoid print:[&_p]:text-[10pt]"
         >
           {sections.map((section) => (
             <section key={section.id} id={section.id}>
-              <Heading as="h2">
+              <Heading as="h2" variant="card">
                 <CircleCheck size={23} aria-hidden />
                 {section.title}
               </Heading>
@@ -160,24 +162,30 @@ export default async function JobPage({
                 line.bullet ? (
                   <Paragraph
                     key={i}
+                    variant="reading"
+                    tone="secondary"
                     className="flex items-baseline gap-2 [&_svg]:translate-y-0.5"
                   >
                     <Check size={16} aria-hidden />
                     {line.text}
                   </Paragraph>
                 ) : (
-                  <Paragraph key={i}>{line.text}</Paragraph>
+                  <Paragraph key={i} variant="reading" tone="secondary">
+                    {line.text}
+                  </Paragraph>
                 ),
               )}
             </section>
           ))}
           <section id="convocatoria">
-            <Heading as="h2">
+            <Heading as="h2" variant="card">
               <CircleCheck size={23} aria-hidden />
               {t("call")}
             </Heading>
-            <Paragraph>{status}.</Paragraph>
-            {job.status === "closed" && <Paragraph>{t("ended")}</Paragraph>}
+            <Paragraph variant="reading" tone="secondary">{status}.</Paragraph>
+            {job.status === "closed" && (
+              <Paragraph variant="reading" tone="secondary">{t("ended")}</Paragraph>
+            )}
           </section>
         </article>
         <ApplyCallout id={id} title={job.title} status={job.status} />

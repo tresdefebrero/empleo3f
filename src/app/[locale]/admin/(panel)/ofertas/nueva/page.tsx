@@ -31,7 +31,7 @@ export default async function NewJob() {
         </ol>
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading as="h1" variant="page">
+        <Heading as="h1" variant="page" className="my-6">
           Crear oferta
         </Heading>
         <Link href="/admin/ofertas" variant="secondary">

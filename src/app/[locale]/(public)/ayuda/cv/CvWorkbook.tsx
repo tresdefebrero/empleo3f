@@ -26,12 +26,12 @@ export async function CvWorkbook() {
       >
         <Heading
           as="h2"
+          variant="section"
           id="contenido-cv-title"
-          className="text-3xl font-semibold tracking-tight"
         >
           {t("heading")}
         </Heading>
-        <Paragraph className="mt-3 leading-relaxed">{t("intro")}</Paragraph>
+        <Paragraph variant="reading" className="mt-3">{t("intro")}</Paragraph>
         <ol className="mt-4 divide-y divide-line">
           {sections.map((art, i) => (
             <li
@@ -42,7 +42,8 @@ export async function CvWorkbook() {
               <div>
                 <Heading
                   as="h3"
-                  variant="smallStrong"
+                  variant="small"
+                  weight="bold"
                   className="flex items-baseline gap-3"
                 >
                   <span aria-hidden className="text-blue">
@@ -50,11 +51,12 @@ export async function CvWorkbook() {
                   </span>
                   {t(`sections.${art}.title`)}
                 </Heading>
-                <Paragraph className="mt-2 leading-relaxed text-slate-700">
+                <Paragraph variant="reading" tone="secondary" className="mt-2">
                   {t(`sections.${art}.text`)}
                 </Paragraph>
                 <Paragraph
-                  variant="detailRelaxed"
+                  variant="small"
+                  tone="secondary"
                   className="mt-2 border-l-[3px] border-aqua pl-3"
                 >
                   {t(`sections.${art}.example`)}
@@ -71,7 +73,7 @@ export async function CvWorkbook() {
         <Heading as="h2" id="cv-ejemplos" variant="subsection">
           {t("examples")}
         </Heading>
-        <Paragraph variant="supporting" className="mt-2">
+        <Paragraph variant="small" className="mt-2">
           {t("examplesHint")}
         </Paragraph>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -103,11 +105,13 @@ export async function CvWorkbook() {
                   <span className="text-sm font-medium text-blue">{name}</span>
                   <Heading
                     as="h3"
-                    className="mt-1 text-lg font-bold leading-tight"
+                    variant="small"
+                    weight="bold"
+                    className="mt-1"
                   >
                     {role}
                   </Heading>
-                  <Paragraph variant="detailRelaxed" className="mt-2 mb-4">
+                  <Paragraph variant="small" tone="secondary" className="mt-2 mb-4">
                     {t(`profiles.${id}.summary`)}
                   </Paragraph>
                   <span className="mt-auto inline-flex items-center gap-2 text-sm font-bold text-navy group-hover:underline">

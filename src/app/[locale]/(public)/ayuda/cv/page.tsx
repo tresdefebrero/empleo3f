@@ -41,11 +41,11 @@ export default async function CvPage() {
             <div className="px-5 py-6 sm:p-8 lg:p-10">
               <Heading
                 as="h1"
-                className="text-4xl font-semibold tracking-tight sm:text-5xl"
+                variant="display"
               >
                 {title}
               </Heading>
-              <Paragraph className="my-4 max-w-prose text-lg leading-relaxed">
+              <Paragraph variant="lead" className="my-4 max-w-prose">
                 {t("intro")}
               </Paragraph>
               <Link

@@ -93,7 +93,8 @@ export function Credentials({
         <CreateButton />
         <Paragraph
           id="mcp-scope-description"
-          variant="muted"
+          variant="small"
+          tone="muted"
           className="w-full"
         >
           {t("scopeDescription")}
@@ -230,7 +231,7 @@ export function Credentials({
           </TableBody>
         </DataTable>
       ) : (
-        <Paragraph variant="muted">{t("empty")}</Paragraph>
+        <Paragraph variant="small" tone="muted">{t("empty")}</Paragraph>
       )}
     </div>
   );

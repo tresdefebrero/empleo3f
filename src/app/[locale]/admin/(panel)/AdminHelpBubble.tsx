@@ -62,8 +62,9 @@ export function AdminHelpBubble() {
         <header className="flex items-center justify-between gap-2 bg-mint px-4 py-3">
           <Heading
             as="h2"
+            variant="label"
             id="admin-help-title"
-            className="flex items-center gap-2 font-semibold"
+            className="flex items-center gap-2"
           >
             <BookOpen size={19} aria-hidden />
             {t("title")}
@@ -105,7 +106,7 @@ export function AdminHelpBubble() {
           </Form>
           {matches === null ? (
             <div>
-              <Paragraph className="mb-2 font-semibold">
+              <Paragraph weight="semibold" className="mb-2">
                 {t("shortcuts")}
               </Paragraph>
               <div className="grid gap-2">
@@ -129,7 +130,7 @@ export function AdminHelpBubble() {
             <div aria-live="polite">
               {matches.length ? (
                 <>
-                  <Heading as="h3" className="font-semibold">
+                  <Heading as="h3" variant="label">
                     {matches[0].title}
                   </Heading>
                   <ol className="mt-2 list-decimal space-y-2 pl-5">

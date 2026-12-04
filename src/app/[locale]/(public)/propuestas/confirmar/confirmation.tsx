@@ -23,7 +23,7 @@ export function Confirmation({
     confirmationStates.find((value) => value === state) ?? "invalid";
   return (
     <section aria-live="polite">
-      <Heading as="h1" className="mb-4 text-3xl font-semibold text-navy">
+      <Heading as="h1" variant="section" tone="brand" className="mb-4">
         {t(`states.${status}.title`)}
       </Heading>
       <Paragraph>{t(`states.${status}.body`)}</Paragraph>

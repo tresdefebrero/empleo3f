@@ -37,7 +37,7 @@ export default async function Detail({
       <Link href="/admin/historial" variant="inline">
         Volver al historial
       </Link>
-      <Heading as="h1" variant="page">
+      <Heading as="h1" variant="page" className="my-6">
         {auditActionLabel(data.action)}
       </Heading>
       <Paragraph className="mb-5">
@@ -58,7 +58,7 @@ export default async function Detail({
           );
           return (
             <Card key={row.id} padding="compact">
-              <Heading as="h2" className="mb-3 break-words font-semibold">
+              <Heading as="h2" variant="label" className="mb-3 break-words">
                 {entityNames[row.entity] ?? row.entity} · {row.record}
               </Heading>
               {keys.length ? (
@@ -89,7 +89,7 @@ export default async function Detail({
                   </TableBody>
                 </DataTable>
               ) : (
-                <Paragraph variant="muted">
+                <Paragraph variant="small" tone="muted">
                   Sin cambios en los datos del registro.
                 </Paragraph>
               )}
@@ -98,7 +98,7 @@ export default async function Detail({
                   <div className="mt-3 grid gap-4 md:grid-cols-2">
                     {[row.before, row.after].map((snap, i) => (
                       <div key={i}>
-                        <Heading as="h3" className="font-semibold">
+                        <Heading as="h3" variant="label">
                           {i === 0 ? "Antes" : "Después"}
                         </Heading>
                         <dl>

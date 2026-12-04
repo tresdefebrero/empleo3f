@@ -78,7 +78,7 @@ export async function SiteFooter() {
               aria-hidden="true"
               className="my-5 h-px w-full max-w-64 bg-white"
             />
-            <Heading as="h2" variant="smallStrong" className="mb-3">
+            <Heading as="h2" variant="small" weight="bold" className="mb-3">
               {t("channels")}
             </Heading>
             <div className="flex gap-3">
@@ -148,7 +148,7 @@ export async function SiteFooter() {
             </div>
             <div className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-5">
               <div>
-                <Heading as="h2" variant="smallStrong" className="mb-1">
+                <Heading as="h2" variant="small" weight="bold" className="mb-1">
                   {t("office")}
                 </Heading>
                 <address className="not-italic leading-relaxed">
@@ -156,7 +156,7 @@ export async function SiteFooter() {
                   <br />
                   {t("town")}
                 </address>
-                <Paragraph className="mt-1 text-xs">{t("hours")}</Paragraph>
+                <Paragraph variant="caption" className="mt-1">{t("hours")}</Paragraph>
               </div>
               <Link
                 navigation="native"

@@ -38,14 +38,15 @@ export default async function LoginPage({
         <div className="p-[var(--login-card-inset)]">
           <Heading
             as="h1"
-            className="text-[clamp(1.7rem,4.5vw,2.24rem)] leading-[1.22] tracking-[-0.045em]"
+            variant="section"
+            weight="regular"
             id="login-title"
           >
             {t.rich("title", {
-              strong: (text) => <strong className="font-[750]">{text}</strong>,
+              strong: (text) => <strong>{text}</strong>,
             })}
           </Heading>
-          <Paragraph className="mt-[0.55rem] mb-[1.9rem] text-[0.9rem] leading-[1.55] text-[#4c5660]">
+          <Paragraph variant="small" tone="secondary" className="mt-[0.55rem] mb-[1.9rem]">
             {t("intro")}
           </Paragraph>
           <LoginForm oferta={oferta} postulacion={postulacion} />

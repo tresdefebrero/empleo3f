@@ -66,7 +66,7 @@ export function AssistantAnswer({ answer }: AssistantAnswerProps) {
   const t = useTranslations("assistant");
   return (
     <div className="w-fit min-w-0 max-w-[95%] justify-self-start rounded-xl rounded-bl-sm bg-mint px-3.5 py-2.5 text-ink">
-      <Paragraph className="leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
+      <Paragraph variant="reading" className="whitespace-pre-line [overflow-wrap:anywhere]">
         <span className="sr-only">{t("answerAnnouncement")} </span>
         {answer.text}
       </Paragraph>

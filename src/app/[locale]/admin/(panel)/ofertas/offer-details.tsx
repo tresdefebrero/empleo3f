@@ -134,7 +134,7 @@ export function OfferDetails({ job }: { job?: Job }) {
         <Legend className="px-1 font-semibold text-navy">
           Contenido de la oferta
         </Legend>
-        <Paragraph variant="muted">
+        <Paragraph variant="small" tone="muted">
           Completá la descripción o las tareas del puesto. Agregá los demás
           detalles que correspondan a la búsqueda.
         </Paragraph>
@@ -250,7 +250,7 @@ export function OfferDetails({ job }: { job?: Job }) {
           ))}
         </Fieldset>
         {description.length > 20000 && (
-          <Paragraph role="alert" variant="error">
+          <Paragraph role="alert" variant="small" tone="danger">
             {t("descriptionLength")}
           </Paragraph>
         )}

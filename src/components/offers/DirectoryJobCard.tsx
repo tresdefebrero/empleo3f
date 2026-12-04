@@ -109,17 +109,20 @@ export function DirectoryJobCard({
           </div>
           <Heading
             as="h3"
-            className="text-[clamp(1rem,1.4vw,1.2rem)] leading-tight font-extrabold tracking-tight uppercase [overflow-wrap:anywhere]"
+            variant="small"
+            weight="heavy"
+            uppercase
+            className="[overflow-wrap:anywhere]"
           >
             {job.title}
           </Heading>
           {job.status === "unverified" && (
-            <Paragraph className="mt-1 text-xs font-medium text-amber-800">
+            <Paragraph variant="caption" tone="warning" weight="medium" className="mt-1">
               {t("unverified")}
             </Paragraph>
           )}
           {job.status === "closed" && (
-            <Paragraph className="mt-1 text-xs font-medium text-slate-700">
+            <Paragraph variant="caption" tone="secondary" weight="medium" className="mt-1">
               {t("closed")}
             </Paragraph>
           )}

@@ -28,8 +28,8 @@ export function ApplyCallout({ id, title, status }: Props) {
         <div className="min-w-0">
           <Heading
             as="h2"
+            variant="card"
             id="accion-oferta"
-            className="text-xl leading-tight font-semibold tracking-tight"
           >
             {open
               ? t("interested")
@@ -37,7 +37,7 @@ export function ApplyCallout({ id, title, status }: Props) {
                 ? t("closed")
                 : t("unverified")}
           </Heading>
-          <Paragraph variant="supporting" className="mt-2">
+          <Paragraph variant="small" className="mt-2">
             {open
               ? t("applyHint")
               : status === "closed"

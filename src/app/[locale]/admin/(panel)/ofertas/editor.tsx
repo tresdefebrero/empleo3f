@@ -93,7 +93,7 @@ export function Editor({
           tabIndex={-1}
           ref={stepTitle}
           variant="subsection"
-          className="text-navy"
+          tone="brand"
         >
           {" "}
           {step === 1 ? "Ficha del puesto" : "Formulario de postulación"}
@@ -213,12 +213,12 @@ export function Editor({
                 Agregar pregunta
               </Button>
             </Fieldset>
-            <Heading as="h3" variant="card">
+            <Heading as="h3" variant="card" tone="brand">
               Vista previa para postulantes
             </Heading>
             <ApplicationPreview fields={serialized} />
             {error && (
-              <Paragraph className="text-[#8a2929]" role="alert">
+              <Paragraph tone="danger" role="alert">
                 {error}
               </Paragraph>
             )}

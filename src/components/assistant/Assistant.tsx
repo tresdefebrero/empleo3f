@@ -106,10 +106,10 @@ function AssistantConversation({
       {!compact && (
         <header>
           <MessageCircle size={30} aria-hidden className="mb-3" />
-          <Heading as="h1" variant="feature">
+          <Heading as="h1" variant="page">
             {section("title")}
           </Heading>
-          <Paragraph variant="intro">{t("intro")}</Paragraph>
+          <Paragraph variant="lead" className="mt-[0.9rem] mb-[1.8rem]">{t("intro")}</Paragraph>
         </header>
       )}
       <Card
@@ -126,7 +126,7 @@ function AssistantConversation({
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5"
         >
           {!turns.length && (
-            <Paragraph className="max-w-lg text-base font-semibold text-navy">
+            <Paragraph tone="brand" weight="semibold" className="max-w-lg">
               {t("greeting")}
             </Paragraph>
           )}
@@ -160,11 +160,11 @@ function AssistantConversation({
                 <AssistantAnswer answer={turn.answer} />
               </div>
             ))}
-            {busy && <Paragraph variant="muted">{t("loading")}</Paragraph>}
+            {busy && <Paragraph variant="small" tone="muted">{t("loading")}</Paragraph>}
           </div>
         </div>
         {failed && (
-          <Paragraph role="alert" variant="error" className="px-4 py-2">
+          <Paragraph role="alert" variant="small" tone="danger" className="px-4 py-2">
             {t("error")}
           </Paragraph>
         )}
@@ -207,7 +207,7 @@ function AssistantConversation({
             <Heading as="h2" variant="small">
               {t("contactTitle")}
             </Heading>
-            <Paragraph className="mt-1 text-sm">{t("contactHint")}</Paragraph>
+            <Paragraph variant="small" className="mt-1">{t("contactHint")}</Paragraph>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link navigation="native" href={whatsapp} variant="primary">
                 <MessageCircle size={16} aria-hidden />

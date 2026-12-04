@@ -130,7 +130,7 @@ export function PresetTerms({
             {title.toLocaleLowerCase("es-AR")}
           </Label>
           {name === "requirements" && (
-            <Paragraph id="offer-requirements-hint" variant="muted">
+            <Paragraph id="offer-requirements-hint" variant="small" tone="muted">
               Escribí un requisito por línea.
             </Paragraph>
           )}

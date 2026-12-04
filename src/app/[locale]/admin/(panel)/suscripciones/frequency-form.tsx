@@ -36,7 +36,7 @@ export function FrequencySettings({ current }: Props) {
         className="fixed inset-0 m-auto max-h-[90dvh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-xl bg-white p-5 text-navy shadow-xl backdrop:bg-black/45 sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between gap-3">
-          <Heading as="h2" id="subscription-settings-title" variant="dialog">
+          <Heading as="h2" id="subscription-settings-title" variant="card">
             Configuración de suscripciones
           </Heading>
           <DialogClose
@@ -67,7 +67,7 @@ function FrequencyForm({ current }: Props) {
         <Legend className="text-lg font-semibold">
           Frecuencia de las alertas
         </Legend>
-        <Paragraph id="frecuencia-hora" variant="detail" className="mt-1">
+        <Paragraph id="frecuencia-hora" variant="small" tone="secondary" className="mt-1">
           Esta frecuencia se aplica a todas las suscripciones verificadas. Los
           horarios corresponden a Argentina.
         </Paragraph>

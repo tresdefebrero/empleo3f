@@ -185,11 +185,11 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
           <Heading
             as="h2"
             id="generador-cv-title"
-            variant="subsectionResponsive"
+            variant="subsection"
           >
             {t("title")}
           </Heading>
-          <Paragraph className="mt-2 max-w-prose leading-relaxed">
+          <Paragraph variant="reading" className="mt-2 max-w-prose">
             {t("intro")}
           </Paragraph>
         </div>
@@ -202,7 +202,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             as="h3"
             tabIndex={-1}
             ref={heading}
-            variant="dialogResponsive"
+            variant="card"
             className="mb-4 scroll-mt-5"
           >
             <span className="sr-only">
@@ -219,7 +219,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                 move(step + 1);
               }}
             >
-              <Paragraph variant="detailRelaxed" className="mb-5 max-w-prose">
+              <Paragraph variant="small" tone="secondary" className="mb-5 max-w-prose">
                 {t("privacy")}
               </Paragraph>
               <div className="grid gap-y-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-x-7">
@@ -330,7 +330,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
             <>
               <div className="flex items-center gap-3 rounded-lg border-l-4 border-teal-600 bg-mint p-3 sm:p-4">
                 <HelpIllustration kind="assistant" className="!w-14 sm:!w-20" />
-                <Paragraph variant="reading">{t("copyHint")}</Paragraph>
+                <Paragraph variant="reading" tone="ink">{t("copyHint")}</Paragraph>
               </div>
               <Label
                 variant="uppercase"
@@ -367,9 +367,12 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
               </div>
               <Paragraph
                 role="status"
+                variant="small"
+                tone="brand"
+                weight="medium"
                 className={
                   notice
-                    ? "mt-3 rounded-lg bg-mint px-4 py-3 text-sm font-medium text-navy motion-safe:animate-portal-enter"
+                    ? "mt-3 rounded-lg bg-mint px-4 py-3 motion-safe:animate-portal-enter"
                     : "sr-only"
                 }
               >
@@ -380,7 +383,7 @@ export function CvGuide({ initialJob }: { initialJob: string }) {
                     : ""}
               </Paragraph>
               <div className="mt-6 border-t border-line pt-4">
-                <Paragraph variant="supporting" className="max-w-prose">
+                <Paragraph variant="small" className="max-w-prose">
                   {t("reviewHint")}
                 </Paragraph>
                 <div className="mt-2 flex flex-wrap gap-x-5">

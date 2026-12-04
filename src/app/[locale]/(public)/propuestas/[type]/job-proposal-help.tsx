@@ -23,7 +23,8 @@ export function JobProposalHelp({ topic }: { topic: HelpTopic }) {
       <Heading
         as="h2"
         variant="small"
-        className="flex items-center gap-2 text-navy"
+        tone="brand"
+        className="flex items-center gap-2"
       >
         <Lightbulb aria-hidden size={20} />
         {t("title")}
@@ -32,13 +33,13 @@ export function JobProposalHelp({ topic }: { topic: HelpTopic }) {
         key={topic}
         className="mt-4 border-l-4 border-aqua pl-4 motion-safe:animate-portal-enter"
       >
-        <Heading as="h3" variant="label" className="text-navy">
+        <Heading as="h3" variant="label" tone="brand">
           {t(`topics.${topic}.title`)}
         </Heading>
-        <Paragraph variant="supporting" className="mt-1">
+        <Paragraph variant="small" className="mt-1">
           {t(`topics.${topic}.tip`)}
         </Paragraph>
-        <Paragraph className="mt-3 rounded bg-mint px-3 py-2 text-sm leading-relaxed">
+        <Paragraph variant="small" className="mt-3 rounded bg-mint px-3 py-2">
           <strong className="block text-xs font-semibold text-navy">
             {t("example")}
           </strong>

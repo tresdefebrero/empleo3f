@@ -50,7 +50,7 @@ export default async function History({
   );
   return (
     <>
-      <Heading as="h1" variant="page">
+      <Heading as="h1" variant="page" className="my-6">
         Historial de actividad
       </Heading>
       <FilterSearchForm

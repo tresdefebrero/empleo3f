@@ -18,7 +18,7 @@ export async function HelpCvFeature() {
         <Heading as="h2" id="cv-destacado" variant="section">
           {page("title")}
         </Heading>
-        <Paragraph className="my-4 max-w-lg leading-relaxed">
+        <Paragraph variant="reading" className="my-4 max-w-lg">
           {t("featuredIntro")}
         </Paragraph>
         <Link variant="whitePill" className="gap-3" href="/ayuda/cv">

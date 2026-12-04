@@ -53,7 +53,8 @@ export default async function Help() {
             <div>
               <Heading
                 as="h1"
-                className="text-[clamp(2rem,5.6vw,4.5rem)] font-light leading-none tracking-tight"
+                variant="display"
+                weight="light"
               >
                 {t.rich("heading", {
                   strong: (text) => (
@@ -61,7 +62,7 @@ export default async function Help() {
                   ),
                 })}
               </Heading>
-              <Paragraph className="mt-3 max-w-lg text-sm leading-relaxed text-slate-700 sm:text-base">
+              <Paragraph variant="reading" tone="secondary" className="mt-3 max-w-lg">
                 {t("headingIntro")}
               </Paragraph>
             </div>

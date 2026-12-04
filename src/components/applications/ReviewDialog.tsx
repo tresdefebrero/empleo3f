@@ -41,13 +41,14 @@ export function ReviewDialog({ id, name, onClose, change, updating }: ReviewDial
     >
       <DialogHeader>
         <div className="min-w-0">
-          <Paragraph className="text-sm font-semibold text-navy">
+          <Paragraph variant="small" tone="brand" weight="semibold">
             {t("review.title")}
           </Paragraph>
           <Heading
             as="h2"
             id={title}
             variant="card"
+            tone="brand"
             className="mt-1 wrap-anywhere"
           >
             {record?.name ?? name}
@@ -94,7 +95,7 @@ export function ReviewDialog({ id, name, onClose, change, updating }: ReviewDial
               ))}
             </dl>
             <section className="mt-5 border-t border-line pt-4">
-              <Heading as="h3" className="font-semibold text-navy">
+              <Heading as="h3" variant="label" tone="brand">
                 {t("review.answers")}
               </Heading>
               <div id={answersId}>
@@ -114,7 +115,7 @@ export function ReviewDialog({ id, name, onClose, change, updating }: ReviewDial
                     ))}
                   </dl>
                 ) : (
-                  <Paragraph className="text-sm">
+                  <Paragraph variant="small">
                     {t(record.answerCount ? "review.answersElsewhere" : "review.emptyAnswers")}
                   </Paragraph>
                 )}
@@ -140,7 +141,7 @@ export function ReviewDialog({ id, name, onClose, change, updating }: ReviewDial
       </DialogBody>
       {record && (
         <footer className="shrink-0 border-t border-line bg-white p-4 sm:px-5">
-          <Paragraph id={hintId} variant="detail" className="mb-2">
+          <Paragraph id={hintId} variant="small" tone="secondary" className="mb-2">
             {t(
               record.dismissed
                 ? "review.dismissedHint"

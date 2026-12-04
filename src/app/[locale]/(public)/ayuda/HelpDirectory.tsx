@@ -66,7 +66,9 @@ function GuideCard({ guide }: { guide: Guide }) {
           <HelpIllustration kind={guide.kind} className="w-full" />
           <Heading
             as="h3"
-            className="text-base leading-tight font-bold text-navy sm:text-lg"
+            variant="small"
+            tone="brand"
+            weight="bold"
           >
             {guide.title}
           </Heading>
@@ -230,7 +232,9 @@ export function HelpDirectory(props: Props) {
         <Paragraph
           role="status"
           aria-live="polite"
-          className={searching ? "mb-4 text-sm text-slate-700" : "sr-only"}
+          variant="small"
+          tone="secondary"
+          className={searching ? "mb-4" : "sr-only"}
         >
           {searching && t("results", { count: total, query: query.trim() })}
         </Paragraph>
@@ -278,7 +282,7 @@ export function HelpDirectory(props: Props) {
                         </>
                       }
                     >
-                      <Paragraph className="max-w-prose pb-4 leading-relaxed text-ink">
+                      <Paragraph variant="reading" tone="ink" className="max-w-prose pb-4">
                         {a}
                       </Paragraph>
                     </Disclosure>

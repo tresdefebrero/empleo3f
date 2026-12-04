@@ -6,7 +6,7 @@ export async function RouteLoading() {
   const t = await getTranslations("controls");
   return (
     <PageContainer className="min-h-48 py-8" aria-busy="true">
-      <Paragraph role="status" variant="muted">
+      <Paragraph role="status" variant="small" tone="muted">
         {t("loadingPage")}
       </Paragraph>
       <div

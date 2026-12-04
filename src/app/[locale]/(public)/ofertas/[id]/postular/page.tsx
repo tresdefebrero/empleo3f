@@ -48,10 +48,10 @@ export default async function ApplicationPage({
               { name: title("application"), path: detailHref + "/postular" },
             ]}
           />
-          <Paragraph className="border-t border-white pt-3 text-xs font-semibold tracking-wider uppercase">
+          <Paragraph variant="eyebrow" weight="semibold" className="border-t border-white pt-3">
             {t("reference", { id: job.id })}
           </Paragraph>
-          <Heading as="h1" variant="displayQuiet" className="mt-2 max-w-4xl">
+          <Heading as="h1" variant="display" weight="light" className="mt-2 max-w-4xl">
             {job.title}
           </Heading>
         </PageContainer>
@@ -64,7 +64,7 @@ export default async function ApplicationPage({
           />
         ) : (
           <Card padding="spacious" className="max-w-2xl">
-            <Heading as="h2" variant="dialog" className="mb-3">
+            <Heading as="h2" variant="card" className="mb-3">
               {job.status === "closed" ? t("closed") : t("unverified")}
             </Heading>
             <Paragraph>{t("unavailable")}</Paragraph>

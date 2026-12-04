@@ -66,7 +66,7 @@ export function LoginForm({
         </Button>
       </div>
       {error && (
-        <Paragraph className="text-[#8a2929]" role="alert">
+        <Paragraph tone="danger" role="alert">
           {error}
         </Paragraph>
       )}

@@ -13,7 +13,7 @@ import { usePathname } from "@/i18n/navigation";
 const Assistant = dynamic(() => import("./Assistant"), {
   loading: function AssistantLoading() {
     const t = useTranslations("bubble");
-    return <Paragraph className="p-4 text-sm">{t("loading")}</Paragraph>;
+    return <Paragraph variant="small" className="p-4">{t("loading")}</Paragraph>;
   },
 });
 
@@ -107,8 +107,9 @@ export function AssistantBubble() {
         <header className="flex shrink-0 items-center justify-between gap-3 bg-navy px-4 py-3 text-white">
           <Heading
             as="h2"
+            variant="label"
             id="asistente-titulo"
-            className="flex items-center gap-2 font-semibold"
+            className="flex items-center gap-2"
           >
             <MessagesSquare size={22} />
             {t("title")}

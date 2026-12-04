@@ -44,7 +44,7 @@ export default async function ProposalPage({ params }: { params: Params }) {
           <Heading as="h1" variant="display" className="mt-5 max-w-3xl">
             {title}
           </Heading>
-          <Paragraph className="mt-3 max-w-2xl leading-relaxed">
+          <Paragraph variant="reading" className="mt-3 max-w-2xl">
             {intro}
           </Paragraph>
         </PageContainer>
@@ -59,7 +59,8 @@ export default async function ProposalPage({ params }: { params: Params }) {
             <Heading
               as="h2"
               variant="small"
-              className="flex items-center gap-2 text-navy"
+              tone="brand"
+              className="flex items-center gap-2"
             >
               <Lightbulb aria-hidden size={20} />
               {t("reviewTitle")}
@@ -70,7 +71,7 @@ export default async function ProposalPage({ params }: { params: Params }) {
               ))}
             </ul>
             <Paragraph
-              variant="supporting"
+              variant="small"
               className="mt-4 border-t border-line pt-3"
             >
               {t("review")}

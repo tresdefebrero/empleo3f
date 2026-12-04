@@ -106,10 +106,10 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
     >
       <DialogHeader className="gap-2!">
         <div className="min-w-0">
-          <Heading as="h2" id={titleId} variant="card">
+          <Heading as="h2" id={titleId} variant="card" tone="brand">
             {t("title")}
           </Heading>
-          <Paragraph className="mt-1 text-sm [overflow-wrap:anywhere]">
+          <Paragraph variant="small" className="mt-1 [overflow-wrap:anywhere]">
             {job.title}
           </Paragraph>
         </div>
@@ -137,7 +137,7 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
         ) : (
           <>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <Paragraph role="status" variant="emphasis">
+              <Paragraph role="status" tone="brand" weight="semibold">
                 {t("count", { count: data.total })}
               </Paragraph>
               {data.total > 0 && (
@@ -158,7 +158,7 @@ function ApplicantsDialog({ target, onClose }: ApplicantsDialogProps) {
               )}
             </div>
             {data.items.length === 0 ? (
-              <Paragraph className="py-5 text-sm">
+              <Paragraph variant="small" className="py-5">
                 {t("offer.empty")}
               </Paragraph>
             ) : (

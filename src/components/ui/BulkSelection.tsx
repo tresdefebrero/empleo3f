@@ -31,7 +31,7 @@ export function BulkSelection<Entry extends SelectionEntry>({
 
   return (
     <BulkSelectionProvider store={store} entries={entries}>
-      <Paragraph variant="muted" className="mb-2">
+      <Paragraph variant="small" tone="muted" className="mb-2">
         {t("instructions")}
       </Paragraph>
       {size > 0 && (

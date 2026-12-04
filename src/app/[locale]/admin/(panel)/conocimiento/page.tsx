@@ -1,3 +1,4 @@
+import { KnowledgeProvider } from "@/providers/admin/KnowledgeProvider";
 import { getTranslations } from "next-intl/server";
 import { AdminKnowledge } from "./knowledge";
 
@@ -7,5 +8,9 @@ export async function generateMetadata() {
 }
 
 export default function Page() {
-  return <AdminKnowledge />;
+  return (
+    <KnowledgeProvider>
+      <AdminKnowledge />
+    </KnowledgeProvider>
+  );
 }

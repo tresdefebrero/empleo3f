@@ -41,7 +41,7 @@ export function ScreeningQuestionEditor() {
       <Legend className="px-1 text-sm font-semibold text-navy">
         {t("legend")} <span className="font-normal">{t("optional")}</span>
       </Legend>
-      <Paragraph variant="muted">
+      <Paragraph variant="small" tone="muted">
         {t("hint", { max: maxScreeningQuestions })}
       </Paragraph>
       <ol className="space-y-3">

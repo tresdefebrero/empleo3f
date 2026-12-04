@@ -90,7 +90,10 @@ export default function Directory({ jobs, filters }: DirectoryProps) {
           >
             <Heading
               as="h2"
-              className="mb-[0.85rem] text-[clamp(1.45rem,2.55vw,2.2rem)] leading-[1.2] font-normal tracking-[-0.035em] text-navy"
+              variant="subsection"
+              tone="brand"
+              weight="regular"
+              className="mb-[0.85rem]"
             >
               <Label htmlFor="jobdir-search">{t("searchPrompt")}</Label>
             </Heading>
@@ -184,7 +187,7 @@ export default function Directory({ jobs, filters }: DirectoryProps) {
             {mode === tab.value && (
               <>
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-                  <Paragraph variant="emphasis" aria-live="polite">
+                  <Paragraph tone="brand" weight="semibold" aria-live="polite">
                     {t("availableCount", { count: available })}
                     {total > available && (
                       <span className="ml-2 text-sm font-normal">
@@ -241,7 +244,9 @@ export default function Directory({ jobs, filters }: DirectoryProps) {
                     <section className="[section+&]:mt-[1.7rem]" key={sector}>
                       <Heading
                         as="h2"
-                        className="mb-[0.6rem] text-xl font-[650] text-navy"
+                        variant="card"
+                        tone="brand"
+                        className="mb-[0.6rem]"
                       >
                         {sector}
                       </Heading>

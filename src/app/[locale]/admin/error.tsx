@@ -10,7 +10,7 @@ export default function AdminError({ retry }: { retry: () => void }) {
   return (
     <PageContainer as="main" variant="message">
       <Card variant="feedback" aria-labelledby="admin-error-title">
-        <Heading as="h1" id="admin-error-title">
+        <Heading as="h1" variant="card" id="admin-error-title">
           {t("pageFailed")}
         </Heading>
         <Paragraph role="alert">{t("pageFailedHelp")}</Paragraph>

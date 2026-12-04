@@ -86,11 +86,11 @@ function Question({ field, jobTitle }: ApplyQuestionProps) {
           required
           aria-describedby={"ayuda-archivo-" + name}
         />
-        <Paragraph id={"ayuda-archivo-" + name} variant="helper">
+        <Paragraph id={"ayuda-archivo-" + name} variant="caption" tone="muted">
           {t("pdfHint")}
         </Paragraph>
         {name === "cv" && (
-          <Paragraph variant="detail">
+          <Paragraph variant="small" tone="secondary">
             {t("cvQuestion")}{" "}
             <Link
               className="font-semibold text-navy underline underline-offset-2"
@@ -205,7 +205,7 @@ export function ApplyForm({ job, revision }: ApplyFormProps) {
         as="h2"
         ref={heading}
         tabIndex={-1}
-        variant="dialogResponsive"
+        variant="card"
         className="mb-5"
       >
         <span className="sr-only">
@@ -214,7 +214,7 @@ export function ApplyForm({ job, revision }: ApplyFormProps) {
         {steps[step]}
       </Heading>
       <Form onSubmit={submit} noValidate>
-        <Paragraph variant="detail" className="mb-4">
+        <Paragraph variant="small" tone="secondary" className="mb-4">
           {t("privacy")}
         </Paragraph>
         <HiddenInput name="revision" value={revision} />
@@ -243,7 +243,7 @@ export function ApplyForm({ job, revision }: ApplyFormProps) {
           </dl>
         )}
         {error && (
-          <Paragraph role="alert" variant="error" className="mt-4">
+          <Paragraph role="alert" variant="small" tone="danger" className="mt-4">
             {error}
           </Paragraph>
         )}

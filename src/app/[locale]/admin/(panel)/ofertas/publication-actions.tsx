@@ -67,7 +67,7 @@ export function PublicationActions({
         </>
       )}
       {error && (
-        <Paragraph role="alert" variant="error" className="w-full">
+        <Paragraph role="alert" variant="small" tone="danger" className="w-full">
           {error}
         </Paragraph>
       )}
@@ -108,7 +108,7 @@ export function DeleteOffer({
           Eliminar oferta
         </Button>
         {error && (
-          <Paragraph role="alert" className="text-red-800">
+          <Paragraph tone="danger" role="alert">
             {error}
           </Paragraph>
         )}

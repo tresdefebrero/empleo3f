@@ -99,7 +99,7 @@ export async function JobsTable({
       initial={initial}
     >
       <Toolbar>
-        <Heading as="h1" variant="page">
+        <Heading as="h1" variant="page" className="my-6">
           {archived ? "Archivo de ofertas" : "Ofertas"}
         </Heading>
         {archived ? (
@@ -119,7 +119,7 @@ export async function JobsTable({
         )}
       </Toolbar>
       {archived && (
-        <Paragraph className="mt-4 text-sm">
+        <Paragraph variant="small" className="mt-4">
           Al restaurar una oferta, vuelve a la lista de ofertas como borrador.
         </Paragraph>
       )}
