@@ -121,7 +121,7 @@ const fields = [
 ];
 
 // Small, valid, downloadable PDF. Object offsets are byte counts because all text is ASCII.
-function sampleCv(demo: boolean) {
+export function sampleCv(demo: boolean) {
   const heading = demo ? "DEMO - Curriculum ficticio" : "Curriculum de prueba";
   const text = `BT /F1 14 Tf 48 730 Td (${heading} - datos sinteticos) Tj ET\n`;
   const objects = [

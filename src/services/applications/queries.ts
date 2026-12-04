@@ -3,6 +3,7 @@ import {
   and,
   count,
   eq,
+  inArray,
   isNotNull,
   isNull,
   or,
@@ -19,6 +20,7 @@ import {
 import { sqlOrder } from "@/database/sql-order";
 import { tableSort } from "@/utils/tables/sort";
 import { pageBounds } from "@/utils/tables/pagination";
+import { demoApplicationProfiles } from "@/data/applications/demo";
 import { db } from "@/database/connection";
 import { applications } from "@/database/schema/applications/application";
 import { jobs } from "@/database/schema/offers/offer";
@@ -266,10 +268,27 @@ export function applicationOfferPublication(
     .get()?.publication;
 }
 
-export function applicationCountsByReviewStatus() {
-  const status = sql<"dismissed" | "reviewed" | "new">`CASE
+const reviewStatus = sql<"dismissed" | "reviewed" | "new">`CASE
     WHEN ${applications.dismissed_at} IS NOT NULL THEN 'dismissed'
     WHEN ${applications.reviewed_at} IS NOT NULL THEN 'reviewed'
     ELSE 'new' END`;
-  return db().select({ status, total: count() }).from(applications).groupBy(status).all();
+
+export function applicationCountsByReviewStatus() {
+  return db().select({ status: reviewStatus, total: count() }).from(applications).groupBy(reviewStatus).all();
+}
+
+export function listViewerDemoApplications() {
+  const rows = db().select({ id: applications.id, offer: jobs.title, status: reviewStatus })
+    .from(applications)
+    .innerJoin(jobs, eq(applications.job_id, jobs.id))
+    .where(and(
+      eq(jobs.publication, "published"),
+      inArray(applications.id, demoApplicationProfiles.map(profile => profile.id)),
+    ))
+    .all();
+  const byId = new Map(rows.map(row => [row.id, row]));
+  return demoApplicationProfiles.flatMap(({ id, name }) => {
+    const row = byId.get(id);
+    return row ? [{ ...row, name }] : [];
+  });
 }
