@@ -3,7 +3,8 @@ import { jobs as jobsTable } from "@/database/schema/offers/offer";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/database/connection";
-import { mailBaseUrl, mailDelivery } from "@/services/mail/delivery";
+import { mailBaseUrl } from "@/services/mail/base-url";
+import { mailDelivery } from "@/services/mail/delivery";
 import { readNewsletterFrequency } from "@/services/subscriptions/schedule";
 import { newsletterMessage } from "../src/services/mail/templates/newsletter-message";
 

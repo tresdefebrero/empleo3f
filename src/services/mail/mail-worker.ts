@@ -3,7 +3,8 @@ import type { Database } from "@/types/database/connection";
 import { createApplicationPdf } from "@/services/applications/application-pdf";
 import { drainApplicationEmails } from "@/services/applications/application-email";
 import { drainProposalMail } from "@/services/proposals/confirmation-outbox";
-import { mailBaseUrl, mailDelivery } from "@/services/mail/delivery";
+import { mailBaseUrl } from "@/services/mail/base-url";
+import { mailDelivery } from "@/services/mail/delivery";
 import { drainSubscriptionMail } from "@/services/subscriptions/outbox";
 
 export async function deliverQueuedMail(database: Database) {

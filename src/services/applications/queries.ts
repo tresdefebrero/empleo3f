@@ -265,3 +265,11 @@ export function applicationOfferPublication(
     .where(and(eq(jobs.id, jobId), eq(applications.id, applicationId)))
     .get()?.publication;
 }
+
+export function applicationCountsByReviewStatus() {
+  const status = sql<"dismissed" | "reviewed" | "new">`CASE
+    WHEN ${applications.dismissed_at} IS NOT NULL THEN 'dismissed'
+    WHEN ${applications.reviewed_at} IS NOT NULL THEN 'reviewed'
+    ELSE 'new' END`;
+  return db().select({ status, total: count() }).from(applications).groupBy(status).all();
+}

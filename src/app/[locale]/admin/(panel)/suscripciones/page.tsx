@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import { PanelSummary } from "../PanelSummary";
 import { dayMs } from "@/constants/time";
 import type { SortQuery } from "@/types/tables/sort";
 import { subscriptionsPath as base } from "@/constants/admin/routes";
@@ -25,8 +27,8 @@ import {
   TableEmptyRow,
 } from "@/components/ui/DataTable";
 
-import { listAdminSubscribers } from "@/services/subscriptions/admin-subscribers";
-import { requireAdmin } from "@/lib/auth/admin-session";
+import { listAdminSubscribers, subscriptionCounts } from "@/services/subscriptions/admin-subscribers";
+import { requirePanelAccess } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
 import { readNewsletterFrequency } from "@/services/subscriptions/schedule";
 import { FrequencySettings } from "./frequency-form";
@@ -41,7 +43,19 @@ export default async function Subscriptions({
     SortQuery & { q?: string; estado?: string; pagina?: string }
   >;
 }) {
-  await requireAdmin();
+  const access = await requirePanelAccess();
+  if (access.mode === "viewer") {
+    const t = await getTranslations("viewerSections");
+    const settings = await getTranslations("adminSubscriptionSettings");
+    const database = db();
+    const totals = subscriptionCounts(database);
+    const frequency = readNewsletterFrequency(database);
+    return <PanelSummary title={t("subscriptions")} entries={[
+      { label: t("verified"), value: totals.verified },
+      { label: t("pending"), value: totals.pending },
+      { label: settings("frequency"), value: settings(`options.${frequency}.label`) },
+    ]} />;
+  }
   const params = await searchParams;
   const query = params.q || "",
     state =

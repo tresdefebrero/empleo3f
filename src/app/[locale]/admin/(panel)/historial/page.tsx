@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import { PanelSummary } from "../PanelSummary";
 import { DateTime } from "@/components/ui/DateTime";
 import type { SortQuery } from "@/types/tables/sort";
 import { historyPath as base } from "@/constants/admin/routes";
@@ -7,10 +9,10 @@ import { TablePagination } from "@/components/ui/TablePagination";
 import { Link } from "@/components/ui/Link";
 import { Heading } from "@/components/ui/Typography";
 
-import { requireAdmin } from "@/lib/auth/admin-session";
+import { requirePanelAccess } from "@/lib/auth/admin-session";
 import { db } from "@/database/connection";
 import { getAuditPresentation } from "./audit-presentation";
-import { historyList } from "@/services/audit/audit-history";
+import { historyList, historyTotals } from "@/services/audit/audit-history";
 import { tableSort, tableUrl } from "@/utils/tables/sort";
 import { FilterSearchForm } from "@/components/ui/FilterSearchForm";
 import { SelectInput } from "@/components/ui/SelectInput";
@@ -36,7 +38,15 @@ export default async function History({
     SortQuery & { q?: string; accion?: string; pagina?: string }
   >;
 }) {
-  await requireAdmin();
+  const access = await requirePanelAccess();
+  if (access.mode === "viewer") {
+    const t = await getTranslations("viewerSections");
+    const totals = historyTotals(db());
+    return <PanelSummary title={t("history")} entries={[
+      { label: t("operations"), value: totals.operations },
+      { label: t("changes"), value: totals.changes },
+    ]} />;
+  }
   const { t, label } = await getAuditPresentation();
   const params = await searchParams;
   const filters = { q: params.q ?? "", accion: params.accion ?? "" };

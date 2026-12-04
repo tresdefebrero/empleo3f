@@ -30,7 +30,7 @@ export async function verifyEmailCode(_previous: string, form: FormData) {
   }, await headers());
   if (!mode) return (await getTranslations("adminErrors"))("municipalCodeInvalid");
   return redirect({
-    href: mode === "viewer" ? "/admin/lectura" : adminLanding(form.get("oferta"), form.get("postulacion")),
+    href: mode === "viewer" ? "/admin" : adminLanding(form.get("oferta"), form.get("postulacion")),
     locale: await getLocale(),
   });
 }

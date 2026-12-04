@@ -1,3 +1,4 @@
+import { ViewerApplications } from "./ViewerApplications";
 import { getTranslations } from "next-intl/server";
 import type { SortQuery } from "@/types/tables/sort";
 import { applicationSortColumns } from "@/constants/admin/sort";
@@ -24,7 +25,7 @@ import {
   TableEmptyRow,
 } from "@/components/ui/DataTable";
 
-import { requireAdmin } from "@/lib/auth/admin-session";
+import { requirePanelAccess } from "@/lib/auth/admin-session";
 import { listAdminApplications } from "@/services/applications/queries";
 import { ApplicationReview } from "@/components/applications/ApplicationReview";
 
@@ -40,7 +41,8 @@ export default async function Applications({
     }
   >;
 }) {
-  await requireAdmin();
+  const access = await requirePanelAccess();
+  if (access.mode === "viewer") return <ViewerApplications />;
   const t = await getTranslations("adminApplications");
   const raw = await searchParams;
   const q = typeof raw.q === "string" ? raw.q : "",

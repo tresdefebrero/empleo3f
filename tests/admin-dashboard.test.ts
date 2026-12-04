@@ -25,6 +25,9 @@ test("El tablero respeta los días de Argentina, muestra días vacíos y separa 
     assert.equal(stats.newApplications, 2);
     assert.equal(stats.jobs.current, 0);
     assert.equal(stats.open, 1);
+    const viewer = adminDashboard(db, 7, Date.parse("2026-12-04T02:45:00Z"), true);
+    assert.deepEqual(viewer.top.map(({ id }) => id), ["uno"]);
+    assert.equal(viewer.applications.current, stats.applications.current);
   } finally {
     db.$client.close();
   }

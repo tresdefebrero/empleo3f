@@ -107,3 +107,8 @@ export function proposalSelection(status: ProposalStatus) {
     .all()
     .map((row) => ({ id: String(row.id) }));
 }
+
+export function proposalCountsByKindAndStatus() {
+  return db().select({ kind: proposals.kind, status: proposals.status, total: count() })
+    .from(proposals).groupBy(proposals.kind, proposals.status).all();
+}

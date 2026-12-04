@@ -18,6 +18,15 @@ function sectors(value: unknown): string[] {
     : [];
 }
 
+export function subscriptionCounts(database: Database) {
+  const counts = database.select({ verified: subscribers.verified, total: count() })
+    .from(subscribers).groupBy(subscribers.verified).all();
+  return {
+    verified: counts.find((row) => row.verified === 1)?.total ?? 0,
+    pending: counts.find((row) => row.verified === 0)?.total ?? 0,
+  };
+}
+
 export function listAdminSubscribers(
   database: Database,
   query: string,

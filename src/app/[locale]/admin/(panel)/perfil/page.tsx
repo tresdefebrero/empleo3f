@@ -1,3 +1,4 @@
+import { PanelSummary } from "../PanelSummary";
 import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/Card";
 import { Link } from "@/components/ui/Link";
@@ -5,7 +6,7 @@ import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { tokenLifetimeDays } from "@/constants/mcp";
 import { Cable } from "@/assets/icons";
-import { requireAdminIdentity } from "@/lib/auth/admin-session";
+import { requirePanelAccess } from "@/lib/auth/admin-session";
 import { listMcpTokens } from "@/services/mcp/credentials";
 import { absolute } from "@/lib/seo/seo";
 
@@ -13,8 +14,16 @@ import { Credentials } from "./Credentials";
 import SessionsTable from "./SessionsTable";
 
 export default async function ProfilePage() {
-  const owner = await requireAdminIdentity();
+  const access = await requirePanelAccess();
   const t = await getTranslations("adminProfile");
+  if (access.mode === "viewer") {
+    const viewer = await getTranslations("viewerSections");
+    return <PanelSummary title={t("title")} entries={[
+      { label: viewer("email"), value: access.email },
+      { label: viewer("permission"), value: viewer("readOnly") },
+    ]} />;
+  }
+  const owner = access.admin;
   return (
     <>
       <nav aria-label={t("breadcrumb")} className="pt-3 text-sm">

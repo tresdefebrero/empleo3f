@@ -1,18 +1,10 @@
+import { mailbox } from "@/schemas/mail/mailbox";
+import { apiTranslator } from "@/i18n/messages";
 import { localMail } from "@/database/schema/mail/local-message";
 import { localMailReports } from "@/database/schema/mail/local-report";
 import type { Database } from "@/types/database/connection";
 import type { Delivery } from "@/types/mail/message";
 import { deliverWithSendmail } from "./sendmail";
-
-export function mailBaseUrl() {
-  const base = new URL(process.env.APP_BASE_URL || "http://localhost:3000");
-  if (
-    process.env.NODE_ENV === "production" &&
-    (!process.env.APP_BASE_URL || base.protocol !== "https:")
-  )
-    throw Error("Configurá APP_BASE_URL con la URL pública HTTPS.");
-  return base.origin;
-}
 
 export function mailDelivery(database: Database): Delivery {
   return async (message, id) => {
@@ -22,7 +14,7 @@ export function mailDelivery(database: Database): Delivery {
       if (message.report) {
         database
           .insert(localMailReports)
-          .values({ id, html: message.html ?? "", pdf: message.report })
+          .values({ id, html: message.html, pdf: message.report })
           .onConflictDoNothing({ target: localMailReports.id })
           .run();
       }
@@ -51,7 +43,9 @@ export function mailDelivery(database: Database): Delivery {
         "Idempotency-Key": id,
       },
       body: JSON.stringify({
-        from: process.env.MAIL_FROM,
+        from: mailbox.safeParse(process.env.MAIL_FROM).success
+          ? apiTranslator("mail")("brand") + " <" + process.env.MAIL_FROM + ">"
+          : process.env.MAIL_FROM,
         to: [message.to],
         subject: message.subject,
         text: message.text,

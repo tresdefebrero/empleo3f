@@ -1,10 +1,11 @@
+import { publicOfferPath } from "@/lib/offers/public-paths";
 import { Card } from "@/components/ui/Card";
 import { Link } from "@/components/ui/Link";
 import { Heading, Paragraph } from "@/components/ui/Typography";
 
 import { notFound } from "next/navigation";
-import { getAdminJobDetails } from "@/services/offers/queries";
-import { requireAdmin } from "@/lib/auth/admin-session";
+import { getAdminJobDetails, getJob } from "@/services/offers/queries";
+import { requirePanelAccess } from "@/lib/auth/admin-session";
 
 import { Editor } from "../editor";
 import { PublicationActions, DeleteOffer } from "../publication-actions";
@@ -15,8 +16,25 @@ export default async function EditJob({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireAdmin();
-  const data = getAdminJobDetails((await params).id);
+  const access = await requirePanelAccess();
+  const { id } = await params;
+  if (access.mode === "viewer") {
+    const job = getJob(id);
+    if (!job) notFound();
+    const t = await getTranslations("viewerTables");
+    return (
+      <>
+        <Link variant="inline" href="/admin/ofertas">{t("back")}</Link>
+        <Heading as="h1" variant="page" className="my-6">{job.title}</Heading>
+        <Card padding="standard">
+          <Paragraph>{job.location}</Paragraph>
+          <Paragraph className="my-4 whitespace-pre-line">{job.description}</Paragraph>
+          <Link variant="inline" href={publicOfferPath(job)}>{t("publicOffer")}</Link>
+        </Card>
+      </>
+    );
+  }
+  const data = getAdminJobDetails(id);
   if (!data) notFound();
   const t = await getTranslations("adminOfferEditor");
   const { job, revision, publication } = data;

@@ -19,6 +19,11 @@ import { adminChanges } from "@/database/schema/audit/changes";
 import { sqlOrder } from "@/database/sql-order";
 import { pageBounds } from "@/utils/tables/pagination";
 
+export function historyTotals(database: Database) {
+  return database.select({ operations: countDistinct(adminChanges.group_id), changes: count() })
+    .from(adminChanges).get()!;
+}
+
 export function historyList(
   database: Database,
   filter: string,

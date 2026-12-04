@@ -15,6 +15,7 @@ export function adminDashboard(
   db: Database,
   days: 7 | 30 | 90,
   now = Date.now(),
+  publishedOffersOnly = false,
 ) {
   const today = Math.floor((now - buenosAiresOffset) / dayMs) * dayMs;
   const end = today + dayMs + buenosAiresOffset;
@@ -66,7 +67,7 @@ export function adminDashboard(
     .select({ id: applications.job_key, title, count: applicationCount })
     .from(applications)
     .leftJoin(jobs, eq(jobs.id, applications.job_key))
-    .where(withinPeriod)
+    .where(and(withinPeriod, publishedOffersOnly ? eq(jobs.publication, "published") : undefined))
     .groupBy(applications.job_key)
     .orderBy(desc(applicationCount), title, applications.job_key)
     .limit(5)
@@ -101,7 +102,7 @@ export function adminDashboard(
       .select({ n: count() })
       .from(jobs)
       .where(
-        and(eq(jobs.status, "unverified"), ne(jobs.publication, "archived")),
+        and(eq(jobs.status, "unverified"), publishedOffersOnly ? eq(jobs.publication, "published") : ne(jobs.publication, "archived")),
       )
       .get()!.n,
   };

@@ -29,8 +29,6 @@ export function formatMail(message: Message, id: string, sender: string) {
     "",
     base64(message.text),
   ];
-  if (!message.html && !message.report)
-    return [...headers, ...plain, ""].join("\r\n");
   const alt = "alt-" + randomUUID();
   const alternatives = [
     'Content-Type: multipart/alternative; boundary="' + alt + '"',
@@ -41,7 +39,7 @@ export function formatMail(message: Message, id: string, sender: string) {
     "Content-Type: text/html; charset=UTF-8",
     "Content-Transfer-Encoding: base64",
     "",
-    base64(message.html ?? ""),
+    base64(message.html),
     "--" + alt + "--",
   ];
   if (!message.report) return [...headers, ...alternatives, ""].join("\r\n");

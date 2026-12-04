@@ -1154,7 +1154,7 @@
         "summary": "Conocé las opciones de acceso al portal y consultá las sesiones de tu cuenta administrativa.",
         "keywords": "perfil sesión sesiones cerrar salir acceso dispositivo navegador seguridad cuenta ingresar correo municipal externo modo lectura código contraseña OTP",
         "steps": [
-          "En el ingreso al panel, escribí tu correo o tu usuario administrativo. Para verificar un correo, ingresá el código de seis dígitos dentro de los cinco minutos. Las casillas municipales habilitadas acceden a la administración y las externas al catálogo de lectura. Si usás tu usuario administrativo, ingresá la contraseña cuando se te pida.",
+          "En el ingreso al panel, escribí tu correo o tu usuario administrativo. Para verificar un correo, ingresá el código de seis dígitos dentro de los cinco minutos. Las casillas municipales habilitadas acceden a la administración y las externas al mismo panel en modo de solo lectura. Si usás tu usuario administrativo, ingresá la contraseña cuando se te pida.",
           "Abrí Perfil desde el panel y buscá la sección de sesiones.",
           "Identificá tu sesión actual y revisá cuándo se inició, su última actividad y cuándo vence. La tabla también muestra tus otras sesiones activas.",
           "Para salir del equipo que estás usando, cerrá tu sesión. Cuando vuelvas a entrar, descargá nuevamente el CV antes de marcar una nueva revisión."
@@ -1488,9 +1488,60 @@
       "habilidad": "Habilidad"
     }
   },
+  "adminDashboard": {
+    "jobs": "Ofertas creadas",
+    "applications": "Postulaciones recibidas",
+    "proposals": "Propuestas recibidas",
+    "newApplications": "Postulaciones nuevas",
+    "pendingProposals": "Propuestas por revisar",
+    "unverified": "Ofertas por verificar",
+    "title": "Panel de empleo",
+    "pending": "Pendientes de atención",
+    "activity": "Actividad del período",
+    "daily": "Postulaciones por día",
+    "emptyApplications": "Todavía no hay postulaciones en este período.",
+    "top": "Ofertas con más postulaciones",
+    "emptyOffers": "Aún no hay ofertas con postulaciones en este período.",
+    "quickActions": "Acciones rápidas",
+    "period": "Período de estadísticas",
+    "breakdown": "Ver desglose por día",
+    "open": "{count, plural, one {# oferta abierta hoy} other {# ofertas abiertas hoy}}",
+    "days": "{days} días",
+    "previous": "{count} en los {days} días anteriores",
+    "peak": "Máximo diario: {peak}",
+    "create": "Crear oferta",
+    "viewApplications": "Ver postulaciones",
+    "searchApplications": "Buscar postulaciones"
+  },
   "viewerPanel": {
-    "title": "Panel de lectura",
-    "intro": "Ingresaste con {email}. Podés buscar ofertas publicadas y consultar sus fichas."
+    "title": "Modo de solo lectura",
+    "intro": "Podés recorrer el panel y consultar sus estadísticas. La edición y los datos personales están reservados al equipo autorizado."
+  },
+  "viewerSections": {
+    "subscriptions": "Suscripciones",
+    "verified": "Suscripciones verificadas",
+    "pending": "Pendientes de verificación",
+    "history": "Historial",
+    "operations": "Operaciones registradas",
+    "changes": "Registros modificados",
+    "email": "Correo de la cuenta",
+    "permission": "Permiso de acceso",
+    "readOnly": "Solo lectura"
+  },
+  "viewerTables": {
+    "published": "Ofertas publicadas",
+    "role": "Puesto",
+    "location": "Localidad",
+    "status": "Estado",
+    "search": "Buscar ofertas",
+    "placeholder": "Puesto o localidad",
+    "all": "Todos los estados",
+    "empty": "No hay ofertas que coincidan con la búsqueda.",
+    "publicOffer": "Abrir la ficha pública",
+    "back": "Volver a ofertas",
+    "applicationTotals": "Postulaciones por estado de revisión",
+    "proposalTotals": "Propuestas por tipo y estado",
+    "total": "Cantidad"
   },
   "adminNavigation": {
     "title": "Administración",
@@ -1518,7 +1569,7 @@
     "continue": "Continuar",
     "continuing": "Continuando…",
     "municipalAccess": "Ingresás con una cuenta municipal. Verificá tu correo para acceder con los permisos de tu cuenta.",
-    "viewerAccess": "Vas a ingresar en modo lectura. Podrás consultar las ofertas del portal.",
+    "viewerAccess": "Vas a ingresar al panel en modo de solo lectura para consultar las secciones y sus estadísticas.",
     "passwordFor": "Ingresá la contraseña de {username} para acceder al panel de administración.",
     "sending": "Enviando…",
     "codeSent": "Revisá la bandeja de entrada de {email}. El código vence en 5 minutos.",
@@ -1537,7 +1588,9 @@
   "mail": {
     "municipalCode": {
       "subject": "Tu código de acceso al panel de Empleo 3F",
-      "body": "Ingresá este código en el panel de Empleo 3F: {code}. Vence en {minutes} minutos y sólo se puede usar una vez. No lo compartas. Si no pediste ingresar, podés ignorar este correo."
+      "heading": "Tu código de acceso",
+      "intro": "Ingresá este código en la pantalla de acceso de Empleo 3F.",
+      "reminder": "Vence en {minutes} minutos y solo se puede usar una vez. No lo compartas. Si no pediste ingresar, podés ignorar este correo."
     },
     "language": "es-AR",
     "brand": "Empleo 3F",
@@ -1549,16 +1602,19 @@
       "changeSubject": "Confirmá el cambio de tus alertas de empleo",
       "sectors": "Sectores solicitados: {sectors}.",
       "allSectors": "Todos los sectores",
-      "action": "Confirmá esta selección en las próximas 24 horas:",
+      "action": "Confirmá esta selección dentro de las próximas 24 horas.",
+      "confirm": "Confirmar mis alertas",
       "ignore": "Si no pediste esta alerta, podés ignorar el mensaje."
     },
     "firstJob": {
       "subject": "Confirmá la inscripción de tu empresa en Mi Primer Empleo",
+      "confirm": "Confirmar mi inscripción",
       "intro": "Recibimos tu solicitud de prácticas profesionalizantes con la referencia {id}. Abrí el enlace y confirmá tu correo dentro de las próximas 24 horas para que la Oficina de Empleo pueda revisarla.",
       "ignore": "Si no inscribiste a tu empresa, podés ignorar el mensaje."
     },
     "proposal": {
       "subject": "Confirmá tu propuesta en Empleo 3F",
+      "confirm": "Confirmar mi propuesta",
       "intro": "Recibimos tu propuesta. Referencia: {id}. Para enviarla al equipo de revisión, confirmá tu correo dentro de las próximas 24 horas.",
       "ignore": "Si no enviaste esta propuesta, podés ignorar el mensaje."
     },

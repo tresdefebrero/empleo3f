@@ -1,3 +1,4 @@
+import { ViewerProposals } from "./ViewerProposals";
 import type { ProposalStatus } from "@/types/proposals/proposals";
 import type { SortQuery } from "@/types/tables/sort";
 import { TablePagination } from "@/components/ui/TablePagination";
@@ -21,7 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/DataTable";
 
-import { requireAdmin } from "@/lib/auth/admin-session";
+import { requirePanelAccess } from "@/lib/auth/admin-session";
 import { listProposals, proposalSelection } from "@/services/proposals/review";
 
 export default async function ProposalList({
@@ -29,7 +30,8 @@ export default async function ProposalList({
 }: {
   searchParams: Promise<SortQuery & { estado?: string; pagina?: string }>;
 }) {
-  await requireAdmin();
+  const access = await requirePanelAccess();
+  if (access.mode === "viewer") return <ViewerProposals />;
   const kinds = await getTranslations("adminProposalDetail.kinds");
   const query = await searchParams,
     status = Object.hasOwn(statusLabels, query.estado || "")

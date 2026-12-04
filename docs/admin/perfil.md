@@ -6,7 +6,7 @@ En `/admin/login`, ingresá tu correo o el usuario de una cuenta administrativa.
 
 - **Correo municipal.** Una dirección nueva del dominio exacto `tresdefebrero.gob.ar` recibe acceso administrativo al verificar su correo. Las cuentas existentes conservan su rol y se respetan los bloqueos.
 - **Usuario administrativo.** Ingresá la contraseña de esa cuenta para acceder a la administración.
-- **Otro correo.** Verificá tu casilla para ingresar al panel de lectura en `/admin/lectura`. Allí podés buscar ofertas publicadas, abrir sus fichas y cerrar la sesión. Los datos personales de postulantes, las propuestas privadas y la gestión del portal requieren acceso administrativo.
+- **Otro correo.** Verificá tu casilla para ingresar a `/admin` en modo de solo lectura. Usá el menú para recorrer el resumen, las ofertas publicadas, las estadísticas por sección y las guías. Tu perfil muestra la cuenta con la que ingresaste. La gestión, las credenciales y los datos personales de terceros requieren acceso administrativo.
 
 Cuando el portal te pida el código, usá los seis dígitos del último correo dentro de los cinco minutos. Al verificar por primera vez una casilla que tenía una contraseña y una dirección sin verificar, Better Auth revoca las sesiones anteriores y elimina esa contraseña.
 

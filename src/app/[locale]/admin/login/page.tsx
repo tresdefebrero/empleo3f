@@ -23,7 +23,7 @@ export default async function LoginPage({
   const access = await portalAccess(await headers());
   if (access.status === 200)
     return redirect({
-      href: access.mode === "admin" ? adminLanding(oferta, postulacion) : "/admin/lectura",
+      href: access.mode === "admin" ? adminLanding(oferta, postulacion) : "/admin",
       locale: await getLocale(),
     });
   const t = await getTranslations("adminLogin");

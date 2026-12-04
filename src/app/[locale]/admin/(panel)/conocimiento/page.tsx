@@ -1,6 +1,6 @@
 import { KnowledgeProvider } from "@/providers/admin/KnowledgeProvider";
 import { getTranslations } from "next-intl/server";
-import { requireAdmin } from "@/lib/auth/admin-session";
+import { requirePanelAccess } from "@/lib/auth/admin-session";
 import { AdminKnowledge } from "./knowledge";
 
 export async function generateMetadata() {
@@ -9,7 +9,7 @@ export async function generateMetadata() {
 }
 
 export default async function Page() {
-  await requireAdmin();
+  await requirePanelAccess();
   return (
     <KnowledgeProvider>
       <AdminKnowledge />

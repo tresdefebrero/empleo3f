@@ -39,6 +39,12 @@ export function publishedOfferRevision(ids: readonly string[]) {
   return rows.find(({ id }) => id === ids[0]) ?? rows[0];
 }
 
+export function publishedOfferSummaries() {
+  return db().select({ id: jobs.id, title: jobs.title, location: jobs.location, status: jobs.status })
+    .from(jobs).where(eq(jobs.publication, "published"))
+    .orderBy(desc(jobs.created_at), jobs.id).all();
+}
+
 export function listOfferDirectoryRows() {
   return db()
     .select({

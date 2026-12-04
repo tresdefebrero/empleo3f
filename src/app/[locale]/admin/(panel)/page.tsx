@@ -14,7 +14,8 @@ import {
   Search,
 } from "@/assets/icons";
 import { db } from "@/database/connection";
-import { requireAdmin } from "@/lib/auth/admin-session";
+import { getTranslations } from "next-intl/server";
+import { requirePanelAccess } from "@/lib/auth/admin-session";
 import { adminDashboard } from "@/services/admin/dashboard";
 
 import { formatShortDay } from "@/utils/date/format";
@@ -24,16 +25,18 @@ export default async function AdminHome({
 }: {
   searchParams: Promise<{ dias?: string }>;
 }) {
-  await requireAdmin();
+  const access = await requirePanelAccess();
+  const viewer = access.mode === "viewer";
+  const t = await getTranslations("adminDashboard");
   const value = (await searchParams).dias;
   const days = value === "7" ? 7 : value === "90" ? 90 : 30;
-  const data = adminDashboard(db(), days);
+  const data = adminDashboard(db(), days, Date.now(), viewer);
   const peak = Math.max(1, ...data.daily.map((d) => d.count));
   const stats = [
-    { label: "Ofertas creadas", value: data.jobs, Icon: BriefcaseBusiness },
-    { label: "Postulaciones recibidas", value: data.applications, Icon: Files },
+    { label: t("jobs"), value: data.jobs, Icon: BriefcaseBusiness },
+    { label: t("applications"), value: data.applications, Icon: Files },
     {
-      label: "Propuestas recibidas",
+      label: t("proposals"),
       value: data.proposals,
       Icon: ClipboardList,
     },
@@ -43,46 +46,46 @@ export default async function AdminHome({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Heading as="h1" variant="section" tone="brand" weight="bold">
-            Panel de empleo
+            {t("title")}
           </Heading>
           <Paragraph variant="small" tone="muted" className="mt-2">
-            {data.open} ofertas abiertas hoy
+            {t("open", { count: data.open })}
           </Paragraph>
         </div>
         <div
           role="group"
-          aria-label="Acciones rápidas"
+          aria-label={t("quickActions")}
           className="flex flex-wrap gap-2"
         >
-          <Link href="/admin/ofertas/nueva" variant="actionPrimary">
+          {!viewer && <Link href="/admin/ofertas/nueva" variant="actionPrimary">
             <Plus size={17} />
-            Crear oferta
-          </Link>
+            {t("create")}
+          </Link>}
           <Link href="/admin/postulaciones" variant="action">
             <Search size={17} />
-            Buscar postulaciones
+            {t(viewer ? "viewApplications" : "searchApplications")}
           </Link>
         </div>
       </header>
       <Card variant="panel" aria-labelledby="pending">
         <Heading as="h2" id="pending" variant="small" tone="brand" weight="bold">
-          Pendientes de atención
+          {t("pending")}
         </Heading>
         <div className="mt-3 divide-y divide-line">
           {[
             {
               n: data.newApplications,
-              label: "Postulaciones nuevas",
-              href: "/admin/postulaciones?estado=nuevas",
+              label: t("newApplications"),
+              href: viewer ? "/admin/postulaciones" : "/admin/postulaciones?estado=nuevas",
             },
             {
               n: data.pending,
-              label: "Propuestas por revisar",
-              href: "/admin/propuestas?estado=pending",
+              label: t("pendingProposals"),
+              href: viewer ? "/admin/propuestas" : "/admin/propuestas?estado=pending",
             },
             {
               n: data.unverified,
-              label: "Ofertas por verificar",
+              label: t("unverified"),
               href: "/admin/ofertas?estado=unverified",
             },
           ].map((item) => (
@@ -103,16 +106,16 @@ export default async function AdminHome({
       <section aria-labelledby="activity">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <Heading as="h2" id="activity" variant="small" tone="brand" weight="bold">
-            Actividad del período
+            {t("activity")}
           </Heading>
           <TabNavigation
-            label="Período de estadísticas"
+            label={t("period")}
             variant="segmented"
             current={String(days)}
             items={[7, 30, 90].map((n) => ({
               value: String(n),
               href: "?dias=" + n,
-              label: n + " días",
+              label: t("days", { days: n }),
             }))}
           />
         </div>
@@ -131,7 +134,7 @@ export default async function AdminHome({
                 {value.current}
               </strong>
               <Paragraph variant="caption" tone="muted" className="mt-1">
-                {value.previous} en los {days} días anteriores
+                {t("previous", { count: value.previous, days })}
               </Paragraph>
             </Card>
           ))}
@@ -140,7 +143,7 @@ export default async function AdminHome({
       <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
         <Card variant="panel">
           <Heading as="h2" variant="small" tone="brand" weight="bold">
-            Postulaciones por día
+            {t("daily")}
           </Heading>
           <Paragraph variant="small" tone="muted" className="mt-1">
             {formatShortDay(data.daily[0].date)} –{" "}
@@ -162,9 +165,9 @@ export default async function AdminHome({
                 ))}
               </div>
               <Paragraph variant="caption" tone="muted" className="mt-2">
-                Máximo diario: {peak}
+                {t("peak", { peak })}
               </Paragraph>
-              <Disclosure variant="text" className="mt-4 text-sm" summary="Ver desglose por día">
+              <Disclosure variant="text" className="mt-4 text-sm" summary={t("breakdown")}>
                 <dl className="mt-2 grid max-h-48 grid-cols-[1fr_auto] gap-x-3 overflow-auto">
                   {data.daily.map((d) => (
                     <div key={d.date} className="contents">
@@ -177,13 +180,13 @@ export default async function AdminHome({
             </>
           ) : (
             <Paragraph variant="small" tone="muted" className="my-8">
-              Todavía no hay postulaciones en este período.
+              {t("emptyApplications")}
             </Paragraph>
           )}
         </Card>
         <Card variant="panel">
           <Heading as="h2" variant="small" tone="brand" weight="bold">
-            Ofertas con más postulaciones
+            {t("top")}
           </Heading>
           {data.top.length ? (
             <ol className="mt-3 divide-y divide-line">
@@ -191,8 +194,8 @@ export default async function AdminHome({
                 <li key={row.id}>
                   <Link
                     href={
-                      "/admin/postulaciones?oferta=" +
-                      encodeURIComponent(row.id)
+                      viewer ? "/admin/ofertas/" + encodeURIComponent(row.id) :
+                        "/admin/postulaciones?oferta=" + encodeURIComponent(row.id)
                     }
                     className="flex items-center justify-between gap-3 py-3 text-sm font-medium text-navy hover:underline"
                   >
@@ -204,7 +207,7 @@ export default async function AdminHome({
             </ol>
           ) : (
             <Paragraph variant="small" tone="muted" className="my-8">
-              Aún no hay ofertas con postulaciones en este período.
+              {t("emptyOffers")}
             </Paragraph>
           )}
         </Card>
