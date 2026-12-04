@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.18.1 · 2026-12-04
+
+- Los formularios de propuestas, Mi Primer Empleo y postulaciones agrupan los campos breves en dos columnas cuando hay espacio. Las descripciones extensas y los adjuntos conservan el ancho completo.
+- El editor de ofertas, los filtros administrativos y las preferencias de correo reutilizan controles compartidos. En pantallas angostas los campos se apilan en orden de lectura.
+
 ## 0.18.0 · 2026-12-04
 
 - El panel empieza por el correo o usuario. Las casillas municipales verificadas pueden administrar, la cuenta administrativa conserva el ingreso con contraseña y otros correos verificados pueden consultar el catálogo en modo lectura.
